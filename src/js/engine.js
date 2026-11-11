@@ -1,0 +1,115 @@
+/* Screen engine: one flat, ordered list of screens (COURSE.screens). Each screen = a template name + its data.
+   Rules: chapters unlock in order; Next is locked until the screen is done (voice-over heard or activity finished)
+   the first time only; a screen the learner has completed can always be passed. */
+window.SF = window.SF || {};
+SF.templates = {};
+SF.engine = (function () {
+  'use strict';
+  var h = SF.h, ic = SF.icon, main, cur = -2, restored = false;
+  function S() { return SF.state.data; }
+  function screens() { return COURSE.screens; }
+  function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
+  function last(ch) { for (var i = screens().length - 1; i >= 0; i--) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
+  function chapterState(ch) { var f = first(ch); if (f < 0 || S().m < f) return 'locked'; return S().m > last(ch) ? 'done' : 'current'; }
+  function chapterOf(i) { var s = screens()[Math.max(0, Math.min(i, screens().length - 1))]; return s ? s.chapter : 1; }
+  function label(ch) { return ch === 'A' ? 'the Final Assessment' : ch === 'Z' ? 'the Final Takeaways' : 'Chapter ' + ch; }
+  function focusMain() {
+    var t = main.querySelector('h1, h2') || main;
+    t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  }
+  function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.innerHTML = html; }
+
+  /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
+  function gate() {
+    cur = -2; SF.audio.stop();
+    SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
+    setMain('sf-main--center',
+      '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
+      '<h1 id="gate-t" class="sf-title">Before you start</h1><ul class="sf-start__list">' +
+      '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles.</li>' +
+      '<li>' + ic('clock') + ' About ' + COURSE.minutes + ' minutes. Your progress is saved as you go.</li>' +
+      '<li>' + ic('check') + ' Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.</li></ul>' +
+      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="gate-go">' + (restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section>');
+    document.getElementById('gate-go').addEventListener('click', function () {
+      if (restored && S().c > -1) { go(Math.min(S().c, S().m, screens().length - 1)); SF.chrome.notice('resume', 'We’ve kept your place in ' + label(chapterOf(S().c)) + '.'); }
+      else home();
+    });
+    focusMain();
+  }
+
+  /* ---------- course home ---------- */
+  function home() {
+    cur = -1; S().c = -1; SF.audio.stop(); SF.chrome.clearNotice('resume');
+    SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
+    var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
+    var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
+    setMain('',
+      '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
+      '<img class="sf-hero__character" src="media/img/erica-home.webp" alt="Erica, Senior Accounts Officer">' +
+      '<div class="sf-hero__content"><span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span><h1 id="home-t" class="sf-h1">' + h(COURSE.home.headline) + '</h1><p class="sf-body">' + h(COURSE.home.intro) + '</p></div>' +
+      '<div class="sf-hero__cast"><span aria-hidden="true"><span class="sf-avatar">R</span><span class="sf-avatar">M</span><span class="sf-avatar">H</span></span><span>Erica and 3 colleagues</span></div>' +
+      '<div class="sf-hero__actions">' + actions + '</div></section>' +
+      '<section aria-label="Chapters" class="sf-home-list"><div class="sf-progress"><div class="sf-progress__label"><b>Your progress</b><span>' + done + ' of ' + n + ' chapters</span></div>' +
+      '<div class="sf-progress__track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><div class="sf-progress__fill" style="width:' + (done / n * 100) + '%"></div></div></div>' +
+      SF.chrome.chapterList() + '</section></div>');
+    var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(Math.min(S().m, screens().length - 1)); });
+    SF.chrome.wireChapters(main);
+    SF.state.save(); focusMain();
+  }
+
+  /* ---------- a screen ---------- */
+  function go(i) {
+    if (i < 0) return home();
+    if (i > S().m || i >= screens().length) return;
+    SF.audio.stop(); SF.chrome.clearNotice('resume');
+    cur = i; S().c = i;
+    var sc = screens()[i], tpl = SF.templates[sc.template], seen = i < S().m;
+    if (!tpl) throw new Error('No template "' + sc.template + '" for screen ' + sc.id);
+    var ch = COURSE.chapters[sc.chapter - 1];
+    var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : sc.chapter === 'A' ? 'Final Assessment' : h(COURSE.title);
+    var title = sc.headerTitle || (ch ? ch.title : sc.title);
+    var layout = tpl.layout || 'story';
+    SF.chrome.setHeader(layout === 'page' ? 'page' : 'story', { eyebrow: eyebrow, title: title });
+    SF.chrome.setFooter(layout === 'page' ? 'page' : 'story', { nextLabel: sc.nextLabel });
+    main.className = 'sf-main' + (tpl.mainClass ? ' ' + tpl.mainClass : '');
+    var mode = sc.unlockNext || (sc.vo && sc.vo.length ? 'audio' : 'auto');
+    var ctx = {
+      main: main, screen: sc, index: i, seen: seen,
+      done: function () { complete(i); },
+      status: function (t) { SF.chrome.setNext(i < S().m, t); },
+      get answer() { return S().a[i]; }, set answer(v) { S().a[i] = v; SF.state.save(); },
+      say: function (lines, onEnd) { SF.audio.play(lines, { onEnd: onEnd }); SF.chrome.syncPause(); }
+    };
+    tpl.render(sc, ctx);
+    SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
+    if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); });
+    if (mode === 'auto') complete(i, true);
+    SF.state.save(); focusMain();
+  }
+  function complete(i, quiet) {
+    if (i !== cur) return;
+    if (S().m < i + 1) S().m = i + 1;
+    SF.chrome.setNext(true, '');
+    if (!quiet) { SF.chrome.announce('You can continue.'); SF.state.save(); }
+  }
+  function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }
+
+  return {
+    boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; gate(); },
+    go: go, home: home,
+    next: function () { if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    back: function () { go(cur - 1); },
+    openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
+    chapterState: chapterState, chaptersDone: chaptersDone,
+    chapterStarted: function (ch) { return S().m > first(ch); },
+    currentChapterLabel: function () { return label(chapterOf(cur < 0 ? S().m : cur)); },
+    get current() { return cur; },
+    leave: function () {
+      SF.audio.stop(); SF.state.save(); SF.scorm.finish(true);
+      SF.chrome.hideChrome();
+      setMain('sf-main--center', '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">Your progress is saved.</h1><p class="sf-body">You can close this window.</p></section>');
+      focusMain();
+      try { if (window.top === window) window.close(); } catch (e) {}
+    }
+  };
+})();

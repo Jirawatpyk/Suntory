@@ -1,0 +1,128 @@
+/* LMS adapter: one source for SCORM 1.2 and SCORM 2004 4th Edition (config.js sets the version).
+   Ported from the MySU technical test package, which passed on SCORM Cloud (14 Oct 2026).
+   Outside an LMS it falls back to a mock API that saves to localStorage, so the course can be opened from a file. */
+window.SF = window.SF || {};
+SF.scorm = (function () {
+  'use strict';
+  var CFG = window.COURSE_CFG || { version: '2004', passMark: 0.8 };
+  var IS12 = CFG.version === '1.2';
+  var startTime = Date.now(), finished = false, logLines = [], api, mock = false, onError = null;
+
+  function log(msg) { logLines.push(new Date().toISOString().substr(11, 8) + '  ' + msg); if (logLines.length > 400) logLines.shift(); }
+
+  function scan(win, name) {
+    var hops = 0;
+    while (win && hops < 12) {
+      try { if (win[name]) return win[name]; } catch (e) { /* cross-origin frame */ }
+      if (!win.parent || win.parent === win) break;
+      win = win.parent; hops++;
+    }
+    return null;
+  }
+  function findAPI(name) {
+    var a = scan(window, name);
+    if (!a && window.opener) a = scan(window.opener, name);
+    if (!a) { try { if (window.top.opener) a = scan(window.top.opener, name); } catch (e) {} }
+    return a;
+  }
+  function mockAPI() {
+    var KEY = 'suntory-fraud-course-' + CFG.version, store = {};
+    try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} return 'true'; }
+    function g(k) { return store[k] == null ? '' : String(store[k]); }
+    function s(k, v) { store[k] = String(v); return 'true'; }
+    function ok() { return 'true'; } function zero() { return '0'; } function empty() { return ''; }
+    return IS12
+      ? { LMSInitialize: ok, LMSFinish: save, LMSGetValue: g, LMSSetValue: s, LMSCommit: save, LMSGetLastError: zero, LMSGetErrorString: empty, LMSGetDiagnostic: empty }
+      : { Initialize: ok, Terminate: save, GetValue: g, SetValue: s, Commit: save, GetLastError: zero, GetErrorString: empty, GetDiagnostic: empty };
+  }
+
+  var FN = IS12
+    ? { init: 'LMSInitialize', term: 'LMSFinish', get: 'LMSGetValue', set: 'LMSSetValue', commit: 'LMSCommit', err: 'LMSGetLastError' }
+    : { init: 'Initialize', term: 'Terminate', get: 'GetValue', set: 'SetValue', commit: 'Commit', err: 'GetLastError' };
+  var E = IS12 ? {
+    status: 'cmi.core.lesson_status', location: 'cmi.core.lesson_location', suspend: 'cmi.suspend_data',
+    raw: 'cmi.core.score.raw', min: 'cmi.core.score.min', max: 'cmi.core.score.max', exit: 'cmi.core.exit',
+    time: 'cmi.core.session_time', name: 'cmi.core.student_name', entry: 'cmi.core.entry'
+  } : {
+    completion: 'cmi.completion_status', success: 'cmi.success_status', location: 'cmi.location', suspend: 'cmi.suspend_data',
+    raw: 'cmi.score.raw', min: 'cmi.score.min', max: 'cmi.score.max', scaled: 'cmi.score.scaled', exit: 'cmi.exit',
+    time: 'cmi.session_time', name: 'cmi.learner_name', entry: 'cmi.entry', progress: 'cmi.progress_measure'
+  };
+
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1), r, err = '0';
+    try { r = api[FN[fn]].apply(api, args); } catch (e) { r = 'EXCEPTION: ' + e.message; }
+    try { err = String(api[FN.err]()); } catch (e) {}
+    var optional = fn === 'get' && (err === '403' || (IS12 && err === '401'));
+    log(FN[fn] + '(' + args.map(function (a) { return JSON.stringify(a).slice(0, 80); }).join(', ') + ') → ' + String(r).slice(0, 80) + (err !== '0' && !optional ? '  ⚠ error ' + err : ''));
+    return r;
+  }
+  function get(k) { return String(call('get', k)); }
+  function set(k, v) { return String(call('set', k, String(v))) === 'true'; }
+  function commit() {
+    var ok = String(call('commit', '')) === 'true';
+    if (onError) onError(!ok);
+    return ok;
+  }
+  function time12(ms) {
+    var s = ms / 1000, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = (s % 60).toFixed(2);
+    function p(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
+    return p(h, 4) + ':' + p(m, 2) + ':' + p(sec, 5);
+  }
+  function time04(ms) {
+    var s = Math.round(ms / 10) / 100, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.round((s % 60) * 100) / 100;
+    return 'PT' + h + 'H' + m + 'M' + sec + 'S';
+  }
+  function isDone() { return IS12 ? /passed|completed/.test(get(E.status)) : get(E.completion) === 'completed'; }
+
+  return {
+    version: CFG.version, passMark: CFG.passMark, get isMock() { return mock; }, get log() { return logLines; },
+    /* Start the session. Returns { ok, name, entry, suspend }. The course is "incomplete" from the first launch. */
+    init: function (opts) {
+      onError = opts && opts.onSaveError;
+      api = findAPI(IS12 ? 'API' : 'API_1484_11');
+      mock = !api; if (mock) api = mockAPI();
+      var ok = String(call('init', '')) === 'true';
+      var name = get(E.name);
+      if (name.indexOf(',') > -1) name = name.split(',').reverse().join(' ').trim();
+      var out = { ok: ok, name: name, entry: get(E.entry), suspend: get(E.suspend) };
+      if (IS12) { var st = get(E.status); if (st === 'not attempted' || st === '') set(E.status, 'incomplete'); }
+      else { var cs = get(E.completion); if (cs === 'not attempted' || cs === 'unknown' || cs === '') set(E.completion, 'incomplete'); }
+      commit();
+      window.addEventListener('pagehide', function () { SF.scorm.finish(false); });
+      window.addEventListener('beforeunload', function () { SF.scorm.finish(false); });
+      return out;
+    },
+    /* Save progress. suspend: compact string (max 4,096 characters on SCORM 1.2). progress: 0..1. */
+    save: function (suspend, location, progress) {
+      if (finished) return false;
+      set(E.suspend, suspend); set(E.location, location);
+      if (!IS12) set(E.progress, Math.max(0, Math.min(1, progress)).toFixed(2));
+      return commit();
+    },
+    /* Assessment result. The score is always recorded; "completed" is only sent by complete(). */
+    setResult: function (percent, passed) {
+      set(E.raw, Math.round(percent)); set(E.min, 0); set(E.max, 100);
+      if (IS12) { if (!passed) set(E.status, 'failed'); }
+      else { set(E.scaled, (percent / 100).toFixed(2)); set(E.success, passed ? 'passed' : 'failed'); }
+      return commit();
+    },
+    /* Called by Finish on the closing screen, after a pass. */
+    complete: function () {
+      if (IS12) set(E.status, 'passed'); else { set(E.completion, 'completed'); set(E.success, 'passed'); set(E.progress, '1.00'); }
+      return commit();
+    },
+    /* End the session. learnerExit = true when the learner pressed Finish or Leave course. */
+    finish: function (learnerExit) {
+      if (finished) return;
+      var ms = Date.now() - startTime, done = isDone();
+      set(E.time, IS12 ? time12(ms) : time04(ms));
+      set(E.exit, IS12 ? (done ? '' : 'suspend') : (done ? 'normal' : 'suspend'));
+      commit();
+      if (!IS12 && learnerExit) set('adl.nav.request', done ? 'exitAll' : 'suspendAll');
+      finished = true;
+      call('term', '');
+    }
+  };
+})();

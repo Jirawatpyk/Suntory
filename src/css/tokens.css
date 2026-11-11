@@ -1,0 +1,226 @@
+/* Suntory Fraud eLearning Style Guide — generated from tokens.json */
+:root, [data-theme="light"] {
+  --sf-ink-900: #0b3f52;
+  --sf-ink-600: #47616b;
+  --sf-ink-500: #678691;
+  --sf-ink-300: #c9dbe1;
+  --sf-ink-200: #d5e6ec;
+  --sf-water-700: #0a5770;
+  --sf-water-600: #0b6e8c;
+  --sf-water-400: #5bc2dc;
+  --sf-water-300: #a6deed;
+  --sf-water-200: #bfe7f2;
+  --sf-water-100: #d8f1f8;
+  --sf-water-50: #eef7fa;
+  --sf-sun-400: #ffd84a;
+  --sf-sun-100: #fff4c2;
+  --sf-green-700: #1d6b45;
+  --sf-green-100: #dcf2e4;
+  --sf-amber-700: #9a4a06;
+  --sf-amber-100: #fdecd9;
+  --sf-red-700: #b42318;
+  --sf-white: #ffffff;
+  --sf-night-900: #0a2633;
+  --sf-night-800: #0d3242;
+  --sf-night-700: #10394a;
+  --sf-night-600: #12404f;
+  --sf-night-500: #1d4c5e;
+  --sf-night-400: #5a8ea1;
+  --sf-night-fg: #eaf6fa;
+  --sf-night-fg2: #cfe6ee;
+  --sf-night-accent: #7fd3e8;
+  --sf-night-green: #8fd9b0;
+  --sf-night-amber: #ffb877;
+  --sf-bg-canvas: var(--sf-water-50);
+  --sf-bg-surface: var(--sf-white);
+  --sf-bg-soft: var(--sf-water-100);
+  --sf-bg-chrome: var(--sf-white);
+  --sf-bg-inverse: var(--sf-ink-900);
+  --sf-bg-highlight: var(--sf-sun-400);
+  --sf-bg-highlight-soft: var(--sf-sun-100);
+  --sf-bg-disabled: var(--sf-ink-300);
+  --sf-bg-subtitle: rgba(11, 63, 82, 0.92);
+  --sf-fg-default: var(--sf-ink-900);
+  --sf-fg-muted: var(--sf-ink-600);
+  --sf-fg-accent: var(--sf-water-600);
+  --sf-fg-accent-hover: var(--sf-water-700);
+  --sf-fg-on-inverse: var(--sf-white);
+  --sf-fg-on-inverse-muted: var(--sf-water-200);
+  --sf-fg-on-highlight: var(--sf-ink-900);
+  --sf-fg-disabled: #3d5560;
+  --sf-fg-speaker: var(--sf-sun-400);
+  --sf-border-subtle: var(--sf-ink-200);
+  --sf-border-control: var(--sf-ink-500);
+  --sf-border-strong: var(--sf-ink-900);
+  --sf-progress-track: var(--sf-water-100);
+  --sf-progress-fill: var(--sf-water-600);
+  --sf-progress-current: var(--sf-ink-900);
+  --sf-correct-fg: var(--sf-green-700);
+  --sf-correct-bg: var(--sf-green-100);
+  --sf-incorrect-fg: var(--sf-amber-700);
+  --sf-incorrect-bg: var(--sf-amber-100);
+  --sf-focus-outline: var(--sf-ink-900);
+  --sf-focus-halo: var(--sf-sun-400);
+  --sf-wave-back: var(--sf-water-300);
+  --sf-wave-front: var(--sf-water-200);
+  --sf-story-urgent: var(--sf-red-700);
+  --sf-feedback-correct-bg: var(--sf-green-100);
+  --sf-feedback-correct-fg: var(--sf-green-700);
+  --sf-feedback-incorrect-bg: var(--sf-amber-100);
+  --sf-feedback-incorrect-fg: var(--sf-amber-700);
+  --sf-feedback-neutral-bg: var(--sf-water-100);
+  --sf-feedback-neutral-fg: var(--sf-ink-900);
+  --sf-on-status: var(--sf-white);
+  --sf-btn-primary-hover: var(--sf-water-700);
+  --sf-signal: var(--sf-sun-400);
+  --sf-signal-edge: var(--sf-ink-900);
+  --sf-fg-signal: var(--sf-ink-900);
+  --sf-fg-on-inverse-label: var(--sf-sun-400);
+  --sf-marker-bg: var(--sf-ink-900);
+  --sf-marker-fg: var(--sf-sun-400);
+  --sf-marker-ring: var(--sf-white);
+  --sf-fg-subtitle: var(--sf-white);
+  --sf-timeline-line: var(--sf-water-400);
+  --sf-bg-backdrop: rgba(11, 63, 82, 0.55);
+  --sf-tint-light: rgba(150, 215, 235, 0.55);
+  --sf-tint-mid: rgba(91, 194, 220, 0.25);
+  --sf-tint-deep: rgba(11, 63, 82, 0.25);
+  --sf-shadow-sm: 0 6px 16px rgba(11, 63, 82, 0.08);
+  --sf-shadow-md: 0 8px 20px rgba(11, 63, 82, 0.18);
+  --sf-shadow-lg: 0 10px 28px rgba(11, 63, 82, 0.16);
+  --sf-shadow-marker: 0 6px 16px rgba(11, 63, 82, 0.3);
+  --sf-shadow-character: 0 6px 14px rgba(11, 63, 82, 0.18);
+}
+[data-theme="dark"] {
+  --sf-bg-canvas: var(--sf-night-900);
+  --sf-bg-surface: var(--sf-night-700);
+  --sf-bg-soft: var(--sf-night-600);
+  --sf-bg-chrome: var(--sf-night-800);
+  --sf-bg-inverse: var(--sf-night-fg);
+  --sf-bg-highlight: var(--sf-sun-400);
+  --sf-bg-highlight-soft: var(--sf-sun-100);
+  --sf-bg-disabled: var(--sf-night-600);
+  --sf-bg-subtitle: rgba(10, 38, 51, 0.94);
+  --sf-fg-default: var(--sf-night-fg);
+  --sf-fg-muted: var(--sf-night-fg2);
+  --sf-fg-accent: var(--sf-night-accent);
+  --sf-fg-accent-hover: var(--sf-night-fg);
+  --sf-fg-on-inverse: var(--sf-night-900);
+  --sf-fg-on-inverse-muted: var(--sf-night-800);
+  --sf-fg-on-highlight: var(--sf-ink-900);
+  --sf-fg-disabled: var(--sf-night-fg2);
+  --sf-fg-speaker: var(--sf-sun-400);
+  --sf-border-subtle: var(--sf-night-500);
+  --sf-border-control: var(--sf-night-400);
+  --sf-border-strong: var(--sf-night-fg);
+  --sf-progress-track: var(--sf-night-600);
+  --sf-progress-fill: var(--sf-water-400);
+  --sf-progress-current: var(--sf-night-fg);
+  --sf-correct-fg: var(--sf-night-green);
+  --sf-correct-bg: var(--sf-night-700);
+  --sf-incorrect-fg: var(--sf-night-amber);
+  --sf-incorrect-bg: var(--sf-night-700);
+  --sf-focus-outline: var(--sf-night-fg);
+  --sf-focus-halo: var(--sf-sun-400);
+  --sf-wave-back: var(--sf-night-600);
+  --sf-wave-front: var(--sf-night-700);
+  --sf-story-urgent: var(--sf-red-700);
+  --sf-feedback-correct-bg: var(--sf-green-700);
+  --sf-feedback-correct-fg: var(--sf-white);
+  --sf-feedback-incorrect-bg: var(--sf-amber-700);
+  --sf-feedback-incorrect-fg: var(--sf-white);
+  --sf-feedback-neutral-bg: var(--sf-water-600);
+  --sf-feedback-neutral-fg: var(--sf-white);
+  --sf-on-status: var(--sf-night-900);
+  --sf-btn-primary-hover: var(--sf-white);
+  --sf-signal: var(--sf-sun-400);
+  --sf-signal-edge: var(--sf-ink-900);
+  --sf-fg-signal: var(--sf-sun-400);
+  --sf-fg-on-inverse-label: var(--sf-night-900);
+  --sf-marker-bg: var(--sf-ink-900);
+  --sf-marker-fg: var(--sf-sun-400);
+  --sf-marker-ring: var(--sf-white);
+  --sf-fg-subtitle: var(--sf-white);
+  --sf-timeline-line: var(--sf-water-400);
+  --sf-bg-backdrop: rgba(0, 0, 0, 0.6);
+  --sf-shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --sf-shadow-md: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --sf-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+:root {
+  --sf-space-1: 4px;
+  --sf-space-2: 8px;
+  --sf-space-3: 12px;
+  --sf-space-4: 16px;
+  --sf-space-5: 20px;
+  --sf-space-6: 24px;
+  --sf-space-7: 28px;
+  --sf-space-8: 32px;
+  --sf-space-10: 40px;
+  --sf-space-12: 48px;
+  --sf-space-14: 56px;
+  --sf-radius-xs: 4px;
+  --sf-radius-sm: 8px;
+  --sf-radius-md: 14px;
+  --sf-radius-option: 16px;
+  --sf-radius-lg: 18px;
+  --sf-radius-xl: 24px;
+  --sf-radius-2xl: 28px;
+  --sf-radius-pill: 9999px;
+  --sf-target-min: 44px;
+  --sf-btn-sm: 44px;
+  --sf-btn-md: 48px;
+  --sf-btn-lg: 52px;
+  --sf-option-min: 56px;
+  --sf-indicator: 30px;
+  --sf-hotspot: 44px;
+  --sf-stroke: 2px;
+  --sf-focus-width: 3px;
+  --sf-focus-offset: 3px;
+  --sf-focus-halo-width: 7px;
+  --sf-stage-w: 1280px;
+  --sf-stage-h: 720px;
+  --sf-header-h: 72px;
+  --sf-footer-h: 76px;
+  --sf-subtitle-max: 820px;
+  --sf-text-max: 640px;
+  --sf-bp-mobile: 767px;
+  --sf-character-home: 620px;
+  --sf-character-scene: 500px;
+  --sf-scene-w: 1232px;
+  --sf-scene-h: 554px;
+  --sf-scene-ratio: 1232 / 554;
+  --sf-character-reveal: 640px;
+  --sf-dur-instant: 100ms;
+  --sf-dur-fast: 160ms;
+  --sf-dur-base: 240ms;
+  --sf-dur-slow: 400ms;
+  --sf-dur-story: 700ms;
+  --sf-dur-pulse: 1800ms;
+  --sf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sf-opacity-faded: 0.72;
+  --sf-z-scene: 0;
+  --sf-z-character: 10;
+  --sf-z-overlay: 20;
+  --sf-z-subtitle: 30;
+  --sf-z-chrome: 40;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+.sf-display { font-family: var(--font-sans); font-size: 52px; line-height: 1.06; font-weight: 800; letter-spacing: -0.015em; }
+.sf-h1 { font-family: var(--font-sans); font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -0.01em; }
+.sf-title { font-family: var(--font-sans); font-size: 26px; line-height: 1.3; font-weight: 800; }
+.sf-h2 { font-family: var(--font-sans); font-size: 22px; line-height: 1.3; font-weight: 800; }
+.sf-h3 { font-family: var(--font-sans); font-size: 18px; line-height: 1.3; font-weight: 800; }
+.sf-lead { font-family: var(--font-sans); font-size: 17px; line-height: 1.5; font-weight: 400; }
+.sf-body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; font-weight: 400; }
+.sf-text-option { font-family: var(--font-sans); font-size: 15px; line-height: 1.45; font-weight: 400; }
+.sf-small { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; font-weight: 400; }
+.sf-caption { font-family: var(--font-sans); font-size: 13px; line-height: 1.45; font-weight: 400; }
+.sf-eyebrow { font-family: var(--font-sans); font-size: 12px; line-height: 1.3; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.sf-text-badge { font-family: var(--font-sans); font-size: 12px; line-height: 1.3; font-weight: 800; }

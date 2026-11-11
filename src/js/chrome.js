@@ -1,0 +1,179 @@
+/* The parts around every screen: header, footer (player), Chapters menu, Help, Leave course, notices, subtitles.
+   Markup follows the Style guide components (CourseHeader, PlayerBar, ChaptersMenu, HelpDialog, Dialog, Notice, SubtitleBar). */
+window.SF = window.SF || {};
+SF.h = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+/* Icon stroke widths follow the Style guide Icons rule: 2.2, check and x 2.6, search 2.4. */
+SF.icon = function (name, cls) {
+  var w = (name === 'check' || name === 'x') ? '2.6' : name === 'search' ? '2.4' : '2.2';
+  return '<svg class="' + (cls || 'sf-icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SF.ICONS[name] + '</svg>';
+};
+SF.WAVE = '<svg class="sf-wave" viewBox="0 0 760 160" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="M0 70 C 120 30, 220 110, 360 70 S 600 30, 760 70 L 760 160 L 0 160 Z"/><path class="front" d="M0 100 C 140 70, 260 140, 400 100 S 620 70, 760 100 L 760 160 L 0 160 Z"/></svg>';
+
+SF.chrome = (function () {
+  'use strict';
+  var h = SF.h, ic = SF.icon;
+  function $(id) { return document.getElementById(id); }
+  var hdr, ftr, main, overlay, noticeBox, opener = null;
+
+  /* ---------- chapter list (course home and Chapters menu) ---------- */
+  function chapterList() {
+    var E = SF.engine, out = '<ol class="sf-chapters">';
+    COURSE.chapters.forEach(function (ch) {
+      var st = E.chapterState(ch.n), name = '<span class="sf-chapter__name">' + h(ch.title) + '</span>';
+      if (st === 'done') out += '<li><a href="#" class="sf-chapter is-done" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter ' + ch.n + ': </span><span class="sf-chapter__mark">' + ic('check') + '</span>' + name + '<span class="sf-chapter__meta">Done</span></a></li>';
+      else if (st === 'current') out += '<li><a href="#" class="sf-chapter is-current" aria-current="step" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span>' + name + (E.chapterStarted(ch.n) ? '<span class="sf-badge">In progress</span>' : '<span class="sf-chapter__meta">' + ch.min + ' min</span>') + '</a></li>';
+      else out += '<li><div class="sf-chapter is-locked"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span>' + name + '<span class="sf-chapter__meta">' + ch.min + ' min<span class="sf-visually-hidden">, not yet unlocked</span></span></div></li>';
+    });
+    var a = COURSE.assessment, ast = E.chapterState('A');
+    var inner = '<span class="sf-chapter__mark">' + ic(ast === 'locked' ? 'lock' : 'check') + '</span><span class="sf-chapter__name">' + h(a.title) + '</span>';
+    out += '<li class="sf-chapters__final">' + (ast === 'locked'
+      ? '<div class="sf-chapter is-locked sf-chapter--assessment">' + inner + '<span class="sf-chapter__meta">Unlocks after Chapter ' + COURSE.chapters.length + '</span></div>'
+      : '<a href="#" class="sf-chapter sf-chapter--assessment ' + (ast === 'done' ? 'is-done' : 'is-current') + '" data-chapter="A">' + inner + '<span class="sf-chapter__meta">' + (ast === 'done' ? 'Done' : a.min + ' min') + '</span></a>') + '</li>';
+    return out + '</ol>';
+  }
+  function wireChapters(root, after) {
+    root.querySelectorAll('[data-chapter]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); if (after) after(); SF.engine.openChapter(a.getAttribute('data-chapter')); });
+    });
+  }
+
+  /* ---------- dialogs (native <dialog>: the browser handles Esc, the focus trap and returning focus) ---------- */
+  function dialog(id, cls, body, actions) {
+    var old = $(id); if (old) old.remove();
+    var d = document.createElement('dialog');
+    d.id = id; d.className = 'sf-dialog' + (cls ? ' ' + cls : ''); d.setAttribute('aria-labelledby', id + '-t');
+    d.innerHTML = '<form method="dialog"><div class="sf-dialog__body' + (id === 'dlg-help' ? ' sf-help' : '') + '">' + body + '</div><div class="sf-dialog__actions">' + actions + '</div></form>';
+    overlay.appendChild(d);
+    d.addEventListener('close', function () { d.remove(); });
+    d.showModal();
+    return d;
+  }
+  function openChapters() {
+    var done = SF.engine.chaptersDone(), n = COURSE.chapters.length;
+    var d = dialog('dlg-chapters', 'sf-dialog--menu',
+      '<h2 id="dlg-chapters-t" class="sf-h2">Chapters</h2><p class="sf-small" style="color:var(--sf-fg-muted)">' + done + ' of ' + n + ' chapters done. You can go back to any chapter you’ve finished.</p>' + chapterList(),
+      '<button type="button" class="sf-btn sf-btn--secondary" data-leave>Leave course</button><button class="sf-btn sf-btn--primary" autofocus>Close</button>');
+    wireChapters(d, function () { d.close(); });
+    d.querySelector('[data-leave]').addEventListener('click', function () { d.close(); openLeave(); });
+  }
+  function openHelp() {
+    var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the scene again from the start.'],
+      ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on.'],
+      ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress and go back to a chapter you’ve done.']];
+    dialog('dlg-help', '',
+      '<h2 id="dlg-help-t" class="sf-h2">How this course works</h2><ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
+      '<h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span class="sf-kbd">Tab</span> moves to the next button or answer.</li><li><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</li>' +
+      '<li><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</li><li><span class="sf-kbd">Esc</span> closes this window.</li></ul>' +
+      '<p class="sf-small" style="color:var(--sf-fg-muted)">Your progress is saved as you go. If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
+      '<button class="sf-btn sf-btn--primary" autofocus>Close</button>');
+  }
+  function openLeave() {
+    var ch = SF.engine.currentChapterLabel();
+    var d = dialog('dlg-leave', '',
+      '<h2 id="dlg-leave-t" class="sf-h2">Leave the course?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">Your progress is saved. You’ll start from ' + h(ch) + ' next time.</p>',
+      '<button class="sf-btn sf-btn--secondary" autofocus>Stay</button><button type="button" class="sf-btn sf-btn--primary" data-go>Leave course</button>');
+    d.querySelector('[data-go]').addEventListener('click', function () { d.close(); SF.engine.leave(); });
+  }
+
+  /* ---------- header and footer ---------- */
+  function helpBtn() { return '<button type="button" class="sf-icon-btn" aria-label="Help" data-act="help">' + ic('circle-help') + '</button>'; }
+  function setHeader(kind, o) {
+    o = o || {};
+    if (kind === 'home') {
+      hdr.className = 'sf-header sf-header--page';
+      hdr.innerHTML = '<div class="sf-logo-slot">[Suntory logo]</div><div class="sf-header__title"><strong>' + h(COURSE.title) + '</strong><span class="sf-header__subtitle">' + h(COURSE.subtitle) + '</span></div>' + helpBtn();
+    } else if (kind === 'page') {
+      hdr.className = 'sf-header sf-header--page';
+      hdr.innerHTML = '<div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + helpBtn();
+    } else {
+      hdr.className = 'sf-header';
+      hdr.innerHTML = '<button type="button" class="sf-btn sf-btn--quiet sf-btn--sm" data-act="chapters">' + ic('menu') + ' Chapters</button><div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + helpBtn();
+    }
+    hdr.hidden = false;
+  }
+  function setFooter(kind, o) {
+    o = o || {};
+    if (kind === 'none') { ftr.hidden = true; ftr.innerHTML = ''; return; }
+    var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
+    var back = o.back === false ? '' : '<button type="button" class="sf-btn sf-btn--secondary sf-btn--collapse" data-act="back">' + ic('arrow-left', 'sf-icon sf-icon--btn') + ' <span class="sf-btn__label">Back</span></button>';
+    if (kind === 'page') {
+      ftr.className = 'sf-footer sf-footer--page';
+      ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status" style="text-align:left"></span>' + back + next;
+    } else {
+      ftr.className = 'sf-footer';
+      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay this scene" data-act="replay">' + ic('rotate-ccw') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Pause narration" aria-pressed="false" data-act="pause">' + ic('pause') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
+        '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs">' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
+        '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
+    }
+    ftr.hidden = false;
+  }
+  function setNext(enabled, status) {
+    var b = ftr.querySelector('[data-act="next"]'); if (!b) return;
+    if (enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+    if (status != null) { var s = $('ftr-status'); if (s) s.textContent = status; }
+  }
+  function onAction(e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.getAttribute('data-act'), S = SF.state, A = SF.audio;
+    if (act === 'chapters') openChapters();
+    else if (act === 'help') openHelp();
+    else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
+    else if (act === 'back') SF.engine.back();
+    else if (act === 'replay') { A.replay(); syncPause(); }
+    else if (act === 'pause') { A.toggle(); syncPause(); }
+    else if (act === 'mute') {
+      S.muted = !S.muted; if (S.muted) S.subtitles = true; A.setMuted(S.muted);
+      b.setAttribute('aria-pressed', String(S.muted)); b.innerHTML = ic(S.muted ? 'volume-x' : 'volume-2');
+      var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', String(S.subtitles));
+      showSubs(); S.save();
+    } else if (act === 'subs') { S.subtitles = !S.subtitles; b.setAttribute('aria-pressed', String(S.subtitles)); showSubs(); S.save(); }
+  }
+  function syncPause() {
+    var b = ftr.querySelector('[data-act="pause"]'); if (!b) return;
+    b.setAttribute('aria-pressed', String(SF.audio.paused)); b.setAttribute('aria-label', SF.audio.paused ? 'Resume narration' : 'Pause narration');
+  }
+
+  /* ---------- subtitles and notices ---------- */
+  var subLine = null;
+  function subEl() {
+    var el = main.querySelector('.sf-subtitle');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'sf-subtitle'; el.setAttribute('aria-live', 'off');
+      (main.querySelector('.sf-scene-area') || main).appendChild(el);
+    }
+    return el;
+  }
+  function showSubs() {
+    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) old.hidden = true; return; }
+    var el = subEl();
+    el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
+    el.hidden = !SF.state.subtitles;
+  }
+  function notice(kind, text) {
+    var map = {
+      resume: ['info', 'status', '<b>Welcome back.</b> ' + h(text || '')],
+      save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
+      sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.']
+    }[kind];
+    if (kind === 'sound') { SF.state.subtitles = true; showSubs(); }
+    if (noticeBox.getAttribute('data-kind') === kind) return;
+    noticeBox.setAttribute('data-kind', kind);
+    noticeBox.innerHTML = '<div class="sf-notice' + (kind === 'resume' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
+    noticeBox.hidden = false;
+  }
+  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { noticeBox.hidden = true; noticeBox.innerHTML = ''; noticeBox.removeAttribute('data-kind'); } }
+
+  return {
+    init: function () {
+      hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
+      document.addEventListener('click', onAction);
+    },
+    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, syncPause: syncPause,
+    hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
+    subtitle: function (line) { subLine = line; showSubs(); },
+    notice: notice, clearNotice: clearNotice, openLeave: openLeave,
+    announce: function (t) { var l = $('live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 50); }
+  };
+})();
