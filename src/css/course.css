@@ -173,8 +173,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
   .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
   .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
-  /* The Chapters menu keeps its safe action (Close) first when the buttons stack; Leave course already has Stay first. */
-  .sf-root .sf-dialog--menu .sf-dialog__actions .sf-btn--primary { order: -1; }
+  /* The Chapters menu keeps its safe action (Close) first when the buttons stack, then Course home, then Leave course. */
+  .sf-root .sf-dialog--menu .sf-dialog__actions .sf-btn--primary { order: -2; }
+  .sf-root .sf-dialog--menu .sf-dialog__actions [data-home] { order: -1; }
 }
 
 /* ---------- Footer status, and screens without a footer (UX/UI reviews, 11 Nov) ---------- */
@@ -219,3 +220,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-root .sf-panel--hero .sf-btn--secondary[aria-disabled="true"]:hover { background: var(--sf-bg-surface); }
 .sf-root .sf-icon-btn[aria-disabled="true"]:hover { background: transparent; }
 @media (hover: none) { .sf-root .sf-btn--secondary:hover { background: transparent; } .sf-root .sf-panel--hero .sf-btn--secondary:hover { background: var(--sf-bg-surface); box-shadow: none; } .sf-root .sf-icon-btn:not([aria-pressed="true"]):hover { background: transparent; } }
+
+/* Chapters menu: Leave course (the way out) sits apart on the left; Course home and Close are together on the right. */
+@media (min-width: 768px) { .sf-root .sf-dialog--menu .sf-dialog__actions [data-leave] { margin-right: auto; } }

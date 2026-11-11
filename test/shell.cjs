@@ -94,6 +94,16 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   { const q = await page({ width: 1280, height: 720 }); await go(q, 'c1-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
     await q.evaluate(() => __course.engine.leave()); assert.equal(await q.locator('#main h1').textContent(), 'Your progress is saved.'); assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
     ok('Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
+  for (const [w, h] of [[1280, 720], [390, 780]]) { const q = await page({ width: w, height: h }); await go(q, 'c4-meet'); await q.waitForFunction(() => __course.audio.playing);
+    await q.click('[data-act="chapters"]');
+    const lay = await q.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].map(e => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }));
+      const by = (k) => bs.slice().sort((a, b) => a.r[k] - b.r[k]).map(e => e.t).join(' | '); return { row: bs.every(e => Math.abs(e.r.top - bs[0].r.top) < 2), x: by('left'), y: by('top'), inside: bs.every(e => e.r.left >= x.left && e.r.right <= x.right && e.r.bottom <= x.bottom), focus: document.activeElement.textContent.trim() }; });
+    if (w > 767) assert.deepEqual(lay, { row: true, x: 'Leave course | Course home | Close', y: lay.y, inside: true, focus: 'Close' }); else assert.deepEqual(lay, { row: false, x: lay.x, y: 'Close | Course home | Leave course', inside: true, focus: 'Close' });
+    await q.click('dialog [data-home]'); await q.waitForTimeout(150);
+    const hm = await q.evaluate(() => ({ dialogs: document.querySelectorAll('dialog').length, h1: document.querySelector('#main h1').id, focus: document.activeElement.id, go: document.getElementById('home-go').textContent.trim(), reset: !!document.getElementById('home-reset'), playing: __course.audio.playing, c: __course.state.data.c, footer: document.querySelector('.sf-footer').hidden }));
+    assert.deepEqual(hm, { dialogs: 0, h1: 'home-t', focus: 'home-t', go: 'Resume Chapter 4', reset: true, playing: false, c: -1, footer: true });
+    await q.click('#home-go'); assert.equal(await q.evaluate(() => __course.engine.current === Math.min(__course.state.data.m, COURSE.screens.length - 1) && COURSE.screens[__course.engine.current].chapter), 4);
+    ok(w + ' px: Chapters menu has Course home (' + (w > 767 ? lay.x : lay.y) + '); it stops the sound, opens home with focus on its heading, and Resume returns to the furthest screen reached'); await q.close(); }
   await p.close();
 
   assert.deepEqual(errors, []); ok('no console errors');

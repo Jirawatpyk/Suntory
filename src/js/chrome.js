@@ -50,6 +50,7 @@ SF.chrome = (function () {
     d.addEventListener('close', function () {
       d.remove();
       // a dialog opened from another dialog has lost its opener: send focus to the header instead of the page body
+      if (d.hasAttribute('data-moved')) return;   // the action that closed it has already put focus on the new screen's heading
       setTimeout(function () { if (!document.querySelector('dialog[open]') && (document.activeElement === document.body || !document.contains(from))) { var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
     });
     d.showModal();
@@ -59,14 +60,16 @@ SF.chrome = (function () {
     var done = SF.engine.chaptersDone(), n = COURSE.chapters.length;
     var d = dialog('dlg-chapters', 'sf-dialog--menu',
       '<h2 id="dlg-chapters-t" class="sf-h2">Chapters</h2><p class="sf-small" style="color:var(--sf-fg-muted)">' + done + ' of ' + n + ' chapters done. You can go back to any chapter you’ve finished.</p>' + chapterList(),
-      '<button type="button" class="sf-btn sf-btn--secondary" data-leave>Leave course</button><button class="sf-btn sf-btn--primary" autofocus>Close</button>');
+      '<button type="button" class="sf-btn sf-btn--secondary" data-leave>Leave course</button><button type="button" class="sf-btn sf-btn--secondary" data-home>Course home</button><button class="sf-btn sf-btn--primary" autofocus>Close</button>');
     wireChapters(d, function () { d.close(); });
+    /* Course home: the way back to the overview (progress, Resume, Start over) from any story screen. The place in the course is kept. */
+    d.querySelector('[data-home]').addEventListener('click', function () { d.setAttribute('data-moved', ''); d.close(); SF.engine.home(); });
     d.querySelector('[data-leave]').addEventListener('click', function () { d.close(); openLeave(); });
   }
   function openHelp() {
     var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the scene again from the start.'],
       ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on.'],
-      ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress and go back to a chapter you’ve done.']];
+      ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.']];
     dialog('dlg-help', '',
       '<h2 id="dlg-help-t" class="sf-h2">How this course works</h2><ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
       '<h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span class="sf-kbd">Tab</span> moves to the next button or answer.</li><li><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</li>' +
