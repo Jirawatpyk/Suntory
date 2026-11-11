@@ -33,6 +33,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.reload();
   assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); await p.click('#gate-go');
   assert.ok((await p.textContent('#main')).includes('Why Good People Commit Fraud')); assert.ok((await p.textContent('#notice')).includes('Chapter 2')); ok('resume at the same screen, with the notice');
+  for (const vp of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 780 }]) {
+    await p.setViewportSize(vp);
+    const g = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const n = r('#notice .sf-notice'), h = r('#hdr'), m = r('#main'), s = r('#stage'); return { gap: n.top - h.bottom, clear: m.top - n.bottom, in: n.left >= s.left && n.right <= s.right }; });
+    assert.ok(g.gap >= 8 && g.gap <= 24 && g.clear >= 0 && g.in, 'notice position at ' + vp.width + ': ' + JSON.stringify(g));
+  }
+  await p.setViewportSize({ width: 1280, height: 720 }); ok('notice sits between the header and the screen, inside the stage, at 1920, 1280 and 390');
   assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); ok('preferences remembered');
   // run to the end
   for (let i = 0; i < 40; i++) {

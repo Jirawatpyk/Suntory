@@ -9,7 +9,10 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 .sf-home-list { display: flex; flex-direction: column; gap: var(--sf-space-5); }
 /* Focus is moved to the screen heading so screen readers start there; a heading is not a control, so it shows no ring. */
 .sf-root .sf-main:focus, .sf-root .sf-main [tabindex="-1"]:focus, .sf-root .sf-main [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
-#notice { position: fixed; top: calc(var(--sf-header-h) + var(--sf-space-3)); left: 50%; transform: translateX(-50%); width: min(720px, calc(100% - 32px)); z-index: var(--sf-z-chrome); }
+/* Notices take their own row between the header and the screen: inside the stage (which is centred on large windows) and never on top of content. The row has no height while there is no notice. */
+.sf-stage { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#notice { padding: var(--sf-space-3) var(--sf-space-4) 0; }
+#notice > .sf-notice { max-width: 720px; margin-inline: auto; }
 .sf-main > .sf-subtitle { margin: var(--sf-space-5) auto 0; }
 .sf-split--hero .sf-hero__content { max-width: 390px; }   /* keeps the intro text clear of Erica at 1280; move into the Style guide later */
 @media (max-width: 767px) { .sf-stage { min-height: 100dvh; } }
