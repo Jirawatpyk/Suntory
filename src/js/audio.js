@@ -19,13 +19,13 @@ SF.audio = (function () {
     if (have(line.id)) {
       if (!el) el = new Audio();
       el.muted = SF.state.muted;
-      el.src = 'media/audio/' + line.id + '.mp3' + (window.COURSE_BUILD ? '?v=' + COURSE_BUILD : '');
+      el.src = SF.asset('media/audio/' + line.id + '.mp3');
       el.onended = nextLine;
       el.onerror = function () { SF.chrome.notice('sound'); arm(duration(line.text)); };
       var p = el.play(); if (p && p.catch) p.catch(function () { arm(duration(line.text)); });
     } else arm(duration(line.text));
   }
-  function arm(ms) { remaining = ms; startedAt = Date.now(); timer = setTimeout(nextLine, ms); }
+  function arm(ms) { if (timer) clearTimeout(timer); remaining = ms; startedAt = Date.now(); timer = setTimeout(nextLine, ms); }
   return {
     get paused() { return paused; }, get playing() { return playing; },
     /* lines: [{ id, speaker, text }]. o.onEnd runs after the last line. */

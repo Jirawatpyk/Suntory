@@ -42,8 +42,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   }
   assert.equal(await p.locator('.sf-chapter.is-done').count(), 9); ok('all chapters and the assessment done; back at home');
   // worst-case suspend_data size (SCORM 1.2 limit: 4,096 characters)
-  const size = await p.evaluate(() => { const d = __course.state.data; d.m = 120; d.c = 119; for (let i = 0; i < 40; i++) d.a[80 + i] = 'abcd'; d.k = 63; d.s = [100, 9, 1]; return __course.state.serialize().length; });
-  assert.ok(size < 2000, 'suspend_data ' + size); ok('worst-case suspend_data = ' + size + ' characters (limit 4,096)');
+  const size = await p.evaluate(() => { const d = __course.state.data; d.m = 1e6; d.c = 0; for (let i = 0; i < 40; i++) d.a['c8-speak-up-screen-' + i] = 'abcd'; d.k = 63; d.s = [100, 9, 1]; const n = __course.state.serialize().length; __course.state.reset(); return n; });
+  assert.ok(size < 2500, 'suspend_data ' + size); ok('worst-case suspend_data = ' + size + ' characters (limit 4,096)');
   // phone width: no sideways scroll
   const m = await b.newPage({ viewport: { width: 390, height: 780 } });
   m.on('pageerror', e => errors.push(String(e)));

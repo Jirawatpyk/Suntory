@@ -13,7 +13,6 @@
       <title>Fraud Prevention</title>
       <item identifier="item_1" identifierref="res_sco" isvisible="true">
         <title>Fraud Prevention</title>
-        <adlcp:masteryscore>80</adlcp:masteryscore>
       </item>
     </organization>
   </organizations>

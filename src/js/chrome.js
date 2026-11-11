@@ -7,6 +7,8 @@ SF.icon = function (name, cls) {
   var w = (name === 'check' || name === 'x') ? '2.6' : name === 'search' ? '2.4' : '2.2';
   return '<svg class="' + (cls || 'sf-icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SF.ICONS[name] + '</svg>';
 };
+/* Media paths get the build id, so a re-uploaded image or sound is never served from the browser cache. */
+SF.asset = function (path) { return path + (window.COURSE_BUILD && COURSE_BUILD !== 'dev' ? '?v=' + COURSE_BUILD : ''); };
 SF.WAVE = '<svg class="sf-wave" viewBox="0 0 760 160" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="M0 70 C 120 30, 220 110, 360 70 S 600 30, 760 70 L 760 160 L 0 160 Z"/><path class="front" d="M0 100 C 140 70, 260 140, 400 100 S 620 70, 760 100 L 760 160 L 0 160 Z"/></svg>';
 
 SF.chrome = (function () {
@@ -44,7 +46,12 @@ SF.chrome = (function () {
     d.id = id; d.className = 'sf-dialog' + (cls ? ' ' + cls : ''); d.setAttribute('aria-labelledby', id + '-t');
     d.innerHTML = '<form method="dialog"><div class="sf-dialog__body' + (id === 'dlg-help' ? ' sf-help' : '') + '">' + body + '</div><div class="sf-dialog__actions">' + actions + '</div></form>';
     overlay.appendChild(d);
-    d.addEventListener('close', function () { d.remove(); });
+    var from = document.activeElement;
+    d.addEventListener('close', function () {
+      d.remove();
+      // a dialog opened from another dialog has lost its opener: send focus to the header instead of the page body
+      setTimeout(function () { if (!document.querySelector('dialog[open]') && (document.activeElement === document.body || !document.contains(from))) { var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
+    });
     d.showModal();
     return d;
   }
@@ -73,6 +80,13 @@ SF.chrome = (function () {
       '<h2 id="dlg-leave-t" class="sf-h2">Leave the course?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">Your progress is saved. You’ll start from ' + h(ch) + ' next time.</p>',
       '<button class="sf-btn sf-btn--secondary" autofocus>Stay</button><button type="button" class="sf-btn sf-btn--primary" data-go>Leave course</button>');
     d.querySelector('[data-go]').addEventListener('click', function () { d.close(); SF.engine.leave(); });
+  }
+
+  function openStartOver() {
+    var d = dialog('dlg-reset', '',
+      '<h2 id="dlg-reset-t" class="sf-h2">Start the course again?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">Your progress and answers will be cleared. You’ll begin at Chapter 1.</p>',
+      '<button class="sf-btn sf-btn--secondary" autofocus>Keep my progress</button><button type="button" class="sf-btn sf-btn--primary" data-go>Start over</button>');
+    d.querySelector('[data-go]').addEventListener('click', function () { d.close(); SF.engine.startOver(); });
   }
 
   /* ---------- header and footer ---------- */
@@ -173,7 +187,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(); },
-    notice: notice, clearNotice: clearNotice, openLeave: openLeave,
+    notice: notice, clearNotice: clearNotice, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 50); }
   };
 })();

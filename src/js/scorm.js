@@ -95,6 +95,7 @@ SF.scorm = (function () {
       return out;
     },
     /* Save progress. suspend: compact string (max 4,096 characters on SCORM 1.2). progress: 0..1. */
+    commit: function () { return finished ? false : commit(); },
     save: function (suspend, location, progress) {
       if (finished) return false;
       set(E.suspend, suspend); set(E.location, location);
@@ -104,7 +105,7 @@ SF.scorm = (function () {
     /* Assessment result. The score is always recorded; "completed" is only sent by complete(). */
     setResult: function (percent, passed) {
       set(E.raw, Math.round(percent)); set(E.min, 0); set(E.max, 100);
-      if (IS12) { if (!passed) set(E.status, 'failed'); }
+      if (IS12) set(E.status, passed ? 'incomplete' : 'failed');   // "passed" is only sent by complete()
       else { set(E.scaled, (percent / 100).toFixed(2)); set(E.success, passed ? 'passed' : 'failed'); }
       return commit();
     },

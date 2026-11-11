@@ -7,14 +7,16 @@ Open `src/index.html` in a browser. Outside an LMS the course uses a mock API th
 
 ## Build
 ```
-./build.sh        # writes dist/Suntory-Fraud-Prevention_SCORM12.zip and _SCORM2004.zip
+node build.cjs    # writes dist/Suntory-Fraud-Prevention_SCORM12.zip and _SCORM2004.zip
 ```
-Needs bash, zip and python3. Every build stamps `?v=<build>` on the CSS and JS so the LMS never serves old files after a re-upload.
+Needs only Node (no zip program, no packages), so it runs the same on Windows. Every build stamps `?v=<build>` on the CSS and JS so the LMS never serves old files after a re-upload.
 
 ## Test
 ```
-node test/run.cjs   # needs Playwright (Chromium)
+node test/run.cjs   # the shell with the mock LMS: locks, resume, menus, phone width
+node test/lms.cjs   # a fake LMS that records every SCORM call, for 1.2 and 2004
 ```
+Both need Playwright (Chromium).
 
 ## Layout
 | Path | What it is |
@@ -32,7 +34,8 @@ node test/run.cjs   # needs Playwright (Chromium)
 
 ## Rules
 - A screen is a template name plus data. Spoken lines are copied word for word from the VO script; on-screen-only text from the storyboard.
-- The course is "incomplete" from the first launch. Completion and pass are sent only when the learner presses Finish on the closing screen.
+- The course is "incomplete" from the first launch. Completion and pass are sent only when the learner presses Finish on the closing screen. The SCORM 1.2 manifest has no mastery score on purpose: with one, the LMS would mark the course passed by itself as soon as a score is saved.
+- Progress is saved by screen id, so it survives a re-upload that adds or removes screens. Never reuse or rename a screen id once testers have started.
 - British English. No requests to the internet: fonts, icons and media are all in the package.
 
 Status (11 Nov 2026): course shell done; templates T01 (start + home) and T02 (chapter intro) done; other screens are placeholders (`data/scaffold.js`).

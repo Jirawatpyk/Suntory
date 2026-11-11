@@ -1,7 +1,9 @@
 /* Learner progress. Kept small because SCORM 1.2 allows only 4,096 characters of suspend_data.
    m  = number of screens completed in order (screens 0..m can be opened)
    c  = screen open when last saved (-1 = course home)
-   a  = answers by screen index (short strings)
+   a  = answers by screen id (short strings)
+   Saved form: m and c are written as screen ids ("" = home, "$" = end), so progress survives a re-upload
+   that adds or removes screens. An id that no longer exists falls back to the start of the course.
    k  = clues found (bitmask)
    s  = [best score %, attempts, passed 0/1]
    p  = preferences bitmask: 1 subtitles on, 2 muted
@@ -11,14 +13,28 @@ SF.state = (function () {
   'use strict';
   var d = fresh();
   function fresh() { return { v: 1, m: 0, c: -1, a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0 }; }
-  function serialize() { return JSON.stringify(d); }
+  function ids() { return (window.COURSE ? COURSE.screens : []).map(function (x) { return x.id; }); }
+  function serialize() {
+    var l = ids(), o = Object.assign({}, d);
+    o.m = d.m >= l.length ? '$' : l[d.m]; o.c = d.c < 0 ? '' : l[Math.min(d.c, l.length - 1)];
+    return JSON.stringify(o);
+  }
+  function index(id, l) { if (id === '$') return l.length; var i = l.indexOf(id); return i < 0 ? 0 : i; }
   return {
     get data() { return d; },
     reset: function () { d = fresh(); },
     /* Returns true when earlier progress was restored. */
     load: function (raw) {
       if (!raw) return false;
-      try { var x = JSON.parse(raw); if (x && x.v === 1) { d = Object.assign(fresh(), x); return d.m > 0 || d.c > -1; } } catch (e) {}
+      try {
+        var x = JSON.parse(raw), l = ids();
+        if (x && x.v === 1) {
+          d = Object.assign(fresh(), x);
+          d.m = index(x.m, l); d.c = x.c === '' || x.c == null ? -1 : Math.min(index(x.c, l), d.m, l.length - 1);
+          Object.keys(d.a).forEach(function (k) { if (l.indexOf(k) < 0) delete d.a[k]; });
+          return d.m > 0 || d.c > -1;
+        }
+      } catch (e) {}
       return false;
     },
     serialize: serialize,

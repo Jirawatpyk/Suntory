@@ -3,7 +3,12 @@
   'use strict';
   function boot() {
     SF.chrome.init();
-    var s = SF.scorm.init({ onSaveError: function (failed) { if (failed) SF.chrome.notice('save'); else SF.chrome.clearNotice('save'); } });
+    var retry = null;
+    var s = SF.scorm.init({ onSaveError: function (failed) {
+      if (!failed) { SF.chrome.clearNotice('save'); if (retry) { clearTimeout(retry); retry = null; } return; }
+      SF.chrome.notice('save');
+      if (!retry) retry = setTimeout(function () { retry = null; SF.state.save(); }, 10000);   // keeps trying every 10 s until the LMS accepts it
+    } });
     var restored = SF.state.load(s.suspend);
     SF.engine.boot(restored);
     window.__course = { state: SF.state, scorm: SF.scorm, engine: SF.engine };   // for the test scripts

@@ -1,10 +1,14 @@
 /* Course-only glue. Component styles live in components.css (copied from the Style guide; never edit it here). */
 html, body { margin: 0; min-height: 100%; }
-body { background: var(--sf-bg-canvas); }
+/* On a window larger than the 1280 x 720 stage, the stage sits centred on a slightly deeper ground, like a player. */
+body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center; min-height: 100dvh; }
+@media (min-width: 1281px) { .sf-stage { box-shadow: var(--sf-shadow-lg); } }
+@media (min-width: 1281px) and (min-height: 760px) { .sf-stage { border-radius: var(--sf-radius-lg); overflow: clip; } }
 .sf-stage > [hidden] { display: none; }
 .sf-main--center { display: grid; place-items: center; }
 .sf-home-list { display: flex; flex-direction: column; gap: var(--sf-space-5); }
-.sf-main:focus, .sf-main :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
+/* Focus is moved to the screen heading so screen readers start there; a heading is not a control, so it shows no ring. */
+.sf-root .sf-main:focus, .sf-root .sf-main [tabindex="-1"]:focus, .sf-root .sf-main [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 #notice { position: fixed; top: calc(var(--sf-header-h) + var(--sf-space-3)); left: 50%; transform: translateX(-50%); width: min(720px, calc(100% - 32px)); z-index: var(--sf-z-chrome); }
 .sf-main > .sf-subtitle { margin: var(--sf-space-5) auto 0; }
 .sf-split--hero .sf-hero__content { max-width: 390px; }   /* keeps the intro text clear of Erica at 1280; move into the Style guide later */

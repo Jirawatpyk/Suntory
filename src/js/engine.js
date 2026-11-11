@@ -42,10 +42,11 @@ SF.engine = (function () {
     cur = -1; S().c = -1; SF.audio.stop(); SF.chrome.clearNotice('resume');
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
-    var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
+    var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
+      (started ? '<button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" id="home-reset">Start over</button>' : '');
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
-      '<img class="sf-hero__character" src="media/img/erica-home.webp" alt="Erica, Senior Accounts Officer">' +
+      '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
       '<div class="sf-hero__content"><span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span><h1 id="home-t" class="sf-h1">' + h(COURSE.home.headline) + '</h1><p class="sf-body">' + h(COURSE.home.intro) + '</p></div>' +
       '<div class="sf-hero__cast"><span aria-hidden="true"><span class="sf-avatar">R</span><span class="sf-avatar">M</span><span class="sf-avatar">H</span></span><span>Erica and 3 colleagues</span></div>' +
       '<div class="sf-hero__actions">' + actions + '</div></section>' +
@@ -53,6 +54,7 @@ SF.engine = (function () {
       '<div class="sf-progress__track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><div class="sf-progress__fill" style="width:' + (done / n * 100) + '%"></div></div></div>' +
       SF.chrome.chapterList() + '</section></div>');
     var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(Math.min(S().m, screens().length - 1)); });
+    var r = document.getElementById('home-reset'); if (r) r.addEventListener('click', function () { SF.chrome.openStartOver(); });
     SF.chrome.wireChapters(main);
     SF.state.save(); focusMain();
   }
@@ -77,7 +79,7 @@ SF.engine = (function () {
       main: main, screen: sc, index: i, seen: seen,
       done: function () { complete(i); },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
-      get answer() { return S().a[i]; }, set answer(v) { S().a[i] = v; SF.state.save(); },
+      get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
       say: function (lines, onEnd) { SF.audio.play(lines, { onEnd: onEnd }); SF.chrome.syncPause(); }
     };
     tpl.render(sc, ctx);
@@ -104,6 +106,7 @@ SF.engine = (function () {
     chapterStarted: function (ch) { return S().m > first(ch); },
     currentChapterLabel: function () { return label(chapterOf(cur < 0 ? S().m : cur)); },
     get current() { return cur; },
+    startOver: function () { var p = S().p; SF.state.reset(); S().p = p; home(); },
     leave: function () {
       SF.audio.stop(); SF.state.save(); SF.scorm.finish(true);
       SF.chrome.hideChrome();
