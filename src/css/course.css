@@ -232,7 +232,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-vote__text { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 700; text-wrap: pretty; }
 /* Waiting for the Narrator: the buttons keep readable words and lose their strong outline. Not chosen and not expected: the same quiet
    look, in a muted colour that still passes contrast (no opacity fade). The expected answer after a wrong vote: outlined in the correct colour. */
-.t-vote .sf-vote__btn[aria-disabled="true"], .t-vote .sf-vote__btn:disabled:not([data-state]):not(.is-expected) { border-color: var(--sf-border-subtle); color: var(--sf-fg-muted); background: transparent; cursor: default; }
+.t-vote .sf-vote__btn:disabled:not([data-state]):not(.is-expected) { border-color: var(--sf-border-subtle); color: var(--sf-fg-muted); background: transparent; cursor: default; }
+/* Waiting for the Narrator: the course's own disabled look (the same as a locked Next), and no reaction to the pointer. */
+.sf-root .t-vote .sf-vote__btn[aria-disabled="true"], .sf-root .t-vote .sf-vote__btn[aria-disabled="true"]:hover { background: var(--sf-bg-disabled); border-color: transparent; color: var(--sf-fg-disabled); cursor: not-allowed; }
 .t-vote .sf-vote__btn.is-expected { border-color: var(--sf-correct-fg); color: var(--sf-correct-fg); background: var(--sf-bg-surface); }
 .t-vote .sf-vote__btn:disabled { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .t-vote__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }

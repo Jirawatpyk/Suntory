@@ -23,10 +23,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('Chapter 7 data: 5 statements + summary, lines C7-01 to C7-07, each feedback line opens with its expected answer, principles are from the nine');
 
   // statement 1, the instant it opens: the Narrator gives the instruction, the buttons wait
-  const first = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); const btn = document.querySelector('[data-v="a"]'); const dis = btn.getAttribute('aria-disabled'); btn.click();
-    return { dis, saved: __course.state.data.a['c7-vote-1'] || '', h1: document.querySelector('#main h1').textContent, eyebrow: document.querySelector('.t-vote .sf-eyebrow').textContent, status: document.getElementById('ftr-status').textContent, focus: document.activeElement.id, icons: document.querySelectorAll('.sf-vote__btn svg').length }; });
-  assert.deepEqual(first, { dis: 'true', saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', icons: 0 });
-  ok('statement 1 opens with the instruction: buttons wait, a click does nothing, focus is on the statement, no tick or cross on the buttons');
+  const first = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); const btn = document.querySelector('[data-v="a"]'); const dis = btn.getAttribute('aria-disabled'); btn.click(); const c = getComputedStyle(btn), nx = getComputedStyle(document.querySelector('[data-act="next"]'));
+    return { look: [c.backgroundColor === nx.backgroundColor, c.color === nx.color, c.cursor].join(), dis, saved: __course.state.data.a['c7-vote-1'] || '', h1: document.querySelector('#main h1').textContent, eyebrow: document.querySelector('.t-vote .sf-eyebrow').textContent, status: document.getElementById('ftr-status').textContent, focus: document.activeElement.id, icons: document.querySelectorAll('.sf-vote__btn svg').length }; });
+  assert.deepEqual(first, { look: 'true,true,not-allowed', dis: 'true', saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', icons: 0 });
+  ok('statement 1 opens with the instruction: buttons wait, a click does nothing, focus is on the statement, no tick or cross on the buttons; they look like the locked Next');
   await idle(p);
   assert.equal(await status(p), 'Choose Acceptable or Not acceptable.'); assert.equal(await nextOpen(p), false);
   await p.waitForFunction(() => document.getElementById('live').textContent === 'Choose Acceptable or Not acceptable.'); assert.equal(await p.locator('.sf-subtitle').count() ? await p.locator('.sf-subtitle').isVisible() : false, false);
