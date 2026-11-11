@@ -43,9 +43,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.setViewportSize({ width: 1280, height: 720 }); ok('notice sits between the header and the screen, inside the stage, at 1920, 1280 and 390');
   assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); ok('preferences remembered');
   // run to the end
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     if (await p.evaluate(() => __course.engine.current) < 0) break;
     while (await p.locator('#ib-count').count() && !(await p.textContent('#ib-count')).startsWith('All')) await p.locator('[data-choice="p"]:not([aria-disabled])').click();   // the Chapter 3 inbox
+    if (await p.locator('.sf-vote__btn:not([disabled])').count()) await p.locator('.sf-vote__btn:not([disabled]):not([aria-disabled])').first().click();   // a Chapter 7 vote
     if (await p.locator('.sf-option:not([disabled])').count()) {   // an assessment question: choose the right answer, then Check answer
       const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(k).click(); await p.click('[data-act="next"]'); }
     if (await p.locator('[data-do="continue"]').count()) { await p.click('[data-do="continue"]'); continue; }   // the result screen has its own buttons
