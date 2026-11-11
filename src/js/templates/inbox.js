@@ -36,7 +36,7 @@
           return '<article class="sf-inbox-item" data-i="' + i + '" aria-labelledby="ib-s' + i + '"><span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span>' +
             '<div class="sf-inbox-item__from"><span>' + h(r.from) + '</span><span>' + h(r.time) + '</span></div><h2 id="ib-s' + i + '" class="sf-inbox-item__subject">' + h(r.subject) + '</h2>' +
             '<div class="t-inbox__body"><div class="t-inbox__text">' + r.body.map(function (p) { return '<p class="sf-small">' + h(p) + '</p>'; }).join('') + '</div><div class="t-inbox__result"></div></div></article>';
-        }).join('') + '</div></section><div class="t-inbox__side"><div class="t-inbox__fb" id="ib-fb" role="status"></div><div data-subtitles></div></div></div>';
+        }).join('') + '</div></section><div class="t-inbox__side"><div class="t-inbox__fb" id="ib-fb"></div><div data-subtitles></div></div></div>';
       var cards = [].slice.call(ctx.main.querySelectorAll('.sf-inbox-item')), fb = ctx.main.querySelector('.t-inbox__fb'),
           side = ctx.main.querySelector('.t-inbox__side'), list = ctx.main.querySelector('.sf-inbox'), phone = window.matchMedia('(max-width: 767px)');
 
@@ -73,6 +73,8 @@
           '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' +
           '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
         place();
+        /* Read out through the course's one fixed live region: the panel itself moves in the page on a phone, and a moved live region is not reliably announced. */
+        SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
       }
       function settle() {     // the Narrator has finished (or there is nothing to wait for)
         var was = current;

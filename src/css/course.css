@@ -47,15 +47,17 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 }
 
 /* ---------- T04 Inbox decision ---------- */
-@media (min-width: 768px) { .t-main--inbox { padding-block: var(--sf-space-5); } }   /* the open request, two answered ones and the feedback must fit 720 high */
+@media (min-width: 768px) { .t-main--inbox { padding-block: var(--sf-space-4); } }   /* the open request, two answered ones and the feedback must fit 720 high */
 .t-inbox { align-items: start; }
 .t-inbox__list { display: flex; flex-direction: column; gap: var(--sf-space-3); }
 .t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
 .t-inbox__body { display: flex; flex-direction: column; gap: 6px; }
 .t-inbox__body p { margin: 0; color: var(--sf-fg-muted); }
 .t-inbox .sf-inbox-item__actions { align-items: center; }
-.t-inbox .sf-inbox-item[data-state] .sf-inbox-item__actions { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; margin-top: 0; }
-.t-inbox .sf-inbox-item[data-state] .sf-icon-btn { flex-shrink: 0; }
+/* An answered request is compact: the result badge under the subject, the feedback button at the right edge (the clue-email pattern of the Style guide). */
+.t-inbox .sf-inbox-item[data-state] { position: relative; padding-right: 76px; }
+.t-inbox .sf-inbox-item[data-state] .sf-inbox-item__actions { flex-direction: row; margin-top: 0; }
+.t-inbox .sf-inbox-item[data-state] .sf-icon-btn { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
 .t-inbox .sf-inbox-item.is-open { box-shadow: var(--sf-shadow-md); }
 .t-inbox__side, .t-inbox__fb { display: flex; flex-direction: column; gap: var(--sf-space-3); }
 .t-inbox__side .sf-subtitle { align-self: center; }
@@ -67,3 +69,13 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 .t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
 @media (prefers-reduced-motion: no-preference) { .t-inbox__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
 @media (max-width: 767px) { .t-scene .t-over { max-width: none !important; } }
+/* A short window (a 768-high laptop leaves about 640): tighter cards, so the open request and its buttons stay above the footer. */
+@media (min-width: 768px) and (max-height: 719px) {
+  .t-main--inbox { padding-block: var(--sf-space-3); }
+  .t-inbox .sf-inbox { gap: 6px; }
+  .t-inbox .sf-inbox-item { padding-block: 9px; row-gap: 2px; }
+  .t-inbox__list { gap: var(--sf-space-2); }
+  .t-inbox__fb .sf-feedback { gap: var(--sf-space-3); }
+}
+/* A narrow desktop window: the inbox needs more of the width than the Style guide's question split gives it. */
+@media (min-width: 768px) and (max-width: 1150px) { .t-inbox.sf-split--question { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: var(--sf-space-6); } }

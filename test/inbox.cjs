@@ -36,9 +36,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.waitForSelector('[data-choice="a"]:not([aria-disabled])');
   const a1 = await p.evaluate(() => { document.querySelector('[data-choice="a"]').click(); const c = document.querySelectorAll('.sf-inbox-item')[0], f = document.querySelector('.t-inbox__fb');
     return { state: c.getAttribute('data-state'), badge: c.querySelector('.sf-badge').textContent, focus: document.activeElement.classList.contains('sf-badge'), head: f.querySelector('.sf-feedback__head').textContent.trim(),
-      cls: f.querySelector('.sf-feedback').className, steps: [...f.querySelectorAll('.sf-prompt > li')].map(l => l.textContent), principles: f.querySelectorAll('.sf-feedback__principles li').length, role: f.getAttribute('role') }; });
+      cls: f.querySelector('.sf-feedback').className, steps: [...f.querySelectorAll('.sf-prompt > li')].map(l => l.textContent), principles: f.querySelectorAll('.sf-feedback__principles li').length }; });
   assert.deepEqual(a1, { state: 'incorrect', badge: 'You approved · Let’s look at that again', focus: true, head: 'Let’s look at that again.', cls: 'sf-feedback sf-feedback--incorrect',
-    steps: ['Pause', 'CheckCheck the delivery.', 'AskAsk the warehouse if anything doesn’t match. Then confirm.'], principles: 3, role: 'status' });
+    steps: ['Pause', 'CheckCheck the delivery.', 'AskAsk the warehouse if anything doesn’t match. Then confirm.'], principles: 3 });
+  await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Let’s look at that again. Confirming goods received') && document.getElementById('live').textContent.endsWith('Maintain accurate records.'), null, { timeout: 2000 });
   assert.equal(await saved(p), 'a--'); ok('Approve on request A: marked, saved, feedback with Pause, Check, Ask and 3 principles; focus on the result');
   await p.waitForFunction(() => document.activeElement.getAttribute('data-choice') === 'a' && document.activeElement.closest('.sf-inbox-item').getAttribute('data-i') === '1'); ok('when the feedback ends, request B opens and keyboard focus moves to its first button');
   await choose(p, 'p'); assert.equal(await p.locator('.sf-inbox-item[data-state="correct"] .sf-badge').textContent(), 'You paused · Good call');
@@ -83,11 +84,21 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   assert.equal(odd, '3 of 3 waiting 0'); ok('unexpected saved data is ignored');
   await p.close();
 
+  // shorter and narrower desktop windows: the tallest states still fit
+  for (const vp of [{ width: 1366, height: 640 }, { width: 1280, height: 620 }, { width: 1024, height: 700 }]) {
+    p = await page(vp); await p.evaluate(jump);
+    for (const c of ['a', 'p', 'p']) { await choose(p, c);
+      await p.evaluate(() => SF.chrome.subtitle({ speaker: 'Narrator', text: 'A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing.' }));
+      assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, vp.width + ' x ' + vp.height + ' scrolls after ' + c); }
+    await p.close();
+  }
+  ok('no scrolling at 1366 x 640, 1280 x 620 and 1024 x 700 in any state');
+
   // phone: the feedback opens directly under its request
   p = await page({ width: 390, height: 780 }); await p.evaluate(jump); await choose(p, 'p');
   const ph = await p.evaluate(() => { const c = document.querySelectorAll('.sf-inbox-item')[0], f = document.querySelector('.t-inbox__fb'); const r = e => e.getBoundingClientRect();
-    return { under: c.nextElementSibling === f && r(f).top >= r(c).bottom, wide: document.documentElement.scrollWidth <= innerWidth, row: r(c.querySelector('.sf-badge')).top < r(c.querySelector('[data-show]')).bottom && r(c.querySelector('.sf-badge')).right <= r(c.querySelector('[data-show]')).left }; });
-  assert.deepEqual(ph, { under: true, wide: true, row: true }); ok('390 px: feedback sits under its request; no sideways scroll');
+    return { under: c.nextElementSibling === f && r(f).top >= r(c).bottom, wide: document.documentElement.scrollWidth <= innerWidth, row: [c.querySelector('.sf-badge'), c.querySelector('.sf-inbox-item__subject'), c.querySelector('.sf-inbox-item__from')].every(e => r(e).right <= r(c.querySelector('[data-show]')).left) }; });
+  assert.deepEqual(ph, { under: true, wide: true, row: true }); ok('390 px: feedback sits under its request; the feedback button covers no text; no sideways scroll');
   await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForFunction(() => document.querySelector('.t-inbox__fb').parentNode.classList.contains('t-inbox__side'), null, { timeout: 3000 }); ok('wider again: feedback returns to the right-hand column');
   await p.close();
 
