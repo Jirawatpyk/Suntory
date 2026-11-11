@@ -19,7 +19,14 @@ node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause,
 node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
 node test/question.cjs # T05 Question with the sample assessment questions: keyboard, checking, feedback, resume, window sizes
 node test/result.cjs # T06 Result + review: scoring once, pass and fail, retake, a recorded pass is final, review list, window sizes
+node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
 node test/shell.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, dialogs, phone header, live region, zoom
+node test/edge.cjs   # locks at real speed, Back, kept preferences, failed recording, return visits
+node test/states.cjs # every control in every state: hover, cursor, focus mark
+node test/sweep.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe
+node test/content.cjs # spoken lines against the VO script
+node test/spec.cjs   # every rule in spec/ has a test, every test cites a rule
+npm test             # all of them, and proof that every named check ran
 ```
 Both need Playwright (Chromium).
 
@@ -31,7 +38,7 @@ Both need Playwright (Chromium).
 Assessment questions live in `src/data/assessment.js`, one entry per question with the same fields as `Suntory_Assessment_Question_Template.docx`. The two there now are samples (`sample: true`).
 
 ## CI
-Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build both packages, run `npm test` (shell checks + fake LMS, Chromium), and keep the two zips as a download on the run page for 30 days. Run it locally with `npm install && npx playwright install chromium && npm run build && npm test`.
+Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build both packages, run `npm test` (rules, content, behaviour, states and accessibility; Chromium), and keep the two zips as a download on the run page for 30 days. Run it locally with `npm install && npx playwright install chromium && npm run build && npm test`.
 
 ## Layout
 | Path | What it is |

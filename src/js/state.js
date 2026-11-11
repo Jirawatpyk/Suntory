@@ -37,9 +37,15 @@ SF.state = (function () {
       try {
         var x = JSON.parse(raw), l = ids();
         if (x && x.v === 1) {
-          d = Object.assign(fresh(), x);
-          d.m = index(x.m, l); d.c = x.c === '' || x.c == null ? -1 : Math.min(index(x.c, l), d.m, l.length - 1);
-          Object.keys(d.a).forEach(function (k) { if (l.indexOf(k) < 0) delete d.a[k]; });
+          /* Built in a copy and checked first: a save that cannot be read must leave the course on a fresh start, never half-loaded. */
+          var n = Object.assign(fresh(), x), f = fresh();
+          Object.keys(f).forEach(function (k) {
+            var want = Array.isArray(f[k]) ? 'array' : typeof f[k], got = n[k] === null ? 'null' : Array.isArray(n[k]) ? 'array' : typeof n[k];
+            if (k !== 'm' && k !== 'c' && want !== got) n[k] = f[k];
+          });
+          Object.keys(n.a).forEach(function (k) { if (l.indexOf(k) < 0 || (typeof n.a[k] !== 'string' && typeof n.a[k] !== 'number')) delete n.a[k]; });
+          n.m = index(x.m, l); n.c = x.c === '' || x.c == null ? -1 : Math.min(index(x.c, l), n.m, l.length - 1);
+          d = n;
           return d.m > 0 || d.c > -1;
         }
       } catch (e) {}

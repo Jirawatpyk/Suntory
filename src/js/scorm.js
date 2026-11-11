@@ -98,9 +98,11 @@ SF.scorm = (function () {
     commit: function () { return finished ? false : commit(); },
     save: function (suspend, location, progress) {
       if (finished) return false;
-      set(E.suspend, suspend); set(E.location, location);
+      var kept = set(E.suspend, suspend); set(E.location, location);
       if (!IS12) set(E.progress, (isDone() ? 1 : Math.max(0, Math.min(1, progress))).toFixed(2));
-      return commit();
+      var ok = commit();
+      if (!kept && onError) onError(true);      // the LMS refused the progress itself (too long, or an error): that is a failed save even when the commit succeeds
+      return ok && kept;
     },
     /* Assessment result. The score is always recorded. A pass is the course's completion and is sent at once (decided 11 Nov): a learner
        who passes and closes the window before the closing screen is complete in the LMS. A recorded pass is never lowered. */

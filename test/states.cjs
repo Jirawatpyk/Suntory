@@ -1,7 +1,8 @@
 /* Pointer states of every control, on every kind of screen. Usage: node test/states.cjs  (needs Playwright)
    Rule (Style guide: "States every control defines"): a control that can be used must look different under the pointer; a control that
    cannot be used (disabled, aria-disabled) must not react. Screenshots and static reviews cannot see this, so it is tested here.
-   A control may opt out with a reason in ALLOW below; nothing else is skipped. */
+   A usable control must also show a focus mark when it has keyboard focus.
+   A control may opt out of the hover rule with a reason in ALLOW below; nothing else is skipped. */
 const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
 const ALLOW = [
   // selector, why it need not change under the pointer
@@ -9,7 +10,7 @@ const ALLOW = [
 ];
 (async () => {
   const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
-  const b = await chromium.launch(); const errors = []; const problems = []; let checked = 0, states = 0;
+  const b = await chromium.launch(); const errors = []; const problems = []; let checked = 0, states = 0, focused = 0, unsure = 0;
   const ok = (name) => console.log('  ok  ' + name);
   let p; const open = async () => { p = await (await b.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' })).newPage();
     p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e))); };
@@ -34,10 +35,16 @@ const ALLOW = [
       if (info.off) { if (!tipOnly(rest, over)) problems.push(state + ': "' + info.name + '" cannot be used but reacts to the pointer'); if (info.cursor === 'pointer') problems.push(state + ': "' + info.name + '" cannot be used but shows the hand cursor'); }
       else if (!info.allowed && (rest === over || tipOnly(rest, over))) problems.push(state + ': "' + info.name + '" can be used but looks the same under the pointer');
       else if (!info.off && info.cursor !== 'pointer') problems.push(state + ': "' + info.name + '" can be used but has no hand cursor');
+      if (!info.off) {   // keyboard focus must be marked: an outline, or a ring drawn as a shadow
+        await p.mouse.move(640, 3); await p.keyboard.press('Shift'); const shadow = await h.evaluate(e => getComputedStyle(e).boxShadow);
+        const f = await h.evaluate((e) => { e.focus({ preventScroll: true }); const c = getComputedStyle(e); return { on: document.activeElement === e, vis: e.matches(':focus-visible'), outline: c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0, shadow: c.boxShadow }; });
+        focused++; if (!f.on) problems.push(state + ': "' + info.name + '" cannot take keyboard focus'); else if (!f.vis) unsure++; else if (!f.outline && f.shadow === shadow) problems.push(state + ': "' + info.name + '" shows no focus mark');
+        await h.evaluate(e => e.blur());
+      }
     }
     await p.mouse.move(640, 3); return n;
   }
-  const run = async (state) => { states++; const n = await sweep(state); console.log('      ' + state + ': ' + n + ' controls'); };
+  const run = async (state) => { states++; const n = await sweep(state); assert.ok(n > 0, state + ': no control was found, so nothing was checked'); console.log('      ' + state + ': ' + n + ' controls'); };
 
   await p.goto(base); await run('start gate');
   await p.click('#gate-go'); await run('course home, first visit');
@@ -61,7 +68,9 @@ const ALLOW = [
   const slow = async (id) => { await p.close(); await open(); await p.goto(base.replace('?fast=1', '')); await p.click('#gate-go'); await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); }, id); };
   await slow('c7-vote-1'); assert.equal(await p.getAttribute('[data-v="a"]', 'aria-disabled'), 'true'); await run('vote, waiting for the Narrator'); assert.equal(await p.getAttribute('[data-v="n"]', 'aria-disabled'), 'true');
   await slow('c3-inbox'); assert.equal(await p.getAttribute('[data-choice="a"]', 'aria-disabled'), 'true'); await run('inbox, waiting for the Narrator'); assert.equal(await p.getAttribute('[data-choice="p"]', 'aria-disabled'), 'true');
-  assert.deepEqual(problems, [], '\n  ' + problems.join('\n  ')); ok(checked + ' controls in ' + states + ' screen states and dialogs: every usable one reacts to the pointer with a hand cursor, no unusable one does');
-  assert.deepEqual(errors, []); ok('no console errors');
+  assert.deepEqual(problems, [], '\n  ' + problems.join('\n  ')); ok('[CT-01] ' + checked + ' controls in ' + states + ' screen states and dialogs: every usable one reacts to the pointer with a hand cursor, no unusable one does');
+  assert.ok(states >= 24 && checked >= 150 && focused >= 130, 'fewer states or controls than the course has: ' + states + ' states, ' + checked + ' controls, ' + focused + ' focus checks');
+  assert.equal(unsure, 0, unsure + ' controls did not report keyboard focus, so their focus mark could not be judged'); ok('[CT-02] ' + focused + ' usable controls: each takes keyboard focus and shows a focus mark');
+  assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All pointer-state tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

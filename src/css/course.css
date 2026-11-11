@@ -9,7 +9,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-main--center { display: grid; place-items: center; }
 .sf-home-list { display: flex; flex-direction: column; gap: var(--sf-space-5); }
 /* Focus is moved to the screen heading so screen readers start there; a heading is not a control, so it shows no ring. */
-.sf-root .sf-main:focus, .sf-root .sf-main [tabindex="-1"]:focus, .sf-root .sf-main [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+.sf-root .sf-main:focus, .sf-root .sf-main [tabindex="-1"]:not(button):not(a):focus, .sf-root .sf-main [tabindex="-1"]:not(button):not(a):focus-visible { outline: none; box-shadow: none; }   /* headings and result badges that only receive focus from the course; never a control (an answer option that is not the current tab stop keeps its ring) */
 /* Notices take their own row between the header and the screen: inside the stage (which is centred on large windows) and never on top of content. The row has no height while there is no notice. */
 .sf-stage { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .sf-stage > .sf-header { grid-row: 1; } #notice { grid-row: 2; } .sf-stage > .sf-main { grid-row: 3; } .sf-stage > .sf-footer { grid-row: 4; }   /* fixed rows: a hidden notice must not shift the others */

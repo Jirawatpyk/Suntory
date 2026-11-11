@@ -28,7 +28,9 @@
         main.innerHTML = ''; setTimeout(function () { SF.engine.go(at); }, 0); return;
       }
       var right = Q.filter(A.isRight).length, pct = Math.round(right / Q.length * 100), mark = Math.round(SF.scorm.passMark * 100), passed = pct >= mark;
-      var kept = !passed && S.s[2] === 1;      // passed on an earlier attempt, and these answers are not a pass: the recorded pass stands
+      /* Passed on an earlier attempt and these answers no longer give the score that was sent (they are not a pass, or the answer key changed and the score is no higher):
+         the recorded pass stands. Nothing more is sent and no attempt is counted. */
+      var kept = S.s[2] === 1 && ctx.answer !== String(pct) && pct <= S.s[0];
       if (kept) { pct = S.s[0]; passed = true; }
       else if (ctx.answer !== String(pct)) {      // first time for this attempt: the score first, then the mark that it has been sent
         S.s = [Math.max(S.s[0] || 0, pct), (S.s[1] || 0) + 1, passed ? 1 : 0];

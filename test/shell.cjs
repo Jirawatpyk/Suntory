@@ -16,45 +16,45 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   for (const id of [null, 'c1-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
     const g = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(); return { v: Math.round(s.top - (innerHeight - s.bottom)), h: Math.round(s.left - (innerWidth - s.right)), top: Math.round(s.top) }; });
     assert.ok(Math.abs(g.v) <= 2 && Math.abs(g.h) <= 2 && g.top >= 100, (id || 'home') + ' ' + JSON.stringify(g)); }
-  ok('1920 x 1080: the stage is centred top to bottom and left to right (home, placeholder, scene, inbox, question)');
+  ok('[LY-02] 1920 x 1080: the stage is centred top to bottom and left to right (home, placeholder, scene, inbox, question)');
   // dialogs stay inside the stage
   await go(p, 'c1-stub'); await p.click('[data-act="chapters"]');
   let d = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= s.top && x.bottom <= s.bottom && x.left >= s.left && x.right <= s.right; });
-  assert.equal(d, true); ok('1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
+  assert.equal(d, true); ok('[LY-02] 1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
 
   // narrow desktop: Erica is left out of the hero, nothing covers the text
   p = await page({ width: 1024, height: 700 });
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-hero__character')).display), 'none');
   await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && !__course.audio.playing);
   const bub = await p.evaluate(() => { const s = document.querySelector('.sf-scene').getBoundingClientRect(); return [...document.querySelectorAll('.t-beat.is-on')].every(e => { const x = e.getBoundingClientRect(); return x.left >= s.left + 4 && x.right <= s.right - 4 && x.top >= s.top && x.bottom <= s.bottom; }); });
-  assert.equal(bub, true); ok('1024 x 700: no character over the hero text; everything on a scene stays inside the scene'); await p.close();
+  assert.equal(bub, true); ok('[LY-07] 1024 x 700: no character over the hero text; everything on a scene stays inside the scene'); await p.close();
 
   // phone
   p = await page({ width: 390, height: 780 }); await go(p, 'c3-inbox');
   const hd = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const c = r('#hdr [data-act="chapters"]'), h = r('#hdr [data-act="help"]'), t = r('#hdr .sf-header__title'), s = document.querySelector('#hdr strong');
     return { row1: Math.abs(c.top - h.top) < 6 && h.right > 340, row2: t.top >= c.bottom - 1 && t.width > 300, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) }; });
-  assert.ok(hd.row1 && hd.row2 && hd.lines <= 2, JSON.stringify(hd)); ok('390 px story header: Chapters and Help on the first row, the chapter name on its own row');
+  assert.ok(hd.row1 && hd.row2 && hd.lines <= 2, JSON.stringify(hd)); ok('[LY-10] 390 px story header: Chapters and Help on the first row, the chapter name on its own row');
   await p.click('[data-act="chapters"]');
   d = await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     return { fits: x.top >= 8 && x.bottom <= innerHeight - 8, first: bs[0].textContent.trim(), shown: bs.every(e => e.getBoundingClientRect().bottom <= x.bottom) }; });
-  assert.deepEqual(d, { fits: true, first: 'Close', shown: true }); ok('390 px Chapters menu: fits the screen with its buttons in view, Close (the safe action) first');
-  await p.locator('dialog [data-leave]').click(); assert.equal(await p.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].textContent.trim()), 'Stay'); ok('390 px Leave dialog: Stay first'); await p.keyboard.press('Escape');
-  await p.click('[data-act="help"]'); assert.equal(await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= 8 && x.bottom <= innerHeight - 8; }), true); ok('390 px Help: fits the screen'); await p.close();
+  assert.deepEqual(d, { fits: true, first: 'Close', shown: true }); ok('[LY-10] 390 px Chapters menu: fits the screen with its buttons in view, Close (the safe action) first');
+  await p.locator('dialog [data-leave]').click(); assert.equal(await p.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].textContent.trim()), 'Stay'); ok('[LY-10 SH-15] 390 px Leave dialog: Stay first'); await p.keyboard.press('Escape');
+  await p.click('[data-act="help"]'); assert.equal(await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= 8 && x.bottom <= innerHeight - 8; }), true); ok('[LY-10] 390 px Help: fits the screen'); await p.close();
 
   // screen readers: nothing stale in the live region; headings say where you are
   p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]');
   await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Not quite.'));
   const named = await p.evaluate(() => [...document.querySelectorAll('.sf-option')].map(o => o.querySelector('.sf-option__key').textContent).join(''));
-  assert.equal(named, 'ABCD'); ok('after checking, every option still carries its letter for screen readers');
+  assert.equal(named, 'ABCD'); ok('[QU-03] after checking, every option still carries its letter for screen readers');
   await p.click('[data-act="next"]'); await p.waitForTimeout(120);
   const q2 = await p.evaluate(() => ({ live: document.getElementById('live').textContent, h1: document.querySelector('#main h1').textContent, desc: document.getElementById(document.querySelector('#main h1').getAttribute('aria-describedby')).textContent.slice(0, 20), bar: document.querySelector('.sf-steps').getAttribute('aria-valuetext') }));
-  assert.deepEqual(q2, { live: '', h1: 'Question 2 of 2: What should you do?', desc: 'It’s the last workin', bar: 'Question 2 of 2' }); ok('a new screen clears the last announcement; the question heading says "Question 2 of 2" and points to the scenario');
+  assert.deepEqual(q2, { live: '', h1: 'Question 2 of 2: What should you do?', desc: 'It’s the last workin', bar: 'Question 2 of 2' }); ok('[SH-10 QU-01] a new screen clears the last announcement; the question heading says "Question 2 of 2" and points to the scenario');
   // keyboard at 200% zoom (640 x 360): the focused option is not under the header or the footer
   await p.setViewportSize({ width: 640, height: 360 }); await p.locator('.sf-option').first().focus();
   for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60);
     const vis = await p.evaluate(() => { const o = document.activeElement.getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect(); return o.top >= h.bottom - 1 && o.bottom <= f.top + 1; });
     assert.equal(vis, true, 'option ' + (i + 2) + ' is under a sticky bar'); }
-  ok('640 x 360 (200% zoom): arrowing through the options keeps the focused one between the header and the footer'); await p.close();
+  ok('[LY-09] 640 x 360 (200% zoom): arrowing through the options keeps the focused one between the header and the footer'); await p.close();
 
   // screens in a sequence have the footer; hubs (gate, home, result) carry their buttons in the content; nothing leaves an empty band
   p = await page({ width: 1280, height: 720 });
@@ -62,7 +62,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const low = Math.max(...[...m.querySelectorAll('*')].filter(e => e.offsetParent && !e.closest('.sf-visually-hidden')).map(e => e.getBoundingClientRect().bottom)); return Math.round(end - low); });
   assert.equal(await p.locator('#ftr').isHidden(), true); assert.equal(await p.locator('.sf-hero #home-go').count(), 1); let gap = await p.evaluate(() => Math.round(document.getElementById('stage').getBoundingClientRect().bottom - document.querySelector('.sf-split--hero').getBoundingClientRect().bottom)); assert.ok(gap >= 20 && gap <= 44 && await p.evaluate(() => document.documentElement.scrollHeight === innerHeight), 'home leaves ' + gap + 'px under its columns');
   const cols = await p.evaluate(() => { const a = document.querySelector('.sf-hero').getBoundingClientRect(), b = document.querySelector('.sf-home-list').getBoundingClientRect(); return Math.round(Math.abs(a.bottom - b.bottom)); }); assert.ok(cols <= 2, 'home columns end ' + cols + 'px apart');
-  ok('course home: no footer, Start course in the hero, both columns reach the bottom of the screen');
+  ok('[SH-17 LY-08] course home: no footer, Start course in the hero, both columns reach the bottom of the screen');
   await go(p, 'c1-intro'); gap = await band(); assert.ok(gap >= 20 && gap <= 44, 'the chapter intro leaves ' + gap + 'px'); assert.equal(await p.textContent('#ftr-status'), 'Select Next to begin.');
   assert.equal(await p.locator('.t-intro__lead').textContent(), 'Meet four colleagues on an ordinary working day. One of them is committing fraud.');
   await go(p, 'c4-intro');
@@ -70,27 +70,27 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     return { fills: Math.abs(card.width - pic.width) < 2 && Math.abs(card.height - pic.height) < 2 && card.height > 400, onPlain: words.every(r => r.right <= card.left + card.width * 0.54 + 1), people: document.querySelectorAll('.t-intro__who').length,
       hidden: document.querySelector('.t-intro__pic').getAttribute('aria-hidden'), wave: !!document.querySelector('.t-intro .sf-wave'), ground: getComputedStyle(document.querySelector('.t-intro')).backgroundColor }; });
   assert.deepEqual(ci, { fills: true, onPlain: true, people: 0, hidden: 'true', wave: false, ground: 'rgb(216, 241, 248)' });
-  ok('chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, the picture fills the card, the words stay on the plain left side, no cut-out character, and the picture is decorative');
+  ok('[SH-06] chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, the picture fills the card, the words stay on the plain left side, no cut-out character, and the picture is decorative');
   await go(p, 'c1-stub'); await p.waitForFunction(() => !__course.audio.playing);
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
-  assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); ok('the footer status sits right beside the buttons on story and assessment screens alike');
+  assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); ok('[LY-06] the footer status sits right beside the buttons on story and assessment screens alike');
   await go(p, 'c3-key'); await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson') && !__course.audio.playing);
   const hugged = await p.evaluate(() => { const c = document.querySelector('.t-beat.is-on .sf-lesson'), t = c.querySelector('.sf-lesson__text'), r = document.createRange(); r.selectNodeContents(t); const cs = getComputedStyle(c); return Math.round(c.getBoundingClientRect().right - r.getBoundingClientRect().right - parseFloat(cs.paddingRight)); });
-  assert.ok(Math.abs(hugged) <= 3, 'the lesson card is ' + hugged + 'px wider than its text'); ok('a lesson card on a scene is as wide as its words');
+  assert.ok(Math.abs(hugged) <= 3, 'the lesson card is ' + hugged + 'px wider than its text'); ok('[LY-07] a lesson card on a scene is as wide as its words');
   await p.close();
 
   // return visit
   p = await page({ width: 1280, height: 720 }); await go(p, 'c1-stub'); await p.reload();
-  assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('return visit: the gate says Welcome back');
-  { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); ok('the gate has the wave along its bottom edge, decorative, and does not scroll'); }
+  assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('[SH-01] return visit: the gate says Welcome back');
+  { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); ok('[LY-08] the gate has the wave along its bottom edge, decorative, and does not scroll'); }
   { await p.click('#gate-go'); await p.evaluate(() => __course.engine.go(1)); const bg = (s) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, s);
     await p.mouse.move(5, 300); const rest = await bg('[data-act="back"]'); await p.hover('[data-act="back"]'); await p.waitForTimeout(250); const over = await bg('[data-act="back"]');
     assert.notEqual(over, rest); assert.notEqual(over, 'rgb(255, 255, 255)');
     await p.click('[data-act="mute"]'); await p.mouse.move(5, 300); await p.waitForTimeout(250); const mRest = await bg('[data-act="mute"]'), sRest = await bg('[data-act="subs"]');
     await p.hover('[data-act="mute"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); const mOver = await bg('[data-act="mute"]'); assert.notEqual(mOver, mRest); assert.notEqual(mOver, over);
     await p.hover('[data-act="subs"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="subs"]'), sRest);
-    ok('Back shows a hover on the white bar; pressed Mute and Subtitles show a hover too, in ink, not the pale fill'); }
+    ok('[CT-04] Back shows a hover on the white bar; pressed Mute and Subtitles show a hover too, in ink, not the pale fill'); }
   { const tip = (a) => p.evaluate((a) => { const e = document.querySelector('[data-act="' + a + '"]'), c = getComputedStyle(e, '::after'), r = e.getBoundingClientRect(); return c.content.replace(/"/g, '') + '|' + c.opacity + '|' + c.visibility; }, a);
     await p.mouse.move(5, 300); await p.waitForTimeout(300); assert.equal((await tip('replay')).split('|')[2], 'hidden');
     await p.hover('[data-act="replay"]'); await p.waitForTimeout(800); assert.equal(await tip('replay'), 'Replay narration|1|visible');
@@ -98,12 +98,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.hover('[data-act="help"]'); await p.waitForTimeout(800); assert.equal(await tip('help'), 'Help|1|visible');
     await p.mouse.move(5, 300); await p.keyboard.press('Tab'); const f = await p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e, '::after'); return e.classList.contains('sf-icon-btn') ? c.visibility : 'n/a'; }); assert.ok(f === 'visible' || f === 'n/a');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    ok('icon buttons show a tooltip with their own name on hover (Replay narration, Unmute/Mute, Help); it adds no scroll'); }
+    ok('[CT-03] icon buttons show a tooltip with their own name on hover (Replay narration, Unmute/Mute, Help); it adds no scroll'); }
   { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.t-inbox__side').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 }; });
-    const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 24, 'inbox subtitle ' + JSON.stringify(a)); ok('inbox: the subtitle sits at the bottom of the right-hand column, ' + a.gap + 'px above the footer'); }
+    const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 24, 'inbox subtitle ' + JSON.stringify(a)); ok('[LY-04] inbox: the subtitle sits at the bottom of the right-hand column, ' + a.gap + 'px above the footer'); }
   { const q = await page({ width: 1280, height: 720 }); await go(q, 'c1-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
     await q.evaluate(() => __course.engine.leave()); assert.equal(await q.locator('#main h1').textContent(), 'Your progress is saved.'); assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
-    ok('Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
+    ok('[SH-15] Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
   for (const [w, h] of [[1280, 720], [390, 780]]) { const q = await page({ width: w, height: h }); await go(q, 'c4-meet'); await q.waitForFunction(() => __course.audio.playing);
     await q.click('[data-act="chapters"]');
     const lay = await q.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].map(e => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }));
@@ -113,9 +113,9 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     const hm = await q.evaluate(() => ({ dialogs: document.querySelectorAll('dialog').length, h1: document.querySelector('#main h1').id, focus: document.activeElement.id, go: document.getElementById('home-go').textContent.trim(), reset: !!document.getElementById('home-reset'), playing: __course.audio.playing, c: __course.state.data.c, footer: document.querySelector('.sf-footer').hidden }));
     assert.deepEqual(hm, { dialogs: 0, h1: 'home-t', focus: 'home-t', go: 'Resume Chapter 4', reset: true, playing: false, c: -1, footer: true });
     await q.click('#home-go'); assert.equal(await q.evaluate(() => __course.engine.current === Math.min(__course.state.data.m, COURSE.screens.length - 1) && COURSE.screens[__course.engine.current].chapter), 4);
-    ok(w + ' px: Chapters menu has Course home (' + (w > 767 ? lay.x : lay.y) + '); it stops the sound, opens home with focus on its heading, and Resume returns to the furthest screen reached'); await q.close(); }
+    ok('[SH-13 SH-11] ' + w + ' px: Chapters menu has Course home (' + (w > 767 ? lay.x : lay.y) + '); it stops the sound, opens home with focus on its heading, and Resume returns to the furthest screen reached'); await q.close(); }
   await p.close();
 
-  assert.deepEqual(errors, []); ok('no console errors');
+  assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All shell-rule tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

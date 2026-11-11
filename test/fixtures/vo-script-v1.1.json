@@ -1,0 +1,551 @@
+{
+ "source": "Suntory_eLearning_VO_Script_v1.1_DxT.docx (tracked changes accepted), extracted 11 Nov 2026. Regenerate when the script changes; never edit a line here by hand.",
+ "lines": [
+  {
+   "id": "C0-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 24,
+   "text": "Welcome to Fraud Prevention. In this course, you’ll follow four colleagues through their working days – and see how fraud can hide in plain sight."
+  },
+  {
+   "id": "C1-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 9,
+   "text": "Four colleagues. Four ordinary working days. Let’s meet them."
+  },
+  {
+   "id": "C1-02",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 20,
+   "text": "Hi, I’m Erica. I’ve been in Finance for fourteen years. If an invoice needs paying, it usually comes through me."
+  },
+  {
+   "id": "C1-03",
+   "talent": "VO3",
+   "speaker": "Ravi (B)",
+   "words": 11,
+   "text": "I’m Ravi, Key Account Manager. Most weeks I’m out visiting customers."
+  },
+  {
+   "id": "C1-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 21,
+   "text": "This is Mai, from Procurement. She makes sure we buy the right things, from the right suppliers, at the right price."
+  },
+  {
+   "id": "C1-05",
+   "talent": "VO3",
+   "speaker": "Hafiz (D)",
+   "words": 13,
+   "text": "Hafiz, Payroll. If your salary arrives on time, you can thank my team."
+  },
+  {
+   "id": "C1-06",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 14,
+   "text": "One of these four people is committing fraud. Who do you think it is?"
+  },
+  {
+   "id": "C1-07",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 42,
+   "text": "The truth is, you can’t tell by looking. Any of them could be the one. Fraud at work is committed by people inside the organisation – often people everyone trusts. It rarely looks like a crime. It usually looks like business as usual."
+  },
+  {
+   "id": "C1-08",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 21,
+   "text": "In this story, it’s Erica. Over the next chapters, you’ll see how it happened – and how it could have been stopped."
+  },
+  {
+   "id": "C1-09",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 11,
+   "text": "They all look normal. So why would good people commit fraud?"
+  },
+  {
+   "id": "C2-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 27,
+   "text": "In a study published in 1953, the criminologist Donald Cressey looked at people who had abused their employers’ trust. He found that fraud usually needs three things."
+  },
+  {
+   "id": "C2-02",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 16,
+   "text": "First, pressure. A debt, a target, a family emergency – something the person feels they can’t share."
+  },
+  {
+   "id": "C2-03",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 16,
+   "text": "Second, opportunity. A gap in a process. A check nobody does. A system one person controls."
+  },
+  {
+   "id": "C2-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 17,
+   "text": "Third, rationalisation. The story people tell themselves. “I’ll pay it back.” “Everyone does it.” “I deserve this.”"
+  },
+  {
+   "id": "C2-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 14,
+   "text": "Usually, all three are there. Take one side away, and fraud becomes much harder."
+  },
+  {
+   "id": "C2-06",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 9,
+   "text": "Which side of the triangle can the company control?"
+  },
+  {
+   "id": "C2-07",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 2,
+   "text": "That’s right."
+  },
+  {
+   "id": "C2-08",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 2,
+   "text": "Not quite."
+  },
+  {
+   "id": "C2-09",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 41,
+   "text": "The side we can control is opportunity. We can’t see into people’s lives, but we can design our processes so that no one person can act alone. In more than half of fraud cases, controls were missing or someone overrode them."
+  },
+  {
+   "id": "C3-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 27,
+   "text": "Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Let’s see how you handle a busy morning."
+  },
+  {
+   "id": "C3-02",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 16,
+   "text": "Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check."
+  },
+  {
+   "id": "C3-03",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 2,
+   "text": "Good call."
+  },
+  {
+   "id": "C3-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 5,
+   "text": "Let’s look at that again."
+  },
+  {
+   "id": "C3-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 35,
+   "text": "Confirming goods received is your check, not a formality. Until you’ve seen the delivery, the record would say something nobody has verified. Pause. Check the delivery. Ask the warehouse if anything doesn’t match. Then confirm."
+  },
+  {
+   "id": "C3-06",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 46,
+   "text": "A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing. Pause. Call the supplier on the number you already have – not the one in the email. Ask Finance before any change goes through."
+  },
+  {
+   "id": "C3-07",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 31,
+   "text": "Your manager’s cousin owns this supplier. That’s a conflict of interest, and quarter-end pressure doesn’t change the rules. Pause. Check the policy. Ask Procurement or Compliance before anything moves forward."
+  },
+  {
+   "id": "C3-08",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 12,
+   "text": "An approval means you’ve done your checks. It’s never a routine click."
+  },
+  {
+   "id": "C3-09",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 9,
+   "text": "Now, meet someone everyone trusted to do these checks."
+  },
+  {
+   "id": "C4-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 18,
+   "text": "This is Erica. Fourteen years with the company. Reliable. Helpful. She hasn’t taken a proper holiday in years."
+  },
+  {
+   "id": "C4-02",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 8,
+   "text": "Leave it with me. I’ll sort it out."
+  },
+  {
+   "id": "C4-03",
+   "talent": "VO3",
+   "speaker": "Colleague",
+   "words": 8,
+   "text": "If Erica approved it, it must be okay."
+  },
+  {
+   "id": "C4-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 21,
+   "text": "Trust is a good thing. But trust is never a control. An earlier approval – even Erica’s – never replaces your own checks."
+  },
+  {
+   "id": "C4-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 13,
+   "text": "Over the next few scenes, watch closely. Nothing looks wrong. That’s the point."
+  },
+  {
+   "id": "C5-01",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 9,
+   "text": "This one’s from Kestrel Supplies. I’ll process it personally."
+  },
+  {
+   "id": "C5-02",
+   "talent": "VO3",
+   "speaker": "Colleague",
+   "words": 8,
+   "text": "Kestrel again? That’s the third invoice this month."
+  },
+  {
+   "id": "C5-03",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 3,
+   "text": "They’re very reliable."
+  },
+  {
+   "id": "C5-04",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 12,
+   "text": "Kestrel need paying today, or they’ll stop work. I’ll release it now."
+  },
+  {
+   "id": "C5-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 10,
+   "text": "A new bank account for Kestrel. Erica updates it herself."
+  },
+  {
+   "id": "C5-06",
+   "talent": "VO3",
+   "speaker": "Colleague",
+   "words": 8,
+   "text": "Did we get other quotes for this one?"
+  },
+  {
+   "id": "C5-07",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 9,
+   "text": "No need. Kestrel always gives us the best price."
+  },
+  {
+   "id": "C5-08",
+   "talent": "VO3",
+   "speaker": "Manager",
+   "words": 11,
+   "text": "Erica, you’ve still got twenty days of leave. Take a break."
+  },
+  {
+   "id": "C5-09",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 8,
+   "text": "Maybe next month. There’s too much to do."
+  },
+  {
+   "id": "C5-10",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 13,
+   "text": "Each moment, on its own, looked normal. Together, they’re worth a closer look."
+  },
+  {
+   "id": "C5-11",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 14,
+   "text": "Now it’s your turn. Look around Erica’s desk and inbox, and find the clues."
+  },
+  {
+   "id": "C5-12",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 23,
+   "text": "You don’t need proof to speak up – only a reasonable concern. Each clue points to a principle from Chapter 3 that was bypassed."
+  },
+  {
+   "id": "C5-13",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 37,
+   "text": "Most people who commit fraud show at least one behavioural warning sign – like never taking leave. Other things you might notice include a sudden change in lifestyle, round-dollar invoices, and manual journal entries near month-end."
+  },
+  {
+   "id": "C6-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 17,
+   "text": "Erica’s story isn’t unusual. Here are three more, told by the colleagues you met at the start."
+  },
+  {
+   "id": "C6-02",
+   "talent": "VO3",
+   "speaker": "Hafiz (D)",
+   "words": 14,
+   "text": "In payroll, the risk isn’t always a big number. It’s a name nobody checks."
+  },
+  {
+   "id": "C6-03",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 35,
+   "text": "At another company, a payroll administrator added employees who didn’t exist, and paid their salaries into his own accounts. He could create staff records and run payroll on his own, so nobody noticed for years."
+  },
+  {
+   "id": "C6-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 15,
+   "text": "The person who sets up an employee should never be the person who pays them."
+  },
+  {
+   "id": "C6-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 30,
+   "text": "At another company, a buyer in procurement kept awarding contracts to the same supplier. In return, the supplier paid him in secret, and the company paid inflated prices for years."
+  },
+  {
+   "id": "C6-06",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 11,
+   "text": "Competitive quotes and declared conflicts of interest are what stop this."
+  },
+  {
+   "id": "C6-07",
+   "talent": "VO3",
+   "speaker": "Ravi (B)",
+   "words": 18,
+   "text": "We travel a lot in sales, and taxi receipts are small. That’s exactly why they’re easy to miss."
+  },
+  {
+   "id": "C6-08",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 21,
+   "text": "At another company, one employee submitted the same taxi receipts again and again. Small amounts, over five years. It added up."
+  },
+  {
+   "id": "C6-09",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 11,
+   "text": "Fraud often starts very small – and grows when no one checks."
+  },
+  {
+   "id": "C7-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 19,
+   "text": "Fraud isn’t only about big schemes. It starts with everyday choices. For each situation, decide: acceptable, or not acceptable?"
+  },
+  {
+   "id": "C7-02",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 28,
+   "text": "Not acceptable. Your login is your identity – if someone else uses it, the record says you did it. Ask for the approval to go to an authorised delegate."
+  },
+  {
+   "id": "C7-03",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 17,
+   "text": "Not acceptable. A family dinner recorded as a client meal is a false record, whatever the amount."
+  },
+  {
+   "id": "C7-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 15,
+   "text": "Not acceptable. Company accounts are for company business, even when it’s cheaper or more convenient."
+  },
+  {
+   "id": "C7-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 15,
+   "text": "Acceptable. Telling your manager and following the gift policy keeps things transparent – and protects you."
+  },
+  {
+   "id": "C7-06",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 14,
+   "text": "Not acceptable. When you approve, you’re confirming you’ve done your check. Open the receipts."
+  },
+  {
+   "id": "C7-07",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 35,
+   "text": "Fraud prevention starts with everyday decisions. Use company access and resources only as authorised, record transactions accurately, and complete the checks assigned to you before approving. If something is unclear, pause and clarify before acting."
+  },
+  {
+   "id": "C8-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 20,
+   "text": "You’ve worked alongside Erica for two years. Lately, something has been bothering you. Kestrel never seems to need competitive quotes."
+  },
+  {
+   "id": "C8-02",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 18,
+   "text": "You hesitate. What if you’re wrong? What if it ruins her career? She’s always been kind to you."
+  },
+  {
+   "id": "C8-03",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 30,
+   "text": "Many people stay silent for the same reasons: fear, embarrassment, loyalty. But you don’t need proof. You only need a reasonable concern, and investigations are handled professionally and in confidence."
+  },
+  {
+   "id": "C8-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 16,
+   "text": "You can speak to your manager, contact People and Culture, or use the Speak Up hotline."
+  },
+  {
+   "id": "C8-05",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 20,
+   "text": "Tips are the most common way fraud is uncovered – and speaking up protects everyone, including colleagues who’ve done nothing wrong."
+  },
+  {
+   "id": "C8-06",
+   "talent": "VO3",
+   "speaker": "Investigator",
+   "words": 10,
+   "text": "Thank you for raising this. You did the right thing."
+  },
+  {
+   "id": "C8-07",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 27,
+   "text": "The investigation team reviewed the supplier records. Kestrel Supplies didn’t really exist. It was set up seven years ago, using the details of one of Erica’s relatives."
+  },
+  {
+   "id": "C8-08",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 20,
+   "text": "Erica has left the company, and the matter has been referred for legal action. Your report was handled in confidence."
+  },
+  {
+   "id": "C8-09",
+   "talent": "VO2",
+   "speaker": "Erica",
+   "words": 8,
+   "text": "I told myself I’d pay it all back."
+  },
+  {
+   "id": "C8-10",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 19,
+   "text": "The controls have changed too. Setting up suppliers, processing invoices and releasing payments are now done by different people."
+  },
+  {
+   "id": "C8-11",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 13,
+   "text": "The first warning sign appeared seven years earlier. Could this have been prevented?"
+  },
+  {
+   "id": "C8-12",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 35,
+   "text": "Yes. Any one of these checks could have stopped it: a second person approving a new supplier, a declared conflict of interest, or making sure Erica took her leave, so someone else saw her work."
+  },
+  {
+   "id": "C9-01",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 14,
+   "text": "Fraud isn’t committed only by bad people. It grows when small exceptions become normal."
+  },
+  {
+   "id": "C9-02",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 13,
+   "text": "Strong controls protect honest employees. Following them and speaking up are everyone’s responsibility."
+  },
+  {
+   "id": "C9-03",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 13,
+   "text": "And an approval means you’ve done your checks. It’s never a routine click."
+  },
+  {
+   "id": "C9-04",
+   "talent": "VO1",
+   "speaker": "Narrator",
+   "words": 6,
+   "text": "Thank you for completing this course."
+  }
+ ]
+}

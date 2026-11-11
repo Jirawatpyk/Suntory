@@ -54,6 +54,10 @@ SF.chrome = (function () {
       setTimeout(function () { if (!document.querySelector('dialog[open]') && (document.activeElement === document.body || !document.contains(from))) { var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
     });
     d.showModal();
+    /* A body too long for the window scrolls inside the dialog. If nothing in it can take focus (Help on a phone), a keyboard user
+       could not scroll it: make the body itself a stop, named by the dialog's title. */
+    var bd = d.querySelector('.sf-dialog__body');
+    if (bd.scrollHeight > bd.clientHeight + 1 && !bd.querySelector('a[href], button, [tabindex]')) { bd.tabIndex = 0; bd.setAttribute('role', 'group'); bd.setAttribute('aria-labelledby', id + '-t'); }
     return d;
   }
   function openChapters() {
@@ -184,8 +188,12 @@ SF.chrome = (function () {
       save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
       sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.']
     }[kind];
-    if (kind === 'sound') { SF.state.subtitles = true; showSubs(); }
-    if (noticeBox.getAttribute('data-kind') === kind) return;
+    if (kind === 'sound') {      // subtitles come on, the button shows it, and the choice is kept
+      SF.state.subtitles = true; showSubs(); SF.state.save();
+      var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', 'true');
+    }
+    var rank = { resume: 1, sound: 2, save: 3 }, now = noticeBox.getAttribute('data-kind');
+    if (now === kind || (!noticeBox.hidden && rank[now] > rank[kind])) return;      // one row: a warning is never replaced by a lesser message
     noticeBox.setAttribute('data-kind', kind);
     noticeBox.innerHTML = '<div class="sf-notice' + (kind === 'resume' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
     noticeBox.hidden = false;

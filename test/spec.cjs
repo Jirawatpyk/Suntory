@@ -1,0 +1,35 @@
+/* The specifications and the tests must agree. Usage: node test/spec.cjs  (no browser needed)
+   Every rule marked `test` in spec/*.md is cited by at least one test name; every ID a test cites exists and is marked `test`;
+   IDs are unique. Rules marked gap, manual, eye and todo are printed, so what is NOT covered stays in view. */
+const fs = require('fs'); const path = require('path'); const assert = require('assert');
+const root = path.resolve(__dirname, '..'); const ok = (n) => console.log('  ok  ' + n);
+try {
+  const rules = {}; const dup = [];
+  for (const f of ['behaviour.md', 'technical.md']) for (const line of fs.readFileSync(path.join(root, 'spec', f), 'utf8').split('\n')) {
+    const m = line.match(/^- \*\*([A-Z]+-?\d+|T\d+)\*\* `(test|eye|manual|gap|todo)` (.+)$/);
+    if (!m) { assert.ok(!/\*\*(?:[A-Z]{2,3}-\d+|T\d\d)\*\*/.test(line), 'a rule line in spec/' + f + ' is not in the form "- **ID** `mark` text": ' + line.slice(0, 80)); continue; }
+    if (rules[m[1]]) dup.push(m[1]); rules[m[1]] = { mark: m[2], text: m[3], file: f, cited: [] };
+  }
+  assert.deepEqual(dup, [], 'rule IDs used twice: ' + dup.join(', '));
+  const unknown = []; let names = 0, untagged = [];
+  for (const f of fs.readdirSync(__dirname).filter(x => x.endsWith('.cjs') && x !== 'spec.cjs')) {
+    const src = fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');   // a name in a comment proves nothing
+    const calls = (src.match(/(?<![.\w])ok\(/g) || []).length, literal = [...src.matchAll(/(?<![.\w])ok\(\s*['`]/g)].length;
+    assert.equal(calls, literal, f + ': ' + (calls - literal) + ' ok(...) call(s) whose name does not start with a text in quotes, so its rule IDs cannot be read');
+    for (const m of src.matchAll(/(?<![.\w])ok\(\s*(['`])((?:\\.|(?!\1).)*)\1/g)) {
+      names++; const tag = m[2].match(/^\[([A-Z0-9\- ]+)\]/);
+      if (!tag) { untagged.push(f + ': ' + m[2].slice(0, 60)); continue; }
+      for (const id of tag[1].trim().split(/\s+/)) { if (!rules[id]) unknown.push(id + ' (in ' + f + ')'); else rules[id].cited.push(f); }
+    }
+  }
+  assert.deepEqual(untagged, [], 'test names with no rule ID:\n  ' + untagged.join('\n  '));
+  assert.deepEqual(unknown, [], 'tests cite rules that are not in the spec: ' + unknown.join(', '));
+  const by = (mark) => Object.keys(rules).filter(id => rules[id].mark === mark);
+  const uncovered = by('test').filter(id => !rules[id].cited.length);
+  assert.deepEqual(uncovered, [], 'rules marked `test` that no test cites:\n  ' + uncovered.map(id => id + ' ' + rules[id].text.slice(0, 90)).join('\n  '));
+  const wrong = Object.keys(rules).filter(id => rules[id].mark !== 'test' && rules[id].cited.length);
+  assert.deepEqual(wrong, [], 'rules a test cites but that are not marked `test` (update the mark): ' + wrong.join(', '));
+  ok(by('test').length + ' rules marked test, each cited by a test; ' + names + ' test names, each citing a rule');
+  for (const mark of ['gap', 'manual', 'eye', 'todo']) { const ids = by(mark); console.log('      ' + mark + ' (' + ids.length + '): ' + (ids.length ? '' : 'none')); for (const id of ids) console.log('        ' + id + '  ' + rules[id].text.slice(0, 110)); }
+  console.log('All spec tests passed.');
+} catch (e) { console.error('FAILED:', e.message); process.exit(1); }

@@ -65,7 +65,7 @@
         var home = !(phone.matches && shown > -1);
         if (home) { if (fb.parentNode !== side) side.prepend(fb); } else if (cards[shown].nextSibling !== fb) cards[shown].after(fb);
       }
-      function drawFeedback() {
+      function drawFeedback(silent) {     // silent = drawn again on a return visit: nothing new to read out
         if (shown < 0) { fb.innerHTML = sc.hint ? '<div class="sf-panel sf-panel--soft t-inbox__hint">' + SF.icon('info') + '<p class="sf-body">' + h(sc.hint) + '</p></div>' : ''; place(); return; }
         var r = R[shown], ok = right(shown);
         fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h(sc.prefix[ok ? 'right' : 'wrong'].text) + '</div>' +
@@ -74,7 +74,7 @@
           '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
         place();
         /* Read out through the course's one fixed live region: the panel itself moves in the page on a phone, and a moved live region is not reliably announced. */
-        SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
+        if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
       }
       function settle(quiet) {     // the Narrator has finished (or there is nothing to wait for); quiet = do not announce "You can continue." over the feedback just read out
         var was = current;
@@ -112,9 +112,9 @@
       if (!left() && !ctx.seen) {     // left during the last feedback: it has not been heard to the end, so it plays again before Next opens
         shown = current = n - 1; drawFeedback(); speak([sc.prefix[right(shown) ? 'right' : 'wrong'], R[shown].vo], 'Listen to the feedback, then continue.');
       }
-      else if (!left()) { shown = n - 1; drawFeedback(); settle(); }                  // everything was answered on an earlier visit
+      else if (!left()) { shown = n - 1; drawFeedback(true); settle(true); }                  // everything was answered on an earlier visit
       else if (left() === n && sc.intro && sc.intro.length) { current = 0; drawFeedback(); speak(sc.intro, 'Listen, then choose.'); }
-      else { drawFeedback(); settle(); }                                                // came back part-way
+      else { drawFeedback(true); settle(); }                                                // came back part-way
     }
   };
 })();
