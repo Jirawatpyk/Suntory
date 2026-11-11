@@ -85,6 +85,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     assert.notEqual(over, rest); assert.notEqual(over, 'rgb(255, 255, 255)');
     await p.click('[data-act="mute"]'); await p.hover('[data-act="mute"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="mute"]'), over);
     ok('Back shows a hover on the white bar; a pressed icon button keeps its fill under the pointer'); }
+  { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.t-inbox__side').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 }; });
+    const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 24, 'inbox subtitle ' + JSON.stringify(a)); ok('inbox: the subtitle sits at the bottom of the right-hand column, ' + a.gap + 'px above the footer'); }
   await p.close();
 
   assert.deepEqual(errors, []); ok('no console errors');

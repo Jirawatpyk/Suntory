@@ -69,6 +69,14 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-inbox .sf-inbox-item[data-state] .sf-icon-btn { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
 .t-inbox__side, .t-inbox__fb { display: flex; flex-direction: column; gap: var(--sf-space-3); }
 .t-inbox__side .sf-subtitle { align-self: center; }
+/* The subtitle keeps one place: the bottom of the right-hand column, level with the bottom of the screen as on every other screen with no
+   scene. It does not sit under the feedback, where it would move each time the feedback changes height. (Phone: it stays under the feedback.) */
+@media (min-width: 768px) {
+  .t-main--inbox { display: flex; flex-direction: column; }
+  .t-main--inbox > .t-inbox { flex: 1 0 auto; }
+  .t-inbox__side { align-self: stretch; }
+  .t-inbox__side > [data-subtitles] { margin-top: auto; display: flex; justify-content: center; }
+}
 .t-inbox [hidden] { display: none; }
 .t-inbox__result:empty { display: none; }
 .t-inbox__fb .sf-feedback { display: flex; flex-direction: column; gap: var(--sf-space-4); }
