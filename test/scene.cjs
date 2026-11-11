@@ -71,13 +71,13 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   p = await open({ width: 1280, height: 720 }, '?fast=1');
   { const state = () => p.evaluate(() => ['pause', 'replay'].map(a => { const b = document.querySelector('[data-act="' + a + '"]'); return (b.querySelector('polygon') ? 'play' : a) + ':' + b.getAttribute('aria-label') + ':' + b.hasAttribute('aria-disabled'); }).join(' '));
     await p.waitForFunction(() => !__course.audio.playing);
-    assert.equal(await state(), 'play:Play narration:false replay:Replay this scene:false');
+    assert.equal(await state(), 'play:Play narration:false replay:Replay narration:false');
     assert.equal(await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return __course.audio.playing + ' ' + document.querySelector('[data-act="pause"]').getAttribute('aria-label'); }), 'true Pause narration');
     await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 3 && !__course.audio.playing); ok('after the last line the button reads Play, and Play runs the scene again');
     await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-intro')));
-    assert.equal(await state(), 'play:Play narration:true replay:Replay this scene:true');
+    assert.equal(await state(), 'play:Play narration:true replay:Replay narration:true');
     await p.click('[data-act="pause"]', { force: true }); await p.click('[data-act="replay"]', { force: true }); assert.equal(await p.evaluate(() => __course.audio.playing), false); ok('a screen with no narration: Replay and Play are marked unavailable and do nothing');
-    await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); assert.equal(await state(), 'pause:Pause narration:false replay:Replay this scene:false'); await p.waitForFunction(() => !__course.audio.playing); }
+    await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); assert.equal(await state(), 'pause:Pause narration:false replay:Replay narration:false'); await p.waitForFunction(() => !__course.audio.playing); }
   const long = 'The truth is, you can’t tell by looking. Any of them could be the one. Fraud at work is committed by people inside the organisation – often people everyone trusts. It rarely looks like a crime. It usually looks like business as usual.';
   const cues = await p.evaluate(t => __course.audio.cues(t), long);
   assert.equal(cues.length, 3); assert.equal(cues.map(c => c.text).join(' '), long); assert.ok(cues.every(c => c.text.length <= 140)); assert.equal(cues[2].end, 1); ok('a 42-word line (C1-07) splits into 3 cues at sentence ends, nothing lost');

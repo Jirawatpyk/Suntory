@@ -67,7 +67,7 @@ SF.chrome = (function () {
     d.querySelector('[data-leave]').addEventListener('click', function () { d.close(); openLeave(); });
   }
   function openHelp() {
-    var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the scene again from the start.'],
+    var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the narration again. Your answers stay as they are.'],
       ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on.'],
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.']];
     dialog('dlg-help', '',
@@ -118,7 +118,7 @@ SF.chrome = (function () {
       ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     } else {
       ftr.className = 'sf-footer';
-      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay this scene" data-act="replay">' + ic('rotate-ccw') + '</button>' +
+      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay narration" title="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
         '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs">' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
