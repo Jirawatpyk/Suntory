@@ -80,6 +80,11 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   p = await page({ width: 1280, height: 720 }); await go(p, 'c1-stub'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('return visit: the gate says Welcome back');
   { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); ok('the gate has the wave along its bottom edge, decorative, and does not scroll'); }
+  { await p.click('#gate-go'); await p.evaluate(() => __course.engine.go(1)); const bg = (s) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, s);
+    await p.mouse.move(5, 300); const rest = await bg('[data-act="back"]'); await p.hover('[data-act="back"]'); await p.waitForTimeout(250); const over = await bg('[data-act="back"]');
+    assert.notEqual(over, rest); assert.notEqual(over, 'rgb(255, 255, 255)');
+    await p.click('[data-act="mute"]'); await p.hover('[data-act="mute"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="mute"]'), over);
+    ok('Back shows a hover on the white bar; a pressed icon button keeps its fill under the pointer'); }
   await p.close();
 
   assert.deepEqual(errors, []); ok('no console errors');

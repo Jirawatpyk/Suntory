@@ -191,3 +191,14 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-main--quiet { position: relative; overflow: hidden; }
 .t-main--quiet > .sf-wave { left: 0; bottom: 0; width: 100%; height: clamp(110px, 26%, 190px); z-index: 0; }
 .t-main--quiet > .sf-panel { position: relative; z-index: 1; }
+
+/* Hover that can be seen. The outlined button's hover was white, which shows nothing on a white bar or card (Back, Review answers,
+   Approve): it now fills with the soft water colour. On the hero, where the button is already white, it takes the canvas colour and a
+   heavier outline. Icon buttons fill the same way. A button that is not available does not react. */
+.sf-root .sf-btn--secondary:hover { background: var(--sf-bg-soft); }
+.sf-root .sf-panel--hero .sf-btn--secondary:hover { background: var(--sf-bg-canvas); box-shadow: inset 0 0 0 1px var(--sf-border-strong); }
+.sf-root .sf-icon-btn:not([aria-pressed="true"]):hover { background: var(--sf-bg-soft); }
+.sf-root .sf-btn--secondary:disabled:hover, .sf-root .sf-btn--secondary[aria-disabled="true"]:hover { background: transparent; box-shadow: none; }
+.sf-root .sf-panel--hero .sf-btn--secondary[aria-disabled="true"]:hover { background: var(--sf-bg-surface); }
+.sf-root .sf-icon-btn[aria-disabled="true"]:hover { background: transparent; }
+@media (hover: none) { .sf-root .sf-btn--secondary:hover { background: transparent; } .sf-root .sf-panel--hero .sf-btn--secondary:hover { background: var(--sf-bg-surface); box-shadow: none; } .sf-root .sf-icon-btn:not([aria-pressed="true"]):hover { background: transparent; } }
