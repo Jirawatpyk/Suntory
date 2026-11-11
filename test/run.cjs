@@ -21,6 +21,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   assert.equal(await p.evaluate(() => __course.engine.current), 1); ok('cannot jump past a locked screen');
   await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); ok('Next unlocks when the narration ends');
   assert.ok(await p.locator('.sf-subtitle').isVisible()); ok('subtitle shown');
+  const sub = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const s = r('.sf-subtitle'), f = r('#ftr'), m = r('#main'); return { gap: Math.round(f.top - s.bottom), centred: Math.abs((s.left + s.right) / 2 - (m.left + m.right) / 2) < 2 }; });
+  assert.ok(sub.gap >= 16 && sub.gap <= 40 && sub.centred, JSON.stringify(sub)); ok('on a screen without a scene the subtitle sits at the bottom, just above the footer');
   await p.click('[data-act="subs"]'); assert.ok(await p.locator('.sf-subtitle').isHidden()); ok('subtitles toggle');
   await p.click('[data-act="mute"]'); assert.ok(await p.locator('.sf-subtitle').isVisible()); ok('mute turns subtitles on');
   await p.click('[data-act="next"]');   // chapter 2 intro

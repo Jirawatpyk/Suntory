@@ -14,7 +14,10 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 .sf-stage > .sf-header { grid-row: 1; } #notice { grid-row: 2; } .sf-stage > .sf-main { grid-row: 3; } .sf-stage > .sf-footer { grid-row: 4; }   /* fixed rows: a hidden notice must not shift the others */
 #notice { padding: var(--sf-space-3) var(--sf-space-4) 0; }
 #notice > .sf-notice { max-width: 720px; margin-inline: auto; }
-.sf-main > .sf-subtitle { margin: var(--sf-space-5) auto 0; }
+/* A screen that is not a scene and gives the subtitle no place of its own: the subtitle sits at the bottom of the screen, just above the
+   footer, so it is always in the same spot whatever the content above it (in a scene it sits on the picture's bottom edge). */
+.sf-main:has(> .sf-subtitle) { display: flex; flex-direction: column; row-gap: var(--sf-space-5); }
+.sf-main > .sf-subtitle { margin: auto auto 0; }
 .sf-split--hero .sf-hero__content { max-width: 390px; }   /* keeps the intro text clear of Erica at 1280; move into the Style guide later */
 @media (max-width: 767px) { .sf-stage { min-height: 100dvh; } }
 
