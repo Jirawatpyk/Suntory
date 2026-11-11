@@ -1,0 +1,106 @@
+/* T05 Question (Style guide: ScenarioPanel, AnswerOption, FeedbackPanel, ProgressBar steps). The Final Assessment.
+   One scenario, one question, four options. The learner selects, presses Check answer, reads the feedback, then goes on.
+   No voice-over: assessment text is on-screen only.
+
+   Data (the same fields as Suntory_Assessment_Question_Template.docx):
+     { id, template: 'question',
+       area,                                  // business area, e.g. 'Procurement'
+       scenario,                              // 2–4 sentences
+       message: { from, time, avatar, text }, // optional chat message under the scenario
+       question,
+       options: [A, B, C, D],
+       correct: 'A' | 'B' | 'C' | 'D',
+       feedback: { correct, incorrect },      // a leading "Correct." / "Not quite." is dropped: the panel heading says it
+       principle,                             // one of the nine Chapter 3 principles
+       sample: true }                         // shows a "Sample question" tag (until Suntory's questions arrive)
+   The answer is saved, as the option's letter, when it is checked; a checked answer cannot be changed. */
+(function () {
+  'use strict';
+  var h = SF.h, KEYS = 'ABCD';
+  var PRINCIPLES = ['Understand your responsibilities', 'Follow controls and approval requirements', 'Keep incompatible duties separate', 'Exercise independent judgement',
+    'Verify important information', 'Maintain accurate records', 'Protect access and company assets', 'Declare conflicts of interest', 'Respond to pressure appropriately'];
+  function isLetter(x) { return typeof x === 'string' && x.length === 1 && KEYS.indexOf(x) > -1; }
+  function questions() { return COURSE.screens.filter(function (s) { return s.template === 'question'; }); }
+  function check(sc) {
+    var bad = [];
+    if (!sc.options || sc.options.length !== 4) bad.push('needs 4 options');
+    if (KEYS.indexOf(sc.correct) < 0 || sc.correct.length !== 1) bad.push('correct must be A, B, C or D');
+    if (PRINCIPLES.indexOf(sc.principle) < 0) bad.push('principle is not one of the nine');
+    if (!sc.area || !sc.scenario || !sc.question || !sc.feedback || !sc.feedback.correct || !sc.feedback.incorrect) bad.push('a field is empty');
+    if (bad.length) console.error('Question ' + sc.id + ': ' + bad.join('; '));
+  }
+  /* shared with the result screen (T06) */
+  SF.assessment = {
+    questions: questions, principles: PRINCIPLES,
+    isAnswered: function (sc) { return isLetter(SF.state.data.a[sc.id]); },
+    isRight: function (sc) { return SF.state.data.a[sc.id] === sc.correct; },
+    score: function () { var q = questions(); return { right: q.filter(SF.assessment.isRight).length, answered: q.filter(function (s) { return isLetter(SF.state.data.a[s.id]); }).length, total: q.length }; },
+    feedbackText: function (sc, right) { return sc.feedback[right ? 'correct' : 'incorrect'].replace(/^(Correct|Not quite)\.\s*/, ''); },
+    feedbackHtml: function (sc, right) {
+      var body = SF.assessment.feedbackText(sc, right);
+      return '<div class="sf-feedback sf-feedback--' + (right ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right ? 'check' : 'x') + ' ' + (right ? 'Correct.' : 'Not quite.') + '</div>' +
+        '<p class="sf-feedback__body">' + h(body) + '</p><p class="sf-feedback__principle"><b>Principle:</b> ' + h(sc.principle) + '</p></div>';
+    }
+  };
+
+  SF.templates.question = {
+    layout: 'page', mainClass: 't-main--q',
+    render: function (sc, ctx) {
+      check(sc);
+      var Q = questions(), n = Q.indexOf(sc), last = n === Q.length - 1, saved = ctx.answer, picked = -1,
+          answered = isLetter(saved);
+      if (!answered) saved = null;
+
+      SF.chrome.setHeader('page', { eyebrow: 'Final Assessment', title: 'Question ' + (n + 1) + ' of ' + Q.length,
+        right: '<div class="sf-steps" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="' + Q.length + '" aria-valuenow="' + (n + (answered ? 1 : 0)) + '">' +
+          Q.map(function (q, i) { return '<span' + (i < n ? ' class="is-done"' : i === n ? ' class="is-current"' : '') + '></span>'; }).join('') + '</div>' });
+
+      ctx.main.innerHTML = '<div class="sf-split sf-split--question t-q"><section class="sf-panel sf-panel--soft t-q__scenario" aria-label="Scenario">' +
+        '<div class="t-q__tags"><span class="sf-badge sf-badge--tag">' + h(sc.area) + '</span><span class="sf-badge sf-badge--tag">Scenario</span>' + (sc.sample ? '<span class="sf-badge sf-badge--muted">Sample question</span>' : '') + '</div>' +
+        '<p class="sf-lead">' + h(sc.scenario) + '</p>' +
+        (sc.message ? '<div class="sf-message"><span class="sf-avatar" aria-hidden="true">' + h(sc.message.avatar) + '</span><div class="t-q__msg"><span class="sf-message__meta">' + h(sc.message.from) + ' · ' + h(sc.message.time) + '</span><div class="sf-message__bubble">' + h(sc.message.text) + '</div></div></div>' : '') +
+        '</section><section class="t-q__answer"><h1 id="q-t" class="sf-h2">' + h(sc.question) + '</h1><div class="sf-options" role="radiogroup" aria-labelledby="q-t">' +
+        sc.options.map(function (o, i) { return '<button type="button" role="radio" aria-checked="false" tabindex="' + (i ? -1 : 0) + '" class="sf-option" data-i="' + i + '"><span class="sf-option__key">' + KEYS[i] + '</span><span class="sf-option__text">' + h(o) + '</span></button>'; }).join('') +
+        '</div><div class="t-q__fb"></div></section></div>';
+      var group = ctx.main.querySelector('.sf-options'), opts = [].slice.call(group.children), fb = ctx.main.querySelector('.t-q__fb');
+
+      function status() { var s = SF.assessment.score(); return s.answered ? s.right + ' correct so far' : ''; }
+      function pick(i, focus) {
+        picked = i;
+        opts.forEach(function (o, k) { o.setAttribute('aria-checked', String(k === i)); o.tabIndex = k === i ? 0 : -1; });
+        if (focus) opts[i].focus();
+        ctx.primary('Check answer', true, submit); SF.chrome.setNext(true, status());
+      }
+      function reveal(letter, announce) {
+        var chosen = KEYS.indexOf(letter), good = KEYS.indexOf(sc.correct), right = chosen === good;
+        opts.forEach(function (o, k) {
+          o.disabled = true; o.setAttribute('aria-checked', String(k === chosen));
+          if (k === good || k === chosen) {
+            o.setAttribute('data-state', k === good ? 'correct' : 'incorrect');
+            o.querySelector('.sf-option__key').innerHTML = SF.icon(k === good ? 'check' : 'x');
+            o.insertAdjacentHTML('beforeend', '<span class="sf-badge sf-badge--' + (k === good ? 'correct' : 'incorrect') + '">' + (k === chosen ? 'Your answer' : 'Correct answer') + '</span>');
+          }
+        });
+        fb.innerHTML = SF.assessment.feedbackHtml(sc, right);
+        if (announce) SF.chrome.announce((right ? 'Correct. ' : 'Not quite. ') + SF.assessment.feedbackText(sc, right) + ' Principle: ' + sc.principle + '.' + (right ? '' : ' The correct answer is ' + sc.correct + ': ' + sc.options[good]));
+      }
+      function submit() {
+        if (picked < 0) return;
+        ctx.answer = KEYS[picked];
+        reveal(KEYS[picked], true);
+        ctx.primary(null); ctx.done(true); SF.chrome.setNext(true, status());
+        if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   // on a phone the feedback is below the fold
+      }
+      group.addEventListener('click', function (e) { var o = e.target.closest('.sf-option'); if (o && !o.disabled) pick(+o.getAttribute('data-i'), false); });
+      group.addEventListener('keydown', function (e) {
+        var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!step || opts[0].disabled) return;
+        e.preventDefault();
+        var from = opts.indexOf(document.activeElement); if (from < 0) from = picked < 0 ? 0 : picked;
+        pick((from + step + opts.length) % opts.length, true);
+      });
+
+      if (answered) { reveal(saved, false); ctx.done(true); SF.chrome.setNext(true, status()); }
+      else { ctx.primary('Check answer', false, submit); SF.chrome.setNext(false, 'Choose an answer.'); }
+    }
+  };
+})();

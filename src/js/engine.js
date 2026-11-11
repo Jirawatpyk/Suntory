@@ -5,7 +5,8 @@ window.SF = window.SF || {};
 SF.templates = {};
 SF.engine = (function () {
   'use strict';
-  var h = SF.h, ic = SF.icon, main, cur = -2, restored = false;
+  var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, holdUntil = 0,
+      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600;   // ms; see primary()
   function S() { return SF.state.data; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -39,7 +40,7 @@ SF.engine = (function () {
 
   /* ---------- course home ---------- */
   function home() {
-    cur = -1; S().c = -1; SF.audio.stop(); SF.chrome.clearNotice('resume');
+    cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.chrome.clearNotice('resume');
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
     var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
@@ -64,7 +65,7 @@ SF.engine = (function () {
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
     SF.audio.stop(); SF.chrome.clearNotice('resume');
-    cur = i; S().c = i;
+    cur = i; S().c = i; override = null; holdUntil = 0;
     var sc = screens()[i], tpl = SF.templates[sc.template], seen = i < S().m;
     if (!tpl) throw new Error('No template "' + sc.template + '" for screen ' + sc.id);
     var ch = COURSE.chapters[sc.chapter - 1];
@@ -72,12 +73,20 @@ SF.engine = (function () {
     var title = sc.headerTitle || (ch ? ch.title : sc.title);
     var layout = tpl.layout || 'story';
     SF.chrome.setHeader(layout === 'page' ? 'page' : 'story', { eyebrow: eyebrow, title: title });
-    SF.chrome.setFooter(layout === 'page' ? 'page' : 'story', { nextLabel: sc.nextLabel });
+    SF.chrome.setFooter(layout === 'page' ? 'page' : 'story', { nextLabel: sc.nextLabel, back: sc.back });
     main.className = 'sf-main' + (tpl.mainClass ? ' ' + tpl.mainClass : '');
     var mode = sc.unlockNext || (sc.vo && sc.vo.length ? 'audio' : 'auto');
     var ctx = {
       main: main, screen: sc, index: i, seen: seen,
-      done: function () { complete(i); },
+      done: function (quiet) { complete(i, quiet); },
+      /* Lend the footer's main button to the screen (e.g. "Check answer"): primary(label, enabled, handler). primary(null) gives it back to Next. */
+      primary: function (label, enabled, fn) {
+        if (i !== cur) return;
+        /* The same button turns from the screen's action back into Next. A double click or a held Enter must not carry straight on to the next screen. */
+        if (!label && override) holdUntil = Date.now() + HOLD;
+        override = label ? fn : null; SF.chrome.setNextLabel(label || sc.nextLabel || 'Next');
+        if (label) SF.chrome.setNext(!!enabled, null);
+      },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
       say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); }
@@ -93,14 +102,15 @@ SF.engine = (function () {
     if (i !== cur) return;
     if (S().m < i + 1) S().m = i + 1;
     SF.chrome.setNext(true, '');
-    if (!quiet) { SF.chrome.announce('You can continue.'); SF.state.save(); }
+    if (!quiet) SF.chrome.announce('You can continue.');
+    SF.state.save();
   }
   function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }
 
   return {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; gate(); },
     go: go, home: home,
-    next: function () { if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    next: function () { if (override) return override(); if (Date.now() < holdUntil) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
     back: function () { go(cur - 1); },
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
     chapterState: chapterState, chaptersDone: chaptersDone,

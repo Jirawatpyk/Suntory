@@ -128,6 +128,9 @@ SF.chrome = (function () {
     if (enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
     if (status != null) { var s = $('ftr-status'); if (s) s.textContent = status; }
   }
+  function setNextLabel(label) {
+    var b = ftr.querySelector('[data-act="next"]'); if (b) b.innerHTML = h(label) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn');
+  }
   function onAction(e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act'), S = SF.state, A = SF.audio;
@@ -184,7 +187,7 @@ SF.chrome = (function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
       document.addEventListener('click', onAction);
     },
-    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, syncPause: syncPause,
+    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(); },
     notice: notice, clearNotice: clearNotice, openLeave: openLeave, openStartOver: openStartOver,

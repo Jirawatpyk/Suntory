@@ -79,3 +79,27 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 }
 /* A narrow desktop window: the inbox needs more of the width than the Style guide's question split gives it. */
 @media (min-width: 768px) and (max-width: 1150px) { .t-inbox.sf-split--question { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: var(--sf-space-6); } }
+
+/* ---------- T05 Question ---------- */
+.t-q { align-items: start; }
+.t-q__scenario { display: flex; flex-direction: column; gap: var(--sf-space-4); }
+.t-q__scenario p { margin: 0; }
+.t-q__tags { display: flex; flex-wrap: wrap; gap: var(--sf-space-2); }
+.t-q__msg { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.t-q__answer { display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.t-q__answer h1 { margin: 0; }
+.t-q .sf-option:disabled:not([data-state]) { color: var(--sf-fg-muted); }       /* Style guide: after checking, the other options go quiet */
+.t-q__fb:empty { display: none; }
+.t-q__fb { scroll-margin-bottom: calc(var(--sf-footer-h) + var(--sf-space-4)); }
+@media (prefers-reduced-motion: no-preference) { .t-q__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+/* A short window: tighter rows, so a checked question with its feedback still fits about 640 high. Longer questions scroll; the feedback is then scrolled into view. */
+@media (min-width: 768px) and (max-height: 719px) {
+  .t-main--q { padding-block: var(--sf-space-3); } .t-q__scenario { padding: var(--sf-space-5); }
+  .t-q .sf-options { gap: 6px; } .t-q .sf-option { min-height: 48px; padding-block: 6px; }
+  .t-q__answer { gap: var(--sf-space-2); } .t-q__fb .sf-feedback { padding-block: 12px; }
+}
+@media (max-width: 767px) {
+  /* Phone: the question number and Help share the first row; the progress steps run under them. */
+  .sf-header--page:has(> .sf-steps) .sf-header__title { order: 0; flex: 1 1 0; }
+  .sf-header--page > .sf-steps { order: 3; }
+}
