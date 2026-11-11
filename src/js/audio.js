@@ -62,7 +62,7 @@ SF.audio = (function () {
   function nextLine() { idx++; playLine(); }
   function playLine() {
     clear();
-    if (idx >= queue.length) { playing = false; var cb = opts.onEnd; opts.onEnd = null; if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
+    if (idx >= queue.length) { playing = false; paused = false; var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
     var line = queue[idx];
     cues = split(line.text); cueIdx = -1;
     if (opts.onLine) opts.onLine(line, idx);
@@ -77,16 +77,17 @@ SF.audio = (function () {
     ticker = setInterval(tick, TICK); tick();
   }
   return {
-    get paused() { return paused; }, get playing() { return playing; },
+    get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
     cues: split,
     /* lines: [{ id, speaker, text }]. o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
-    play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; playLine(); },
-    replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; playLine(); },
-    stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; SF.chrome.subtitle(null); },
+    play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; playLine(); SF.chrome.syncPause(); },
+    replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; playLine(); SF.chrome.syncPause(); },
+    stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; SF.chrome.subtitle(null); SF.chrome.syncPause(); },
     toggle: function () {
       if (!playing) return paused;
       paused = !paused;
       if (mode === 'audio') { if (paused) el.pause(); else sound(gen, false); } else last = Date.now();
+      SF.chrome.syncPause();
       return paused;
     },
     setMuted: function (m) { if (el) el.muted = m; }

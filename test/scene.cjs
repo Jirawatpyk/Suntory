@@ -47,12 +47,20 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   // real timing: things appear when their words are spoken, and pausing holds them
   p = await open({ width: 1280, height: 720 }, '');
   await p.waitForTimeout(400); assert.equal(await p.locator('.t-trait.is-on').count(), 0); ok('traits wait for their words');
-  await p.click('[data-act="pause"]'); await p.waitForTimeout(2500); assert.equal(await p.locator('.t-trait.is-on').count(), 0); ok('pause holds the scene');
-  await p.click('[data-act="pause"]'); await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 1, null, { timeout: 4000 });
+  const btn = () => p.evaluate(() => { const b = document.querySelector('[data-act="pause"]'); return b.getAttribute('aria-label') + '|' + (b.querySelector('polygon') ? 'play' : 'pause') + '|' + b.hasAttribute('aria-pressed') + '|' + b.hasAttribute('aria-disabled'); });
+  assert.equal(await btn(), 'Pause narration|pause|false|false');
+  await p.click('[data-act="pause"]'); assert.equal(await btn(), 'Play narration|play|false|false');
+  await p.waitForTimeout(2500); assert.equal(await p.locator('.t-trait.is-on').count(), 0); ok('pause holds the scene; the button turns into Play (icon and name, no pressed state)');
+  await p.click('[data-act="pause"]'); assert.equal(await btn(), 'Pause narration|pause|false|false'); await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 1, null, { timeout: 4000 });
   await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 3, null, { timeout: 6000 }); ok('traits appear one by one');
   assert.equal(await p.locator('.t-beat.is-on .sf-bubble').count(), 0);
   await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1, null, { timeout: 8000 });
   assert.ok((await p.textContent('.sf-subtitle')).startsWith('Erica:')); ok('Erica’s bubble comes with her line and subtitle');
+  // Replay while paused starts again and plays; after the last line the button offers Play, which starts the narration again
+  await p.click('[data-act="pause"]'); await p.click('[data-act="replay"]');
+  assert.equal(await btn(), 'Pause narration|pause|false|false'); assert.equal(await p.evaluate(() => __course.audio.playing && !__course.audio.paused), true);
+  assert.ok((await p.textContent('.sf-subtitle')).startsWith('Narrator: This is Erica.')); assert.equal(await p.locator('.t-beat.is-on .sf-bubble').count(), 0); ok('Replay while paused starts the scene again from the first line, playing');
+  await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && document.querySelector('.sf-subtitle').textContent.startsWith('Erica:'), null, { timeout: 15000 });
   // nothing on the scene covers Erica's face (top 30% of her picture)
   const clash = await p.evaluate(() => { const c = document.querySelector('.sf-scene__character').getBoundingClientRect(); const face = { l: c.left, r: c.right, t: c.top, b: c.top + c.height * .3 };
     return [...document.querySelectorAll('.t-beat.is-on')].filter(e => { const r = e.getBoundingClientRect(); return r.left < face.r && r.right > face.l && r.top < face.b && r.bottom > face.t; }).length; });
@@ -61,6 +69,15 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 
   // long lines become two-line subtitle cues
   p = await open({ width: 1280, height: 720 }, '?fast=1');
+  { const state = () => p.evaluate(() => ['pause', 'replay'].map(a => { const b = document.querySelector('[data-act="' + a + '"]'); return (b.querySelector('polygon') ? 'play' : a) + ':' + b.getAttribute('aria-label') + ':' + b.hasAttribute('aria-disabled'); }).join(' '));
+    await p.waitForFunction(() => !__course.audio.playing);
+    assert.equal(await state(), 'play:Play narration:false replay:Replay this scene:false');
+    assert.equal(await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return __course.audio.playing + ' ' + document.querySelector('[data-act="pause"]').getAttribute('aria-label'); }), 'true Pause narration');
+    await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 3 && !__course.audio.playing); ok('after the last line the button reads Play, and Play runs the scene again');
+    await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-intro')));
+    assert.equal(await state(), 'play:Play narration:true replay:Replay this scene:true');
+    await p.click('[data-act="pause"]', { force: true }); await p.click('[data-act="replay"]', { force: true }); assert.equal(await p.evaluate(() => __course.audio.playing), false); ok('a screen with no narration: Replay and Play are marked unavailable and do nothing');
+    await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); assert.equal(await state(), 'pause:Pause narration:false replay:Replay this scene:false'); await p.waitForFunction(() => !__course.audio.playing); }
   const long = 'The truth is, you can’t tell by looking. Any of them could be the one. Fraud at work is committed by people inside the organisation – often people everyone trusts. It rarely looks like a crime. It usually looks like business as usual.';
   const cues = await p.evaluate(t => __course.audio.cues(t), long);
   assert.equal(cues.length, 3); assert.equal(cues.map(c => c.text).join(' '), long); assert.ok(cues.every(c => c.text.length <= 140)); assert.equal(cues[2].end, 1); ok('a 42-word line (C1-07) splits into 3 cues at sentence ends, nothing lost');

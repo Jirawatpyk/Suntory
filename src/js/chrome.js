@@ -116,7 +116,7 @@ SF.chrome = (function () {
     } else {
       ftr.className = 'sf-footer';
       ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay this scene" data-act="replay">' + ic('rotate-ccw') + '</button>' +
-        '<button type="button" class="sf-icon-btn" aria-label="Pause narration" aria-pressed="false" data-act="pause">' + ic('pause') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
         '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs">' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
         '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
@@ -138,8 +138,9 @@ SF.chrome = (function () {
     else if (act === 'help') openHelp();
     else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
     else if (act === 'back') SF.engine.back();
-    else if (act === 'replay') { A.replay(); syncPause(); }
-    else if (act === 'pause') { A.toggle(); syncPause(); }
+    else if (b.getAttribute('aria-disabled') === 'true') return;
+    else if (act === 'replay') A.replay();
+    else if (act === 'pause') { if (A.playing) A.toggle(); else A.replay(); }   // after the last line, Play starts the narration again
     else if (act === 'mute') {
       S.muted = !S.muted; if (S.muted) S.subtitles = true; A.setMuted(S.muted);
       b.setAttribute('aria-pressed', String(S.muted)); b.innerHTML = ic(S.muted ? 'volume-x' : 'volume-2');
@@ -147,9 +148,15 @@ SF.chrome = (function () {
       showSubs(); S.save();
     } else if (act === 'subs') { S.subtitles = !S.subtitles; b.setAttribute('aria-pressed', String(S.subtitles)); showSubs(); S.save(); }
   }
+  /* Replay and Pause/Play follow the narration (Style guide, IconButton: Pause/Play swaps its icon and its label; no aria-pressed).
+     Speaking: Pause. Paused, or finished: Play. A screen with no narration: both are unavailable. Called by SF.audio whenever its state changes. */
   function syncPause() {
-    var b = ftr.querySelector('[data-act="pause"]'); if (!b) return;
-    b.setAttribute('aria-pressed', String(SF.audio.paused)); b.setAttribute('aria-label', SF.audio.paused ? 'Resume narration' : 'Pause narration');
+    if (!ftr) return;
+    var b = ftr.querySelector('[data-act="pause"]'), r = ftr.querySelector('[data-act="replay"]'), A = SF.audio; if (!b) return;
+    var none = !A.hasLines, play = A.paused || !A.playing, was = b.getAttribute('data-icon');
+    if (was !== (play ? 'play' : 'pause')) { b.innerHTML = ic(play ? 'play' : 'pause'); b.setAttribute('data-icon', play ? 'play' : 'pause'); }
+    b.setAttribute('aria-label', play ? 'Play narration' : 'Pause narration');
+    [b, r].forEach(function (x) { if (!x) return; if (none) x.setAttribute('aria-disabled', 'true'); else x.removeAttribute('aria-disabled'); });
   }
 
   /* ---------- subtitles and notices ---------- */

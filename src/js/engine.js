@@ -96,6 +96,7 @@ SF.engine = (function () {
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); }, hooks);
     if (mode === 'auto') complete(i, true);
+    SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     SF.state.save(); focusMain();
   }
   function complete(i, quiet) {
