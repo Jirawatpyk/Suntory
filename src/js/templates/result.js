@@ -8,7 +8,7 @@
    - Score = correct ÷ questions. Passed when the percentage is at least the pass mark.
    - An attempt is scored once, the first time this screen opens after its last question: the score goes to the LMS (setResult), the
      attempt is counted, and the percentage is kept as this screen's answer. Opening the screen again, or coming back later, sends nothing.
-   - Passed: Continue goes on (the screen is complete). "Completed" is sent by Finish on the closing screen, not here.
+   - Passed: Continue goes on (the screen is complete). The pass and "completed" go to the LMS here (setResult); Finish on the closing screen only ends the attempt.
    - A recorded pass is final. Nothing sent afterwards may lower it: if the answers no longer add up to a pass (the answer key changed
      in a re-upload), the screen shows the recorded pass and sends nothing. Course home hides Start over once the learner has passed.
    - Not passed: Retake clears every answer and puts the learner back at question 1; the screens after this one stay locked.

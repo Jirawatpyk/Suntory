@@ -99,29 +99,34 @@ SF.scorm = (function () {
     save: function (suspend, location, progress) {
       if (finished) return false;
       set(E.suspend, suspend); set(E.location, location);
-      if (!IS12) set(E.progress, Math.max(0, Math.min(1, progress)).toFixed(2));
+      if (!IS12) set(E.progress, (isDone() ? 1 : Math.max(0, Math.min(1, progress))).toFixed(2));
       return commit();
     },
-    /* Assessment result. The score is always recorded; "completed" is only sent by complete(). */
+    /* Assessment result. The score is always recorded. A pass is the course's completion and is sent at once (decided 11 Nov): a learner
+       who passes and closes the window before the closing screen is complete in the LMS. A recorded pass is never lowered. */
     setResult: function (percent, passed) {
+      var done = isDone();
+      if (done && !passed) return false;
       set(E.raw, Math.round(percent)); set(E.min, 0); set(E.max, 100);
-      if (IS12) set(E.status, passed ? 'incomplete' : 'failed');   // "passed" is only sent by complete()
-      else { set(E.scaled, (percent / 100).toFixed(2)); set(E.success, passed ? 'passed' : 'failed'); }
+      if (!IS12) set(E.scaled, (percent / 100).toFixed(2));
+      if (passed) return this.complete();
+      if (IS12) set(E.status, 'failed'); else set(E.success, 'failed');
       return commit();
     },
-    /* Called by Finish on the closing screen, after a pass. */
+    /* Passed = complete. Called by setResult on a pass, and again by Finish on the closing screen (it changes nothing then). */
     complete: function () {
-      if (IS12) set(E.status, 'passed'); else { set(E.completion, 'completed'); set(E.success, 'passed'); set(E.progress, '1.00'); }
+      if (IS12) set(E.status, 'passed'); else { set(E.completion, 'completed'); set(E.success, 'passed'); }
       return commit();
     },
-    /* End the session. learnerExit = true when the learner pressed Finish or Leave course. */
-    finish: function (learnerExit) {
+    /* End the session. learnerExit = the learner pressed Finish or Leave course. atEnd = Finish on the closing screen: only then does the
+       attempt end (exit normal). Any other exit suspends, also after a pass, so the learner comes back to the screen they left. */
+    finish: function (learnerExit, atEnd) {
       if (finished) return;
-      var ms = Date.now() - startTime, done = isDone();
+      var ms = Date.now() - startTime, end = !!atEnd && isDone();
       set(E.time, IS12 ? time12(ms) : time04(ms));
-      set(E.exit, IS12 ? (done ? '' : 'suspend') : (done ? 'normal' : 'suspend'));
+      set(E.exit, end ? (IS12 ? '' : 'normal') : 'suspend');
       commit();
-      if (!IS12 && learnerExit) set('adl.nav.request', done ? 'exitAll' : 'suspendAll');
+      if (!IS12 && learnerExit) set('adl.nav.request', end ? 'exitAll' : 'suspendAll');
       finished = true;
       call('term', '');
     }
