@@ -155,7 +155,7 @@ SF.chrome = (function () {
     var el = main.querySelector('.sf-subtitle');
     if (!el) {
       el = document.createElement('div'); el.className = 'sf-subtitle'; el.setAttribute('aria-live', 'off');
-      (main.querySelector('.sf-scene-area') || main).appendChild(el);
+      (main.querySelector('.sf-scene-area') || main.querySelector('[data-subtitles]') || main).appendChild(el);   // a template can give the subtitle a place with data-subtitles
     }
     return el;
   }

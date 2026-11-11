@@ -82,8 +82,9 @@ SF.engine = (function () {
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
       say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); }
     };
-    var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
+    /* Before render: a template may finish the screen or set the status text while it draws. */
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
+    var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); }, hooks);
     if (mode === 'auto') complete(i, true);
     SF.state.save(); focusMain();

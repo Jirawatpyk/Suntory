@@ -9,14 +9,14 @@
               bubble: { left, top, side },                    // shows this line as a speech bubble; side 'left' = speaker is below-left
               tag:    { name, role, left, top },              // name tag
               traits: { items: [...], left, top },            // each item must be words from this line; appears as it is spoken
-              lesson: { text, left, top },                    // text must be words from this line; appears as it is spoken
+              lesson: { text, left, top, width },                 // text must be words from this line; appears as it is spoken
               fact:   { figure, text, source, left, top },    // source: the work's title (shown in italics after "Source: ACFE, ")
               keep: true }] }                                 // keep what this line shows until the screen ends (default: until the next line)
    On a phone the scene is small, so tags, traits, lesson and fact move under it; bubbles are hidden there (the subtitle carries the line). */
 (function () {
   'use strict';
   var h = SF.h;
-  function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%'; }
+  function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%' + (o.width ? ';max-width:' + o.width + '%' : ''); }
   function norm(t) { return t.toLowerCase().replace(/[^a-z0-9$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   /* share of the line (by words) at which a phrase begins; -1 if the phrase is not in the line */
   function startOf(phrase, line) {

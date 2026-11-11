@@ -62,7 +62,7 @@ SF.audio = (function () {
   function nextLine() { idx++; playLine(); }
   function playLine() {
     clear();
-    if (idx >= queue.length) { playing = false; var cb = opts.onEnd; if (cb) cb(); return; }
+    if (idx >= queue.length) { playing = false; var cb = opts.onEnd; opts.onEnd = null; if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
     var line = queue[idx];
     cues = split(line.text); cueIdx = -1;
     if (opts.onLine) opts.onLine(line, idx);

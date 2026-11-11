@@ -45,3 +45,25 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
   .t-over { position: static; max-width: none; left: auto !important; top: auto !important; }
   .t-over .sf-traits { flex-direction: row; }
 }
+
+/* ---------- T04 Inbox decision ---------- */
+@media (min-width: 768px) { .t-main--inbox { padding-block: var(--sf-space-5); } }   /* the open request, two answered ones and the feedback must fit 720 high */
+.t-inbox { align-items: start; }
+.t-inbox__list { display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
+.t-inbox__body { display: flex; flex-direction: column; gap: 6px; }
+.t-inbox__body p { margin: 0; color: var(--sf-fg-muted); }
+.t-inbox .sf-inbox-item__actions { align-items: center; }
+.t-inbox .sf-inbox-item[data-state] .sf-inbox-item__actions { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; margin-top: 0; }
+.t-inbox .sf-inbox-item[data-state] .sf-icon-btn { flex-shrink: 0; }
+.t-inbox .sf-inbox-item.is-open { box-shadow: var(--sf-shadow-md); }
+.t-inbox__side, .t-inbox__fb { display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.t-inbox__side .sf-subtitle { align-self: center; }
+.t-inbox [hidden] { display: none; }
+.t-inbox__result:empty { display: none; }
+.t-inbox__fb .sf-feedback { display: flex; flex-direction: column; gap: var(--sf-space-4); }
+.t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); }
+.t-inbox__hint p { margin: 0; }
+.t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
+@media (prefers-reduced-motion: no-preference) { .t-inbox__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+@media (max-width: 767px) { .t-scene .t-over { max-width: none !important; } }

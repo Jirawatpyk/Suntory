@@ -43,6 +43,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   // run to the end
   for (let i = 0; i < 40; i++) {
     if (await p.evaluate(() => __course.engine.current) < 0) break;
+    while (await p.locator('#ib-count').count() && !(await p.textContent('#ib-count')).startsWith('All')) await p.locator('[data-choice="p"]:not([aria-disabled])').click();   // the Chapter 3 inbox
     await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
     await p.click('[data-act="next"]');
   }
