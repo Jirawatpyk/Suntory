@@ -18,6 +18,9 @@ node test/lms.cjs   # a fake LMS that records every SCORM call, for 1.2 and 2004
 ```
 Both need Playwright (Chromium).
 
+## CI
+Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build both packages, run `npm test` (shell checks + fake LMS, Chromium), and keep the two zips as a download on the run page for 30 days. Run it locally with `npm install && npx playwright install chromium && npm run build && npm test`.
+
 ## Layout
 | Path | What it is |
 | --- | --- |

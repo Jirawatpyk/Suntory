@@ -1,0 +1,12 @@
+{
+  "name": "suntory-fraud-prevention-course",
+  "private": true,
+  "description": "Suntory Fraud Prevention eLearning (DxT). SCORM 1.2 and 2004 from one source.",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test/run.cjs && node test/lms.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
