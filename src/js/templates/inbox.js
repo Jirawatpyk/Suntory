@@ -76,18 +76,18 @@
         /* Read out through the course's one fixed live region: the panel itself moves in the page on a phone, and a moved live region is not reliably announced. */
         SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
       }
-      function settle() {     // the Narrator has finished (or there is nothing to wait for)
+      function settle(quiet) {     // the Narrator has finished (or there is nothing to wait for); quiet = do not announce "You can continue." over the feedback just read out
         var was = current;
         locked = false; current = firstOpen(); drawAll();
         if (current > -1 && current !== was && was > -1 && cards[was].contains(document.activeElement)) {   // the next request has opened: take keyboard focus to it
           var go = cards[current].querySelector('[data-choice]'); if (go) go.focus({ preventScroll: phone.matches });
         }
-        if (!left()) ctx.done(); else ctx.status(left() === n ? 'Choose Approve, or Pause and check.' : 'Now choose for the next request.');
+        if (!left()) ctx.done(quiet === true); else ctx.status(left() === n ? 'Choose Approve, or Pause and check.' : 'Now choose for the next request.');
       }
       function speak(lines, wait) {
         locked = !ctx.seen; drawAll(); if (locked) ctx.status(wait);
         ctx.say(lines, locked ? settle : null);
-        if (!locked) settle();
+        if (!locked) settle(true);
       }
       function decide(i, choice) {
         if (locked || decided(i)) return;

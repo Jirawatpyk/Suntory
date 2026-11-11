@@ -16,7 +16,7 @@
 (function () {
   'use strict';
   var h = SF.h;
-  function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%' + (o.width ? ';max-width:' + o.width + '%' : ''); }
+  function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%;max-width:' + Math.min(o.width || 100, 98 - o.left) + '%'; }   // never past the scene's right edge (2% margin)
   function norm(t) { return t.toLowerCase().replace(/[^a-z0-9$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   /* share of the line (by words) at which a phrase begins; -1 if the phrase is not in the line */
   function startOf(phrase, line) {

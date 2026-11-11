@@ -26,7 +26,7 @@ SF.engine = (function () {
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     setMain('sf-main--center',
       '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
-      '<h1 id="gate-t" class="sf-title">Before you start</h1><ul class="sf-start__list">' +
+      '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1><ul class="sf-start__list">' +
       '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles.</li>' +
       '<li>' + ic('clock') + ' About ' + COURSE.minutes + ' minutes. Your progress is saved as you go.</li>' +
       '<li>' + ic('check') + ' Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.</li></ul>' +
@@ -44,7 +44,7 @@ SF.engine = (function () {
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
     var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
-      (started ? '<button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" id="home-reset">Start over</button>' : '');
+      (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" id="home-reset">Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
@@ -65,7 +65,7 @@ SF.engine = (function () {
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
     SF.audio.stop(); SF.chrome.clearNotice('resume');
-    cur = i; S().c = i; override = null; holdUntil = 0;
+    cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template], seen = i < S().m;
     if (!tpl) throw new Error('No template "' + sc.template + '" for screen ' + sc.id);
     var ch = COURSE.chapters[sc.chapter - 1];
@@ -73,7 +73,9 @@ SF.engine = (function () {
     var title = sc.headerTitle || (ch ? ch.title : sc.title);
     var layout = tpl.layout || 'story';
     SF.chrome.setHeader(layout === 'page' ? 'page' : 'story', { eyebrow: eyebrow, title: title });
-    SF.chrome.setFooter(layout === 'page' ? 'page' : 'story', { nextLabel: sc.nextLabel, back: sc.back });
+    if (tpl.footer === false) SF.chrome.setFooter('none');   // the screen carries its own buttons (result)
+    else SF.chrome.setFooter(layout === 'page' ? 'page' : 'story', { nextLabel: sc.nextLabel, back: sc.back });
+    main.onclick = null;
     main.className = 'sf-main' + (tpl.mainClass ? ' ' + tpl.mainClass : '');
     var mode = sc.unlockNext || (sc.vo && sc.vo.length ? 'audio' : 'auto');
     var ctx = {

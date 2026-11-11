@@ -12,6 +12,7 @@
        correct: 'A' | 'B' | 'C' | 'D',
        feedback: { correct, incorrect },      // a leading "Correct." / "Not quite." is dropped: the panel heading says it
        principle,                             // one of the nine Chapter 3 principles
+       review,                                // short name of the question for the Review answers list (written by DxT)
        sample: true }                         // shows a "Sample question" tag (until Suntory's questions arrive)
    The answer is saved, as the option's letter, when it is checked; a checked answer cannot be changed. */
 (function () {
@@ -54,12 +55,13 @@
       SF.chrome.setHeader('page', { eyebrow: 'Final Assessment', title: 'Question ' + (n + 1) + ' of ' + Q.length,
         right: '<div class="sf-steps" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="' + Q.length + '" aria-valuenow="' + (n + (answered ? 1 : 0)) + '">' +
           Q.map(function (q, i) { return '<span' + (i < n ? ' class="is-done"' : i === n ? ' class="is-current"' : '') + '></span>'; }).join('') + '</div>' });
+      var bar = document.querySelector('#hdr .sf-steps'); if (bar) bar.setAttribute('aria-valuetext', 'Question ' + (n + 1) + ' of ' + Q.length);
 
       ctx.main.innerHTML = '<div class="sf-split sf-split--question t-q"><section class="sf-panel sf-panel--soft t-q__scenario" aria-label="Scenario">' +
         '<div class="t-q__tags"><span class="sf-badge sf-badge--tag">' + h(sc.area) + '</span><span class="sf-badge sf-badge--tag">Scenario</span>' + (sc.sample ? '<span class="sf-badge sf-badge--muted">Sample question</span>' : '') + '</div>' +
-        '<p class="sf-lead">' + h(sc.scenario) + '</p>' +
+        '<p class="sf-lead" id="q-s">' + h(sc.scenario) + '</p>' +
         (sc.message ? '<div class="sf-message"><span class="sf-avatar" aria-hidden="true">' + h(sc.message.avatar) + '</span><div class="t-q__msg"><span class="sf-message__meta">' + h(sc.message.from) + ' · ' + h(sc.message.time) + '</span><div class="sf-message__bubble">' + h(sc.message.text) + '</div></div></div>' : '') +
-        '</section><section class="t-q__answer"><h1 id="q-t" class="sf-h2">' + h(sc.question) + '</h1><div class="sf-options" role="radiogroup" aria-labelledby="q-t">' +
+        '</section><section class="t-q__answer"><h1 id="q-t" class="sf-h2" aria-describedby="q-s"><span class="sf-visually-hidden">Question ' + (n + 1) + ' of ' + Q.length + ': </span>' + h(sc.question) + '</h1><div class="sf-options" role="radiogroup" aria-labelledby="q-t">' +
         sc.options.map(function (o, i) { return '<button type="button" role="radio" aria-checked="false" tabindex="' + (i ? -1 : 0) + '" class="sf-option" data-i="' + i + '"><span class="sf-option__key">' + KEYS[i] + '</span><span class="sf-option__text">' + h(o) + '</span></button>'; }).join('') +
         '</div><div class="t-q__fb"></div></section></div>';
       var group = ctx.main.querySelector('.sf-options'), opts = [].slice.call(group.children), fb = ctx.main.querySelector('.t-q__fb');
@@ -77,7 +79,7 @@
           o.disabled = true; o.setAttribute('aria-checked', String(k === chosen));
           if (k === good || k === chosen) {
             o.setAttribute('data-state', k === good ? 'correct' : 'incorrect');
-            o.querySelector('.sf-option__key').innerHTML = SF.icon(k === good ? 'check' : 'x');
+            o.querySelector('.sf-option__key').innerHTML = SF.icon(k === good ? 'check' : 'x') + '<span class="sf-visually-hidden">' + KEYS[k] + '</span>';   // the letter stays in the option's name
             o.insertAdjacentHTML('beforeend', '<span class="sf-badge sf-badge--' + (k === good ? 'correct' : 'incorrect') + '">' + (k === chosen ? 'Your answer' : 'Correct answer') + '</span>');
           }
         });

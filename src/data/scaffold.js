@@ -11,5 +11,5 @@ COURSE.chapters.forEach(function (ch) {
   q.nextLabel = i === all.length - 1 ? 'See your result' : 'Next question';
   COURSE.screens.push(q);
 });
-COURSE.screens.push({ id: 'a-result', chapter: 'A', template: 'stub', title: 'Your result', note: 'The result, Review answers and Retake go here (template T06).' });
+COURSE.screens.push({ id: 'a-result', chapter: 'A', template: 'result', title: 'Your result', unlockNext: 'answered' });
 COURSE.screens.push({ id: 'z-stub', chapter: 'Z', template: 'stub', title: 'Final Takeaways', note: 'Takeaways and the closing screen go here (template T12).' });

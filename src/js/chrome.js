@@ -19,7 +19,7 @@ SF.chrome = (function () {
 
   /* ---------- chapter list (course home and Chapters menu) ---------- */
   function chapterList() {
-    var E = SF.engine, out = '<ol class="sf-chapters">';
+    var E = SF.engine, out = '<ol class="sf-chapters" role="list">';
     COURSE.chapters.forEach(function (ch) {
       var st = E.chapterState(ch.n), name = '<span class="sf-chapter__name">' + h(ch.title) + '</span>';
       if (st === 'done') out += '<li><a href="#" class="sf-chapter is-done" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter ' + ch.n + ': </span><span class="sf-chapter__mark">' + ic('check') + '</span>' + name + '<span class="sf-chapter__meta">Done</span></a></li>';
@@ -198,6 +198,6 @@ SF.chrome = (function () {
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(); },
     notice: notice, clearNotice: clearNotice, openLeave: openLeave, openStartOver: openStartOver,
-    announce: function (t) { var l = $('live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 50); }
+    announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

@@ -18,13 +18,15 @@ node test/lms.cjs   # a fake LMS that records every SCORM call, for 1.2 and 2004
 node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
 node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
 node test/question.cjs # T05 Question with the sample assessment questions: keyboard, checking, feedback, resume, window sizes
+node test/result.cjs # T06 Result + review: scoring once, pass and fail, retake, a recorded pass is final, review list, window sizes
+node test/shell.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, dialogs, phone header, live region, zoom
 ```
 Both need Playwright (Chromium).
 
 ## Adding a chapter
 1. Write `src/data/chN.js`: `COURSE.built[N] = [ { id, template, title, … }, … ]`. Lines are copied from the VO script word for word; the VO ID is also the audio file name.
 2. Add `<script src="data/chN.js"></script>` to `src/index.html`, before `data/scaffold.js`. The placeholder screen for that chapter goes away by itself.
-3. Each template documents its data at the top of its file in `src/js/templates/`. Built so far: `intro` (T02), `scene` (T03), `inbox` (T04), `question` (T05).
+3. Each template documents its data at the top of its file in `src/js/templates/`. Built so far: `intro` (T02), `scene` (T03), `inbox` (T04), `question` (T05), `result` (T06).
 
 Assessment questions live in `src/data/assessment.js`, one entry per question with the same fields as `Suntory_Assessment_Question_Template.docx`. The two there now are samples (`sample: true`).
 

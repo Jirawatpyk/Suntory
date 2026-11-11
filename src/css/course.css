@@ -1,7 +1,8 @@
 /* Course-only glue. Component styles live in components.css (copied from the Style guide; never edit it here). */
 html, body { margin: 0; min-height: 100%; }
 /* On a window larger than the 1280 x 720 stage, the stage sits centred on a slightly deeper ground, like a player. */
-body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center; min-height: 100dvh; }
+body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center; align-content: center; min-height: 100dvh; }   /* align-content: the other children of body are empty rows and must not share the spare height */
+html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(var(--sf-footer-h) + var(--sf-space-3)); }   /* a focused control never ends up under the sticky header or footer */
 @media (min-width: 1281px) { .sf-stage { box-shadow: var(--sf-shadow-lg); } }
 @media (min-width: 1281px) and (min-height: 760px) { .sf-stage { border-radius: var(--sf-radius-lg); overflow: clip; } }
 .sf-stage > [hidden] { display: none; }
@@ -65,7 +66,6 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 .t-inbox .sf-inbox-item[data-state] { position: relative; padding-right: 76px; }
 .t-inbox .sf-inbox-item[data-state] .sf-inbox-item__actions { flex-direction: row; margin-top: 0; }
 .t-inbox .sf-inbox-item[data-state] .sf-icon-btn { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
-.t-inbox .sf-inbox-item.is-open { box-shadow: var(--sf-shadow-md); }
 .t-inbox__side, .t-inbox__fb { display: flex; flex-direction: column; gap: var(--sf-space-3); }
 .t-inbox__side .sf-subtitle { align-self: center; }
 .t-inbox [hidden] { display: none; }
@@ -106,7 +106,43 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
   .t-q__answer { gap: var(--sf-space-2); } .t-q__fb .sf-feedback { padding-block: 12px; }
 }
 @media (max-width: 767px) {
-  /* Phone: the question number and Help share the first row; the progress steps run under them. */
-  .sf-header--page:has(> .sf-steps) .sf-header__title { order: 0; flex: 1 1 0; }
+  /* Phone, assessment headers: the title and Help share the first row; the progress steps (when there are any) run under them. */
+  .sf-header--page:not(:has(> .sf-logo-slot)) .sf-header__title { order: 0; flex: 1 1 0; }   /* every page header except course home, which has the logo */
   .sf-header--page > .sf-steps { order: 3; }
+}
+
+/* ---------- T06 Result + review ---------- */
+.t-main--result { display: grid; place-items: center; }
+.t-result { width: min(100%, 640px); }
+.t-result h1, .t-result p { margin: 0; }
+.t-result__eyebrow { color: var(--sf-fg-accent); }
+.t-result__note { color: var(--sf-fg-muted); }
+.t-review { display: flex; flex-direction: column; gap: var(--sf-space-4); width: min(100%, 760px); margin-inline: auto; }
+.t-review h1, .t-review p { margin: 0; }
+.t-review__sum { color: var(--sf-fg-muted); }
+
+/* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
+/* Narrow desktop: Erica would stand on the hero text, so she is left out, as on a phone. */
+@media (min-width: 768px) and (max-width: 1150px) {
+  .sf-hero__character { display: none; }
+  .sf-split--hero .sf-hero__content { max-width: none; }
+}
+/* Dialogs never grow past the window (or the stage): the text scrolls, the buttons stay in view. */
+.sf-root .sf-dialog { max-height: min(calc(100dvh - 32px), calc(var(--sf-stage-h) - 32px)); }
+.sf-root .sf-dialog[open] { display: flex; flex-direction: column; }
+.sf-root .sf-dialog > form { display: flex; flex-direction: column; min-height: 0; }
+.sf-root .sf-dialog .sf-dialog__body { overflow-y: auto; min-height: 0; }
+.sf-root .sf-dialog .sf-dialog__actions { flex-shrink: 0; }
+/* Principles on two lines: the dot follows an item, so a line never starts with one. */
+.sf-root .sf-feedback__principles li + li::before { content: none; }
+.sf-root .sf-feedback__principles li:not(:last-child)::after { content: "·"; content: "·" / ""; margin-left: var(--sf-space-2); }
+.sf-root .sf-prompt > li:first-child { justify-content: center; }   /* "Pause" has no text under it: centre the word in its box */
+.sf-scene__layer > .sf-bubble { max-width: min(240px, 100%); }
+@media (max-width: 767px) {
+  /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
+  .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
+  .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
+  .sf-root .sf-feedback__principles li:not(:last-child)::after { content: none; }
+  /* The Chapters menu keeps its safe action (Close) first when the buttons stack; Leave course already has Stay first. */
+  .sf-root .sf-dialog--menu .sf-dialog__actions .sf-btn--primary { order: -1; }
 }

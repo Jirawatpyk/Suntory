@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const right = await p.evaluate(() => ({ badge: document.querySelector('.sf-option[data-state="correct"] .sf-badge').textContent, marked: document.querySelectorAll('.sf-option[data-state]').length, head: document.querySelector('.sf-feedback__head').textContent.trim(), score: SF.assessment.score(), steps: document.querySelectorAll('.sf-steps .is-done').length }));
   assert.deepEqual(right, { badge: 'Your answer', marked: 1, head: 'Correct.', score: { right: 1, answered: 2, total: 2 }, steps: 1 });
   assert.deepEqual(await foot(p), { label: 'See your result', locked: false, status: '1 correct so far' }); assert.equal(await noScroll(p), 0); ok('right answer on the last question: Correct., score 1 of 2, button reads See your result');
-  await p.click('[data-act="next"]'); assert.ok((await p.textContent('#main')).includes('Your result')); ok('then the result screen (placeholder until T06)');
+  await p.click('[data-act="next"]'); assert.ok((await p.textContent('#main')).includes('Not this time.')); ok('then the result screen');
   await p.close();
 
   // leaving and coming back

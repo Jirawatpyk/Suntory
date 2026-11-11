@@ -1,0 +1,66 @@
+/* Shell and layout rules that are easy to break and hard to see in a logic test (from the UX/UI and accessibility reviews).
+   Usage: node test/shell.cjs  (needs Playwright) */
+const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+(async () => {
+  const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
+  const b = await chromium.launch(); const errors = [];
+  const ok = (name) => console.log('  ok  ' + name);
+  const page = async (vp) => { const c = await b.newContext({ viewport: vp, reducedMotion: 'reduce' }); const p = await c.newPage();
+    p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
+    await p.goto(base); await p.click('#gate-go'); return p; };
+  const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  const R = `const r = e => (typeof e === 'string' ? document.querySelector(e) : e).getBoundingClientRect();`;
+
+  // large window: the stage is centred, on every kind of screen
+  let p = await page({ width: 1920, height: 1080 });
+  for (const id of [null, 'c1-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
+    const g = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(); return { v: Math.round(s.top - (innerHeight - s.bottom)), h: Math.round(s.left - (innerWidth - s.right)), top: Math.round(s.top) }; });
+    assert.ok(Math.abs(g.v) <= 2 && Math.abs(g.h) <= 2 && g.top >= 100, (id || 'home') + ' ' + JSON.stringify(g)); }
+  ok('1920 x 1080: the stage is centred top to bottom and left to right (home, placeholder, scene, inbox, question)');
+  // dialogs stay inside the stage
+  await go(p, 'c1-stub'); await p.click('[data-act="chapters"]');
+  let d = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= s.top && x.bottom <= s.bottom && x.left >= s.left && x.right <= s.right; });
+  assert.equal(d, true); ok('1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
+
+  // narrow desktop: Erica is left out of the hero, nothing covers the text
+  p = await page({ width: 1024, height: 700 });
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-hero__character')).display), 'none');
+  await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && !__course.audio.playing);
+  const bub = await p.evaluate(() => { const s = document.querySelector('.sf-scene').getBoundingClientRect(); return [...document.querySelectorAll('.t-beat.is-on')].every(e => { const x = e.getBoundingClientRect(); return x.left >= s.left + 4 && x.right <= s.right - 4 && x.top >= s.top && x.bottom <= s.bottom; }); });
+  assert.equal(bub, true); ok('1024 x 700: no character over the hero text; everything on a scene stays inside the scene'); await p.close();
+
+  // phone
+  p = await page({ width: 390, height: 780 }); await go(p, 'c3-inbox');
+  const hd = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const c = r('#hdr [data-act="chapters"]'), h = r('#hdr [data-act="help"]'), t = r('#hdr .sf-header__title'), s = document.querySelector('#hdr strong');
+    return { row1: Math.abs(c.top - h.top) < 6 && h.right > 340, row2: t.top >= c.bottom - 1 && t.width > 300, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) }; });
+  assert.ok(hd.row1 && hd.row2 && hd.lines <= 2, JSON.stringify(hd)); ok('390 px story header: Chapters and Help on the first row, the chapter name on its own row');
+  await p.click('[data-act="chapters"]');
+  d = await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    return { fits: x.top >= 8 && x.bottom <= innerHeight - 8, first: bs[0].textContent.trim(), shown: bs.every(e => e.getBoundingClientRect().bottom <= x.bottom) }; });
+  assert.deepEqual(d, { fits: true, first: 'Close', shown: true }); ok('390 px Chapters menu: fits the screen with its buttons in view, Close (the safe action) first');
+  await p.locator('dialog [data-leave]').click(); assert.equal(await p.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].textContent.trim()), 'Stay'); ok('390 px Leave dialog: Stay first'); await p.keyboard.press('Escape');
+  await p.click('[data-act="help"]'); assert.equal(await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= 8 && x.bottom <= innerHeight - 8; }), true); ok('390 px Help: fits the screen'); await p.close();
+
+  // screen readers: nothing stale in the live region; headings say where you are
+  p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]');
+  await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Not quite.'));
+  const named = await p.evaluate(() => [...document.querySelectorAll('.sf-option')].map(o => o.querySelector('.sf-option__key').textContent).join(''));
+  assert.equal(named, 'ABCD'); ok('after checking, every option still carries its letter for screen readers');
+  await p.click('[data-act="next"]'); await p.waitForTimeout(120);
+  const q2 = await p.evaluate(() => ({ live: document.getElementById('live').textContent, h1: document.querySelector('#main h1').textContent, desc: document.getElementById(document.querySelector('#main h1').getAttribute('aria-describedby')).textContent.slice(0, 20), bar: document.querySelector('.sf-steps').getAttribute('aria-valuetext') }));
+  assert.deepEqual(q2, { live: '', h1: 'Question 2 of 2: What should you do?', desc: 'It’s the last workin', bar: 'Question 2 of 2' }); ok('a new screen clears the last announcement; the question heading says "Question 2 of 2" and points to the scenario');
+  // keyboard at 200% zoom (640 x 360): the focused option is not under the header or the footer
+  await p.setViewportSize({ width: 640, height: 360 }); await p.locator('.sf-option').first().focus();
+  for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60);
+    const vis = await p.evaluate(() => { const o = document.activeElement.getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect(); return o.top >= h.bottom - 1 && o.bottom <= f.top + 1; });
+    assert.equal(vis, true, 'option ' + (i + 2) + ' is under a sticky bar'); }
+  ok('640 x 360 (200% zoom): arrowing through the options keeps the focused one between the header and the footer'); await p.close();
+
+  // return visit
+  p = await page({ width: 1280, height: 720 }); await go(p, 'c1-stub'); await p.reload();
+  assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('return visit: the gate says Welcome back');
+  await p.close();
+
+  assert.deepEqual(errors, []); ok('no console errors');
+  await b.close(); console.log('All shell-rule tests passed.');
+})().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
