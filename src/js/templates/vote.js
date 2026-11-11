@@ -33,7 +33,8 @@
       function draw() {
         btns.forEach(function (b) {
           var v = b.getAttribute('data-v'), mine = v === vote;
-          b.setAttribute('aria-pressed', String(mine)); b.disabled = !!vote;
+          if (b.hasAttribute('data-drawn')) return;   // a voted button is drawn once
+          b.setAttribute('aria-pressed', String(mine)); b.disabled = !!vote; if (vote) b.setAttribute('data-drawn', '');
           if (locked && !vote) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
           /* No icon before the vote: a tick on "Acceptable" or a cross on "Not acceptable" would read as right and wrong. The chosen button gets the mark of its result. */
           if (mine) { b.setAttribute('data-state', right() ? 'correct' : 'incorrect'); b.innerHTML = SF.icon(right() ? 'check' : 'x') + ' <span>' + LABEL[v] + '<span class="sf-visually-hidden">, your vote, ' + (right() ? '' : 'not ') + 'the expected answer</span></span>'; }
@@ -41,6 +42,8 @@
           else if (vote && v === sc.expected) { b.classList.add('is-expected'); b.innerHTML = SF.icon('check') + ' <span>' + LABEL[v] + '<span class="sf-visually-hidden">, the expected answer</span></span>'; }
         });
         if (!vote) { fb.innerHTML = ''; return; }
+        if (fb.getAttribute('data-for') === vote) return;   // already showing: drawing it again would replay its fade-in (a flicker when the Narrator finishes)
+        fb.setAttribute('data-for', vote);
         fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (right() ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right() ? 'check' : 'x') + ' ' + (right() ? 'That’s right.' : 'Not quite.') + '</div>' +
           '<p class="sf-feedback__body">' + h(sc.vo.text) + '</p><p class="sf-feedback__principle"><b>Principle:</b> ' + h(sc.principle) + '</p></div>';
       }

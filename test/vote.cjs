@@ -36,7 +36,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 
   // a wrong vote
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; });   // in fast mode the line ends before the live region is filled, so record what is sent to it
-  await p.evaluate(() => { document.querySelector('[data-v="a"]').click(); document.querySelector('[data-v="n"]').click(); });   // the second click must not change the vote
+  await p.evaluate(() => { document.querySelector('[data-v="a"]').click(); document.querySelector('[data-v="n"]').click(); document.querySelector('.sf-feedback').__same = true; document.querySelector('.sf-vote__btn[data-state] svg').__same = true; });   // the second click must not change the vote
   let s = await state(p);
   assert.deepEqual(s.btns, ['Acceptable, your vote, not the expected answer|true|true|incorrect|', 'Not acceptable, the expected answer|true|false||']);
   assert.equal(s.head, 'Not quite.'); assert.equal(s.body, await p.evaluate(() => COURSE.built[7][0].vo.text)); assert.equal(s.principle, 'Principle: Protect access and company assets');
@@ -46,6 +46,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('wrong vote: marked "not the expected answer", cannot be changed, feedback is the VO line with its principle, read out once, focus moves to Next');
   assert.equal(await p.evaluate(() => __course.audio.playing && __course.state.data.m === COURSE.screens.findIndex(x => x.id === 'c7-vote-1')), true); assert.equal(await status(p), 'Listen to the feedback, then continue.');
   await idle(p); assert.equal(await nextOpen(p), true); ok('Next opens when the Narrator has finished the feedback');
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('.sf-feedback').__same === true, document.querySelector('.sf-vote__btn[data-state] svg').__same === true]), [true, true]); ok('when the Narrator finishes, the feedback panel and the marked button are not drawn again (no flicker)');
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
 
   // statement 2: no instruction, a right vote by keyboard
