@@ -80,11 +80,11 @@ SF.engine = (function () {
       done: function () { complete(i); },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
-      say: function (lines, onEnd) { SF.audio.play(lines, { onEnd: onEnd }); SF.chrome.syncPause(); }
+      say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); }
     };
-    tpl.render(sc, ctx);
+    var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
-    if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); });
+    if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); }, hooks);
     if (mode === 'auto') complete(i, true);
     SF.state.save(); focusMain();
   }

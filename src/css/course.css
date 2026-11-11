@@ -11,8 +11,37 @@ body.sf-root { background: var(--sf-bg-soft); display: grid; place-items: center
 .sf-root .sf-main:focus, .sf-root .sf-main [tabindex="-1"]:focus, .sf-root .sf-main [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 /* Notices take their own row between the header and the screen: inside the stage (which is centred on large windows) and never on top of content. The row has no height while there is no notice. */
 .sf-stage { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.sf-stage > .sf-header { grid-row: 1; } #notice { grid-row: 2; } .sf-stage > .sf-main { grid-row: 3; } .sf-stage > .sf-footer { grid-row: 4; }   /* fixed rows: a hidden notice must not shift the others */
 #notice { padding: var(--sf-space-3) var(--sf-space-4) 0; }
 #notice > .sf-notice { max-width: 720px; margin-inline: auto; }
 .sf-main > .sf-subtitle { margin: var(--sf-space-5) auto 0; }
 .sf-split--hero .sf-hero__content { max-width: 390px; }   /* keeps the intro text clear of Erica at 1280; move into the Style guide later */
 @media (max-width: 767px) { .sf-stage { min-height: 100dvh; } }
+
+/* ---------- T03 Story scene ---------- */
+/* The scene keeps its shape and must fit between the header and the footer without scrolling, so its width is limited by the height
+   that is really free (less when a notice is showing). Older browsers without container units use the fixed sum instead. */
+@media (min-width: 768px) {
+  .t-scene { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px) * 1232 / 554)); margin-inline: auto; }
+  @supports (container-type: size) {
+    .sf-main--scene { container-type: size; }
+    .t-scene { width: min(100%, calc(100cqh * 1232 / 554)); }
+  }
+}
+/* Things that appear with a voice-over line. Off = not there at all, so on a phone they take no room until shown. */
+.t-beat:not(.is-on) { display: none; }
+.t-trait:not(.is-on) { visibility: hidden; }
+.t-scene__over { position: absolute; inset: 0; z-index: var(--sf-z-overlay); pointer-events: none; }
+.t-over { position: absolute; max-width: 31%; }
+.t-over .sf-traits { flex-direction: column; align-items: flex-start; }
+.t-over .sf-fact { box-shadow: var(--sf-shadow-md); }
+@media (prefers-reduced-motion: no-preference) {
+  .t-beat.is-on, .t-trait.is-on { animation: sf-fade-in var(--sf-dur-slow) var(--sf-ease-out); }
+}
+@media (max-width: 767px) {
+  /* Phone: the scene is too small to carry cards, so they sit under it, after the subtitle. */
+  .t-scene > .sf-subtitle { order: 1; }
+  .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-2); }
+  .t-over { position: static; max-width: none; left: auto !important; top: auto !important; }
+  .t-over .sf-traits { flex-direction: row; }
+}

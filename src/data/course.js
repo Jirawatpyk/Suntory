@@ -1,4 +1,4 @@
-/* Course settings and chapter list. Screens are added by the chapter files (ch1.js …) in order.
+/* Course settings and chapter list. Each chapter file (ch4.js …) adds its screens to COURSE.built; scaffold.js puts them in order.
    Chapter minutes are DxT estimates until the voice-over is recorded (on-screen text only). */
 window.COURSE = {
   title: 'Fraud Prevention',
@@ -22,5 +22,6 @@ window.COURSE = {
     { n: 8, title: 'If You Notice Something', min: 5 }
   ],
   assessment: { title: 'Final Assessment · 10 scenarios', min: 6 },
+  built: {},      // chapter number -> its screens, filled by ch4.js …
   screens: []
 };

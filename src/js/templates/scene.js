@@ -1,0 +1,72 @@
+/* T03 Story scene (Style guide: ScreenLayout scene, SpeechBubble, SubtitleBar, CharacterTag, TraitTags, FactCallout, LessonCard).
+   A background, one or more characters, and things that appear with the voice-over line they belong to.
+
+   Data:
+     { id, template: 'scene', title, alt,                      // alt: one sentence describing the picture
+       bg: 'media/img/….webp',
+       cast: [{ img, left, bottom, height, shadow: { left, width } }],            // all positions in % of the scene
+       vo: [{ id, speaker, text,                              // text = the VO script line, word for word
+              bubble: { left, top, side },                    // shows this line as a speech bubble; side 'left' = speaker is below-left
+              tag:    { name, role, left, top },              // name tag
+              traits: { items: [...], left, top },            // each item must be words from this line; appears as it is spoken
+              lesson: { text, left, top },                    // text must be words from this line; appears as it is spoken
+              fact:   { figure, text, source, left, top },    // source: the work's title (shown in italics after "Source: ACFE, ")
+              keep: true }] }                                 // keep what this line shows until the screen ends (default: until the next line)
+   On a phone the scene is small, so tags, traits, lesson and fact move under it; bubbles are hidden there (the subtitle carries the line). */
+(function () {
+  'use strict';
+  var h = SF.h;
+  function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%'; }
+  function norm(t) { return t.toLowerCase().replace(/[^a-z0-9$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  /* share of the line (by words) at which a phrase begins; -1 if the phrase is not in the line */
+  function startOf(phrase, line) {
+    var l = norm(line), i = (' ' + l + ' ').indexOf(' ' + norm(phrase) + ' ');
+    return i < 0 ? -1 : (i ? l.slice(0, i).trim().split(' ').length : 0) / l.split(' ').length;
+  }
+  function beat(i, keep, cls, style, inner, at) { return '<div class="t-beat ' + cls + '" data-line="' + i + '" data-at="' + (at || 0) + '"' + (keep ? ' data-keep' : '') + ' style="' + style + '">' + inner + '</div>'; }
+
+  SF.templates.scene = {
+    layout: 'story', mainClass: 'sf-main--scene',
+    render: function (sc, ctx) {
+      var inScene = '', over = '', lines = sc.vo || [];
+      (sc.cast || []).forEach(function (c) {
+        if (c.shadow) inScene += '<span class="sf-scene__contact" style="left:' + c.shadow.left + '%;bottom:1%;width:' + c.shadow.width + '%"></span>';
+        inScene += '<img class="sf-scene__character" src="' + SF.asset(c.img) + '" alt="" style="left:' + c.left + '%;bottom:' + (c.bottom || 0) + '%;height:' + c.height + '%">';
+      });
+      lines.forEach(function (l, i) {
+        if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
+        if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
+        if (l.traits) over += beat(i, l.keep, 't-over', pos(l.traits), '<ul class="sf-traits">' + l.traits.items.map(function (t) {
+          var at = startOf(t, l.text); if (at < 0) console.error('Scene ' + sc.id + ': trait "' + t + '" is not in line ' + l.id);
+          return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('') + '</ul>');
+        if (l.lesson) {
+          var la = startOf(l.lesson.text, l.text); if (la < 0) console.error('Scene ' + sc.id + ': lesson is not words from line ' + l.id);
+          over += beat(i, l.keep, 't-over', pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
+        }
+        if (l.fact) over += beat(i, l.keep, 't-over', pos(l.fact), '<figure class="sf-fact' + (l.fact.figure ? '' : ' sf-fact--plain') + '">' + (l.fact.figure ? '<p class="sf-fact__figure">' + h(l.fact.figure) + '</p>' : '') +
+          '<figcaption><p class="sf-fact__text">' + h(l.fact.text) + '</p><p class="sf-fact__source">Source: ' + h(l.fact.by || 'ACFE') + ', <cite>' + h(l.fact.source) + '</cite></p></figcaption></figure>');
+      });
+      /* The picture is described once and every line is listed, with any on-screen-only text (name tag, fact and its source), so a
+         screen-reader or braille user can read the scene at their own pace. The moving scene itself is hidden from them: it only repeats these words. */
+      ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
+        '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + lines.map(function (l) {
+          return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>' +
+            (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
+            (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : ''); }).join('') + '</div>' +
+        '<div class="sf-scene-area t-scene" aria-hidden="true"><div class="sf-scene"><img class="sf-scene__bg" src="' + SF.asset(sc.bg) + '" alt="">' + inScene + '</div>' +
+        (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
+      var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
+      function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
+      return {
+        onLine: function (line, i) {
+          beats.forEach(function (b) { var n = +b.getAttribute('data-line'); b.classList.toggle('is-on', (n === i && !+b.getAttribute('data-at')) || (n < i && b.hasAttribute('data-keep'))); });
+          traits.forEach(function (t) { if (lineOf(t) >= i) t.classList.remove('is-on'); });
+        },
+        onProgress: function (line, i, f) {
+          traits.forEach(function (t) { if (lineOf(t) === i && f >= +t.getAttribute('data-at')) t.classList.add('is-on'); });
+          beats.forEach(function (b) { if (+b.getAttribute('data-line') === i && f >= +b.getAttribute('data-at')) b.classList.add('is-on'); });
+        }
+      };
+    }
+  };
+})();

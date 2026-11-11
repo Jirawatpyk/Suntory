@@ -15,8 +15,14 @@ Needs only Node (no zip program, no packages), so it runs the same on Windows. E
 ```
 node test/run.cjs   # the shell with the mock LMS: locks, resume, menus, phone width
 node test/lms.cjs   # a fake LMS that records every SCORM call, for 1.2 and 2004
+node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
 ```
 Both need Playwright (Chromium).
+
+## Adding a chapter
+1. Write `src/data/chN.js`: `COURSE.built[N] = [ { id, template, title, … }, … ]`. Lines are copied from the VO script word for word; the VO ID is also the audio file name.
+2. Add `<script src="data/chN.js"></script>` to `src/index.html`, before `data/scaffold.js`. The placeholder screen for that chapter goes away by itself.
+3. Each template documents its data at the top of its file in `src/js/templates/`. Built so far: `intro` (T02), `scene` (T03).
 
 ## CI
 Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build both packages, run `npm test` (shell checks + fake LMS, Chromium), and keep the two zips as a download on the run page for 30 days. Run it locally with `npm install && npx playwright install chromium && npm run build && npm test`.

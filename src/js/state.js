@@ -3,7 +3,7 @@
    c  = screen open when last saved (-1 = course home)
    a  = answers by screen id (short strings)
    Saved form: m and c are written as screen ids ("" = home, "$" = end), so progress survives a re-upload
-   that adds or removes screens. An id that no longer exists falls back to the start of the course.
+   that adds or removes screens. An id that no longer exists falls back to the first screen of its chapter (after the intro), or to the start of the course.
    k  = clues found (bitmask)
    s  = [best score %, attempts, passed 0/1]
    p  = preferences bitmask: 1 subtitles on, 2 muted
@@ -19,7 +19,15 @@ SF.state = (function () {
     o.m = d.m >= l.length ? '$' : l[d.m]; o.c = d.c < 0 ? '' : l[Math.min(d.c, l.length - 1)];
     return JSON.stringify(o);
   }
-  function index(id, l) { if (id === '$') return l.length; var i = l.indexOf(id); return i < 0 ? 0 : i; }
+  function index(id, l) {
+    if (id === '$') return l.length;
+    var i = l.indexOf(id); if (i > -1) return i;
+    /* The screen was replaced (a placeholder became real screens): keep the learner in the same chapter. */
+    var pre = String(id).split('-')[0] + '-', first = -1;
+    for (var j = 0; j < l.length; j++) if (l[j].indexOf(pre) === 0) { first = j; break; }
+    if (first < 0) return 0;
+    return /-intro$/.test(l[first]) && first + 1 < l.length ? first + 1 : first;
+  }
   return {
     get data() { return d; },
     reset: function () { d = fresh(); },

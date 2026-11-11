@@ -11,7 +11,7 @@
     } });
     var restored = SF.state.load(s.suspend);
     SF.engine.boot(restored);
-    window.__course = { state: SF.state, scorm: SF.scorm, engine: SF.engine };   // for the test scripts
+    window.__course = { state: SF.state, scorm: SF.scorm, engine: SF.engine, audio: SF.audio };   // for the test scripts
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
