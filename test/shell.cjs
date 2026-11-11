@@ -65,8 +65,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('course home: no footer, Start course in the hero, both columns reach the bottom of the screen');
   await go(p, 'c1-intro'); gap = await band(); assert.ok(gap >= 20 && gap <= 44, 'the chapter intro leaves ' + gap + 'px'); assert.equal(await p.textContent('#ftr-status'), 'Select Next to begin.');
   assert.equal(await p.locator('.t-intro__lead').textContent(), 'Meet four colleagues on an ordinary working day. One of them is committing fraud.');
-  await go(p, 'c4-intro'); assert.equal(await p.evaluate(() => { const a = document.querySelector('.t-intro__text').getBoundingClientRect(), b = document.querySelector('.t-intro__pic').getBoundingClientRect(); return b.left > a.right && Math.abs(a.height - b.height) < 2 && Math.abs(a.width - b.width) < 2 && b.height > 400; }), true);
-  ok('chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, two equal halves');
+  await go(p, 'c4-intro'); await p.waitForFunction(() => { const w = document.querySelector('.t-intro__who'); return w && w.complete && w.naturalWidth; });
+  const ci = await p.evaluate(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), card = R('.t-intro'), pic = R('.t-intro__pic'), who = R('.t-intro__who'), words = ['.t-intro__text h1', '.t-intro__lead', '.sf-chapter-intro__meta'].map(R);
+    return { fills: Math.abs(card.width - pic.width) < 2 && Math.abs(card.height - pic.height) < 2 && card.height > 400, clear: words.every(r => r.right <= who.left), inCard: who.right <= card.right && who.bottom <= card.bottom + 1 && who.top >= card.top,
+      hidden: document.querySelector('.t-intro__pic').getAttribute('aria-hidden'), wave: !!document.querySelector('.t-intro .sf-wave'), ground: getComputedStyle(document.querySelector('.t-intro')).backgroundColor }; });
+  assert.deepEqual(ci, { fills: true, clear: true, inCard: true, hidden: 'true', wave: false, ground: 'rgb(216, 241, 248)' });
+  ok('chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, the picture fills the card, the words are clear of the character, and the picture is decorative');
   await go(p, 'c1-stub'); await p.waitForFunction(() => !__course.audio.playing);
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
