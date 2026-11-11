@@ -269,3 +269,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 
 /* Review answers: a question row opens and closes, so it reacts to the pointer like any other control (found by test/states.cjs). */
 @media (hover: hover) { .sf-root .sf-review__item > summary:hover { background: var(--sf-bg-soft); } }
+
+/* Chapter rows are links: under the pointer a row fills with the soft colour (the page colour, as before, cannot be seen on the page), and
+   the current row, which is already soft, goes one step deeper. Found on course home when every chapter is done. */
+@media (hover: hover) {
+  .sf-root a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-soft); }
+  .sf-root a.sf-chapter.is-current:hover { background: var(--sf-water-200); }
+}

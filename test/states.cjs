@@ -6,7 +6,6 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 const ALLOW = [
   // selector, why it need not change under the pointer
   ['.sf-option[aria-checked="true"]', 'the selected answer already carries the strongest state; the others react'],
-  ['.sf-chapter.is-current', 'the current chapter row is already filled; it is still a link and shows the pointer cursor'],
 ];
 (async () => {
   const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
@@ -17,8 +16,10 @@ const ALLOW = [
   await open();
   const go = (id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
   const idle = () => p.waitForFunction(() => !__course.audio.playing);
+  /* What is seen, not what is set: a fill that equals the surface behind the control is no change (a hover of the page colour on the page). */
   const look = (h) => h.evaluate((e) => { const c = getComputedStyle(e), a = getComputedStyle(e, '::after'), k = e.firstElementChild ? getComputedStyle(e.firstElementChild) : null;
-    return [c.backgroundColor, c.borderTopColor, c.color, c.boxShadow, c.opacity, c.textDecorationLine, c.outlineStyle, c.transform, a.visibility, a.opacity, k ? k.backgroundColor + k.color + k.borderTopColor : ''].join(' ~ '); });
+    const clear = (v) => v === 'transparent' || /rgba\(.*,\s*0\)$/.test(v); let seen = c.backgroundColor; for (let n = e.parentElement; clear(seen) && n; n = n.parentElement) seen = getComputedStyle(n).backgroundColor;
+    return [seen, c.borderTopColor, c.color, c.boxShadow, c.opacity, c.textDecorationLine, c.outlineStyle, c.transform, a.visibility, a.opacity, k ? k.backgroundColor + k.color + k.borderTopColor : ''].join(' ~ '); });
   const tipOnly = (a, z) => { const x = a.split(' ~ '), y = z.split(' ~ '); return x.every((v, i) => v === y[i] || i === 8 || i === 9); };   // only the tooltip changed
   async function sweep(state) {
     const scope = (await p.locator('dialog[open]').count()) ? 'dialog[open] ' : '';
@@ -54,6 +55,7 @@ const ALLOW = [
   await go('a-q1'); await run('question, nothing chosen'); await p.locator('.sf-option').nth(0).click(); await run('question, an answer chosen'); await p.click('[data-act="next"]'); await run('question, checked');
   await go('a-q2'); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]'); await go('a-result'); await run('result, not passed');
   await p.click('[data-do="review"]'); await run('review answers');
+  await p.evaluate(() => { __course.state.data.m = COURSE.screens.length; __course.state.data.s = [100, 1, 1]; __course.engine.home(); }); await run('course home, everything done');
   await p.reload(); await run('start gate, return visit');
   // at real speed: the controls that wait while the Narrator speaks (in fast mode the wait is over before the pointer gets there)
   const slow = async (id) => { await p.close(); await open(); await p.goto(base.replace('?fast=1', '')); await p.click('#gate-go'); await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); }, id); };
