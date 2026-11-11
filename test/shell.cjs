@@ -91,6 +91,14 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.hover('[data-act="mute"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); const mOver = await bg('[data-act="mute"]'); assert.notEqual(mOver, mRest); assert.notEqual(mOver, over);
     await p.hover('[data-act="subs"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="subs"]'), sRest);
     ok('Back shows a hover on the white bar; pressed Mute and Subtitles show a hover too, in ink, not the pale fill'); }
+  { const tip = (a) => p.evaluate((a) => { const e = document.querySelector('[data-act="' + a + '"]'), c = getComputedStyle(e, '::after'), r = e.getBoundingClientRect(); return c.content.replace(/"/g, '') + '|' + c.opacity + '|' + c.visibility; }, a);
+    await p.mouse.move(5, 300); await p.waitForTimeout(300); assert.equal((await tip('replay')).split('|')[2], 'hidden');
+    await p.hover('[data-act="replay"]'); await p.waitForTimeout(800); assert.equal(await tip('replay'), 'Replay narration|1|visible');
+    await p.hover('[data-act="mute"]'); await p.waitForTimeout(800); assert.equal(await tip('mute'), 'Unmute|1|visible'); await p.click('[data-act="mute"]'); assert.equal((await tip('mute')).split('|')[0], 'Mute');
+    await p.hover('[data-act="help"]'); await p.waitForTimeout(800); assert.equal(await tip('help'), 'Help|1|visible');
+    await p.mouse.move(5, 300); await p.keyboard.press('Tab'); const f = await p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e, '::after'); return e.classList.contains('sf-icon-btn') ? c.visibility : 'n/a'; }); assert.ok(f === 'visible' || f === 'n/a');
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    ok('icon buttons show a tooltip with their own name on hover (Replay narration, Unmute/Mute, Help); it adds no scroll'); }
   { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.t-inbox__side').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 }; });
     const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 24, 'inbox subtitle ' + JSON.stringify(a)); ok('inbox: the subtitle sits at the bottom of the right-hand column, ' + a.gap + 'px above the footer'); }
   { const q = await page({ width: 1280, height: 720 }); await go(q, 'c1-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));

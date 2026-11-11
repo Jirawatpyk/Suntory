@@ -118,9 +118,9 @@ SF.chrome = (function () {
       ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     } else {
       ftr.className = 'sf-footer';
-      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay narration" title="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
+      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
-        '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
         '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs">' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
         '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     }
@@ -146,7 +146,7 @@ SF.chrome = (function () {
     else if (act === 'pause') { if (A.playing) A.toggle(); else A.replay(); }   // after the last line, Play starts the narration again
     else if (act === 'mute') {
       S.muted = !S.muted; if (S.muted) S.subtitles = true; A.setMuted(S.muted);
-      b.setAttribute('aria-pressed', String(S.muted)); b.innerHTML = ic(S.muted ? 'volume-x' : 'volume-2');
+      b.setAttribute('aria-pressed', String(S.muted)); b.setAttribute('data-tip', S.muted ? 'Unmute' : 'Mute'); b.innerHTML = ic(S.muted ? 'volume-x' : 'volume-2');
       var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', String(S.subtitles));
       showSubs(); S.save();
     } else if (act === 'subs') { S.subtitles = !S.subtitles; b.setAttribute('aria-pressed', String(S.subtitles)); showSubs(); S.save(); }
