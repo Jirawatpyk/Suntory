@@ -123,7 +123,7 @@ SF.engine = (function () {
     startOver: function () { var p = S().p; SF.state.reset(); S().p = p; home(); },
     leave: function () {
       SF.audio.stop(); SF.state.save(); SF.scorm.finish(true);
-      SF.chrome.hideChrome();
+      SF.chrome.hideChrome(); SF.chrome.clearNotice('resume'); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
       setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">Your progress is saved.</h1><p class="sf-body">You can close this window.</p></section>');
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}

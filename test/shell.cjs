@@ -91,6 +91,9 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     ok('Back shows a hover on the white bar; a pressed icon button keeps its fill under the pointer'); }
   { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.t-inbox__side').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 }; });
     const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 24, 'inbox subtitle ' + JSON.stringify(a)); ok('inbox: the subtitle sits at the bottom of the right-hand column, ' + a.gap + 'px above the footer'); }
+  { const q = await page({ width: 1280, height: 720 }); await go(q, 'c1-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
+    await q.evaluate(() => __course.engine.leave()); assert.equal(await q.locator('#main h1').textContent(), 'Your progress is saved.'); assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
+    ok('Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
   await p.close();
 
   assert.deepEqual(errors, []); ok('no console errors');
