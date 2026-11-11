@@ -243,3 +243,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-summary h1 { margin: 0; }
 @media (min-width: 768px) and (max-height: 719px) { .t-main--vote { padding-block: var(--sf-space-3); row-gap: var(--sf-space-3); } .t-vote { gap: var(--sf-space-3); } .t-vote__card { padding-block: var(--sf-space-4); } .t-vote__text { font-size: 20px; } .t-vote .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); } }
 @media (max-width: 767px) { .t-vote__text { font-size: 18px; } .t-vote .sf-vote__btn { flex-basis: 100%; } }   /* phone: the two votes stack, so neither label wraps */
+
+/* A pressed toggle (Subtitles on, Mute on) reacts to the pointer too: the same lighter ink as the primary button's hover. */
+@media (hover: hover) {
+  .sf-root .sf-toggle[aria-pressed="true"]:hover, .sf-root .sf-icon-btn[aria-pressed="true"]:hover { background: var(--sf-btn-primary-hover); border-color: var(--sf-btn-primary-hover); }
+}
