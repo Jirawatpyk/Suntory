@@ -42,6 +42,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-scene__over { position: absolute; inset: 0; z-index: var(--sf-z-overlay); pointer-events: none; }
 .t-over { position: absolute; max-width: 31%; }
 .t-over .sf-traits { flex-direction: column; align-items: flex-start; }
+/* the card is then sized to its balanced lines by the template (scene.js, hug) */
 .t-over .sf-fact { box-shadow: var(--sf-shadow-md); }
 @media (prefers-reduced-motion: no-preference) {
   .t-beat.is-on, .t-trait.is-on { animation: sf-fade-in var(--sf-dur-slow) var(--sf-ease-out); }
@@ -111,11 +112,27 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-header--page > .sf-steps { order: 3; }
 }
 
+/* ---------- T02 Chapter intro ---------- */
+/* The panel fills the screen (it used to be a strip at the top with the rest empty). With a picture: two halves. */
+.t-main--intro { display: flex; }
+.t-intro { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-6); min-height: 0; }
+.t-intro--pic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.t-intro__text { grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: var(--sf-space-3); }
+.t-intro__text .sf-chapter-intro__num { grid-row: auto; }
+.t-intro__text h1, .t-intro__lead { margin: 0; }
+.t-intro__lead { max-width: 30em; color: var(--sf-fg-default); }
+.t-intro__pic { border-radius: var(--sf-radius-xl); overflow: hidden; background: var(--sf-bg-soft); min-height: 0; }
+.t-intro__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 12% center; }   /* a 21:9 room in a tall frame: keep the window side, where the room reads as a place */
+@media (max-width: 767px) {
+  .t-intro, .t-intro--pic { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--sf-space-3); }
+  .t-intro__pic { order: -1; aspect-ratio: var(--sf-scene-ratio); }
+  .t-intro:not(.t-intro--pic) { grid-template-rows: 1fr; }
+}
+
 /* ---------- T06 Result + review ---------- */
 .t-main--result { display: grid; place-items: center; }
 .t-result { width: min(100%, 640px); }
 .t-result h1, .t-result p { margin: 0; }
-.t-result__eyebrow { color: var(--sf-fg-accent); }
 .t-result__note { color: var(--sf-fg-muted); }
 .t-review { display: flex; flex-direction: column; gap: var(--sf-space-4); width: min(100%, 760px); margin-inline: auto; }
 .t-review h1, .t-review p { margin: 0; }
@@ -133,16 +150,38 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-root .sf-dialog > form { display: flex; flex-direction: column; min-height: 0; }
 .sf-root .sf-dialog .sf-dialog__body { overflow-y: auto; min-height: 0; }
 .sf-root .sf-dialog .sf-dialog__actions { flex-shrink: 0; }
-/* Principles on two lines: the dot follows an item, so a line never starts with one. */
-.sf-root .sf-feedback__principles li + li::before { content: none; }
-.sf-root .sf-feedback__principles li:not(:last-child)::after { content: "·"; content: "·" / ""; margin-left: var(--sf-space-2); }
 .sf-root .sf-prompt > li:first-child { justify-content: center; }   /* "Pause" has no text under it: centre the word in its box */
 .sf-scene__layer > .sf-bubble { max-width: min(240px, 100%); }
 @media (max-width: 767px) {
   /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
   .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
   .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
-  .sf-root .sf-feedback__principles li:not(:last-child)::after { content: none; }
   /* The Chapters menu keeps its safe action (Close) first when the buttons stack; Leave course already has Stay first. */
   .sf-root .sf-dialog--menu .sf-dialog__actions .sf-btn--primary { order: -1; }
 }
+
+/* ---------- Footer status, and screens without a footer (UX/UI reviews, 11 Nov) ---------- */
+/* The status explains the button beside it, so it sits right next to the buttons on story and assessment screens alike. On a phone it has its own line above them. */
+.sf-root .sf-footer__status { text-align: right; padding-right: var(--sf-space-2); }
+@media (max-width: 767px) {
+  .sf-root .sf-footer__status { text-align: center; padding-right: 0; }
+  .sf-root .sf-footer__status:empty { display: none; }
+  .sf-footer--page { flex-wrap: wrap; height: auto; min-height: var(--sf-footer-h); padding-block: 10px; row-gap: var(--sf-space-2); }
+  .sf-footer--page .sf-footer__status { order: -1; flex: 1 1 100%; }
+  html { scroll-padding-block: 120px 140px; }   /* the phone header and footer are taller (two rows each) */
+}
+/* Course home has no footer (a hub: its buttons are in the hero). Its two columns fill the height, so no empty band is left under them. */
+.sf-main:has(> .sf-split--hero) { display: grid; }
+.sf-split--hero { align-items: stretch; }
+.sf-home-list { min-height: 0; }
+.sf-home-list > .sf-chapters { flex: 1; justify-content: space-between; }
+@media (min-width: 768px) and (max-width: 1150px) {
+  .sf-chapter--assessment { flex-wrap: wrap; }
+  .sf-chapter--assessment .sf-chapter__meta { flex-basis: 100%; padding-left: 42px; }   /* "Unlocks after Chapter 8" under the label, as on a phone */
+}
+/* Step prompt: "Pause" is a word with nothing under it, so its box is only as wide as the word. Principles are listed one per line (dots left one stranded when a line wrapped). */
+@media (min-width: 768px) { .sf-root .sf-prompt { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); } .sf-root .sf-prompt > li:first-child { padding-inline: var(--sf-space-5); } }
+.sf-root .sf-feedback__principles { flex-direction: column; gap: 2px; }
+.sf-root .sf-feedback__principles ul { flex-direction: column; gap: 2px; }
+.sf-root .sf-feedback__principles li::before, .sf-root .sf-feedback__principles li::after { content: none !important; }
+.t-review__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); flex-wrap: wrap; }

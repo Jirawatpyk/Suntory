@@ -40,7 +40,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   assert.deepEqual(re, { title: 'Question 1 of 2', a: '{}', first: true, btn: 'Check answer', locked: true, marked: 0 });
   await p.evaluate(() => __course.engine.home()); assert.ok((await p.textContent('#home-go')).startsWith('Resume Final Assessment')); await p.click('#home-go'); assert.equal(await p.locator('#hdr strong').textContent(), 'Question 1 of 2'); ok('Retake: every answer cleared and progress back at question 1, so the assessment cannot be skipped from home');
   for (let q = 0; q < 2; q++) { await p.locator('.sf-option').nth(2).click(); await p.click('[data-act="next"]'); await p.click('[data-act="next"]'); }
-  assert.deepEqual(await card(p), { h1: 'You passed.', said: 'You passed. / 100%2 of 2 correct · pass mark 80%', score: '100%', line: '2 of 2 correct · pass mark 80%', note: '', buttons: 'Review answers | Continue', footer: true, focus: 'H1' });
+  assert.deepEqual(await card(p), { h1: 'You passed.', said: 'You passed. / 100%2 of 2 correct · pass mark 80%', score: '100%', line: '2 of 2 correct · pass mark 80%', note: 'Continue to the final takeaways.', buttons: 'Review answers | Continue', footer: true, focus: 'H1' });
   assert.deepEqual(await st(p), { s: '100,2,1', res: '100', next: true }); ok('2 of 2 after the retake: You passed., 100%, Continue; no Retake; second attempt counted; the next screen is open');
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
   await p.click('[data-do="continue"]'); assert.ok((await p.textContent('#main')).includes('Final Takeaways'));
@@ -68,7 +68,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   assert.equal(ten, 10);
   await withAnswers(p, 'CCCCCCCCAA'); assert.deepEqual([(await card(p)).h1, (await card(p)).score, (await card(p)).line], ['You passed.', '80%', '8 of 10 correct · pass mark 80%']);
   await p.evaluate(() => { delete __course.state.data.a['a-result']; __course.state.data.s = [0, 0, 0]; }); await withAnswers(p, 'CCCCCCCAAA'); assert.deepEqual([(await card(p)).h1, (await card(p)).score], ['Not this time.', '70%']); ok('ten questions: 8 correct (80%) passes, 7 correct (70%) does not');
-  await p.click('[data-do="review"]'); assert.equal(await p.locator('.sf-review__item').count(), 10); assert.equal(await p.locator('.sf-review__item[open]').count(), 3); ok('the review lists all ten, with the three wrong ones open');
+  await p.click('[data-do="review"]'); assert.equal(await p.locator('.sf-review__item').count(), 10); assert.equal(await p.locator('[data-do="result"]').count(), 2); assert.equal(await p.locator('.sf-review__item[open]').count(), 3); ok('the review lists all ten, with the three wrong ones open, and Back to your result above and below the list');
   await p.close();
 
   // window sizes

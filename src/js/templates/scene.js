@@ -57,14 +57,23 @@
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
+      /* A lesson card is as wide as its words, not as wide as it is allowed to be (CSS cannot shrink a box to wrapped text). Not on a phone, where it is full width. */
+      function hug(b) {
+        var t = b.querySelector('.sf-lesson__text'); if (!t || b.hasAttribute('data-hug') || window.matchMedia('(max-width: 767px)').matches) return;
+        var r = document.createRange(); r.selectNodeContents(t); var w = r.getBoundingClientRect().width, card = t.closest('.sf-lesson'), cs = getComputedStyle(card);
+        if (w > 0) { card.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) + 'px'; b.setAttribute('data-hug', ''); }
+      }
+      function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }
       return {
         onLine: function (line, i) {
           beats.forEach(function (b) { var n = +b.getAttribute('data-line'); b.classList.toggle('is-on', (n === i && !+b.getAttribute('data-at')) || (n < i && b.hasAttribute('data-keep'))); });
           traits.forEach(function (t) { if (lineOf(t) >= i) t.classList.remove('is-on'); });
+          show();
         },
         onProgress: function (line, i, f) {
           traits.forEach(function (t) { if (lineOf(t) === i && f >= +t.getAttribute('data-at')) t.classList.add('is-on'); });
           beats.forEach(function (b) { if (+b.getAttribute('data-line') === i && f >= +b.getAttribute('data-at')) b.classList.add('is-on'); });
+          show();
         }
       };
     }

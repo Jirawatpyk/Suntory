@@ -112,7 +112,7 @@ SF.chrome = (function () {
     var back = o.back === false ? '' : '<button type="button" class="sf-btn sf-btn--secondary sf-btn--collapse" data-act="back">' + ic('arrow-left', 'sf-icon sf-icon--btn') + ' <span class="sf-btn__label">Back</span></button>';
     if (kind === 'page') {
       ftr.className = 'sf-footer sf-footer--page';
-      ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status" style="text-align:left"></span>' + back + next;
+      ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     } else {
       ftr.className = 'sf-footer';
       ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay this scene" data-act="replay">' + ic('rotate-ccw') + '</button>' +

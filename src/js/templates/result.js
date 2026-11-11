@@ -1,5 +1,6 @@
 /* T06 Result + review (Style guide: ResultCard, ReviewAnswers, FeedbackPanel). The screen after the last assessment question.
    Two views on one screen: the result, and "Review answers" (the result does not change there).
+   This is a hub, not a step in a sequence, so it has no footer: its buttons sit with the content they act on (Style guide, ScreenLayout).
 
    Data: { id, template: 'result' }. Everything else comes from the questions (SF.assessment) and the pass mark (SF.scorm.passMark).
 
@@ -41,10 +42,10 @@
       function showResult(from) {
         SF.chrome.setHeader('page', { eyebrow: 'Final Assessment', title: 'Your result' });
         main.className = 'sf-main t-main--result';
-        main.innerHTML = '<section class="sf-result t-result"><span class="sf-eyebrow t-result__eyebrow">Final Assessment</span>' +
+        main.innerHTML = '<section class="sf-result t-result">' +
           '<h1 id="res-t" class="sf-title" aria-describedby="res-s">' + (passed ? 'You passed.' : 'Not this time.<span class="sf-visually-hidden"> You have not passed yet.</span>') + '</h1>' +
           '<div class="sf-result__score" id="res-s"><strong>' + pct + '%</strong><span>' + (kept ? 'your best score' : right + ' of ' + Q.length + ' correct') + ' · pass mark ' + mark + '%</span></div>' +
-          (passed ? '' : '<p class="sf-body t-result__note">You can retake the assessment.</p>') +
+          '<p class="sf-body t-result__note">' + (passed ? 'Continue to the final takeaways.' : 'You can retake the assessment.') + '</p>' +
           '<div class="sf-result__actions"><button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" data-do="review">Review answers</button>' +
           '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" data-do="' + (passed ? 'continue' : 'retake') + '">' + (passed ? 'Continue' : 'Retake assessment') + ' ' + SF.icon('arrow-right', 'sf-icon sf-icon--btn') + '</button></div></section>';
         focus(main.querySelector('h1'));
@@ -52,14 +53,15 @@
       function showReview() {
         main.className = 'sf-main t-main--review';
         SF.chrome.setHeader('page', { eyebrow: 'Final Assessment', title: 'Review your answers' });
-        main.innerHTML = '<div class="t-review"><h1 class="sf-visually-hidden">Review your answers</h1><p class="sf-small t-review__sum">' + right + ' of ' + Q.length + ' correct. Open a question to see the answers and why.</p><ol class="sf-review" role="list">' +
+        var back = '<button type="button" class="sf-btn sf-btn--secondary" data-do="result">' + SF.icon('arrow-left', 'sf-icon sf-icon--btn') + ' Back to your result</button>';
+        main.innerHTML = '<div class="t-review"><h1 class="sf-visually-hidden">Review your answers</h1><div class="t-review__top"><p class="sf-small t-review__sum">' + right + ' of ' + Q.length + ' correct. Open a question to see the answers and why.</p>' + (Q.length > 3 ? back : '') + '</div><ol class="sf-review" role="list">' +
           Q.map(function (q, i) {
             var ok = A.isRight(q), mine = 'ABCD'.indexOf(S.a[q.id]), good = 'ABCD'.indexOf(q.correct);
             return '<li><details class="sf-review__item"' + (ok ? '' : ' open') + '><summary><span class="sf-review__num">Question ' + (i + 1) + ' · ' + h(q.area) + '<span class="sf-visually-hidden">: </span></span><span class="sf-review__q">' + h(short(q)) + '<span class="sf-visually-hidden">, </span></span>' +
               '<span class="sf-badge sf-badge--' + (ok ? 'correct">Correct' : 'incorrect">Not quite') + '</span>' + SF.icon('chevron-right', 'sf-icon sf-review__chev') + '</summary><div class="sf-review__body">' +
               '<p>' + h(q.scenario) + '</p>' + (q.message ? '<p>' + h(q.message.from) + ', ' + h(q.message.time) + ': “' + h(q.message.text) + '”</p>' : '') + '<p><b>' + h(q.question) + '</b></p>' +
               '<p><b>Your answer:</b> ' + h(q.options[mine]) + '</p>' + (ok ? '' : '<p><b>Correct answer:</b> ' + h(q.options[good]) + '</p>') + A.feedbackHtml(q, ok) + '</div></details></li>';
-          }).join('') + '</ol><div><button type="button" class="sf-btn sf-btn--secondary" data-do="result">' + SF.icon('arrow-left', 'sf-icon sf-icon--btn') + ' Back to your result</button></div></div>';
+          }).join('') + '</ol><div>' + back + '</div></div>';   // with more than three questions the button is also above the list, so it is in reach without scrolling
         focus(main.querySelector('h1'));
       }
       function retake() {

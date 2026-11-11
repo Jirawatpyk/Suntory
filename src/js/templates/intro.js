@@ -1,11 +1,14 @@
-/* T02 Chapter intro (Style guide: ChapterIntro). Data: { template: "intro", chapter: n }; title, minutes and hook come from COURSE.chapters. */
+/* T02 Chapter intro (Style guide: ChapterIntro). Data: { template: "intro", chapter: n }; the number, title, minutes, the one-sentence
+   intro and the picture come from COURSE.chapters. The text panel fills the height of the screen; with a picture (the chapter's place,
+   no people) the screen is two halves: text on the left, picture on the right. On a phone the picture is a band above the text. */
 SF.templates.intro = {
-  layout: 'story',
+  layout: 'story', mainClass: 't-main--intro',
   render: function (sc, ctx) {
     var ch = COURSE.chapters[sc.chapter - 1], h = SF.h;
-    ctx.main.innerHTML = '<section class="sf-chapter-intro" aria-labelledby="ci-t">' + SF.WAVE +
+    ctx.main.innerHTML = '<div class="t-intro' + (ch.img ? ' t-intro--pic' : '') + '"><section class="sf-chapter-intro t-intro__text" aria-labelledby="ci-t">' + SF.WAVE +
       '<span class="sf-chapter-intro__num" aria-hidden="true">' + ch.n + '</span><span class="sf-eyebrow">Chapter ' + ch.n + ' of ' + COURSE.chapters.length + '</span>' +
-      '<h1 id="ci-t" class="sf-h1">' + h(ch.title) + '</h1><div class="sf-chapter-intro__meta"><span class="sf-badge sf-badge--tag">' + SF.icon('clock', 'sf-icon sf-icon--sm') + ' ' + ch.min + ' min</span>' +
-      (ch.hook ? '<span class="sf-small" style="color:var(--sf-fg-muted)">' + h(ch.hook) + '</span>' : '') + '</div></section>';
+      '<h1 id="ci-t" class="sf-h1">' + h(ch.title) + '</h1>' + (ch.intro ? '<p class="sf-lead t-intro__lead">' + h(ch.intro) + '</p>' : '') +
+      '<div class="sf-chapter-intro__meta"><span class="sf-badge sf-badge--tag">' + SF.icon('clock', 'sf-icon sf-icon--sm') + ' ' + ch.min + ' min</span></div></section>' +
+      (ch.img ? '<div class="t-intro__pic"><img src="' + SF.asset(ch.img) + '" alt=""></div>' : '') + '</div>';
   }
 };

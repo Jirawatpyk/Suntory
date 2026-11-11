@@ -2,7 +2,7 @@
    An inbox of requests; for each one the learner chooses Approve or Pause and check, then hears and reads the feedback.
 
    Data:
-     { id, template: 'inbox', title, hint,                     // hint: on-screen text shown before the first decision
+     { id, template: 'inbox', title, hint,                     // hint: says what the right-hand column is for, until the first feedback fills it
        unlockNext: 'answered',
        intro:  [{ id, speaker, text }, …],                     // played once, before the first decision
        prefix: { right: { id, speaker, text }, wrong: { … } }, // the spoken verdict; also the heading of the feedback
@@ -80,9 +80,10 @@
         var was = current;
         locked = false; current = firstOpen(); drawAll();
         if (current > -1 && current !== was && was > -1 && cards[was].contains(document.activeElement)) {   // the next request has opened: take keyboard focus to it
-          var go = cards[current].querySelector('[data-choice]'); if (go) go.focus({ preventScroll: phone.matches });
+          var go = cards[current].querySelector('[data-choice]'); if (go) go.focus({ preventScroll: true });
+          if (phone.matches) cards[current].scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   // on a phone the next request is below the feedback
         }
-        if (!left()) ctx.done(quiet === true); else ctx.status(left() === n ? 'Choose Approve, or Pause and check.' : 'Now choose for the next request.');
+        if (!left()) ctx.done(quiet === true); else ctx.status('Answer all ' + n + ' requests to continue.');   // why Next is locked; the count is in the badge above the list, the instruction is the Narrator's
       }
       function speak(lines, wait) {
         locked = !ctx.seen; drawAll(); if (locked) ctx.status(wait);

@@ -97,7 +97,7 @@ SF.engine = (function () {
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); }, hooks);
-    if (mode === 'auto') complete(i, true);
+    if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     SF.state.save(); focusMain();
   }

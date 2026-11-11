@@ -56,6 +56,26 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     assert.equal(vis, true, 'option ' + (i + 2) + ' is under a sticky bar'); }
   ok('640 x 360 (200% zoom): arrowing through the options keeps the focused one between the header and the footer'); await p.close();
 
+  // screens in a sequence have the footer; hubs (gate, home, result) carry their buttons in the content; nothing leaves an empty band
+  p = await page({ width: 1280, height: 720 });
+  const band = () => p.evaluate(() => { const m = document.getElementById('main'), f = document.getElementById('ftr'), end = f.hidden ? document.getElementById('stage').getBoundingClientRect().bottom : f.getBoundingClientRect().top;
+    const low = Math.max(...[...m.querySelectorAll('*')].filter(e => e.offsetParent && !e.closest('.sf-visually-hidden')).map(e => e.getBoundingClientRect().bottom)); return Math.round(end - low); });
+  assert.equal(await p.locator('#ftr').isHidden(), true); assert.equal(await p.locator('.sf-hero #home-go').count(), 1); let gap = await p.evaluate(() => Math.round(document.getElementById('stage').getBoundingClientRect().bottom - document.querySelector('.sf-split--hero').getBoundingClientRect().bottom)); assert.ok(gap >= 20 && gap <= 44 && await p.evaluate(() => document.documentElement.scrollHeight === innerHeight), 'home leaves ' + gap + 'px under its columns');
+  const cols = await p.evaluate(() => { const a = document.querySelector('.sf-hero').getBoundingClientRect(), b = document.querySelector('.sf-home-list').getBoundingClientRect(); return Math.round(Math.abs(a.bottom - b.bottom)); }); assert.ok(cols <= 2, 'home columns end ' + cols + 'px apart');
+  ok('course home: no footer, Start course in the hero, both columns reach the bottom of the screen');
+  await go(p, 'c1-intro'); gap = await band(); assert.ok(gap >= 20 && gap <= 44, 'the chapter intro leaves ' + gap + 'px'); assert.equal(await p.textContent('#ftr-status'), 'Select Next to begin.');
+  assert.equal(await p.locator('.t-intro__lead').textContent(), 'Meet four colleagues on an ordinary working day. One of them is committing fraud.');
+  await go(p, 'c4-intro'); assert.equal(await p.evaluate(() => { const a = document.querySelector('.t-intro__text').getBoundingClientRect(), b = document.querySelector('.t-intro__pic').getBoundingClientRect(); return b.left > a.right && Math.abs(a.height - b.height) < 2 && Math.abs(a.width - b.width) < 2 && b.height > 400; }), true);
+  ok('chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, two equal halves');
+  await go(p, 'c1-stub'); await p.waitForFunction(() => !__course.audio.playing);
+  const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
+  await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
+  assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); ok('the footer status sits right beside the buttons on story and assessment screens alike');
+  await go(p, 'c3-key'); await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson') && !__course.audio.playing);
+  const hugged = await p.evaluate(() => { const c = document.querySelector('.t-beat.is-on .sf-lesson'), t = c.querySelector('.sf-lesson__text'), r = document.createRange(); r.selectNodeContents(t); const cs = getComputedStyle(c); return Math.round(c.getBoundingClientRect().right - r.getBoundingClientRect().right - parseFloat(cs.paddingRight)); });
+  assert.ok(Math.abs(hugged) <= 3, 'the lesson card is ' + hugged + 'px wider than its text'); ok('a lesson card on a scene is as wide as its words');
+  await p.close();
+
   // return visit
   p = await page({ width: 1280, height: 720 }); await go(p, 'c1-stub'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('return visit: the gate says Welcome back');

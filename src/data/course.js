@@ -1,5 +1,7 @@
 /* Course settings and chapter list. Each chapter file (ch4.js …) adds its screens to COURSE.built; scaffold.js puts them in order.
-   Chapter minutes are DxT estimates until the voice-over is recorded (on-screen text only). */
+   Chapter minutes are DxT estimates until the voice-over is recorded (on-screen text only).
+   `intro` is the one sentence on the chapter's opening screen: on-screen text only, drafted by DxT from the storyboard, not yet reviewed by Suntory.
+   `img` is the picture of the chapter's place on that screen (21:9, no people); a chapter without one shows the text panel at full width. */
 window.COURSE = {
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
@@ -12,14 +14,14 @@ window.COURSE = {
     intro: 'Meet Erica, everyone’s most trusted colleague. Spot the warning signs, decide what you would do, and learn when and how to speak up.'
   },
   chapters: [
-    { n: 1, title: 'Fraud Isn’t Always Obvious', min: 3 },
-    { n: 2, title: 'Why Good People Commit Fraud', min: 3 },
-    { n: 3, title: 'Review and Approval Carry Responsibility', min: 4 },
-    { n: 4, title: 'Meet Erica', min: 2 },
-    { n: 5, title: 'Red Flags', min: 6, hook: 'Watch closely. Nothing looks wrong.' },
-    { n: 6, title: 'Case Studies', min: 4 },
-    { n: 7, title: 'Everyday Fraud', min: 3 },
-    { n: 8, title: 'If You Notice Something', min: 5 }
+    { n: 1, title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.' },
+    { n: 2, title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and which one the company can control.' },
+    { n: 3, title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.' },
+    { n: 4, title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/bg-ap-desk.webp' },
+    { n: 5, title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.' },
+    { n: 6, title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.' },
+    { n: 7, title: 'Everyday Fraud', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.' },
+    { n: 8, title: 'If You Notice Something', min: 5, intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }
   ],
   assessment: { title: 'Final Assessment · 10 scenarios', min: 6 },
   built: {},      // chapter number -> its screens, filled by ch4.js …

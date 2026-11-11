@@ -66,7 +66,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   p = await page({ width: 1280, height: 720 }); await p.evaluate(jump); await choose(p, 'p'); await p.waitForFunction(() => document.querySelectorAll('[data-choice]:not([aria-disabled])').length === 2);
   await p.reload(); await p.click('#gate-go');
   const back = await p.evaluate(() => ({ id: COURSE.screens[__course.engine.current].id, done: document.querySelectorAll('.sf-inbox-item[data-state]').length, open: document.querySelectorAll('.sf-inbox-item')[1].querySelectorAll('[data-choice]:not([aria-disabled])').length, playing: __course.audio.playing, count: document.querySelector('#ib-count').textContent }));
-  assert.equal(await p.textContent('#ftr-status'), 'Now choose for the next request.');
+  assert.equal(await p.textContent('#ftr-status'), 'Answer all 3 requests to continue.');
   assert.deepEqual(back, { id: 'c3-inbox', done: 1, open: 2, playing: false, count: '2 of 3 waiting' }); ok('resume part-way: request A kept, request B open, intro not replayed');
   // the tallest state: request B open under an answered A, with a two-line subtitle
   await p.evaluate(() => { SF.chrome.clearNotice(); SF.chrome.subtitle({ speaker: 'Narrator', text: 'A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing.' }); });

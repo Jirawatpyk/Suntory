@@ -6,7 +6,7 @@
   var N = 'Narrator';
   COURSE.built[3] = [
     { id: 'c3-inbox', template: 'inbox', title: 'Your inbox', unlockNext: 'answered',
-      hint: 'Read each request, then choose Approve, or Pause and check.',
+      hint: 'Your feedback will appear here after each decision.',
       intro: [
         { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Let’s see how you handle a busy morning.' },
         { id: 'C3-02', speaker: N, text: 'Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check.' }
