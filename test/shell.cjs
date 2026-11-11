@@ -79,6 +79,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   // return visit
   p = await page({ width: 1280, height: 720 }); await go(p, 'c1-stub'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('return visit: the gate says Welcome back');
+  { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); ok('the gate has the wave along its bottom edge, decorative, and does not scroll'); }
   await p.close();
 
   assert.deepEqual(errors, []); ok('no console errors');

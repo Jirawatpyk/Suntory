@@ -185,3 +185,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-root .sf-feedback__principles ul { flex-direction: column; gap: 2px; }
 .sf-root .sf-feedback__principles li::before, .sf-root .sf-feedback__principles li::after { content: none !important; }
 .t-review__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); flex-wrap: wrap; }
+
+/* Start gate and "Your progress is saved.": one card on an otherwise empty stage. The hero's wave runs along the bottom edge, so the
+   screen belongs to the same family as course home without a picture competing with the card. */
+.t-main--quiet { position: relative; overflow: hidden; }
+.t-main--quiet > .sf-wave { left: 0; bottom: 0; width: 100%; height: clamp(110px, 26%, 190px); z-index: 0; }
+.t-main--quiet > .sf-panel { position: relative; z-index: 1; }

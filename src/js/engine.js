@@ -24,8 +24,8 @@ SF.engine = (function () {
   function gate() {
     cur = -2; SF.audio.stop();
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
-    setMain('sf-main--center',
-      '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
+    setMain('sf-main--center t-main--quiet',
+      SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
       '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1><ul class="sf-start__list">' +
       '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles.</li>' +
       '<li>' + ic('clock') + ' About ' + COURSE.minutes + ' minutes. Your progress is saved as you go.</li>' +
@@ -124,7 +124,7 @@ SF.engine = (function () {
     leave: function () {
       SF.audio.stop(); SF.state.save(); SF.scorm.finish(true);
       SF.chrome.hideChrome();
-      setMain('sf-main--center', '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">Your progress is saved.</h1><p class="sf-body">You can close this window.</p></section>');
+      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">Your progress is saved.</h1><p class="sf-body">You can close this window.</p></section>');
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}
     }
