@@ -14,9 +14,12 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   let p = await page({ width: 1280, height: 720 });
   // the instant the screen opens: the Narrator is speaking, so the buttons wait and a click does nothing
-  const first = await p.evaluate((j) => { eval(j); const btn = document.querySelector('[data-choice="a"]'); const dis = btn.getAttribute('aria-disabled'); btn.click();
-    return { dis, shown: btn.getBoundingClientRect().width, saved: __course.state.data.a['c3-inbox'] || '', cards: document.querySelectorAll('.sf-inbox-item').length, withButtons: document.querySelectorAll('.sf-inbox-item:has([data-choice])').length, h1: document.querySelector('#main h1').textContent, count: document.querySelector('#ib-count').textContent }; }, jump);
-  assert.deepEqual(first, { dis: 'true', shown: 0, saved: '', cards: 3, withButtons: 1, h1: 'Your inbox', count: '3 of 3 waiting' }); ok('[IB-01] opens with 3 requests, the first one open; the decision buttons are not on the screen while the Narrator speaks, and a click does nothing');
+  const first = await p.evaluate((j) => { eval(j); const btn = document.querySelector('[data-choice="a"]'), acts = btn.parentNode; btn.click(); document.querySelector('[data-row="1"]').click();
+    return { dis: btn.getAttribute('aria-disabled'), vis: getComputedStyle(acts).visibility, room: acts.getBoundingClientRect().height > 40, tab: btn.tabIndex, saved: __course.state.data.a['c3-inbox'] || '', rows: document.querySelectorAll('.sf-mailrow').length, open: document.querySelector('.sf-mailrow.is-open').getAttribute('data-row'),
+      locked: [...document.querySelectorAll('.sf-mailrow')].map(r => r.disabled).join(), pane: document.querySelector('.sf-mail__subject').textContent, h1: document.querySelector('#main h1').textContent, count: document.querySelector('#ib-count').textContent, status: document.getElementById('ftr-status').textContent,
+      readable: [...document.querySelectorAll('.sf-mailrow')].every(r => { const c = getComputedStyle(r), t = getComputedStyle(r.querySelector('.sf-mailrow__subject')); return c.backgroundColor === 'rgb(255, 255, 255)' && c.opacity === '1' && t.color === getComputedStyle(document.querySelector('#main h1')).color; }) }; }, jump);
+  assert.deepEqual(first, { dis: 'true', vis: 'hidden', room: true, tab: -1, saved: '', rows: 3, open: '0', locked: 'true,true,true', pane: 'Please confirm goods received today', h1: 'Your inbox', count: '3 of 3 waiting', status: 'Listen, then choose.', readable: true });
+  ok('[IB-01] opens with 3 requests in the list and the first in the reading pane; while the Narrator speaks the decision buttons are not shown (their room is kept) and cannot be pressed, the other requests cannot be opened, and every row is a readable white row');
 
   const lines = await p.evaluate(() => { const s = COURSE.built[3]; return [].concat(s[0].intro, [s[0].prefix.right, s[0].prefix.wrong], s[0].requests.map(r => r.vo), s[1].vo).map(l => l.id + '|' + l.text); });
   assert.deepEqual(lines, [
@@ -32,49 +35,61 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(pr, ['Understand your responsibilities / Follow controls and approval requirements / Maintain accurate records',
     'Keep incompatible duties separate / Exercise independent judgement / Verify important information', 'Declare conflicts of interest / Respond to pressure appropriately']); ok('[IB-09] principles match storyboard v5, requests A to C');
 
+
   // request A: Approve (not the expected answer)
   await p.waitForSelector('[data-choice="a"]:not([aria-disabled])');
-  assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('[data-choice="a"]'), box = b.parentNode; return [box.hidden, box.classList.contains('is-arriving'), b.getBoundingClientRect().width > 40]; }), [false, true, true]); ok('[IB-01] when the Narrator has finished, the decision buttons arrive and can be used');
-  const a1 = await p.evaluate(() => { document.querySelector('[data-choice="a"]').click(); const c = document.querySelectorAll('.sf-inbox-item')[0], f = document.querySelector('.t-inbox__fb');
-    return { state: c.getAttribute('data-state'), badge: c.querySelector('.sf-badge').textContent, focus: document.activeElement.classList.contains('sf-badge'), head: f.querySelector('.sf-feedback__head').textContent.trim(),
-      cls: f.querySelector('.sf-feedback').className, steps: [...f.querySelectorAll('.sf-prompt > li')].map(l => l.textContent), principles: f.querySelectorAll('.sf-feedback__principles li').length }; });
-  assert.deepEqual(a1, { state: 'incorrect', badge: 'You approved · Let’s look at that again', focus: true, head: 'Let’s look at that again.', cls: 'sf-feedback sf-feedback--incorrect',
-    steps: ['Pause', 'CheckCheck the delivery.', 'AskAsk the warehouse if anything doesn’t match. Then confirm.'], principles: 3 });
-  await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Let’s look at that again. Confirming goods received') && document.getElementById('live').textContent.endsWith('Maintain accurate records.'), null, { timeout: 2000 });
-  assert.equal(await saved(p), 'a--'); ok('[IB-02] Approve on request A: marked, saved, feedback with Pause, Check, Ask and 3 principles; focus on the result');
-  await p.waitForFunction(() => document.activeElement.getAttribute('data-choice') === 'a' && document.activeElement.closest('.sf-inbox-item').getAttribute('data-i') === '1'); ok('[IB-03] when the feedback ends, request B opens and keyboard focus moves to its first button');
-  { const before = await saved(p); const r = await p.evaluate(() => { document.querySelector('[data-act="replay"]').click(); return { playing: __course.audio.playing, state: document.querySelector('.sf-inbox-item').getAttribute('data-state'), choices: document.querySelectorAll('.sf-inbox-item[data-i="0"] [data-choice]').length }; });
-    assert.equal(r.playing, true); assert.equal(await saved(p), before); assert.equal(r.state, 'incorrect'); assert.equal(r.choices, 0); await p.waitForFunction(() => !__course.audio.playing); assert.equal(await saved(p), before);
+  assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('[data-choice="a"]'), box = b.parentNode; return [getComputedStyle(box).visibility, box.classList.contains('is-arriving'), b.getBoundingClientRect().width > 40, b.tabIndex, document.getElementById('ftr-status').textContent]; }), ['visible', true, true, 0, 'Answer all 3 requests to continue.']);
+  ok('[IB-01] when the Narrator has finished, the decision buttons arrive in the room kept for them and can be used');
+  const dots = await p.evaluate(() => [...document.querySelectorAll('.sf-mailrow')].map(r => [r.classList.contains('is-unread'), !!r.querySelector('.sf-mailrow__dot'), getComputedStyle(r.querySelector('.sf-mailrow__subject')).fontWeight, (r.querySelector('.sf-visually-hidden') || {}).textContent || ''].join('|')));
+  assert.deepEqual(dots, ['false|false|600|', 'true|true|800|, not opened yet', 'true|true|800|, not opened yet']);
+  await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; });   // in fast mode a line ends before the live region is filled, so record what is sent to it
+  const a1 = await p.evaluate(() => { document.querySelector('[data-choice="a"]').click(); document.querySelector('[data-row="1"]').click(); const m = document.querySelector('.sf-mail'), f = document.querySelector('.t-inbox__fb'), row = document.querySelector('[data-row="0"]'), sub = document.querySelector('.sf-subtitle');
+    return { done: m.classList.contains('sf-mail--done'), badge: m.querySelector('.sf-badge').textContent, rowBadge: row.querySelector('.sf-badge').textContent, focus: document.activeElement === m.querySelector('.sf-badge'), head: f.querySelector('.sf-feedback__head').textContent.trim(), choices: document.querySelectorAll('[data-choice]').length,
+      cls: f.querySelector('.sf-feedback').className, steps: [...f.querySelectorAll('.sf-prompt > li')].map(l => l.textContent), principles: f.querySelectorAll('.sf-feedback__principles li').length, pane: m.querySelector('.sf-mail__subject').textContent,
+      under: f.getBoundingClientRect().top >= m.getBoundingClientRect().bottom, playing: __course.audio.playing, sub: !sub || sub.hidden, status: document.getElementById('ftr-status').textContent, locked: [...document.querySelectorAll('.sf-mailrow')].map(r => r.disabled).join() }; });
+  assert.deepEqual(a1, { done: true, badge: 'You approved · Let’s look at that again', rowBadge: 'You approved · Let’s look at that again', focus: true, head: 'Let’s look at that again.', choices: 0, cls: 'sf-feedback sf-feedback--guide sf-feedback--incorrect',
+    steps: ['Pause', 'CheckCheck the delivery.', 'AskAsk the warehouse if anything doesn’t match. Then confirm.'], principles: 3, pane: 'Please confirm goods received today', under: true, playing: true, sub: true, status: 'Listen to the feedback, then continue.', locked: 'true,true,true' });
+  assert.ok(await p.evaluate(() => __said[0].startsWith('Let’s look at that again. Confirming goods received') && __said[0].endsWith('Maintain accurate records.')));
+  assert.equal(await saved(p), 'a--'); ok('[IB-02 AU-01] Approve on request A: marked on its row and in the pane, saved, cannot be changed; feedback under the heading with Pause, Check, Ask and 3 principles, read out with no subtitle bar; focus on the result; no other request can be opened meanwhile');
+  await p.waitForFunction(() => document.activeElement.getAttribute('data-row') === '1');
+  const n1 = await p.evaluate(() => { const r = document.querySelector('[data-row="1"]'); return { next: r.classList.contains('is-next'), disabled: r.disabled, words: r.querySelector('.sf-visually-hidden').textContent, status: document.getElementById('ftr-status').textContent, pane: document.querySelector('.sf-mail__subject').textContent, fb: !!document.querySelector('.sf-feedback'), third: document.querySelector('[data-row="2"]').disabled,
+    pulse: document.getAnimations().some(a => a.animationName === 'sf-pulse' && a.effect.target === r.querySelector('.sf-mailrow__dot')) }; });
+  assert.deepEqual(n1, { next: true, disabled: false, words: ', ready to open', status: 'Open the next request.', pane: 'Please confirm goods received today', fb: true, third: true, pulse: true });
+  assert.deepEqual(await p.evaluate(() => __said.slice(1)), ['Open the next request.']);
+  ok('[IB-03 IB-10] when the feedback ends the next request is marked as ready (named for screen readers, its dot pulses), the status and the announcement say "Open the next request.", focus is on its row, and the feedback stays where it is; the third request still cannot be opened');
+  { const before = await saved(p); const r = await p.evaluate(() => { document.querySelector('[data-act="replay"]').click(); const sub = document.querySelector('.sf-subtitle'); return { playing: __course.audio.playing, badge: document.querySelector('.sf-mail .sf-badge').textContent, choices: document.querySelectorAll('[data-choice]').length, sub: !sub || sub.hidden }; });
+    assert.equal(r.playing, true); assert.equal(await saved(p), before); assert.equal(r.badge, 'You approved · Let’s look at that again'); assert.equal(r.choices, 0); assert.equal(r.sub, true); await p.waitForFunction(() => !__course.audio.playing); assert.equal(await saved(p), before);
     ok('[AU-05] Replay after a decision plays the feedback again and leaves the decision as it is'); }
-  await choose(p, 'p'); assert.equal(await p.locator('.sf-inbox-item[data-state="correct"] .sf-badge').textContent(), 'You paused · Good call');
+  await p.keyboard.press('Enter');     // focus is on the next request's row
+  const b1 = await p.evaluate(() => ({ pane: document.querySelector('.sf-mail__subject').textContent, focus: document.activeElement.id, choices: document.querySelectorAll('[data-choice]:not([aria-disabled])').length, fb: !!document.querySelector('.sf-feedback'), open: document.querySelector('.sf-mailrow.is-open').getAttribute('data-row'), status: document.getElementById('ftr-status').textContent, body: document.querySelectorAll('.sf-mail__body p').length }));
+  assert.deepEqual(b1, { pane: 'Our bank details have changed', focus: 'ib-m', choices: 2, fb: false, open: '1', status: 'Answer all 3 requests to continue.', body: 2 }); ok('[IB-03] the learner opens request B from the keyboard: its text and the two decisions are in the pane, focus is on its heading');
+  await choose(p, 'p'); assert.equal(await p.locator('[data-row="1"] .sf-badge').textContent(), 'You paused · Good call');
   assert.equal(await nextOpen(p), false); ok('[IB-04] Pause on request B: Good call; Next still locked with one request left');
-  await choose(p, 'p'); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
-  assert.equal(await saved(p), 'app'); assert.equal(await p.textContent('#ib-count'), 'All 3 answered'); assert.equal(await p.locator('[data-choice]').count(), 0); ok('[IB-04 IB-02] after the third request Next opens; decisions cannot be changed');
+  await p.waitForFunction(() => document.querySelector('[data-row="2"]').classList.contains('is-next'));
+  // a decided request opens its feedback again from the list
+  await p.click('[data-row="0"]');
+  const again = await p.evaluate(() => ({ head: document.querySelector('.sf-feedback__head').textContent.trim(), pane: document.querySelector('.sf-mail__subject').textContent, focus: document.activeElement.id, playing: __course.audio.playing, next: document.querySelector('[data-row="2"]').classList.contains('is-next'), status: document.getElementById('ftr-status').textContent, sub: (() => { const e = document.querySelector('.sf-subtitle'); return !e || e.hidden; })() }));
+  assert.deepEqual(again, { head: 'Let’s look at that again.', pane: 'Please confirm goods received today', focus: 'ib-m', playing: true, next: true, status: 'Open the next request.', sub: true }); ok('[IB-05] a decided request opens its result and feedback again from the list and replays its line; focus on its heading; the next request stays ready');
+  await p.waitForFunction(() => !__course.audio.playing);
+  await p.click('[data-row="2"]'); await choose(p, 'p'); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
+  assert.equal(await saved(p), 'app'); assert.equal(await p.textContent('#ib-count'), 'All 3 answered'); assert.equal(await p.locator('[data-choice]').count(), 0); assert.equal(await p.locator('.sf-mailrow.is-next, .sf-mailrow.is-unread').count(), 0); ok('[IB-04 IB-02] after the third request Next opens; decisions cannot be changed');
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0); ok('[LY-01] 1280 x 720: no scrolling with everything answered');
 
-  // look at an earlier request's feedback again
-  await p.locator('.sf-inbox-item').nth(0).locator('[data-show]').click();
-  assert.equal(await p.locator('[data-show]').first().getAttribute('aria-label'), 'Feedback: Please confirm goods received today');
-  const again = await p.evaluate(() => ({ head: document.querySelector('.sf-feedback__head').textContent.trim(), exp: document.querySelectorAll('[data-show]')[0].getAttribute('aria-expanded'), focus: document.activeElement.hasAttribute('data-show'), body: !document.querySelectorAll('.t-inbox__text')[0].hidden }));
-  assert.deepEqual(again, { head: 'Let’s look at that again.', exp: 'true', focus: true, body: true }); ok('[IB-05] the feedback button brings back request A with its email; focus stays on the button');
-
   // the closing line, then Chapter 4
-  await p.click('[data-act="next"]'); assert.equal(await p.locator('#main h1').textContent(), 'An approval means you’ve done your checks');
+  await p.waitForTimeout(650); await p.click('[data-act="next"]'); assert.equal(await p.locator('#main h1').textContent(), 'An approval means you’ve done your checks');
   await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson__text')); assert.equal(await p.locator('.sf-lesson__text').textContent(), 'An approval means you’ve done your checks. It’s never a routine click.');
-  await p.click('[data-act="back"]'); assert.equal(await p.locator('.sf-inbox-item[data-state]').count(), 3); assert.equal(await nextOpen(p), true); assert.equal(await p.evaluate(() => __course.audio.playing), false); ok('[IB-06] coming back: all three results shown, Next open, nothing replayed');
-  await p.click('[data-act="next"]'); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); await p.click('[data-act="next"]');
+  await p.click('[data-act="back"]'); assert.equal(await p.locator('.sf-mailrow .sf-badge').count(), 3); assert.equal(await nextOpen(p), true); assert.equal(await p.evaluate(() => __course.audio.playing), false);
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('.sf-mail__subject').textContent, !!document.querySelector('.sf-feedback')]), ['Contract award: needed before quarter end', true]); ok('[IB-06] coming back: all three results shown, the last request with its feedback, Next open, nothing replayed');
+  await p.click('[data-act="next"]'); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); await p.waitForTimeout(650); await p.click('[data-act="next"]');
   assert.ok((await p.textContent('#main')).includes('Meet Erica')); ok('[SH-05] key message screen (C3-08, C3-09), then on to Chapter 4');
   await p.close();
 
   // leave part-way and come back: the answered request is kept, the next one is open, the intro is not replayed
-  p = await page({ width: 1280, height: 720 }); await p.evaluate(jump); await choose(p, 'p'); await p.waitForFunction(() => document.querySelectorAll('[data-choice]:not([aria-disabled])').length === 2);
+  p = await page({ width: 1280, height: 720 }); await p.evaluate(jump); await choose(p, 'p'); await p.waitForFunction(() => document.querySelector('[data-row="1"]').classList.contains('is-next'));
   await p.reload(); await p.click('#gate-go');
-  const back = await p.evaluate(() => ({ id: COURSE.screens[__course.engine.current].id, done: document.querySelectorAll('.sf-inbox-item[data-state]').length, open: document.querySelectorAll('.sf-inbox-item')[1].querySelectorAll('[data-choice]:not([aria-disabled])').length, playing: __course.audio.playing, count: document.querySelector('#ib-count').textContent }));
+  const back = await p.evaluate(() => ({ id: COURSE.screens[__course.engine.current].id, done: document.querySelectorAll('.sf-mailrow .sf-badge').length, pane: document.querySelector('.sf-mail__subject').textContent, open: document.querySelectorAll('[data-choice]:not([aria-disabled])').length, playing: __course.audio.playing, count: document.querySelector('#ib-count').textContent }));
   assert.equal(await p.textContent('#ftr-status'), 'Answer all 3 requests to continue.');
-  assert.deepEqual(back, { id: 'c3-inbox', done: 1, open: 2, playing: false, count: '2 of 3 waiting' }); ok('[IB-06] resume part-way: request A kept, request B open, intro not replayed');
-  // the tallest state: request B open under an answered A, with a two-line subtitle
-  await p.evaluate(() => { SF.chrome.clearNotice(); SF.chrome.subtitle({ speaker: 'Narrator', text: 'A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing.' }); });
-  assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0); ok('[LY-01] 1280 x 720: no scrolling in the tallest state');
+  assert.deepEqual(back, { id: 'c3-inbox', done: 1, pane: 'Our bank details have changed', open: 2, playing: false, count: '2 of 3 waiting' }); ok('[IB-06] resume part-way: request A kept, request B open in the pane, intro not replayed');
   await p.close();
 
   // left during the last feedback (all three saved, screen not finished): the feedback plays again, then Next opens
@@ -84,27 +99,34 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(late, { next: true, playing: true, status: 'Listen to the feedback, then continue.', head: 'Let’s look at that again.' });
   await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); ok('[IB-06] left during the last feedback: it plays again, then Next opens');
   // saved data that is not p or a counts as not decided
-  const odd = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); const d = __course.state.data; d.m = i; d.a['c3-inbox'] = 'xyz!!'; __course.engine.go(i); return document.querySelector('#ib-count').textContent + ' ' + document.querySelectorAll('.sf-inbox-item[data-state]').length; });
+  const odd = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); const d = __course.state.data; d.m = i; d.a['c3-inbox'] = 'xyz!!'; __course.engine.go(i); return document.querySelector('#ib-count').textContent + ' ' + document.querySelectorAll('.sf-mailrow .sf-badge').length; });
   assert.equal(odd, '3 of 3 waiting 0'); ok('[IB-07] unexpected saved data is ignored');
   await p.close();
 
-  // shorter and narrower desktop windows: the tallest states still fit
+  // shorter and narrower desktop windows: every state still fits, the longest feedback included
   for (const vp of [{ width: 1366, height: 640 }, { width: 1280, height: 620 }, { width: 1024, height: 700 }]) {
     p = await page(vp); await p.evaluate(jump);
-    for (const c of ['a', 'p', 'p']) { await choose(p, c);
-      await p.evaluate(() => SF.chrome.subtitle({ speaker: 'Narrator', text: 'A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing.' }));
-      assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, vp.width + ' x ' + vp.height + ' scrolls after ' + c); }
+    for (const [i, c] of [[0, 'a'], [1, 'p'], [2, 'p']]) { if (i) { await p.waitForFunction((i) => document.querySelector('[data-row="' + i + '"]').classList.contains('is-next'), i); await p.click('[data-row="' + i + '"]'); assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, vp.width + ' x ' + vp.height + ' scrolls with request ' + i + ' open'); }
+      await choose(p, c);
+      const fit = await p.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), pn = document.querySelector('.sf-mailpane').getBoundingClientRect(), ft = document.querySelector('#ftr').getBoundingClientRect(); return [document.documentElement.scrollHeight - innerHeight, f.bottom <= pn.bottom, pn.bottom <= ft.top, [...document.querySelectorAll('.sf-prompt__text, .sf-feedback__body')].every(e => e.scrollWidth <= e.clientWidth + 1)]; });
+      assert.deepEqual(fit, [0, true, true, true], vp.width + ' x ' + vp.height + ' after ' + c + ': ' + fit); }
     await p.close();
   }
-  ok('[LY-01] no scrolling at 1366 x 640, 1280 x 620 and 1024 x 700 in any state');
+  ok('[LY-01] no scrolling at 1366 x 640, 1280 x 620 and 1024 x 700 in any state, and the feedback stays inside the pane');
 
-  // phone: the feedback opens directly under its request
+  // phone: the pane sits under its request in the list
   p = await page({ width: 390, height: 780 }); await p.evaluate(jump); await choose(p, 'p');
-  const ph = await p.evaluate(() => { const c = document.querySelectorAll('.sf-inbox-item')[0], f = document.querySelector('.t-inbox__fb'); const r = e => e.getBoundingClientRect();
-    return { under: c.nextElementSibling === f && r(f).top >= r(c).bottom, wide: document.documentElement.scrollWidth <= innerWidth, row: [c.querySelector('.sf-badge'), c.querySelector('.sf-inbox-item__subject'), c.querySelector('.sf-inbox-item__from')].every(e => r(e).right <= r(c.querySelector('[data-show]')).left) }; });
-  assert.deepEqual(ph, { under: true, wide: true, row: true }); ok('[IB-08 LY-03] 390 px: feedback sits under its request; the feedback button covers no text; no sideways scroll');
-  await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForFunction(() => document.querySelector('.t-inbox__fb').parentNode.classList.contains('t-inbox__side'), null, { timeout: 3000 }); ok('[IB-08] wider again: feedback returns to the right-hand column');
+  const ph = await p.evaluate(() => { const row = document.querySelector('[data-row="0"]'), pn = document.querySelector('.sf-mailpane'); const r = e => e.getBoundingClientRect();
+    return { under: pn.parentNode === row.parentNode && r(pn).top >= r(row).bottom, wide: document.documentElement.scrollWidth <= innerWidth, stacked: (() => { const li = [...document.querySelectorAll('.sf-prompt > li')].map(r); return li[1].top >= li[0].bottom && li[2].top >= li[1].bottom; })() }; });
+  assert.deepEqual(ph, { under: true, wide: true, stacked: true });
+  await p.waitForFunction(() => { const f = document.querySelector('.sf-feedback__head').getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect(), ft = document.querySelector('#ftr').getBoundingClientRect(); return f.top >= h.bottom - 1 && f.top < ft.top; }, null, { timeout: 3000 });
+  ok('[IB-08 LY-03] 390 px: the pane sits under its request, the steps stack, the feedback comes into view, no sideways scroll');
+  await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForFunction(() => document.querySelector('.sf-mailpane').parentNode.classList.contains('t-inbox'), null, { timeout: 3000 }); ok('[IB-08] wider again: the pane returns to the right-hand column');
   await p.close();
+
+  // reduced motion: the ready dot does not pulse
+  { const c = await b.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }); const q = await c.newPage(); await q.goto(base); await q.click('#gate-go'); await q.evaluate(jump); await choose(q, 'p'); await q.waitForFunction(() => document.querySelector('[data-row="1"]').classList.contains('is-next'));
+    assert.equal(await q.evaluate(() => document.getAnimations().filter(a => a.animationName === 'sf-pulse').length), 0); ok('[IB-10 SH-29] with reduced motion the ready dot does not pulse'); await c.close(); }
 
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All inbox tests passed.');

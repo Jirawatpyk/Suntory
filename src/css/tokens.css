@@ -48,6 +48,8 @@
   --sf-fg-accent-hover: var(--sf-water-700);
   --sf-fg-on-inverse: var(--sf-white);
   --sf-fg-on-inverse-muted: var(--sf-water-200);
+  --sf-bg-inverse-raised: #235263;   /* = white 10% over ink-900: a tile on the inverse ground (steps in the feedback panel) */
+  --sf-border-on-inverse: #60828f;   /* = white 35% over ink-900: an outline on the inverse ground (principle tags) */
   --sf-fg-on-highlight: var(--sf-ink-900);
   --sf-fg-disabled: #3d5560;
   --sf-fg-speaker: var(--sf-sun-400);
@@ -111,6 +113,8 @@
   --sf-fg-accent-hover: var(--sf-night-fg);
   --sf-fg-on-inverse: var(--sf-night-900);
   --sf-fg-on-inverse-muted: var(--sf-night-800);
+  --sf-bg-inverse-raised: #d4e1e6;
+  --sf-border-on-inverse: #9cadb4;
   --sf-fg-on-highlight: var(--sf-ink-900);
   --sf-fg-disabled: var(--sf-night-fg2);
   --sf-fg-speaker: var(--sf-sun-400);

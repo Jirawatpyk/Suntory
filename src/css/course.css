@@ -53,45 +53,33 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 }
 
 /* ---------- T04 Inbox decision ---------- */
-@media (min-width: 768px) { .t-main--inbox { padding-block: var(--sf-space-4); } }   /* the open request, two answered ones and the feedback must fit 720 high */
-.t-inbox { align-items: start; }
-.t-inbox__list { display: flex; flex-direction: column; gap: var(--sf-space-3); }
+/* A mail client on the page ground (no frame: the white reading pane is the sheet). A narrow list on the left, the pane on the right. */
+@media (min-width: 768px) { .t-main--inbox { display: flex; padding-block: var(--sf-space-5); } }
+.t-inbox { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--sf-space-6); align-items: stretch; }
+.t-inbox__list { display: flex; flex-direction: column; gap: var(--sf-space-3); min-width: 0; }
 .t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
-.t-inbox__body { display: flex; flex-direction: column; gap: 6px; }
-.t-inbox__body p { margin: 0; color: var(--sf-fg-muted); }
-.t-inbox .sf-inbox-item__actions { align-items: center; }
-/* An answered request is compact: the result badge under the subject, the feedback button at the right edge (the clue-email pattern of the Style guide). */
-.t-inbox .sf-inbox-item[data-state] { position: relative; padding-right: 76px; }
-.t-inbox .sf-inbox-item[data-state] .sf-inbox-item__actions { flex-direction: row; margin-top: 0; }
-.t-inbox .sf-inbox-item[data-state] .sf-icon-btn { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
-.t-inbox__side, .t-inbox__fb { display: flex; flex-direction: column; gap: var(--sf-space-3); }
-.t-inbox__side .sf-subtitle { align-self: center; }
-/* The subtitle keeps one place: the bottom of the right-hand column, level with the bottom of the screen as on every other screen with no
-   scene. It does not sit under the feedback, where it would move each time the feedback changes height. (Phone: it stays under the feedback.) */
-@media (min-width: 768px) {
-  .t-main--inbox { display: flex; flex-direction: column; }
-  .t-main--inbox > .t-inbox { flex: 1 0 auto; }
-  .t-inbox__side { align-self: stretch; }
-  .t-inbox__side > [data-subtitles] { margin-top: auto; display: flex; justify-content: center; }
-}
-.t-inbox [hidden] { display: none; }
-.t-inbox__result:empty { display: none; }
-.t-inbox__fb .sf-feedback { display: flex; flex-direction: column; gap: var(--sf-space-4); }
-.t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); }
-.t-inbox__hint p { margin: 0; }
+.t-inbox__head h1 { margin: 0; }
+.t-inbox__fb:empty { display: none; }
+.t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); padding-top: var(--sf-space-3); border-top: 1px solid var(--sf-border-subtle); color: var(--sf-fg-muted); }
+.t-inbox__hint p { margin: 0; font-size: 15px; }
 .t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
-@media (prefers-reduced-motion: no-preference) { .t-inbox__fb > *, .t-inbox .sf-inbox-item__actions.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
-@media (max-width: 767px) { .t-scene .t-over { max-width: none !important; } }
-/* A short window (a 768-high laptop leaves about 640): tighter cards, so the open request and its buttons stay above the footer. */
+/* The subtitle (the instruction only: the feedback needs none) keeps one place, the bottom of the pane. */
+.t-inbox .sf-mailpane > [data-subtitles] { margin-top: auto; display: flex; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) { .t-inbox__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+/* A short window (a 768-high laptop leaves about 640): tighter, so the longest feedback stays above the footer. */
 @media (min-width: 768px) and (max-height: 719px) {
   .t-main--inbox { padding-block: var(--sf-space-3); }
-  .t-inbox .sf-inbox { gap: 6px; }
-  .t-inbox .sf-inbox-item { padding-block: 9px; row-gap: 2px; }
-  .t-inbox__list { gap: var(--sf-space-2); }
-  .t-inbox__fb .sf-feedback { gap: var(--sf-space-3); }
+  .t-inbox .sf-mailpane { padding-block: var(--sf-space-4); gap: var(--sf-space-2); }
+  .t-inbox .sf-mail--done { padding-bottom: var(--sf-space-2); }
+  .sf-root .t-inbox .sf-feedback--guide { gap: var(--sf-space-2); padding-block: var(--sf-space-3); }
+  .sf-root .t-inbox .sf-feedback--guide .sf-feedback__body { font-size: 15px; line-height: 1.45; }
 }
-/* A narrow desktop window: the inbox needs more of the width than the Style guide's question split gives it. */
-@media (min-width: 768px) and (max-width: 1150px) { .t-inbox.sf-split--question { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: var(--sf-space-6); } }
+/* A narrow desktop window: the list gives room to the pane. */
+@media (min-width: 768px) and (max-width: 1150px) { .t-inbox { grid-template-columns: 290px minmax(0, 1fr); gap: var(--sf-space-4); } .t-inbox .sf-mailpane { padding-inline: var(--sf-space-5); } }
+@media (max-width: 767px) {   /* phone: one column; the pane sits under its request in the list */
+  .t-inbox { display: block; }
+  .t-inbox .sf-maillist .sf-mailpane { margin-top: var(--sf-space-2); }
+}
 
 /* ---------- T05 Question ---------- */
 .t-q { align-items: start; }

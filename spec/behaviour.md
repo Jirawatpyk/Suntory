@@ -71,7 +71,7 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **LY-01** `test` In every state of every built screen, nothing needs page scrolling at 1280 × 720, nor at 1366 × 640, 1280 × 620 and 1024 × 700 for the screens with the most content.
 - **LY-02** `test` On a window larger than the stage, the stage is centred and dialogs stay inside it.
 - **LY-03** `test` At 390 px no screen scrolls sideways, and each template restacks as its section says.
-- **LY-04** `test` The subtitle has one place per kind of screen: the bottom edge of a scene; the bottom of the screen where there is no scene; the bottom of the right-hand column in the inbox.
+- **LY-04** `test` The subtitle has one place per kind of screen: the bottom edge of a scene; the bottom of the screen where there is no scene; the bottom of the reading pane in the inbox.
 - **LY-05** `test` A notice sits in its own row between the header and the screen, inside the stage; a scene still fits with a notice showing.
 - **LY-06** `test` The footer status sits right beside Back and Next on every screen that has a footer.
 - **LY-07** `test` A scene keeps its shape and stays above the footer; nothing covers a character's face or leaves the scene; a lesson card is as wide as its words.
@@ -79,7 +79,7 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **LY-09** `test` At 200% zoom the focused answer stays visible between the header and the footer.
 - **LY-10** `test` At 390 px: the story header has two rows; the Chapters menu, Leave and Help dialogs fit the screen with the safe action first.
 - **LY-11** `eye` Each screen looks balanced and finished at 1920, 1280, 1024 and 390 px (the UX/UI review, from screenshots).
-- **LY-12** `test` On a phone, the feedback after a check, a vote or a decision is scrolled into view above the footer; in the inbox so is the next request.
+- **LY-12** `test` On a phone, the feedback after a check, a vote or a decision is scrolled into view above the footer; in the inbox the request the learner opens comes into view under the header.
 - **LY-13** `test` A screen marked dark (Chapter 8 from the reveal, the Final Takeaways) turns the whole course dark: header, footer, dialogs and the ground around the stage. Course home, the start gate and "Your progress is saved." are always light. Dark screens pass the same checks as light ones (CT-01, CT-02, SH-20).
 
 ## 4. Controls
@@ -131,27 +131,30 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 
 ### T04 Inbox decision (Chapter 3)
 
+Design: the T04 proposal on the Course Screens Board (a mail client), approved by Tao on 12 Nov 2026. The three requests in a narrow list on the left; the open one in a white reading pane on the right, with Approve and Pause and check under its text. After a decision the pane keeps the request's heading and result and shows the feedback under it. No frame and no picture. On a phone it is one column and the pane sits under its request in the list.
+
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Opening, first visit | Locked: "Listen, then choose." | Approve / Pause not on the screen; they arrive when the Narrator has finished | Heading | C3-01, C3-02 | Nothing |
-| A request open | Locked: "Answer all 3 requests to continue." | Approve / Pause on the open request only | Stays | None | Nothing |
-| Just decided | Locked: "Listen to the feedback, then continue." | All wait | The request's result | Prefix + the request's line | Prefix, the line, the principles |
-| Feedback finished, more to do | Locked | Next request opens | Its first button | None | Nothing |
-| All decided, last feedback finished | Open | Feedback buttons | Stays | None | "You can continue." |
-| Return, part-way | Locked | The next undecided request is open | Heading | Not replayed | Nothing |
-| Return, all decided | Open at once | Feedback buttons | Heading | Not replayed | Nothing |
-| Feedback opened again with its button | As it was | That button is expanded; pressing it again closes | Stays on the button | That request's line; stops when closed | The feedback text |
-| Return, left during the last feedback | Locked until it has played again | All wait | Heading | The last feedback again | Its text, then "You can continue." |
+| Opening, first visit | Locked: "Listen, then choose." | Request A open in the pane; Approve / Pause not shown (their room is kept); the other rows cannot be opened | Heading | C3-01, C3-02, with subtitles at the bottom of the pane | Nothing |
+| A request open | Locked: "Answer all 3 requests to continue." | Approve / Pause in the pane | Stays (the request's heading when it was opened from the list) | None | Nothing |
+| Just decided | Locked: "Listen to the feedback, then continue." | The pane shows the result and the feedback; no row can be opened; no subtitle | The result in the pane | Prefix + the request's line | Prefix, the line, the principles |
+| Feedback finished, more to do | Locked: "Open the next request." | The next request is marked as ready in the list (accent edge, a pulsing dot); decided rows can be opened | The next request's row | None | "Open the next request." |
+| All decided, last feedback finished | Open | Decided rows can be opened | Stays | None | "You can continue." |
+| A decided request opened from the list | As it was | The pane shows its result and feedback | The request's heading | That request's line, no subtitle | Prefix and the line |
+| Return, part-way | Locked: "Answer all 3 requests to continue." | The next undecided request is open in the pane | Heading | Not replayed | Nothing |
+| Return, all decided | Open at once | The last request with its feedback | Heading | Not replayed | Nothing |
+| Return, left during the last feedback | Locked until it has played again | The last request with its feedback | Heading | The last feedback again | Its text, then "You can continue." |
 
-- **IB-01** `test` Three requests, taken in order, one open at a time. While the Narrator speaks for the first time the decision buttons are not on the screen and cannot be reached or pressed; they arrive when the learner can decide (as the votes in T11).
-- **IB-02** `test` A decision is marked on its request, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps and the principles, and focus moves to the request's result.
-- **IB-03** `test` When the feedback ends, the next request opens and focus moves to its first button.
+- **IB-01** `test` Three requests in a list, taken in order; the first is open in the reading pane. While the Narrator speaks for the first time the decision buttons are not on the screen and cannot be reached or pressed (their room is kept, so nothing moves); they arrive when the learner can decide (as the votes in T11). The other requests cannot be opened yet, but every row stays readable.
+- **IB-02** `test` A decision is marked on its row and in the pane, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps and the principles under the request's heading, and focus moves to the request's result. No subtitle bar is shown for it: the panel holds the words.
+- **IB-03** `test` When the feedback ends, the next request is marked as ready, the status and the announcement say "Open the next request." and focus moves to its row. It opens when the learner chooses it, not by itself: the feedback stays until then. Opening it puts focus on its heading.
 - **IB-04** `test` Next opens when all three are decided and the last feedback has been heard, not before.
-- **IB-05** `test` An answered request has a button that shows its feedback again and replays its line; pressing it again hides the feedback and stops the line. Focus stays on that button.
-- **IB-06** `test` Coming back: decisions are kept and the opening is not replayed. With everything decided Next is open, nothing replays and nothing is announced. If the learner left during the last feedback, it plays again before Next opens.
+- **IB-05** `test` A decided request opens its result and feedback again from the list and replays its line. Focus moves to its heading.
+- **IB-06** `test` Coming back: decisions are kept and the opening is not replayed; part-way, the next undecided request is open. With everything decided Next is open, nothing replays and nothing is announced. If the learner left during the last feedback, it plays again before Next opens.
 - **IB-07** `test` Saved data that is not a valid set of decisions is ignored.
-- **IB-08** `test` At 390 px the feedback sits under its request; in a wider window it returns to the right-hand column.
+- **IB-08** `test` At 390 px the pane sits under its request in the list; in a wider window it returns to the right-hand column.
 - **IB-09** `test` The principles shown are the storyboard's for each request.
+- **IB-10** `test` A request that is not open and not decided is marked as not opened (heavier subject, a dot); the one that can be opened next is also named "ready to open" for screen readers. The dot pulses only without reduced motion.
 
 ### T05 Question (Final Assessment)
 

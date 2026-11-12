@@ -244,6 +244,65 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-recap li { grid-template-columns: 64px minmax(0, 1fr); } .sf-recap__pic { width: 64px; height: 56px; }
 }
 
+/* ---------- Mail list and reading pane (T04 inbox as a mail client) ---------- */
+/* Everything here sits on a white fill of its own: on a soft ground a clear row cannot be seen. */
+.sf-maillist { display: flex; flex-direction: column; gap: var(--sf-space-2); margin: 0; padding: 0; list-style: none; }
+.sf-mailrow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: var(--sf-space-3); row-gap: 2px; align-items: center; width: 100%; padding: var(--sf-space-3); text-align: left; font: inherit; color: var(--sf-fg-default); background: var(--sf-bg-surface); border: var(--sf-stroke) solid var(--sf-border-subtle); border-radius: var(--sf-radius-option); cursor: pointer; }
+.sf-mailrow .sf-avatar, .sf-mail .sf-avatar { background: var(--sf-bg-soft); color: var(--sf-fg-default); }
+.sf-mailrow .sf-avatar { grid-row: 1 / 3; width: 36px; height: 36px; font-size: 14px; }
+.sf-mailrow__from, .sf-mailrow__time { font-size: 13px; line-height: 1.45; color: var(--sf-fg-muted); }   /* = .sf-caption */
+.sf-mailrow__time { display: inline-flex; align-items: center; gap: 6px; }
+.sf-mailrow__subject { grid-column: 2 / 4; font-size: 15px; line-height: 1.35; font-weight: 600; }
+.sf-mailrow .sf-badge { grid-column: 2 / 4; justify-self: start; margin-top: var(--sf-space-1); }
+.sf-mailrow.is-unread .sf-mailrow__subject { font-weight: 800; }
+.sf-mailrow__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--sf-fg-accent); }
+.sf-mailrow:hover:not(:disabled):not(.is-open) { background: var(--sf-bg-hover); }
+.sf-mailrow.is-open { border-color: var(--sf-border-strong); box-shadow: var(--sf-shadow-sm); cursor: default; }
+.sf-mailrow.is-next { border-color: var(--sf-fg-accent); box-shadow: var(--sf-shadow-md); }   /* the request that can be opened next */
+.sf-mailrow.is-next .sf-mailrow__dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--sf-fg-accent); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .sf-mailrow.is-next .sf-mailrow__dot::after { animation: sf-pulse var(--sf-dur-pulse) ease-out infinite; } }
+/* A request that cannot be opened yet is still a white row with full-strength words: every request in the inbox must be readable. */
+.sf-root .sf-mailrow:disabled { cursor: default; opacity: 1; background: var(--sf-bg-surface); color: var(--sf-fg-default); border-color: var(--sf-border-subtle); }
+.sf-root .sf-mailrow.is-open:disabled { border-color: var(--sf-border-strong); }
+/* The reading pane: one white sheet. */
+.sf-mailpane { display: flex; flex-direction: column; gap: var(--sf-space-3); min-width: 0; min-height: 0; padding: var(--sf-space-5) var(--sf-space-7); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
+.sf-mail { display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.sf-mail__head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: var(--sf-space-3); align-items: center; }
+.sf-mail__from { font-size: 15px; font-weight: 700; }
+.sf-mail__time { font-size: 14px; color: var(--sf-fg-muted); }
+.sf-mail__subject { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 800; }   /* = .sf-h2 */
+.sf-mail__body { display: flex; flex-direction: column; gap: var(--sf-space-2); max-width: 60ch; }
+.sf-mail__body p { margin: 0; font-size: 16px; line-height: 1.55; }   /* = .sf-body */
+.sf-mail__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sf-space-3); margin-top: var(--sf-space-2); }
+.sf-mail__actions .sf-btn { justify-content: center; }
+.sf-mail__actions.is-waiting { visibility: hidden; }   /* not there for anyone, but its room is kept */
+@media (prefers-reduced-motion: no-preference) { .sf-mail__actions.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+.sf-mail--done { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sf-space-2) var(--sf-space-4); padding-bottom: var(--sf-space-3); border-bottom: 1px solid var(--sf-border-subtle); }
+.sf-mail--done .sf-mail__head { flex: 1 1 100%; grid-template-columns: 36px minmax(0, 1fr) auto; }
+.sf-mail--done .sf-avatar { width: 36px; height: 36px; font-size: 14px; }
+.sf-mail--done .sf-mail__subject { font-size: 18px; }   /* = .sf-h3 */
+@media (max-width: 767px) {
+  .sf-mailpane { padding: var(--sf-space-4); border-radius: var(--sf-radius-lg); }
+  .sf-mail__subject { font-size: 18px; } .sf-mail__actions { grid-template-columns: 1fr; }
+}
+
+/* ---------- Feedback panel, guide variant: verdict, the reason at body size, numbered steps, principle tags (T04) ---------- */
+.sf-root .sf-feedback--guide { gap: var(--sf-space-3); padding: var(--sf-space-4) var(--sf-space-5); }
+.sf-root .sf-feedback--guide .sf-feedback__head { font-size: 18px; line-height: 1.3; }   /* = .sf-h3 */
+.sf-root .sf-feedback--guide .sf-feedback__head .sf-icon { width: 26px; height: 26px; padding: 4px; }
+.sf-root .sf-feedback--guide .sf-feedback__body { margin: 0; font-size: 16px; line-height: 1.55; max-width: 62ch; }   /* = .sf-body */
+.sf-root .sf-feedback--guide .sf-prompt { counter-reset: step; }
+.sf-root .sf-feedback--guide .sf-prompt > li:first-child { justify-content: flex-start; }   /* all three steps start at the top */
+.sf-root .sf-feedback--guide .sf-prompt > li { counter-increment: step; justify-content: flex-start; gap: var(--sf-space-1); padding: var(--sf-space-2) var(--sf-space-3); border: 0; border-radius: var(--sf-radius-md); background: var(--sf-bg-inverse-raised); }
+.sf-root .sf-feedback--guide .sf-prompt__word { display: flex; align-items: center; gap: var(--sf-space-2); font-size: 15px; color: var(--sf-fg-on-inverse); }
+.sf-root .sf-feedback--guide .sf-prompt__word::before { content: counter(step); content: counter(step) / ""; flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-fg-on-inverse-label); color: var(--sf-bg-inverse); font-size: 13px; font-weight: 800; }
+.sf-root .sf-feedback--guide .sf-prompt__text { padding-left: 30px; font-size: 15px; line-height: 1.4; }
+.sf-root .sf-feedback--guide .sf-feedback__principles { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sf-space-2); }
+.sf-root .sf-feedback--guide .sf-feedback__principles ul { flex-direction: row; flex-wrap: wrap; gap: var(--sf-space-2); }
+.sf-root .sf-feedback--guide .sf-feedback__principles li { padding: 3px 10px; border-radius: var(--sf-radius-pill); border: 1px solid var(--sf-border-on-inverse); font-size: 13px; line-height: 1.45; color: var(--sf-fg-on-inverse); }
+@media (min-width: 768px) { .sf-root .sf-feedback--guide .sf-prompt > li:first-child { padding-inline: var(--sf-space-3) var(--sf-space-6); } }
+@media (max-width: 767px) { .sf-root .sf-feedback--guide .sf-feedback__principles { flex-direction: column; align-items: flex-start; } }
+
 /* ---------- Scenario panel and chat message ---------- */
 .sf-message { display: flex; gap: var(--sf-space-3); align-items: flex-start; }
 .sf-avatar {

@@ -73,7 +73,7 @@ const ok = (n) => console.log('  ok  ' + n);
   const said = []; await p.exposeFunction('__said', (t) => said.push(t));
   await p.evaluate(() => { const a = SF.chrome.announce; SF.chrome.announce = function (t) { window.__said(t); return a.apply(this, arguments); }; const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); const d = __course.state.data; d.m = i + 1; d.a['c3-inbox'] = 'aaa'; __course.engine.go(i); });
   await p.waitForTimeout(200);
-  assert.equal(await nextLocked(p), false); assert.equal(await p.locator('.sf-inbox-item[data-state]').count(), 3); assert.ok(!said.some(t => /You can continue|Principles:/.test(t)), said.join(' | '));
+  assert.equal(await nextLocked(p), false); assert.equal(await p.locator('.sf-mailrow .sf-badge').count(), 3); assert.ok(!said.some(t => /You can continue|Principles:/.test(t)), said.join(' | '));
   ok('[IB-06] return with every request decided: Next is open and no feedback and no "You can continue" is read out'); await p.close();
 
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');

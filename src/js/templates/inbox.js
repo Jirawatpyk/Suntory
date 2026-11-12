@@ -1,8 +1,10 @@
-/* T04 Inbox decision (Style guide: InboxItem, FeedbackPanel, StepPrompt). Chapter 3 "Approve or Pause?".
-   An inbox of requests; for each one the learner chooses Approve or Pause and check, then hears and reads the feedback.
+/* T04 Inbox decision (Style guide: MailList, MailPane, FeedbackPanel guide variant, StepPrompt). Chapter 3 "Approve or Pause?".
+   A mail client: the requests in a narrow list, the open one in a reading pane with the two decisions under its text. After a
+   decision the pane keeps the request's heading and result and shows the feedback under it. Design: the T04 proposal on the Course
+   Screens Board, approved by Tao on 12 Nov 2026.
 
    Data:
-     { id, template: 'inbox', title, hint,                     // hint: says what the right-hand column is for, until the first feedback fills it
+     { id, template: 'inbox', title, hint,                     // hint: says where the feedback will come, until the first decision
        unlockNext: 'answered',
        intro:  [{ id, speaker, text }, …],                     // played once, before the first decision
        prefix: { right: { id, speaker, text }, wrong: { … } }, // the spoken verdict; also the heading of the feedback
@@ -12,16 +14,19 @@
          vo: { id, speaker, text },                            // the feedback line, word for word
          why, check, ask,                                      // the same line in three parts: why + " Pause. " + check + " " + ask must equal vo.text
          principles: [ … ] }] }                                // exact wording from the storyboard's principle table
-   Rules: the requests are taken in order, one open at a time (three open emails do not fit a 720-high window); nothing is marked until
-   the learner decides; a decision cannot be changed; the next request opens when the Narrator has finished the feedback (at once on a
-   later visit). The answer is saved as one letter per request: p, a or - (not decided yet). */
+   Rules: the requests are taken in order; nothing is marked until the learner decides; a decision cannot be changed. When the
+   Narrator has finished a feedback, the next request is marked as ready and the learner opens it: the feedback is not taken away
+   while it is being read. A decided request opens its feedback again from the list. The two decision buttons are not on the screen
+   while the Narrator gives the instruction. The feedback panel holds the spoken words, so no subtitle bar is shown for it.
+   The answer is saved as one letter per request: p, a or - (not decided yet). */
 (function () {
   'use strict';
   var h = SF.h, unwatch = null;   // the listener of the screen drawn last, removed when the next one is drawn
+  var OPEN = 'Open the next request.';
   SF.templates.inbox = {
     layout: 'story', ownAudio: true, mainClass: 't-main--inbox',
     render: function (sc, ctx) {
-      var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), locked = false, waited = false, shown = -1, current = -1;
+      var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), locked = false, waited = false, pane = 0, ready = false;
       ans = ans.slice(0, n).map(function (a) { return a === 'a' || a === 'p' ? a : '-'; });   // anything unexpected in saved data counts as not decided
       while (ans.length < n) ans.push('-');
       if (unwatch) { unwatch(); unwatch = null; }
@@ -30,96 +35,103 @@
       function left() { return ans.filter(function (a) { return a === '-'; }).length; }
       function right(i) { return (ans[i] === 'p' ? 'pause' : 'approve') === R[i].correct; }
       function firstOpen() { for (var i = 0; i < n; i++) if (!decided(i)) return i; return -1; }
+      function waiting() { return 'Answer all ' + n + ' requests to continue.'; }
+      function badge(i, focusable) { var ok = right(i); return '<span class="sf-badge sf-badge--' + (ok ? 'correct' : 'incorrect') + '"' + (focusable ? ' tabindex="-1"' : '') + '>You ' + (ans[i] === 'p' ? 'paused' : 'approved') + ' · ' + h(sc.prefix[ok ? 'right' : 'wrong'].text.replace(/\.$/, '')) + '</span>'; }
 
-      ctx.main.innerHTML = '<div class="sf-split sf-split--question t-inbox"><section aria-labelledby="ib-t" class="t-inbox__list"><div class="t-inbox__head"><h1 id="ib-t" class="sf-h2">' + h(sc.title) + '</h1>' +
-        '<span class="sf-badge sf-badge--muted" id="ib-count"></span></div><div class="sf-inbox">' + R.map(function (r, i) {
-          return '<article class="sf-inbox-item" data-i="' + i + '" aria-labelledby="ib-s' + i + '"><span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span>' +
-            '<div class="sf-inbox-item__from"><span>' + h(r.from) + '</span><span>' + h(r.time) + '</span></div><h2 id="ib-s' + i + '" class="sf-inbox-item__subject">' + h(r.subject) + '</h2>' +
-            '<div class="t-inbox__body"><div class="t-inbox__text">' + r.body.map(function (p) { return '<p class="sf-small">' + h(p) + '</p>'; }).join('') + '</div><div class="t-inbox__result"></div></div></article>';
-        }).join('') + '</div></section><div class="t-inbox__side"><div class="t-inbox__fb" id="ib-fb"></div><div data-subtitles></div></div></div>';
-      var cards = [].slice.call(ctx.main.querySelectorAll('.sf-inbox-item')), fb = ctx.main.querySelector('.t-inbox__fb'),
-          side = ctx.main.querySelector('.t-inbox__side'), list = ctx.main.querySelector('.sf-inbox'), phone = window.matchMedia('(max-width: 767px)');
+      ctx.main.innerHTML = '<div class="t-inbox"><section aria-labelledby="ib-t" class="t-inbox__list"><div class="t-inbox__head"><h1 id="ib-t" class="sf-h2">' + h(sc.title) + '</h1>' +
+        '<span class="sf-badge sf-badge--muted" id="ib-count"></span></div><ul class="sf-maillist">' + R.map(function (r, i) { return '<li><button type="button" class="sf-mailrow" data-row="' + i + '"></button></li>'; }).join('') + '</ul></section>' +
+        '<div class="sf-mailpane" id="ib-pane"><article class="sf-mail" aria-labelledby="ib-m"></article><div class="t-inbox__fb" id="ib-fb"></div><div data-subtitles></div></div></div>';
+      var box = ctx.main.querySelector('.t-inbox'), rows = [].slice.call(ctx.main.querySelectorAll('.sf-mailrow')), paneEl = ctx.main.querySelector('.sf-mailpane'),
+          mail = paneEl.querySelector('.sf-mail'), fb = paneEl.querySelector('.t-inbox__fb'), phone = window.matchMedia('(max-width: 767px)');
 
-      function drawCard(i) {
-        var c = cards[i], box = c.querySelector('.t-inbox__result');
-        c.classList.toggle('is-current', i === current); c.classList.toggle('is-open', shown === i);
-        c.querySelector('.t-inbox__text').hidden = !(i === current || (current < 0 && i === shown));
-        if (!decided(i)) {
-          c.removeAttribute('data-state');
-          box.innerHTML = i !== current ? '' : '<div class="sf-inbox-item__actions"><button type="button" class="sf-btn sf-btn--secondary sf-btn--sm" data-choice="a">Approve</button><button type="button" class="sf-btn sf-btn--secondary sf-btn--sm" data-choice="p">Pause and check</button></div>';
-        } else {
-          var ok = right(i), pre = sc.prefix[ok ? 'right' : 'wrong'].text.replace(/\.$/, '');
-          c.setAttribute('data-state', ok ? 'correct' : 'incorrect');
-          box.innerHTML = '<div class="sf-inbox-item__actions"><span class="sf-badge sf-badge--' + (ok ? 'correct' : 'incorrect') + '" tabindex="-1">You ' + (ans[i] === 'p' ? 'paused' : 'approved') + ' · ' + h(pre) + '</span>' +
-            '<button type="button" class="sf-icon-btn" data-show aria-expanded="' + (shown === i) + '" aria-controls="ib-fb" aria-label="Feedback: ' + h(R[i].subject) + '">' + SF.icon('info') + '</button></div>';
-        }
-      }
-      function drawAll() {
-        var f = document.activeElement, at = f && f.closest ? f.closest('.sf-inbox-item') : null, sel = !at ? null : f.hasAttribute('data-show') ? '[data-show]' : f.hasAttribute('data-choice') ? '[data-choice="' + f.getAttribute('data-choice') + '"]' : '.sf-badge';
-        cards.forEach(function (c, i) { drawCard(i); });
-        if (at) { var back = at.querySelector(sel) || at.querySelector('.sf-badge'); if (back) back.focus({ preventScroll: true }); }   // redrawing must not drop keyboard focus
-        [].forEach.call(ctx.main.querySelectorAll('[data-choice], [data-show]'), function (b) { if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); });
-        /* While the Narrator gives the instruction the two decision buttons are not there at all (as the votes in T11): a button that cannot be
-           pressed reads as a broken screen. They arrive when the learner can decide. */
-        var acts = ctx.main.querySelector('.sf-inbox-item__actions [data-choice]'); acts = acts && acts.parentNode;
-        if (acts) { acts.hidden = locked; if (!locked && waited) acts.classList.add('is-arriving'); }
-        waited = !!(acts && locked);
+      /* The request that may be opened next: the first one not decided, once the feedback before it has been heard. */
+      function next() { var f = firstOpen(); return ready && f > -1 && f !== pane && decided(pane) ? f : -1; }
+      function drawRows() {
+        var nx = next();
+        rows.forEach(function (b, i) {
+          var r = R[i], can = !locked && (decided(i) || i === nx || i === pane);
+          b.className = 'sf-mailrow' + (i === pane ? ' is-open' : '') + (!decided(i) && i !== pane ? ' is-unread' : '') + (i === nx ? ' is-next' : '');
+          b.disabled = !can || i === pane;   /* the open request's row does nothing: it is not offered as a control */ if (i === pane) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+          b.innerHTML = '<span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span><span class="sf-mailrow__from">' + h(r.from) + '</span><span class="sf-mailrow__time">' + (!decided(i) && i !== pane ? '<span class="sf-mailrow__dot" aria-hidden="true"></span>' : '') + h(r.time) + '</span>' +
+            '<span class="sf-mailrow__subject">' + h(r.subject) + '</span>' + (decided(i) ? badge(i) : '') + (i === nx ? '<span class="sf-visually-hidden">, ready to open</span>' : !decided(i) && i !== pane ? '<span class="sf-visually-hidden">, not opened yet</span>' : '');
+        });
         ctx.main.querySelector('#ib-count').textContent = left() ? left() + ' of ' + n + ' waiting' : 'All ' + n + ' answered';
       }
-      function place() {     // phone: the feedback sits under its request; wider screens: in the right-hand column
-        var home = !(phone.matches && shown > -1);
-        if (home) { if (fb.parentNode !== side) side.prepend(fb); } else if (cards[shown].nextSibling !== fb) cards[shown].after(fb);
+      function drawPane(silent) {     // silent = drawn again on a return visit: nothing new to read out
+        var r = R[pane], done = decided(pane), ok = done && right(pane);
+        mail.className = 'sf-mail' + (done ? ' sf-mail--done' : '');
+        mail.innerHTML = '<div class="sf-mail__head"><span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span><span class="sf-mail__from">' + h(r.from) + '</span><span class="sf-mail__time">' + h(r.time) + '</span></div>' +
+          '<h2 id="ib-m" class="sf-mail__subject" tabindex="-1">' + h(r.subject) + '</h2>' + (done ? badge(pane, true) :
+          '<div class="sf-mail__body">' + r.body.map(function (p) { return '<p>' + h(p) + '</p>'; }).join('') + '</div>' +
+          '<div class="sf-mail__actions"><button type="button" class="sf-btn sf-btn--secondary" data-choice="a">Approve</button><button type="button" class="sf-btn sf-btn--secondary" data-choice="p">Pause and check</button></div>');
+        ctx.main.classList.toggle('sf-main--worded', done);   // the panel carries the spoken words: no subtitle bar for the feedback
+        if (!done) { fb.innerHTML = sc.hint && left() === n ? '<div class="t-inbox__hint">' + SF.icon('info') + '<p>' + h(sc.hint) + '</p></div>' : ''; }
+        else {
+          fb.innerHTML = '<div class="sf-feedback sf-feedback--guide sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h(sc.prefix[ok ? 'right' : 'wrong'].text) + '</div>' +
+            '<p class="sf-feedback__body">' + h(r.why) + '</p><ol class="sf-prompt" aria-label="What to do"><li><span class="sf-prompt__word">Pause</span></li>' +
+            '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' +
+            '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
+          /* Read out through the course's one fixed live region: the pane moves in the page on a phone, and a moved live region is not reliably announced. */
+          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
+        }
+        place(); buttons();
       }
-      function drawFeedback(silent) {     // silent = drawn again on a return visit: nothing new to read out
-        if (shown < 0) { fb.innerHTML = sc.hint ? '<div class="sf-panel sf-panel--soft t-inbox__hint">' + SF.icon('info') + '<p class="sf-body">' + h(sc.hint) + '</p></div>' : ''; place(); return; }
-        var r = R[shown], ok = right(shown);
-        fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h(sc.prefix[ok ? 'right' : 'wrong'].text) + '</div>' +
-          '<p class="sf-feedback__body">' + h(r.why) + '</p><ol class="sf-prompt" aria-label="What to do"><li><span class="sf-prompt__word">Pause</span></li>' +
-          '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' +
-          '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
-        place();
-        /* Read out through the course's one fixed live region: the panel itself moves in the page on a phone, and a moved live region is not reliably announced. */
-        if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
+      /* While the Narrator gives the instruction the two decisions are not there (as the votes in T11): a button that cannot be pressed
+         reads as a broken screen. Their room is kept, so nothing moves when they arrive. */
+      function buttons() {
+        var acts = mail.querySelector('.sf-mail__actions'); if (!acts) { waited = false; return; }
+        acts.classList.toggle('is-waiting', locked); if (!locked && waited) acts.classList.add('is-arriving');
+        [].forEach.call(acts.children, function (b) { if (locked) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('tabindex'); } });
+        waited = locked;
+      }
+      function place() {     // phone: the pane sits under its request in the list; wider screens: in the right-hand column
+        var li = rows[pane].parentNode;
+        if (phone.matches) { if (li.nextSibling !== paneEl && paneEl.parentNode !== li) li.appendChild(paneEl); } else if (paneEl.parentNode !== box) box.appendChild(paneEl);
       }
       function settle(quiet) {     // the Narrator has finished (or there is nothing to wait for); quiet = do not announce "You can continue." over the feedback just read out
-        var was = current;
-        locked = false; current = firstOpen(); drawAll();
-        if (current > -1 && current !== was && was > -1 && cards[was].contains(document.activeElement)) {   // the next request has opened: take keyboard focus to it
-          var go = cards[current].querySelector('[data-choice]'); if (go) go.focus({ preventScroll: true });
-          if (phone.matches) cards[current].scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   // on a phone the next request is below the feedback
-        }
-        if (!left()) ctx.done(quiet === true); else ctx.status('Answer all ' + n + ' requests to continue.');   // why Next is locked; the count is in the badge above the list, the instruction is the Narrator's
+        var was = locked; locked = false; ready = true; drawRows(); buttons();
+        if (!left()) { ctx.done(quiet === true); return; }
+        var nx = next();
+        if (nx > -1) {     // the feedback has been heard: the next request can be opened
+          ctx.status(OPEN);
+          if (was) { SF.chrome.announce(OPEN); if (paneEl.contains(document.activeElement) || document.activeElement === document.body) rows[nx].focus({ preventScroll: !phone.matches }); }
+        } else ctx.status(waiting());   // why Next is locked; the count is in the badge above the list
       }
       function speak(lines, wait) {
-        locked = !ctx.seen; drawAll(); if (locked) ctx.status(wait);
+        locked = !ctx.seen; drawRows(); buttons(); if (locked) ctx.status(wait);
         ctx.say(lines, locked ? settle : null);
         if (!locked) settle(true);
       }
-      function decide(i, choice) {
-        if (locked || decided(i)) return;
-        ans[i] = choice; ctx.answer = ans.join(''); shown = i; current = i;
-        drawFeedback();
+      function decide(choice) {
+        var i = pane; if (locked || decided(i)) return;
+        ans[i] = choice; ctx.answer = ans.join(''); ready = false;
+        drawPane();
         speak([sc.prefix[right(i) ? 'right' : 'wrong'], R[i].vo], 'Listen to the feedback, then continue.');
-        var badge = cards[i].querySelector('.sf-badge'); if (badge) badge.focus({ preventScroll: !phone.matches });
+        var res = mail.querySelector('.sf-badge'); if (res) res.focus({ preventScroll: !phone.matches });
+        if (phone.matches) fb.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
-      list.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
-        var i = +b.closest('.sf-inbox-item').getAttribute('data-i');
-        if (b.hasAttribute('data-choice')) decide(i, b.getAttribute('data-choice'));
-        else if (b.hasAttribute('data-show')) {     // show (and hear) that request's feedback again, or put it away
-          shown = shown === i ? -1 : i; drawFeedback(); drawAll();
-          if (shown > -1) ctx.say([R[i].vo], null); else SF.audio.stop();
-          var again = cards[i].querySelector('[data-show]'); if (again) again.focus();
-        }
+      function open(i) {     // the learner opens a request from the list
+        if (locked || i === pane || !(decided(i) || i === next())) return;
+        SF.audio.stop(); SF.chrome.subtitle(null);
+        pane = i; drawPane(true); drawRows();
+        if (decided(i)) { SF.chrome.announce(sc.prefix[right(i) ? 'right' : 'wrong'].text + ' ' + R[i].vo.text); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
+        else ctx.status(waiting());
+        var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: !phone.matches });
+        if (phone.matches) rows[i].scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+        if (b.hasAttribute('data-choice')) decide(b.getAttribute('data-choice'));
+        else if (b.hasAttribute('data-row')) open(+b.getAttribute('data-row'));
       });
       if (phone.addEventListener) { phone.addEventListener('change', place); unwatch = function () { phone.removeEventListener('change', place); }; }
 
       if (!left() && !ctx.seen) {     // left during the last feedback: it has not been heard to the end, so it plays again before Next opens
-        shown = current = n - 1; drawFeedback(); speak([sc.prefix[right(shown) ? 'right' : 'wrong'], R[shown].vo], 'Listen to the feedback, then continue.');
+        pane = n - 1; drawPane(); speak([sc.prefix[right(pane) ? 'right' : 'wrong'], R[pane].vo], 'Listen to the feedback, then continue.');
       }
-      else if (!left()) { shown = n - 1; drawFeedback(true); settle(true); }                  // everything was answered on an earlier visit
-      else if (left() === n && sc.intro && sc.intro.length) { current = 0; drawFeedback(); speak(sc.intro, 'Listen, then choose.'); }
-      else { drawFeedback(true); settle(); }                                                // came back part-way
+      else if (!left()) { pane = n - 1; drawPane(true); settle(true); }                       // everything was answered on an earlier visit
+      else if (left() === n && sc.intro && sc.intro.length) { pane = 0; drawPane(true); speak(sc.intro, 'Listen, then choose.'); }
+      else { pane = firstOpen(); drawPane(true); settle(); }                                 // came back part-way: the next request is open
     }
   };
 })();
