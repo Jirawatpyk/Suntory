@@ -137,11 +137,14 @@ SF.scorm = (function () {
         if (!IS12 && learnerExit) set('adl.nav.request', 'exitAll');
         finished = true; call('term', ''); return;
       }
-      var ms = Date.now() - startTime, end = !!atEnd && isDone() && CFG.finishEndsAttempt === true;
+      var ms = Date.now() - startTime, done = isDone(), end = !!atEnd && done && CFG.finishEndsAttempt === true;
       set(E.time, IS12 ? time12(ms) : time04(ms));
       set(E.exit, end ? (IS12 ? '' : 'normal') : 'suspend');
       commit();
-      if (!IS12 && learnerExit) set('adl.nav.request', end ? 'exitAll' : 'suspendAll');
+      /* SCORM 2004, found on SCORM Cloud (run 4, 12 Nov): a session that ends with suspendAll is not rolled up, so a learner who passes and
+         leaves in the same session shows as "unknown" in the LMS. Once the course is complete, the exit asks for exitAll instead; cmi.exit
+         stays "suspend", so the next launch still resumes (entry resume, saved place, completed). Not complete yet: suspendAll, to keep the place. */
+      if (!IS12 && learnerExit) set('adl.nav.request', done ? 'exitAll' : 'suspendAll');
       finished = true;
       call('term', '');
     }

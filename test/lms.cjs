@@ -59,9 +59,9 @@ function fakeLMS(o) {
     assert.equal(st[K.raw], '90'); if (ver === '1.2') assert.equal(st[K.status], 'passed'); else { assert.equal(st[K.status], 'completed'); assert.equal(st['cmi.success_status'], 'passed'); } ok('[LMS-09] pass after a fail: score 90, and the pass and completion reach the LMS at once');
     await p.evaluate(() => __course.scorm.setResult(40, false)); st = await p.evaluate(() => __store); assert.equal(st[K.raw], '90'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); ok('[LMS-10] a later fail changes nothing in the LMS');
     const sentByFinish = await p.evaluate(() => { const n = __calls.length; __course.scorm.finish(true, true); return __calls.slice(n).filter(c => /score|status=|success/.test(c)).length; }); assert.equal(sentByFinish, 0); st = await p.evaluate(() => __store);
-    assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') { assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st['adl.nav.request'], 'suspendAll'); }
+    assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') { assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st['adl.nav.request'], 'exitAll'); }
     assert.equal(st[K.exit], 'suspend'); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1);
-    ok('[LMS-14 LMS-18] Finish sends no result and suspends the attempt: the record stays ' + (ver === '1.2' ? 'passed' : 'completed + passed') + ', exit=suspend' + (ver === '2004' ? ', suspendAll' : '')); await p.close();
+    ok('[LMS-14 LMS-18] Finish sends no result and suspends the attempt: the record stays ' + (ver === '1.2' ? 'passed' : 'completed + passed') + ', exit=suspend' + (ver === '2004' ? ', exitAll so the LMS rolls the result up' : '')); await p.close();
     // reopened after Finish: the LMS resumes the same attempt, so nothing is written over the pass
     { const kept = Object.assign({}, st, { [ver === '1.2' ? 'cmi.core.entry' : 'cmi.entry']: 'resume' }); delete kept['adl.nav.request'];
       p = await open(kept); const after = await p.evaluate(() => ({ st: Object.assign({}, __store), sets: __calls.filter(c => /status=|success|score/.test(c)) }));
@@ -110,7 +110,7 @@ function fakeLMS(o) {
     await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); d.a['a-q1'] = COURSE.screens.find(s => s.id === 'a-q1').correct; delete d.a['a-result']; __course.engine.go(r); });
     assert.equal(await raws(), '50,100'); assert.equal(await p.evaluate(() => __course.state.data.s.join()), '100,2,1'); ok('[LMS-10] scoring a passed assessment again (answer key changed, score no higher) sends nothing and counts no attempt');
     await p.evaluate(() => __course.engine.leave()); st = await p.evaluate(() => __store);
-    assert.equal(st[K.exit], 'suspend'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') assert.equal(st['adl.nav.request'], 'suspendAll'); ok('[LMS-13] leaving after a pass, before the closing screen: still passed, exit=suspend so the learner comes back to the same place');
+    assert.equal(st[K.exit], 'suspend'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') assert.equal(st['adl.nav.request'], 'exitAll'); ok('[LMS-13] leaving after a pass, before the closing screen: still passed, exit=suspend so the learner comes back to the same place');
     await p.close();
 
     // closing the window (no Leave): suspend and session time, the place is kept
