@@ -133,7 +133,7 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Opening, first visit | Locked: "Listen, then choose." | Approve / Pause wait (unavailable look) | Heading | C3-01, C3-02 | Nothing |
+| Opening, first visit | Locked: "Listen, then choose." | Approve / Pause not on the screen; they arrive when the Narrator has finished | Heading | C3-01, C3-02 | Nothing |
 | A request open | Locked: "Answer all 3 requests to continue." | Approve / Pause on the open request only | Stays | None | Nothing |
 | Just decided | Locked: "Listen to the feedback, then continue." | All wait | The request's result | Prefix + the request's line | Prefix, the line, the principles |
 | Feedback finished, more to do | Locked | Next request opens | Its first button | None | Nothing |
@@ -143,7 +143,7 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 | Feedback opened again with its button | As it was | That button is expanded; pressing it again closes | Stays on the button | That request's line; stops when closed | The feedback text |
 | Return, left during the last feedback | Locked until it has played again | All wait | Heading | The last feedback again | Its text, then "You can continue." |
 
-- **IB-01** `test` Three requests, taken in order, one open at a time. While the Narrator speaks for the first time the decision buttons wait and a click does nothing.
+- **IB-01** `test` Three requests, taken in order, one open at a time. While the Narrator speaks for the first time the decision buttons are not on the screen and cannot be reached or pressed; they arrive when the learner can decide (as the votes in T11).
 - **IB-02** `test` A decision is marked on its request, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps and the principles, and focus moves to the request's result.
 - **IB-03** `test` When the feedback ends, the next request opens and focus moves to its first button.
 - **IB-04** `test` Next opens when all three are decided and the last feedback has been heard, not before.

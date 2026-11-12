@@ -21,9 +21,9 @@
   function pic(src, cls) { return src ? '<span class="' + cls + '" aria-hidden="true"><img src="' + SF.asset(src) + '" alt=""></span>' : ''; }
   /* StatementCard: an icon, a label, optional progress steps, then the words. */
   function card(o) {
-    var steps = ''; for (var k = 1; o.of && k <= o.of; k++) steps += '<li' + (k < o.n ? ' class="is-done"' : k === o.n ? ' class="is-current"' : '') + '></li>';
+    var steps = ''; for (var k = 1; o.of && k <= o.of; k++) steps += '<span' + (k < o.n ? ' class="is-done"' : k === o.n ? ' class="is-current"' : '') + '></span>';
     return '<section class="sf-statement"' + (o.labelId ? ' aria-labelledby="' + o.labelId + '"' : '') + '><div class="sf-statement__top">' + (o.icon ? '<span class="sf-statement__icon" aria-hidden="true">' + SF.icon(o.icon) + '</span>' : '') +
-      o.label + (steps ? '<ol class="sf-steps" aria-hidden="true">' + steps + '</ol>' : '') + '</div>' + o.body + '</section>';
+      o.label + (steps ? '<div class="sf-steps sf-steps--sm" aria-hidden="true">' + steps + '</div>' : '') + '</div>' + o.body + '</section>';
   }
   SF.templates.vote = {
     layout: 'story', ownAudio: true, mainClass: 't-main--vote',

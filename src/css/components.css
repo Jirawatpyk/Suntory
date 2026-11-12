@@ -213,7 +213,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-vote[hidden], .sf-recap[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) { .sf-vote.is-arriving, .sf-recap.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
 
-/* ---------- Statement card: icon, label, optional steps, then the words (T11 vote and chapter summary) ---------- */
+/* ---------- Statement card: icon, label, optional progress steps, then the words (T11 vote and chapter summary) ---------- */
 .sf-statement { display: flex; flex-direction: column; gap: var(--sf-space-4); padding: var(--sf-space-6) var(--sf-space-7) var(--sf-space-7); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
 .sf-statement__top { display: flex; align-items: center; gap: var(--sf-space-3); }
 .sf-statement__top .sf-eyebrow { margin: 0; color: var(--sf-fg-accent); }
@@ -221,10 +221,9 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-statement__icon .sf-icon { width: 30px; height: 30px; }
 .sf-statement__text { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; text-wrap: pretty; }   /* = .sf-title */
 .sf-statement__rest { margin: 0; font-size: 17px; line-height: 1.5; }   /* = .sf-lead */
-.sf-steps { display: flex; gap: var(--sf-space-1); margin: 0 0 0 auto; padding: 0; list-style: none; }
-.sf-steps li { width: 26px; height: 6px; border-radius: 3px; background: var(--sf-progress-track); }
-.sf-steps li.is-done { background: var(--sf-progress-fill); }
-.sf-steps li.is-current { background: var(--sf-progress-current); }
+/* The steps are the ProgressBar's .sf-steps, in its small size. */
+.sf-steps--sm > span { width: 26px; height: 6px; }
+.sf-statement__top .sf-steps { margin-left: auto; }
 
 /* ---------- Recap list: each situation with its picture and its answer (chapter summary) ---------- */
 .sf-recap { display: grid; gap: var(--sf-space-2); margin: 0; padding: 0; list-style: none; }
@@ -241,7 +240,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-statement__icon { width: 40px; height: 40px; } .sf-statement__icon .sf-icon { width: 24px; height: 24px; }
   .sf-statement__text { font-size: 18px; }   /* = .sf-h3 */
   .sf-statement__top .sf-eyebrow { white-space: nowrap; }
-  .sf-steps li { width: 14px; }
+  .sf-statement__top .sf-steps > span { flex: none; width: 14px; }
   .sf-recap li { grid-template-columns: 64px minmax(0, 1fr); } .sf-recap__pic { width: 64px; height: 56px; }
 }
 
@@ -769,7 +768,7 @@ span.sf-triangle__btn { cursor: default; } /* label only, while the triangle bui
 @media (min-width: 768px) { .sf-root .sf-dialog--menu .sf-dialog__actions [data-leave] { margin-right: auto; } }
 /* Waiting for the Narrator: the buttons keep readable words and lose their strong outline. Not chosen and not expected: the same quiet
    look, in a muted colour that still passes contrast (no opacity fade). The expected answer after a wrong vote: outlined in the correct colour. */
-.sf-vote .sf-vote__btn:disabled:not([data-state]):not(.is-expected) { border-color: var(--sf-border-subtle); color: var(--sf-fg-muted); background: transparent; cursor: default; }
+.sf-vote .sf-vote__btn:disabled:not([data-state]):not(.is-expected) { border-color: var(--sf-border-subtle); color: var(--sf-fg-muted); background: var(--sf-bg-surface); cursor: default; }   /* the vote not chosen keeps its white fill: on a soft panel a clear button cannot be seen (12 Nov) */
 /* Waiting for the Narrator: the course's own disabled look (the same as a locked Next), and no reaction to the pointer. */
 .sf-root .sf-vote .sf-vote__btn[aria-disabled="true"], .sf-root .sf-vote .sf-vote__btn[aria-disabled="true"]:hover { background: var(--sf-bg-disabled); border-color: transparent; color: var(--sf-fg-disabled); cursor: not-allowed; }
 .sf-vote .sf-vote__btn.is-expected { border-color: var(--sf-correct-fg); color: var(--sf-correct-fg); background: var(--sf-bg-surface); }

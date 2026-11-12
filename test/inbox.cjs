@@ -15,8 +15,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   let p = await page({ width: 1280, height: 720 });
   // the instant the screen opens: the Narrator is speaking, so the buttons wait and a click does nothing
   const first = await p.evaluate((j) => { eval(j); const btn = document.querySelector('[data-choice="a"]'); const dis = btn.getAttribute('aria-disabled'); btn.click();
-    return { dis, saved: __course.state.data.a['c3-inbox'] || '', cards: document.querySelectorAll('.sf-inbox-item').length, withButtons: document.querySelectorAll('.sf-inbox-item:has([data-choice])').length, h1: document.querySelector('#main h1').textContent, count: document.querySelector('#ib-count').textContent }; }, jump);
-  assert.deepEqual(first, { dis: 'true', saved: '', cards: 3, withButtons: 1, h1: 'Your inbox', count: '3 of 3 waiting' }); ok('[IB-01] opens with 3 requests, the first one open; buttons wait while the Narrator speaks');
+    return { dis, shown: btn.getBoundingClientRect().width, saved: __course.state.data.a['c3-inbox'] || '', cards: document.querySelectorAll('.sf-inbox-item').length, withButtons: document.querySelectorAll('.sf-inbox-item:has([data-choice])').length, h1: document.querySelector('#main h1').textContent, count: document.querySelector('#ib-count').textContent }; }, jump);
+  assert.deepEqual(first, { dis: 'true', shown: 0, saved: '', cards: 3, withButtons: 1, h1: 'Your inbox', count: '3 of 3 waiting' }); ok('[IB-01] opens with 3 requests, the first one open; the decision buttons are not on the screen while the Narrator speaks, and a click does nothing');
 
   const lines = await p.evaluate(() => { const s = COURSE.built[3]; return [].concat(s[0].intro, [s[0].prefix.right, s[0].prefix.wrong], s[0].requests.map(r => r.vo), s[1].vo).map(l => l.id + '|' + l.text); });
   assert.deepEqual(lines, [
@@ -34,6 +34,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // request A: Approve (not the expected answer)
   await p.waitForSelector('[data-choice="a"]:not([aria-disabled])');
+  assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('[data-choice="a"]'), box = b.parentNode; return [box.hidden, box.classList.contains('is-arriving'), b.getBoundingClientRect().width > 40]; }), [false, true, true]); ok('[IB-01] when the Narrator has finished, the decision buttons arrive and can be used');
   const a1 = await p.evaluate(() => { document.querySelector('[data-choice="a"]').click(); const c = document.querySelectorAll('.sf-inbox-item')[0], f = document.querySelector('.t-inbox__fb');
     return { state: c.getAttribute('data-state'), badge: c.querySelector('.sf-badge').textContent, focus: document.activeElement.classList.contains('sf-badge'), head: f.querySelector('.sf-feedback__head').textContent.trim(),
       cls: f.querySelector('.sf-feedback').className, steps: [...f.querySelectorAll('.sf-prompt > li')].map(l => l.textContent), principles: f.querySelectorAll('.sf-feedback__principles li').length }; });

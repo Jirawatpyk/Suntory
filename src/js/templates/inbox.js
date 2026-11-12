@@ -21,7 +21,7 @@
   SF.templates.inbox = {
     layout: 'story', ownAudio: true, mainClass: 't-main--inbox',
     render: function (sc, ctx) {
-      var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), locked = false, shown = -1, current = -1;
+      var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), locked = false, waited = false, shown = -1, current = -1;
       ans = ans.slice(0, n).map(function (a) { return a === 'a' || a === 'p' ? a : '-'; });   // anything unexpected in saved data counts as not decided
       while (ans.length < n) ans.push('-');
       if (unwatch) { unwatch(); unwatch = null; }
@@ -59,6 +59,11 @@
         cards.forEach(function (c, i) { drawCard(i); });
         if (at) { var back = at.querySelector(sel) || at.querySelector('.sf-badge'); if (back) back.focus({ preventScroll: true }); }   // redrawing must not drop keyboard focus
         [].forEach.call(ctx.main.querySelectorAll('[data-choice], [data-show]'), function (b) { if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); });
+        /* While the Narrator gives the instruction the two decision buttons are not there at all (as the votes in T11): a button that cannot be
+           pressed reads as a broken screen. They arrive when the learner can decide. */
+        var acts = ctx.main.querySelector('.sf-inbox-item__actions [data-choice]'); acts = acts && acts.parentNode;
+        if (acts) { acts.hidden = locked; if (!locked && waited) acts.classList.add('is-arriving'); }
+        waited = !!(acts && locked);
         ctx.main.querySelector('#ib-count').textContent = left() ? left() + ' of ' + n + ' waiting' : 'All ' + n + ' answered';
       }
       function place() {     // phone: the feedback sits under its request; wider screens: in the right-hand column
