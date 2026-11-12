@@ -191,7 +191,7 @@ SF.chrome = (function () {
     if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) old.hidden = true; return; }
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
-    el.hidden = !SF.state.subtitles;
+    el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
   }
   function notice(kind, text) {
     var map = {

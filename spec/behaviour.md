@@ -48,7 +48,7 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 
 ## 2. Narration and the player bar
 
-- **AU-01** `test` Every voiced line is shown as a subtitle while it plays. The Subtitles button hides and shows them.
+- **AU-01** `test` Every voiced line is shown as a subtitle while it plays. The Subtitles button hides and shows them. A screen that shows the spoken words in full where the learner is looking (vote feedback, chapter summary: VT-04, VT-08) shows no subtitle bar for them.
 - **AU-02** `test` Mute silences the course and switches subtitles on.
 - **AU-12** `test` A recording that fails to load or to play never blocks the learner: a warning shows, subtitles come on, the Subtitles button shows on, the choice is kept, and the line runs on its text timing.
 - **AU-13** `test` While Mute is on, Subtitles stays on and cannot be switched off: the button shows on, does not react, and a tip and an announcement say why. Unmuting frees it. (With no sound the subtitles are the narration.)
@@ -193,27 +193,31 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 
 ### T11 Vote and chapter summary (Chapter 7)
 
+Design: proposal B on the Course Screens Board, approved by Tao on 12 Nov 2026. One soft frame: the statement card (icon, "Statement n of 5", progress steps, the words), the two votes and the feedback on the left, the picture of the situation on the right. On a phone the picture is a band above the card and the votes stack.
+
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Statement 1, first visit | Locked: "Listen, then vote." | Both votes wait (unavailable look) | Heading (statement) | C7-01 | Nothing |
-| Ready to vote | Locked: "Choose Acceptable or Not acceptable." | Both votes open | Stays | None | "Choose Acceptable or Not acceptable." after the instruction |
-| Just voted | Locked: "Listen to the feedback, then continue." | Both locked and marked | Next | The statement's line | Verdict, the line, the principle |
+| Statement 1, first visit | Locked: "Listen, then vote." | No votes on the screen; the instruction's subtitle on the frame | Heading (statement) | C7-01 | Nothing |
+| Ready to vote | Locked: "Choose Acceptable or Not acceptable." | Both votes arrive and are open | Stays | None | "Choose Acceptable or Not acceptable." after the instruction |
+| Just voted | Locked: "Listen to the feedback, then continue." | Both locked and marked; feedback under the votes; no subtitle | Next | The statement's line | Verdict, the line, the principle |
 | Feedback finished | Open | Locked | Stays | None | "You can continue." |
 | Return before voting | Locked | Both votes open; the instruction is not replayed | Heading | None | Nothing |
-| Return after voting | Open at once | Locked and marked | Heading | The line plays again | Nothing |
+| Return after voting | Open at once | Locked and marked | Heading | The line plays again, no subtitle | Nothing |
 | Return, left during the feedback | Locked until it has played again | Locked and marked | Heading | The line again | "You can continue." when it ends |
-| Summary | Locked until C7-07 has played | Player bar | Heading | C7-07 | "You can continue." |
-| Return to the summary | Open at once | Player bar | Heading | C7-07 plays again | Nothing |
+| Summary, first visit | Locked until C7-07 has played | The closing words only; no subtitle | Heading | C7-07 | "You can continue." |
+| Summary, line finished | Open | The five statements with their answers arrive | Stays | None | Nothing more |
+| Return to the summary | Open at once | Words and list from the start | Heading | C7-07 plays again | Nothing |
 
-- **VT-01** `test` Statement 1 opens with the instruction: the votes wait, a click does nothing, and they carry no tick or cross. The instruction is heard once; coming back before voting does not replay it.
-- **VT-02** `test` When voting opens, both votes can be used, Next is locked with the reason, the instruction's subtitle is cleared and screen-reader users are told.
+- **VT-01** `test` Statement 1 opens with the instruction: the votes are not on the screen and cannot be reached or pressed. The instruction is heard once; coming back before voting does not replay it.
+- **VT-02** `test` When voting opens, both votes arrive (a short fade, none with reduced motion) and can be used, they carry no tick or cross, Next is locked with the reason, the instruction's subtitle is cleared and screen-reader users are told.
 - **VT-03** `test` A vote is marked as the expected answer or not, saved at once and cannot be changed; it is not scored and nothing about it goes to the LMS. After a vote that is not expected, the other button is marked as the expected answer.
-- **VT-04** `test` The feedback is the voice-over line with its principle. It is read out once, drawn once (it does not flicker when the Narrator finishes), and focus moves to Next.
+- **VT-04** `test` The feedback is the voice-over line with its principle, under the votes. It is read out once, drawn once (it does not flicker when the Narrator finishes), and focus moves to Next. No subtitle bar is shown for it, also on Replay: the panel holds the words.
 - **VT-05** `test` Next opens when the Narrator has finished the feedback. On a later visit it is open at once. A vote saved before the feedback ended waits for the feedback again.
 - **VT-06** `test` A vote can be cast from the keyboard.
 - **VT-07** `test` Saved data that is not a vote counts as no vote.
-- **VT-08** `test` The chapter summary shows the closing line in full while it is read; Next opens after it, and the chapter is then done.
+- **VT-08** `test` The chapter summary shows the closing line in full while it is read (its first sentence as the heading, the rest under it, same words and order) with no subtitle bar. When the Narrator has finished, the chapter's statements arrive, each with its picture and its expected answer; on a later visit they are there from the start. Nothing is counted. Next opens after the line, and the chapter is then done.
 - **VT-09** `test` Each statement's feedback line opens with its expected answer, and its principle is one of the nine.
+- **VT-10** `test` Each statement has its own picture and icon, and the steps show which of the five it is. The picture and icon are decoration: they are hidden from screen readers and the statement is complete without them.
 
 ## 6. Not built yet
 

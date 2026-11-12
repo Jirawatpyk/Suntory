@@ -209,6 +209,42 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-vote__btn[data-state="incorrect"] { background: var(--sf-incorrect-bg); border-color: var(--sf-incorrect-fg); color: var(--sf-incorrect-fg); }
 .sf-vote__btn:disabled { cursor: default; }
 
+/* The votes are absent while the instruction is spoken and arrive when the learner can vote (T11). */
+.sf-vote[hidden], .sf-recap[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .sf-vote.is-arriving, .sf-recap.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+
+/* ---------- Statement card: icon, label, optional steps, then the words (T11 vote and chapter summary) ---------- */
+.sf-statement { display: flex; flex-direction: column; gap: var(--sf-space-4); padding: var(--sf-space-6) var(--sf-space-7) var(--sf-space-7); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
+.sf-statement__top { display: flex; align-items: center; gap: var(--sf-space-3); }
+.sf-statement__top .sf-eyebrow { margin: 0; color: var(--sf-fg-accent); }
+.sf-statement__icon { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--sf-radius-md); background: var(--sf-bg-soft); color: var(--sf-fg-default); }
+.sf-statement__icon .sf-icon { width: 30px; height: 30px; }
+.sf-statement__text { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; text-wrap: pretty; }   /* = .sf-title */
+.sf-statement__rest { margin: 0; font-size: 17px; line-height: 1.5; }   /* = .sf-lead */
+.sf-steps { display: flex; gap: var(--sf-space-1); margin: 0 0 0 auto; padding: 0; list-style: none; }
+.sf-steps li { width: 26px; height: 6px; border-radius: 3px; background: var(--sf-progress-track); }
+.sf-steps li.is-done { background: var(--sf-progress-fill); }
+.sf-steps li.is-current { background: var(--sf-progress-current); }
+
+/* ---------- Recap list: each situation with its picture and its answer (chapter summary) ---------- */
+.sf-recap { display: grid; gap: var(--sf-space-2); margin: 0; padding: 0; list-style: none; }
+.sf-recap li { display: grid; grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--sf-space-3); row-gap: var(--sf-space-1); align-items: center; padding: var(--sf-space-2); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); }
+.sf-recap__pic { grid-row: 1 / 3; width: 84px; height: 64px; display: grid; place-items: center; overflow: hidden; border-radius: var(--sf-radius-md); background: var(--sf-bg-soft); color: var(--sf-fg-default); }
+.sf-recap__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+.sf-recap__text { align-self: end; font-size: 15px; line-height: 1.35; }
+.sf-recap__answer { align-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.45; font-weight: 800; }   /* = .sf-caption, heavy */
+.sf-recap__answer .sf-icon { width: 16px; height: 16px; padding: 2px; border-radius: var(--sf-radius-pill); }
+.sf-recap__answer.is-a { color: var(--sf-feedback-correct-fg); } .sf-recap__answer.is-a .sf-icon { background: var(--sf-feedback-correct-bg); }
+.sf-recap__answer.is-n { color: var(--sf-feedback-incorrect-fg); } .sf-recap__answer.is-n .sf-icon { background: var(--sf-feedback-incorrect-bg); }
+@media (max-width: 767px) {
+  .sf-statement { padding: var(--sf-space-5); }
+  .sf-statement__icon { width: 40px; height: 40px; } .sf-statement__icon .sf-icon { width: 24px; height: 24px; }
+  .sf-statement__text { font-size: 18px; }   /* = .sf-h3 */
+  .sf-statement__top .sf-eyebrow { white-space: nowrap; }
+  .sf-steps li { width: 14px; }
+  .sf-recap li { grid-template-columns: 64px minmax(0, 1fr); } .sf-recap__pic { width: 64px; height: 56px; }
+}
+
 /* ---------- Scenario panel and chat message ---------- */
 .sf-message { display: flex; gap: var(--sf-space-3); align-items: flex-start; }
 .sf-avatar {

@@ -2,8 +2,11 @@
    Lines: VO script v1.1 (C7-01 to C7-07), word for word. Expected answers and principles: the storyboard's note on each statement. */
 (function () {
   var N = 'Narrator';
+  /* Each statement has its own picture (Grok, VS-01 to VS-05 in the Character Bible) and icon: the place the situation happens in. */
+  var LOOK = [null, ['vs-login', 'log-in'], ['vs-dinner', 'credit-card'], ['vs-ink', 'printer'], ['vs-gift', 'gift'], ['vs-receipts', 'receipt-text']];
   function vote(i, statement, expected, id, text, principle, intro) {
-    return { id: 'c7-vote-' + i, template: 'vote', title: 'Statement ' + i, unlockNext: 'answered', intro: intro, statement: statement, expected: expected, vo: { id: id, speaker: N, text: text }, principle: principle };
+    return { id: 'c7-vote-' + i, template: 'vote', title: 'Statement ' + i, unlockNext: 'answered', intro: intro, statement: statement, expected: expected, vo: { id: id, speaker: N, text: text }, principle: principle,
+      pic: 'media/img/' + LOOK[i][0] + '.webp', icon: LOOK[i][1] };
   }
   COURSE.built[7] = [
     vote(1, 'Your teammate is on leave and asks you to log in as them to approve an urgent order.', 'n', 'C7-02',

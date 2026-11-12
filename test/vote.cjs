@@ -23,16 +23,25 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   ok('[VT-09 AU-10] Chapter 7 data: 5 statements + summary, lines C7-01 to C7-07, each feedback line opens with its expected answer, principles are from the nine');
 
   // statement 1, the instant it opens: the Narrator gives the instruction, the buttons wait
-  const first = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); const btn = document.querySelector('[data-v="a"]'); const dis = btn.getAttribute('aria-disabled'); btn.click(); const c = getComputedStyle(btn), nx = getComputedStyle(document.querySelector('[data-act="next"]'));
-    return { look: [c.backgroundColor === nx.backgroundColor, c.color === nx.color, c.cursor].join(), dis, saved: __course.state.data.a['c7-vote-1'] || '', h1: document.querySelector('#main h1').textContent, eyebrow: document.querySelector('.t-vote .sf-eyebrow').textContent, status: document.getElementById('ftr-status').textContent, focus: document.activeElement.id, icons: document.querySelectorAll('.sf-vote__btn svg').length }; });
-  assert.deepEqual(first, { look: 'true,true,not-allowed', dis: 'true', saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', icons: 0 });
-  ok('[VT-01] statement 1 opens with the instruction: buttons wait, a click does nothing, focus is on the statement, no tick or cross on the buttons; they look like the locked Next');
+  const first = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); const g = document.querySelector('.sf-vote'), btn = document.querySelector('[data-v="a"]'); btn.click();
+    return { hidden: g.hidden, shown: getComputedStyle(g).display, box: btn.getBoundingClientRect().width, saved: __course.state.data.a['c7-vote-1'] || '', h1: document.querySelector('#main h1').textContent, eyebrow: document.querySelector('.t-vote .sf-eyebrow').textContent, status: document.getElementById('ftr-status').textContent, focus: document.activeElement.id,
+      sub: (() => { const e = document.querySelector('.t-vote > .sf-subtitle'); return !!e && !e.hidden && e.textContent.includes('Fraud isn’t only about big schemes'); })() }; });
+  assert.deepEqual(first, { hidden: true, shown: 'none', box: 0, saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', sub: true });
+  await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => !!document.activeElement.closest('.sf-vote')), false);
+  ok('[VT-01 AU-01] statement 1 opens with the instruction: the votes are not on the screen, cannot be pressed or reached with Tab, focus is on the statement, the instruction has its subtitle on the frame');
   await idle(p);
   assert.equal(await status(p), 'Choose Acceptable or Not acceptable.'); assert.equal(await nextOpen(p), false);
+  assert.deepEqual(await p.evaluate(() => { const g = document.querySelector('.sf-vote'); return [g.hidden, g.classList.contains('is-arriving')]; }), [false, true]);
   await p.waitForFunction(() => document.getElementById('live').textContent === 'Choose Acceptable or Not acceptable.'); assert.equal(await p.locator('.sf-subtitle').count() ? await p.locator('.sf-subtitle').isVisible() : false, false);
   assert.equal(await p.evaluate(() => { __course.engine.go(__course.engine.current); const b = document.querySelector('[data-v="a"]'); return [__course.state.data.a['c7-vote-1'], b.getAttribute('aria-disabled'), __course.audio.playing].join(); }), 'i,,false');
   ok('[VT-01 VT-02] the instruction is heard once: voting is announced as open, its subtitle is cleared, and coming back before voting does not replay it');
-  assert.deepEqual((await state(p)).btns, ['Acceptable|false|false||', 'Not acceptable|false|false||']); ok('[VT-02 SH-04] after the instruction: both buttons open, Next locked with the reason');
+  assert.deepEqual((await state(p)).btns, ['Acceptable|false|false||', 'Not acceptable|false|false||']);
+  assert.deepEqual(await p.evaluate(() => { const g = document.querySelector('.sf-vote'); return [g.hidden, g.classList.contains('is-arriving'), g.querySelectorAll('svg').length, g.getBoundingClientRect().height > 40]; }), [false, false, 0, true]);   // on a return they are simply there
+  ok('[VT-02 SH-04] after the instruction: both votes have arrived and are open, with no tick or cross, Next locked with the reason');
+  assert.deepEqual(await p.evaluate(() => { const sc = COURSE.built[7].slice(0, 5), t = document.querySelector('.t-vote'), img = t.querySelector('.t-vote__pic img'), steps = [...t.querySelectorAll('.sf-steps li')].map(l => l.className || '-').join();
+    return { pics: new Set(sc.map(x => x.pic)).size, icons: sc.every(x => !!SF.ICONS[x.icon]) && new Set(sc.map(x => x.icon)).size, src: img.getAttribute('src').split('?')[0] === sc[0].pic, loaded: img.naturalWidth > 0, alt: img.getAttribute('alt'), hid: [t.querySelector('.t-vote__pic'), t.querySelector('.sf-statement__icon'), t.querySelector('.sf-steps')].every(e => e.getAttribute('aria-hidden') === 'true'), steps }; }),
+    { pics: 5, icons: 5, src: true, loaded: true, alt: '', hid: true, steps: 'is-current,-,-,-,-' });
+  ok('[VT-10] each statement has its own picture and icon, the picture loads, the steps mark statement 1 of 5, and all three are hidden from screen readers');
 
   // a wrong vote
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; });   // in fast mode the line ends before the live region is filled, so record what is sent to it
@@ -43,15 +52,16 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.equal(await p.evaluate(() => __course.state.data.a['c7-vote-1']), 'a');
   assert.equal(await p.evaluate(() => __said[0]), 'Not quite. ' + await p.evaluate(() => COURSE.built[7][0].vo.text) + ' Principle: Protect access and company assets.');
   assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-act')), 'next'); assert.equal(await p.evaluate(() => document.querySelector('.sf-vote__btn[data-state] svg') !== null), true);
-  ok('[VT-03 VT-04] wrong vote: marked "not the expected answer", cannot be changed, feedback is the VO line with its principle, read out once, focus moves to Next');
+  assert.deepEqual(await p.evaluate(() => { const v = document.querySelector('.sf-vote').getBoundingClientRect(), f = document.querySelector('.sf-feedback').getBoundingClientRect(), sub = document.querySelector('.sf-subtitle'); return [__course.audio.playing, f.top >= v.bottom, Math.round(f.left) === Math.round(v.left), !sub || sub.hidden]; }), [true, true, true, true]);
+  ok('[VT-03 VT-04] wrong vote: marked "not the expected answer", cannot be changed, feedback is the VO line with its principle under the votes, read out once with no subtitle bar, focus moves to Next');
   assert.equal(await p.evaluate(() => __course.audio.playing && __course.state.data.m === COURSE.screens.findIndex(x => x.id === 'c7-vote-1')), true); assert.equal(await status(p), 'Listen to the feedback, then continue.');
   await idle(p); assert.equal(await nextOpen(p), true); ok('[VT-05] Next opens when the Narrator has finished the feedback');
   assert.deepEqual(await p.evaluate(() => [document.querySelector('.sf-feedback').__same === true, document.querySelector('.sf-vote__btn[data-state] svg').__same === true]), [true, true]); ok('[VT-04] when the Narrator finishes, the feedback panel and the marked button are not drawn again (no flicker)');
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
-  { const r = await p.evaluate(() => { document.querySelector('[data-act="replay"]').click(); return { playing: __course.audio.playing, saved: __course.state.data.a['c7-vote-1'], same: document.querySelector('.sf-feedback').__same === true, next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), sub: (document.querySelector('.sf-subtitle') || {}).textContent || '' }; });
-    assert.equal(r.playing, true); assert.equal(r.saved, 'a'); assert.equal(r.same, true); assert.equal(r.next, true); assert.ok(r.sub.includes('Not acceptable'), r.sub);
+  { const r = await p.evaluate(() => { document.querySelector('[data-act="replay"]').click(); return { playing: __course.audio.playing, saved: __course.state.data.a['c7-vote-1'], same: document.querySelector('.sf-feedback').__same === true, next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), sub: (() => { const e = document.querySelector('.sf-subtitle'); return !e || e.hidden; })() }; });
+    assert.equal(r.playing, true); assert.equal(r.saved, 'a'); assert.equal(r.same, true); assert.equal(r.next, true); assert.equal(r.sub, true);
     assert.deepEqual((await state(p)).btns, ['Acceptable, your vote, not the expected answer|true|true|incorrect|', 'Not acceptable, the expected answer|true|false||']); await idle(p);
-    ok('[AU-05] Replay after a vote plays the feedback again and leaves the vote, the panel and Next as they are'); }
+    ok('[AU-05 VT-04] Replay after a vote plays the feedback again with no subtitle bar and leaves the vote, the panel and Next as they are'); }
 
   // statement 2: no instruction, a right vote by keyboard
   await p.waitForTimeout(650); await p.click('[data-act="next"]');
@@ -77,21 +87,32 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.click('[data-v="n"]'); await idle(p); await p.waitForTimeout(650); await p.click('[data-act="next"]');
 
   // the summary
-  const sm = await p.evaluate(() => ({ id: COURSE.screens[__course.engine.current].id, h1: document.querySelector('#main h1').textContent, text: document.querySelector('.sf-lesson__text').textContent === COURSE.built[7][5].vo[0].text, cls: document.querySelector('.t-summary').className.includes('sf-lesson--summary'), next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), focus: document.activeElement.id }));
-  assert.deepEqual(sm, { id: 'c7-summary', h1: 'Chapter 7 in short', text: true, cls: true, next: false, focus: 'sm-t' });
+  const sm = await p.evaluate(() => { const c = document.querySelector('.t-vote--summary .sf-statement'), l = document.querySelector('.sf-recap'), sub = document.querySelector('.sf-subtitle');
+    return { id: COURSE.screens[__course.engine.current].id, h1: document.querySelector('#main h1').textContent, text: c.querySelector('.sf-statement__text').textContent + ' ' + c.querySelector('.sf-statement__rest').textContent === COURSE.built[7][5].vo[0].text, head: c.querySelector('.sf-statement__text').textContent,
+      next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), focus: document.activeElement.id, list: l.hidden && getComputedStyle(l).display === 'none', playing: __course.audio.playing, sub: !sub || sub.hidden }; });
+  assert.deepEqual(sm, { id: 'c7-summary', h1: 'Chapter 7 in short', text: true, head: 'Fraud prevention starts with everyday decisions.', next: false, focus: 'sm-t', list: true, playing: true, sub: true });
   await idle(p); assert.equal(await nextOpen(p), true); assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
+  const rc = await p.evaluate(() => { const l = document.querySelector('.sf-recap'), sc = COURSE.built[7].slice(0, 5), li = [...l.children];
+    return { shown: !l.hidden && l.classList.contains('is-arriving'), n: li.length, text: li.every((x, i) => x.querySelector('.sf-recap__text').textContent === sc[i].statement), answers: li.map(x => x.querySelector('.sf-recap__answer').textContent.trim()).join('|'),
+      pics: li.every((x, i) => { const im = x.querySelector('.sf-recap__pic img'); return im.getAttribute('src').split('?')[0] === sc[i].pic && im.naturalWidth > 0 && x.querySelector('.sf-recap__pic').getAttribute('aria-hidden') === 'true'; }), count: /\d+ (of|out of) \d+|score|correct/i.test(document.querySelector('#main').textContent),
+      fits: li.every(x => { const r = x.getBoundingClientRect(), m = document.querySelector('.t-vote').getBoundingClientRect(); return r.top >= m.top && r.bottom <= m.bottom; }) }; });
+  assert.deepEqual(rc, { shown: true, n: 5, text: true, answers: 'Not acceptable|Not acceptable|Not acceptable|Acceptable|Not acceptable', pics: true, count: false, fits: true });
   await p.waitForTimeout(650); await p.click('[data-act="next"]'); assert.equal(await p.evaluate(() => __course.engine.chapterState(7)), 'done');
-  ok('[VT-08] summary: C7-07 in full as a summary card, Next after the Narrator, then Chapter 7 is done');
+  await p.click('[data-act="back"]'); assert.deepEqual(await p.evaluate(() => [COURSE.screens[__course.engine.current].id, document.querySelector('.sf-recap').hidden, !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')]), ['c7-summary', false, true]); await idle(p);
+  ok('[VT-08 AU-01] summary: C7-07 in full with its first sentence as the heading and no subtitle bar; the five statements with their answers arrive when the Narrator has finished and are there at once on a return; nothing is counted; then Chapter 7 is done');
   await p.close();
 
   // sizes: nothing scrolls after the longest feedback on a short window; on a phone the two votes stack and no label wraps
   p = await page({ width: 1280, height: 620 }); await go(p, 'c7-vote-1'); await idle(p); await p.click('[data-v="a"]');
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
-  assert.equal(await p.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), t = document.querySelector('.sf-subtitle').getBoundingClientRect(); return t.top >= f.bottom; }), true); ok('[LY-01] 1280 × 620: longest feedback and the subtitle fit without scrolling or overlap'); await p.close();
+  assert.equal(await p.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), t = document.querySelector('.t-vote').getBoundingClientRect(), pc = document.querySelector('.t-vote__pic').getBoundingClientRect(); return f.bottom <= t.bottom && f.right <= pc.left; }), true);
+  await go(p, 'c7-summary'); await idle(p); assert.equal(await p.evaluate(() => { const m = document.querySelector('.t-vote').getBoundingClientRect(); return document.documentElement.scrollHeight - innerHeight === 0 && [...document.querySelectorAll('.sf-recap li, .sf-statement')].every(x => { const r = x.getBoundingClientRect(); return r.top >= m.top && r.bottom <= m.bottom; }); }), true);
+  ok('[LY-01] 1280 × 620: the longest feedback stays inside the frame and clear of the picture, and the summary with its list fits, without scrolling'); await p.close();
   p = await page({ width: 390, height: 780 }); await go(p, 'c7-vote-1'); await idle(p);
   const ph = await p.evaluate(() => { const [a, n] = [...document.querySelectorAll('.sf-vote__btn')].map(x => x.getBoundingClientRect()); return { stacked: n.top >= a.bottom, oneLine: a.height < 60 && n.height < 60, side: document.documentElement.scrollWidth <= innerWidth }; });
   assert.deepEqual(ph, { stacked: true, oneLine: true, side: true });
-  await p.click('[data-v="a"]'); assert.equal(await p.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), ft = document.querySelector('.sf-footer').getBoundingClientRect(); return f.top >= 0 && f.bottom <= ft.top; }), true);
+  assert.deepEqual(await p.evaluate(() => { const pc = document.querySelector('.t-vote__pic').getBoundingClientRect(), c = document.querySelector('.sf-statement').getBoundingClientRect(); return [pc.height > 100 && pc.height < 160, c.top < pc.bottom && c.top > pc.top, pc.width > 340]; }), [true, true, true]);
+  await p.click('[data-v="a"]'); await p.waitForFunction(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), ft = document.querySelector('.sf-footer').getBoundingClientRect(); return f.top >= 0 && f.bottom <= ft.top; }, null, { timeout: 3000 });   // the page scrolls the panel into view
   ok('[LY-03] 390 px: the votes stack with one-line labels, no sideways scroll, the feedback is in view above the footer'); await p.close();
 
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');

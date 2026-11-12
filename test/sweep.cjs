@@ -30,7 +30,9 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       if (at !== id) { problems.push(w + ' px: asked for ' + id + ', got ' + at); continue; }
       const lock = await p.evaluate(() => { const n = document.querySelector('[data-act="next"]'), s = document.querySelector('#ftr-status'); return n && n.hasAttribute('aria-disabled') ? (s && s.textContent.trim() ? 'said' : 'silent') : 'open'; });
       if (lock === 'silent') problems.push(w + ' px, ' + id + ': Next is locked and the footer does not say why'); if (lock === 'said') why++;
-      await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(60); seen++;
+      await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(60);
+      await p.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || !isFinite(a.effect.getComputedTiming().endTime)));   // Next opening and content arriving are short transitions: measure colours when they have ended
+      seen++;
       await basics(id, true); await axe(id);
       // the same screen after its activity: answered, voted, decided, review open
       const tpl = await p.evaluate(() => COURSE.screens[__course.engine.current].template); let did = '';
