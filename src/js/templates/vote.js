@@ -61,7 +61,7 @@
         fb.setAttribute('data-for', vote);
         ctx.main.classList.add('sf-main--worded');   // the panel carries the spoken line word for word: no subtitle bar for it
         fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (right() ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right() ? 'check' : 'x') + ' ' + (right() ? 'That’s right.' : 'Not quite.') + '</div>' +
-          '<p class="sf-feedback__body">' + h(sc.vo.text) + '</p><p class="sf-feedback__principle"><b>Principle:</b> ' + h(sc.principle) + '</p></div>';
+          '<p class="sf-feedback__body">' + h(sc.vo.text) + '</p><p class="sf-feedback__principle"><b>Principle:</b> <span>' + h(sc.principle) + '</span></p></div>';
       }
       /* While the Narrator speaks for the first time the screen waits: the buttons before a vote, Next after it. */
       function speak(lines, wait, after) {

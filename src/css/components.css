@@ -196,6 +196,16 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-feedback__principle { font-size: 13px; color: var(--sf-fg-on-inverse-muted); }
 .sf-feedback__principle b { color: var(--sf-fg-on-inverse-label); }
 
+/* One feedback layout (12 Nov): the verdict at .sf-h3 with a 26px mark, and each principle as a tag, on every screen. The reason
+   stays at 15px here (16px in the guide variant, which has the room). In a short window the verdict goes back to 16px. */
+.sf-root .sf-feedback { gap: var(--sf-space-2); }
+.sf-root .sf-feedback__head { font-size: 18px; line-height: 1.3; }
+.sf-root .sf-feedback__head .sf-icon { width: 26px; height: 26px; padding: 4px; }
+.sf-root .sf-feedback__body { margin: 0; }
+.sf-root .sf-feedback__principle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sf-space-2); margin: 0; }
+.sf-root .sf-feedback__principle span { padding: 3px 10px; border-radius: var(--sf-radius-pill); border: 1px solid var(--sf-border-on-inverse); line-height: 1.45; color: var(--sf-fg-on-inverse); }
+@media (min-width: 768px) and (max-height: 719px) { .sf-root .sf-feedback:not(.sf-feedback--guide) .sf-feedback__head { font-size: 16px; } .sf-root .sf-feedback:not(.sf-feedback--guide) .sf-feedback__head .sf-icon { width: 22px; height: 22px; padding: 3px; } .sf-root .sf-feedback__principle span { padding-block: 1px; } }
+
 /* ---------- Vote (Acceptable / Not acceptable) ---------- */
 .sf-vote { display: flex; gap: var(--sf-space-3); flex-wrap: wrap; }
 .sf-vote__btn {

@@ -40,7 +40,7 @@
     feedbackHtml: function (sc, right) {
       var body = SF.assessment.feedbackText(sc, right);
       return '<div class="sf-feedback sf-feedback--' + (right ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right ? 'check' : 'x') + ' ' + (right ? 'Correct.' : 'Not quite.') + '</div>' +
-        '<p class="sf-feedback__body">' + h(body) + '</p><p class="sf-feedback__principle"><b>Principle:</b> ' + h(sc.principle) + '</p></div>';
+        '<p class="sf-feedback__body">' + h(body) + '</p><p class="sf-feedback__principle"><b>Principle:</b> <span>' + h(sc.principle) + '</span></p></div>';
     }
   };
 
