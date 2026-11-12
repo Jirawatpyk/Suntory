@@ -135,7 +135,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Opening, first visit | Locked: "Listen, then choose." | Request A open in the pane; Approve / Pause not shown (their room is kept); the other rows cannot be opened | Heading | C3-01, C3-02, with subtitles at the bottom of the pane | Nothing |
+| Opening, first visit | Locked: "Listen, then choose." | Request A open in the pane; Approve / Pause not on the screen; the other rows cannot be opened | Heading | C3-01, C3-02, with subtitles at the bottom of the pane | Nothing |
 | A request open | Locked: "Answer all 3 requests to continue." | Approve / Pause in the pane | Stays (the request's heading when it was opened from the list) | None | Nothing |
 | Just decided | Locked: "Listen to the feedback, then continue." | The pane shows the result and the feedback; no row can be opened; no subtitle | The result in the pane | Prefix + the request's line | Prefix, the line, the principles |
 | Feedback finished, more to do | Locked: "Open the next request." | The next request is marked as ready in the list (accent edge, a pulsing dot); decided rows can be opened | The next request's row | None | "Open the next request." |
@@ -145,7 +145,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 | Return, all decided | Open at once | The last request with its feedback | Heading | Not replayed | Nothing |
 | Return, left during the last feedback | Locked until it has played again | The last request with its feedback | Heading | The last feedback again | Its text, then "You can continue." |
 
-- **IB-01** `test` Three requests in a list, taken in order; the first is open in the reading pane. While the Narrator speaks for the first time the decision buttons are not on the screen and cannot be reached or pressed (their room is kept, so nothing moves); they arrive when the learner can decide (as the votes in T11). The other requests cannot be opened yet, but every row stays readable.
+- **IB-01** `test` Three requests in a list, taken in order; the first is open in the reading pane. While the Narrator speaks for the first time the decision buttons are not on the screen and cannot be reached or pressed; they arrive when the learner can decide (as the votes in T11), and the line under them moves down to make room (no movement with reduced motion). The other requests cannot be opened yet, but every row stays readable.
 - **IB-02** `test` A decision is marked on its row and in the pane, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps and the principles under the request's heading, and focus moves to the request's result. No subtitle bar is shown for it: the panel holds the words.
 - **IB-03** `test` When the feedback ends, the next request is marked as ready, the status and the announcement say "Open the next request." and focus moves to its row. It opens when the learner chooses it, not by itself: the feedback stays until then. Opening it puts focus on its heading.
 - **IB-04** `test` Next opens when all three are decided and the last feedback has been heard, not before.

@@ -275,7 +275,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-mail__body p { margin: 0; font-size: 16px; line-height: 1.55; }   /* = .sf-body */
 .sf-mail__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sf-space-3); margin-top: var(--sf-space-2); }
 .sf-mail__actions .sf-btn { justify-content: center; }
-.sf-mail__actions.is-waiting { visibility: hidden; }   /* not there for anyone, but its room is kept */
+.sf-mail__actions.is-waiting { display: none; }   /* not there at all while the Narrator gives the instruction */
 @media (prefers-reduced-motion: no-preference) { .sf-mail__actions.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
 .sf-mail--done { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sf-space-2) var(--sf-space-4); padding-bottom: var(--sf-space-3); border-bottom: 1px solid var(--sf-border-subtle); }
 .sf-mail--done .sf-mail__head { flex: 1 1 100%; grid-template-columns: 36px minmax(0, 1fr) auto; }

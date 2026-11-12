@@ -77,7 +77,7 @@
         place(); buttons();
       }
       /* While the Narrator gives the instruction the two decisions are not there (as the votes in T11): a button that cannot be pressed
-         reads as a broken screen. Their room is kept, so nothing moves when they arrive. */
+         reads as a broken screen. When they arrive, the line under them moves down to make room. */
       function buttons() {
         var acts = mail.querySelector('.sf-mail__actions'); if (!acts) { waited = false; return; }
         acts.classList.toggle('is-waiting', locked); if (!locked && waited) acts.classList.add('is-arriving');

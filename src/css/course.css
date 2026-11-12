@@ -60,12 +60,16 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
 .t-inbox__head h1 { margin: 0; }
 .t-inbox__fb:empty { display: none; }
-.t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); padding-top: var(--sf-space-3); border-top: 1px solid var(--sf-border-subtle); color: var(--sf-fg-muted); }
+.t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); margin-top: var(--sf-space-2); padding-top: var(--sf-space-4); border-top: 1px solid var(--sf-border-subtle); color: var(--sf-fg-muted); }
 .t-inbox__hint p { margin: 0; font-size: 15px; }
 .t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
 /* The subtitle (the instruction only: the feedback needs none) keeps one place, the bottom of the pane. */
 .t-inbox .sf-mailpane > [data-subtitles] { margin-top: auto; display: flex; justify-content: center; }
 @media (prefers-reduced-motion: no-preference) { .t-inbox__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+/* When the two decisions arrive, the line under them moves down to make room (it does not jump). */
+@keyframes t-inbox-drop { from { transform: translateY(calc(-1 * var(--t-drop, 68px))); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .t-inbox .sf-mail:has(.sf-mail__actions.is-arriving) + .t-inbox__fb { animation: t-inbox-drop var(--sf-dur-base) var(--sf-ease-out); } }
+@media (max-width: 767px) { .t-inbox { --t-drop: 128px; } }
 /* A short window (a 768-high laptop leaves about 640): tighter, so the longest feedback stays above the footer. */
 @media (min-width: 768px) and (max-height: 719px) {
   .t-main--inbox { padding-block: var(--sf-space-3); }
