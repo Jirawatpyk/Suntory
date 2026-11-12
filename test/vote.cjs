@@ -1,5 +1,5 @@
 /* T11 Vote and the chapter summary, with the Chapter 7 screens. Usage: node test/vote.cjs  (needs Playwright) */
-const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 (async () => {
   const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
   const b = await chromium.launch(); const errors = [];

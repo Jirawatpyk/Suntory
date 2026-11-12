@@ -22,9 +22,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-split--hero .sf-hero__content { max-width: 390px; }   /* keeps the intro text clear of Erica at 1280; move into the Style guide later */
 @media (max-width: 767px) { .sf-stage { min-height: 100dvh; } }
 
-/* Player controls with nothing to act on (a screen with no narration). */
-.sf-root .sf-icon-btn[aria-disabled="true"] { opacity: .45; cursor: default; }
-.sf-root .sf-icon-btn[aria-disabled="true"]:hover { border-color: var(--sf-border-subtle); }
 
 /* ---------- T03 Story scene ---------- */
 /* The scene keeps its shape and must fit between the header and the footer without scrolling, so its width is limited by the height
@@ -156,52 +153,27 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-review__sum { color: var(--sf-fg-muted); }
 
 /* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
+/* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
+   components.css (the Style guide's bundle) on 12 Nov. What is left here is course layout. */
 /* Narrow desktop: Erica would stand on the hero text, so she is left out, as on a phone. */
 @media (min-width: 768px) and (max-width: 1150px) {
   .sf-hero__character { display: none; }
   .sf-split--hero .sf-hero__content { max-width: none; }
 }
-/* Dialogs never grow past the window (or the stage): the text scrolls, the buttons stay in view. */
-.sf-root .sf-dialog { max-height: min(calc(100dvh - 32px), calc(var(--sf-stage-h) - 32px)); }
-.sf-root .sf-dialog[open] { display: flex; flex-direction: column; }
-.sf-root .sf-dialog > form { display: flex; flex-direction: column; min-height: 0; }
-.sf-root .sf-dialog .sf-dialog__body { overflow-y: auto; min-height: 0; }
-.sf-root .sf-dialog .sf-dialog__actions { flex-shrink: 0; }
-.sf-root .sf-prompt > li:first-child { justify-content: center; }   /* "Pause" has no text under it: centre the word in its box */
 .sf-scene__layer > .sf-bubble { max-width: min(240px, 100%); }
 @media (max-width: 767px) {
   /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
   .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
   .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
-  /* The Chapters menu keeps its safe action (Close) first when the buttons stack, then Course home, then Leave course. */
-  .sf-root .sf-dialog--menu .sf-dialog__actions .sf-btn--primary { order: -2; }
-  .sf-root .sf-dialog--menu .sf-dialog__actions [data-home] { order: -1; }
 }
 
-/* ---------- Footer status, and screens without a footer (UX/UI reviews, 11 Nov) ---------- */
-/* The status explains the button beside it, so it sits right next to the buttons on story and assessment screens alike. On a phone it has its own line above them. */
-.sf-root .sf-footer__status { text-align: right; padding-right: var(--sf-space-2); }
-@media (max-width: 767px) {
-  .sf-root .sf-footer__status { text-align: center; padding-right: 0; }
-  .sf-root .sf-footer__status:empty { display: none; }
-  .sf-footer--page { flex-wrap: wrap; height: auto; min-height: var(--sf-footer-h); padding-block: 10px; row-gap: var(--sf-space-2); }
-  .sf-footer--page .sf-footer__status { order: -1; flex: 1 1 100%; }
-  html { scroll-padding-block: 120px 140px; }   /* the phone header and footer are taller (two rows each) */
-}
+/* ---------- Screens without a footer, and the phone (UX/UI reviews, 11 Nov) ---------- */
+@media (max-width: 767px) { html { scroll-padding-block: 120px 140px; } }   /* the phone header and footer are taller (two rows each) */
 /* Course home has no footer (a hub: its buttons are in the hero). Its two columns fill the height, so no empty band is left under them. */
 .sf-main:has(> .sf-split--hero) { display: grid; }
 .sf-split--hero { align-items: stretch; }
 .sf-home-list { min-height: 0; }
 .sf-home-list > .sf-chapters { flex: 1; justify-content: space-between; }
-@media (min-width: 768px) and (max-width: 1150px) {
-  .sf-chapter--assessment { flex-wrap: wrap; }
-  .sf-chapter--assessment .sf-chapter__meta { flex-basis: 100%; padding-left: 42px; }   /* "Unlocks after Chapter 8" under the label, as on a phone */
-}
-/* Step prompt: "Pause" is a word with nothing under it, so its box is only as wide as the word. Principles are listed one per line (dots left one stranded when a line wrapped). */
-@media (min-width: 768px) { .sf-root .sf-prompt { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); } .sf-root .sf-prompt > li:first-child { padding-inline: var(--sf-space-5); } }
-.sf-root .sf-feedback__principles { flex-direction: column; gap: 2px; }
-.sf-root .sf-feedback__principles ul { flex-direction: column; gap: 2px; }
-.sf-root .sf-feedback__principles li::before, .sf-root .sf-feedback__principles li::after { content: none !important; }
 .t-review__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); flex-wrap: wrap; }
 
 /* Start gate and "Your progress is saved.": one card on an otherwise empty stage. The hero's wave runs along the bottom edge, so the
@@ -210,19 +182,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-main--quiet > .sf-wave { left: 0; bottom: 0; width: 100%; height: clamp(110px, 26%, 190px); z-index: 0; }
 .t-main--quiet > .sf-panel { position: relative; z-index: 1; }
 
-/* Hover that can be seen. The outlined button's hover was white, which shows nothing on a white bar or card (Back, Review answers,
-   Approve): it now fills with the soft water colour. On the hero, where the button is already white, it takes the canvas colour and a
-   heavier outline. Icon buttons fill the same way. A button that is not available does not react. */
-.sf-root .sf-btn--secondary:hover { background: var(--sf-bg-soft); }
-.sf-root .sf-panel--hero .sf-btn--secondary:hover { background: var(--sf-bg-canvas); box-shadow: inset 0 0 0 1px var(--sf-border-strong); }
-.sf-root .sf-icon-btn:not([aria-pressed="true"]):hover { background: var(--sf-bg-soft); }
-.sf-root .sf-btn--secondary:disabled:hover, .sf-root .sf-btn--secondary[aria-disabled="true"]:hover,
-.sf-root .sf-panel--hero .sf-btn--secondary[aria-disabled="true"]:hover { background: var(--sf-bg-disabled); box-shadow: none; }   /* stays in the disabled look (found by test/states.cjs: it used to turn clear) */
-.sf-root .sf-icon-btn[aria-disabled="true"]:hover { background: var(--sf-bg-surface); }
-@media (hover: none) { .sf-root .sf-btn--secondary:hover { background: transparent; } .sf-root .sf-panel--hero .sf-btn--secondary:hover { background: var(--sf-bg-surface); box-shadow: none; } .sf-root .sf-icon-btn:not([aria-pressed="true"]):hover { background: var(--sf-bg-surface); } }
-
-/* Chapters menu: Leave course (the way out) sits apart on the left; Course home and Close are together on the right. */
-@media (min-width: 768px) { .sf-root .sf-dialog--menu .sf-dialog__actions [data-leave] { margin-right: auto; } }
 
 /* ---------- T11 Vote and chapter summary ---------- */
 /* One centred column: the statement card, the two vote buttons, then the feedback. The subtitle keeps its place at the bottom of the screen. */
@@ -230,13 +189,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-vote__card { display: flex; flex-direction: column; gap: var(--sf-space-2); }
 .t-vote__card .sf-eyebrow { color: var(--sf-fg-accent); }
 .t-vote__text { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 700; text-wrap: pretty; }
-/* Waiting for the Narrator: the buttons keep readable words and lose their strong outline. Not chosen and not expected: the same quiet
-   look, in a muted colour that still passes contrast (no opacity fade). The expected answer after a wrong vote: outlined in the correct colour. */
-.t-vote .sf-vote__btn:disabled:not([data-state]):not(.is-expected) { border-color: var(--sf-border-subtle); color: var(--sf-fg-muted); background: transparent; cursor: default; }
-/* Waiting for the Narrator: the course's own disabled look (the same as a locked Next), and no reaction to the pointer. */
-.sf-root .t-vote .sf-vote__btn[aria-disabled="true"], .sf-root .t-vote .sf-vote__btn[aria-disabled="true"]:hover { background: var(--sf-bg-disabled); border-color: transparent; color: var(--sf-fg-disabled); cursor: not-allowed; }
-.t-vote .sf-vote__btn.is-expected { border-color: var(--sf-correct-fg); color: var(--sf-correct-fg); background: var(--sf-bg-surface); }
-.t-vote .sf-vote__btn:disabled { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .t-vote__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
 .t-main--summary { display: flex; flex-direction: column; }
 .t-summary { margin: auto; width: 100%; max-width: 720px; }
@@ -246,45 +198,5 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (min-width: 768px) and (max-height: 719px) { .t-main--vote { padding-block: var(--sf-space-3); row-gap: var(--sf-space-3); } .t-vote { gap: var(--sf-space-3); } .t-vote__card { padding-block: var(--sf-space-4); } .t-vote__text { font-size: 20px; } .t-vote .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); } }
 @media (max-width: 767px) { .t-vote__text { font-size: 18px; } .t-vote .sf-vote__btn { flex-basis: 100%; } }   /* phone: the two votes stack, so neither label wraps */
 
-/* A pressed toggle (Subtitles on, Mute on) reacts to the pointer too: the same lighter ink as the primary button's hover. */
-@media (hover: hover) {
-  .sf-root .sf-toggle[aria-pressed="true"]:hover, .sf-root .sf-icon-btn[aria-pressed="true"]:hover { background: var(--sf-btn-primary-hover); border-color: var(--sf-btn-primary-hover); }
-}
 
-/* ---------- Tooltips for the icon-only buttons of the header and footer ---------- */
-/* The words are the button's own name (aria-label), so they can never disagree with what a screen reader says; data-tip replaces them
-   where the name is a fixed word for a two-state button (Mute). Shown on hover and on keyboard focus, after a short pause; not on touch.
-   Footer tips open upwards and are anchored to the button's left edge (the first button sits near the stage's edge); the header's Help
-   tip opens downwards from its right edge. Decorative: the name is already on the button. */
-#ftr .sf-icon-btn, #hdr .sf-icon-btn { position: relative; }
-#ftr .sf-icon-btn::after, #hdr .sf-icon-btn::after {
-  content: attr(aria-label); position: absolute; z-index: 5; left: 0; bottom: calc(100% + 8px); padding: 5px 10px; border-radius: var(--sf-radius-sm);
-  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap;
-  box-shadow: var(--sf-shadow-md); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--sf-dur-fast) linear, visibility 0s linear var(--sf-dur-fast);
-}
-#ftr .sf-icon-btn[data-tip]::after { content: attr(data-tip); }
-#hdr .sf-icon-btn::after { left: auto; right: 0; bottom: auto; top: calc(100% + 8px); }
-#ftr .sf-icon-btn:focus-visible::after, #hdr .sf-icon-btn:focus-visible::after { opacity: 1; visibility: visible; transition-delay: 0s; }
-@media (hover: hover) { #ftr .sf-icon-btn:hover::after, #hdr .sf-icon-btn:hover::after { opacity: 1; visibility: visible; transition-delay: .4s, .4s; } }
 
-/* Review answers: a question row opens and closes, so it reacts to the pointer like any other control (found by test/states.cjs). */
-@media (hover: hover) { .sf-root .sf-review__item > summary:hover { background: var(--sf-bg-soft); } }
-
-/* Chapter rows are links: under the pointer a row fills with the soft colour (the page colour, as before, cannot be seen on the page), and
-   the current row, which is already soft, goes one step deeper. Found on course home when every chapter is done. */
-@media (hover: hover) {
-  .sf-root a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-soft); }
-  .sf-root a.sf-chapter.is-current:hover { background: var(--sf-water-200); }
-}
-
-/* ---------- Subtitles locked on while the sound is muted (AU-13) ---------- */
-/* Still shows "on" (the dark fill) but does not react: no hover, the not-allowed cursor, and a tip that says why. */
-.sf-root .sf-toggle[aria-disabled="true"] { cursor: not-allowed; position: relative; }   /* full contrast: it is on, only locked */
-.sf-root .sf-toggle[aria-disabled="true"]:hover { background: var(--sf-bg-inverse); border-color: var(--sf-border-strong); }
-#ftr .sf-toggle[data-tip]::after {
-  content: attr(data-tip); position: absolute; z-index: 5; left: 0; bottom: calc(100% + 8px); padding: 5px 10px; border-radius: var(--sf-radius-sm);
-  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap;
-  box-shadow: var(--sf-shadow-md); pointer-events: none; opacity: 0; visibility: hidden;
-}
-#ftr .sf-toggle[data-tip]:focus-visible::after, #ftr .sf-toggle[data-tip].is-tip::after { opacity: 1; visibility: visible; }
-@media (hover: hover) { #ftr .sf-toggle[data-tip]:hover::after { opacity: 1; visibility: visible; } }

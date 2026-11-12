@@ -34,17 +34,17 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 - **SH-16** `test` Start over asks first, clears progress and puts focus on the course home heading. It is not offered once the assessment is passed.
 - **SH-25** `test` A double click on Next or Back moves one screen only: a press within 0.4 seconds of a screen change is ignored.
 - **SH-26** `test` While a dialog is open (Chapters, Help, Leave, Start over) the narration waits, and it carries on when the dialog closes; a pause the learner made stays. Esc closes every dialog and focus returns to the button that opened it; if that button is gone (a dialog opened from another dialog), to the first header button.
-- **SH-27** `gap` Notices share one row and are ranked: not connected (LMS-19) over save failed (LMS-06) over sound failed (AU-12) over welcome back; a lesser one never replaces a greater one (tested for the save warning only). Welcome back clears on the next screen; a warning stays until its cause is gone.
-- **SH-28** `gap` Everything announced after an action goes through the course's one fixed live region; subtitles are never announced. The reason under a locked Next is the button's description, not an announcement.
-- **SH-29** `gap` With reduced motion: no fades or draws, and scrolling to feedback is instant.
-- **SH-30** `gap` If a dialog's body scrolls and holds nothing that takes focus (Help on a phone), the body itself is a Tab stop so it can be scrolled by keyboard.
+- **SH-27** `test` Notices share one row and are ranked: not connected (LMS-19, LMS-21) over save failed (LMS-06) over sound failed (AU-12) over review mode (LMS-23) over welcome back; a lesser one never replaces a greater one. Welcome back clears on the next screen; a warning stays until its cause is gone.
+- **SH-28** `test` Everything announced after an action goes through the course's one fixed live region; subtitles are never announced. The reason under a locked Next is the button's description, not an announcement.
+- **SH-29** `test` With reduced motion: no fades or draws, and scrolling to feedback is instant.
+- **SH-30** `test` If a dialog's body scrolls and holds nothing that takes focus (Help on a phone), the body itself is a Tab stop so it can be scrolled by keyboard.
 - **SH-17** `test` Hub screens (start gate, course home, result, review answers) have no footer and carry their buttons in the content. Every screen in the sequence has the footer.
 
 ### Whole course
 - **SH-18** `test` No screen logs an error to the browser console.
 - **SH-19** `test` Every screen has exactly one main heading, and at opening it fits 1280 × 720 without page scrolling and 390 px without sideways scrolling.
 - **SH-20** `test` Every screen and dialog passes the automated accessibility check (axe, WCAG 2.1 AA) at 1280 and 390 px.
-- **SH-21** `manual` The course works with a keyboard alone and with a screen reader (NVDA, VoiceOver), in Chrome, Edge and Safari. Only Chromium is tested automatically.
+- **SH-21** `manual` The course works with a keyboard alone and with a screen reader (NVDA, VoiceOver), in Chrome, Edge and Safari. `npm test` runs in Chromium; CI also runs every test in Firefox and in WebKit (the engine of Safari), allowed to fail until their first runs have been read (`BROWSER=firefox` or `BROWSER=webkit npm test` runs them locally). Real Safari, Edge and the screen readers stay manual.
 
 ## 2. Narration and the player bar
 
@@ -52,8 +52,8 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 - **AU-02** `test` Mute silences the course and switches subtitles on.
 - **AU-12** `test` A recording that fails to load or to play never blocks the learner: a warning shows, subtitles come on, the Subtitles button shows on, the choice is kept, and the line runs on its text timing.
 - **AU-13** `test` While Mute is on, Subtitles stays on and cannot be switched off: the button shows on, does not react, and a tip and an announcement say why. Unmuting frees it. (With no sound the subtitles are the narration.)
-- **AU-14** `gap` No sound plays before the learner presses the start-gate button.
-- **AU-15** `gap` Pause does not carry over: a new screen starts playing. Unmuting leaves subtitles on; an earlier "off" is not restored.
+- **AU-14** `test` No sound plays before the learner presses the start-gate button.
+- **AU-15** `test` Pause does not carry over: a new screen starts playing. Unmuting leaves subtitles on; an earlier "off" is not restored.
 - **AU-03** `test` Pause holds the narration and everything timed to it. The button then reads Play (icon and name change; it is not a pressed toggle).
 - **AU-04** `test` Replay starts the screen's narration again from its first line and plays, also when paused.
 - **AU-05** `test` Replay replays narration only. It never resets an activity: a vote, a decision or an answer stays as it is, and after one the narration that replays is its feedback.
@@ -79,11 +79,12 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **LY-09** `test` At 200% zoom the focused answer stays visible between the header and the footer.
 - **LY-10** `test` At 390 px: the story header has two rows; the Chapters menu, Leave and Help dialogs fit the screen with the safe action first.
 - **LY-11** `eye` Each screen looks balanced and finished at 1920, 1280, 1024 and 390 px (the UX/UI review, from screenshots).
-- **LY-12** `gap` On a phone, the feedback after a check, a vote or a decision is scrolled into view above the footer; in the inbox so is the next request.
+- **LY-12** `test` On a phone, the feedback after a check, a vote or a decision is scrolled into view above the footer; in the inbox so is the next request.
+- **LY-13** `test` A screen marked dark (Chapter 8 from the reveal, the Final Takeaways) turns the whole course dark: header, footer, dialogs and the ground around the stage. Course home, the start gate and "Your progress is saved." are always light. Dark screens pass the same checks as light ones (CT-01, CT-02, SH-20).
 
 ## 4. Controls
 
-- **CT-01** `test` Every control that can be used looks different under the pointer and shows the hand cursor. Every control that cannot be used (disabled, waiting) does not react. Compared by the colour that is seen.
+- **CT-01** `test` Every control that can be used looks different under the pointer and shows the hand cursor; when only the fill changes, the change is one the eye sees (at least ΔE 5 in CIE Lab, compared by the colour that is seen). Every control that cannot be used (disabled, waiting) does not react. Checked in the light and the dark register.
 - **CT-02** `test` Every control that can be used shows a visible focus mark when reached by keyboard.
 - **CT-03** `test` Icon-only buttons in the header and footer show a tooltip with their own name on hover and on keyboard focus (focus is not checked by test).
 - **CT-04** `test` A pressed toggle (Subtitles, Mute) and an outlined button on a white surface both show a hover.
@@ -167,7 +168,7 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 - **QU-04** `test` The same button then reads "Next question", or "See your result" on the last question. A double click or a held Enter does not skip the feedback.
 - **QU-05** `test` A checked answer is kept and locked after leaving. A choice that was never checked is not kept. Saved data that is not an answer counts as not answered.
 - **QU-06** `test` A question with the wrong number of options, a bad answer key or an unknown principle is reported when it loads.
-- **QU-07** `gap` During the assessment the footer shows a running count ("N correct so far") after each checked question. No test names it; confirm with Suntory that learners should see it.
+- **QU-07** `test` During the assessment the footer shows a running count ("N correct so far") after each checked question. Built and tested as it is; ask Suntory whether learners should see it (with storyboard round 2).
 
 ### T06 Result and review
 
@@ -216,7 +217,12 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 
 ## 6. Not built yet
 
-Fill the state table and write the rules in the Plan step, before any code.
+Order for each (decided 12 Nov): a design board of every screen of the template at 1280 and 390 px with its main states, approved by Tao; then the state table and rules here (Plan); then code and tests. Open points already decided, to confirm on the board (details in the Style guide pages named):
+
+- T07 (CharacterChoice): the cards are one-press buttons in a group, not a radiogroup; they wait while C1-01 to C1-06 play; a choice cannot be changed; at the reveal focus moves to Next.
+- T08 (FraudTriangle): C2-05 takes away Pressure, not Opportunity; the labels become buttons when C2-06 ends and focus moves to the first; after the answer focus moves to Next.
+- T09 (Hotspot, ClueCard): the hint points to the unfound clue nearest the top left (Hotspot wins over the old ClueCard wording); decoys do not count; the card's words go through the fixed live region.
+- Lines without a voice (SpeechBubble): on a phone they appear in the subtitle place with the speaker's name; timed by their words.
 
 - **T07** `todo` Character choice (Chapter 1, who is the fraudster). Waits for the images of Ravi, Mai and Hafiz.
 - **T08** `todo` Concept build (Chapter 2, the fraud triangle and the question).

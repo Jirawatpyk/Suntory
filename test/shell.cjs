@@ -1,6 +1,6 @@
 /* Shell and layout rules that are easy to break and hard to see in a logic test (from the UX/UI and accessibility reviews).
    Usage: node test/shell.cjs  (needs Playwright) */
-const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 (async () => {
   const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
   const b = await chromium.launch(); const errors = [];

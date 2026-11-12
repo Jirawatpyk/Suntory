@@ -1,5 +1,5 @@
 /* Smoke test of the course shell with the mock LMS (Chromium). Usage: node test/run.cjs  (needs Playwright) */
-const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 (async () => {
   const url = 'file://' + path.resolve(__dirname, '../src/index.html') + '?fast=1';
   const b = await chromium.launch(); const errors = [];

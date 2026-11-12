@@ -34,6 +34,8 @@
   --sf-bg-canvas: var(--sf-water-50);
   --sf-bg-surface: var(--sf-white);
   --sf-bg-soft: var(--sf-water-100);
+  --sf-bg-hover: var(--sf-water-100);   /* the fill under the pointer, on a white or page-coloured ground */
+  --sf-bg-hover-on-soft: var(--sf-water-200);   /* the same, on a soft ground (the current chapter row) */
   --sf-bg-chrome: var(--sf-white);
   --sf-bg-inverse: var(--sf-ink-900);
   --sf-bg-highlight: var(--sf-sun-400);
@@ -95,6 +97,8 @@
   --sf-bg-canvas: var(--sf-night-900);
   --sf-bg-surface: var(--sf-night-700);
   --sf-bg-soft: var(--sf-night-600);
+  --sf-bg-hover: var(--sf-night-500);   /* night-600 on a night-700 surface is too faint to see (ΔE 3.6) */
+  --sf-bg-hover-on-soft: var(--sf-night-500);
   --sf-bg-chrome: var(--sf-night-800);
   --sf-bg-inverse: var(--sf-night-fg);
   --sf-bg-highlight: var(--sf-sun-400);
@@ -132,7 +136,7 @@
   --sf-feedback-neutral-bg: var(--sf-water-600);
   --sf-feedback-neutral-fg: var(--sf-white);
   --sf-on-status: var(--sf-night-900);
-  --sf-btn-primary-hover: var(--sf-white);
+  --sf-btn-primary-hover: var(--sf-water-300);
   --sf-signal: var(--sf-sun-400);
   --sf-signal-edge: var(--sf-ink-900);
   --sf-fg-signal: var(--sf-sun-400);

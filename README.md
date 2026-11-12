@@ -26,7 +26,9 @@ node test/states.cjs # every control in every state: hover, cursor, focus mark
 node test/sweep.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe
 node test/content.cjs # spoken lines against the VO script
 node test/spec.cjs   # every rule in spec/ has a test, every test cites a rule
+node test/cross.cjs  # notices, live region, reduced motion, sound before the start, pause/mute between screens, phone scrolling, save retry
 npm test             # all of them, and proof that every named check ran
+BROWSER=webkit npm test   # the same in WebKit (Safari's engine) or firefox; CI runs both
 ```
 Both need Playwright (Chromium).
 
@@ -56,7 +58,7 @@ Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build bo
 
 ## Rules
 - A screen is a template name plus data. Spoken lines are copied word for word from the VO script; on-screen-only text from the storyboard.
-- The course is "incomplete" from the first launch. Completion and pass are sent only when the learner presses Finish on the closing screen. The SCORM 1.2 manifest has no mastery score on purpose: with one, the LMS would mark the course passed by itself as soon as a score is saved.
+- The course is "incomplete" from the first launch. Score, pass and completion are sent when the result screen shows "You passed." (spec/technical.md, LMS-09). Every exit suspends, Finish included (LMS-18), so a reopened course is the same attempt and keeps its pass; `COURSE_CFG.finishEndsAttempt = true` makes Finish end the attempt if MySU needs it. The SCORM 1.2 manifest has no mastery score on purpose: with one, the LMS would mark the course passed by itself as soon as a score is saved.
 - Progress is saved by screen id, so it survives a re-upload that adds or removes screens. Never reuse or rename a screen id once testers have started.
 - British English. No requests to the internet: fonts, icons and media are all in the package.
 

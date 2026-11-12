@@ -36,3 +36,25 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
           retention-days: 30
+
+  # The same tests in Firefox and in WebKit (the engine of Safari). Allowed to fail while the first runs are read: a failure here may be
+  # the test assuming Chromium rather than the course. Make it required once both pass (spec/technical.md, SH-21).
+  other-browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and ${{ matrix.browser }}
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: All tests in ${{ matrix.browser }}
+        run: BROWSER=${{ matrix.browser }} npm test

@@ -1,5 +1,5 @@
 /* T03 Story scene, with the Chapter 4 screens. Usage: node test/scene.cjs  (needs Playwright) */
-const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 (async () => {
   const base = 'file://' + path.resolve(__dirname, '../src/index.html');
   const b = await chromium.launch(); const errors = [];

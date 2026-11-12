@@ -8,14 +8,14 @@ Draft: the Finish rules are final only when the closing screen (T12) is built, a
 - **LMS-19** `test` Opened by something else (in a frame or a pop-up) with no LMS API to be found: the course still runs, and a warning that stays on every screen says nothing will be recorded and to open the course again from the learning platform. Not shown when the course is opened on its own (local testing) or in the DxT web preview.
 - **LMS-21** `test` The LMS is found but refuses to start the session (for example the course is already open in another tab): the course runs and shows the same warning as LMS-19.
 - **LMS-22** `test` If the LMS refuses the score or the status, the attempt is not counted as sent and the save warning shows; opening the result again sends it.
-- **LMS-23** `todo` Browse or review mode and no-credit launches (`lesson_mode`, `credit`) are not read: the course behaves as a normal attempt. Decide after the MySU test whether MySU uses them.
+- **LMS-23** `test` Opened in browse or review mode (`cmi.core.lesson_mode` / `cmi.mode`): the course works as usual, a notice says the visit won't be recorded (it comes back if a warning replaced it), no screen says progress is saved, and no tracking data is sent: no SetValue and no Commit, except `adl.nav.request = exitAll` on Leave or Finish in 2004 so the LMS closes the course. No-credit launches are treated as normal (the LMS decides what counts).
 - **LMS-02** `test` Whenever the LMS reports no status yet (empty, `not attempted`, `unknown`), the course sets `incomplete` at launch. A status the LMS already holds is left alone.
 
 ## Progress
 - **LMS-03** `test` Progress is saved in `suspend_data` in a compact form that names screens by id, never by position, and stays under 4,096 characters (the SCORM 1.2 limit) in the worst case.
 - **LMS-04** `test` SCORM 2004 also gets `progress_measure` with each save.
 - **LMS-05** `test` Progress is saved on every screen change; a relaunch resumes from `suspend_data`, not from `cmi.core.entry`.
-- **LMS-06** `test` A save that fails (the commit fails, or the LMS refuses the progress data) shows a warning to the learner and is tried again every 10 seconds; the warning clears only when a save works again. No lesser notice replaces the warning while it is showing. (The 10-second timer itself is not timed by a test.)
+- **LMS-06** `test` A save that fails (the commit fails, or the LMS refuses the progress data) shows a warning to the learner and is tried again every 10 seconds; the warning clears only when a save works again. No lesser notice replaces the warning while it is showing.
 
 ## Result
 - **LMS-07** `test` No score is sent before the assessment is finished.
@@ -26,12 +26,12 @@ Draft: the Finish rules are final only when the closing screen (T12) is built, a
 - **LMS-12** `test` Retake clears the answers and saves that to the LMS.
 
 ## Leaving
-- **LMS-13** `test` Every exit except Finish suspends (`exit = suspend`), also after a pass, and sends the session time (1.2 `HHHH:MM:SS.SS`, 2004 `PT#H#M#S`); the learner comes back to the screen they left. Leave course also sends `suspendAll` on 2004; closing the window does not (there is no time for it). The session is ended once, and nothing is sent after it.
-- **LMS-14** `test` The LMS adapter's Finish call ends the attempt (1.2 `exit` empty; 2004 `exit = normal` and `exitAll`) and sends no result: that is already recorded. The Finish button itself is T12.
+- **LMS-13** `test` Every exit suspends (`exit = suspend`), Finish too (LMS-18), also after a pass, and sends the session time (1.2 `HHHH:MM:SS.SS`, 2004 `PT#H#M#S`); the learner comes back to the screen they left. Leave course and Finish also send `suspendAll` on 2004; closing the window does not (there is no time for it). The session is ended once, and nothing is sent after it.
+- **LMS-14** `test` The LMS adapter's Finish call sends no result (that is already recorded) and, by default, suspends like every other exit (`exit = suspend`; 2004 `suspendAll`), see LMS-18. With `COURSE_CFG.finishEndsAttempt = true` it ends the attempt instead (1.2 `exit` empty; 2004 `exit = normal` and `exitAll`), but only when the course is complete. The Finish button itself is T12.
 
 ## Package
 - **LMS-15** `manual` Both packages upload to SCORM Cloud with no manifest warning and no API error (run 1 to 3, 11 Nov 2026; see the project note "Course on SCORM Cloud: test results").
 - **LMS-16** `manual` Scripts, style sheets, sound and images are loaded with `?v=<build>` (date and time to the second) so a re-upload is not served from cache; fonts are not stamped (they do not change). The package loads nothing from the internet.
 - **LMS-17** `manual` MySU: which SCORM version, launch window size, whether a failed SCORM 1.2 attempt can be reopened, whether reopening a completed course keeps its status. Waits for the test account (asked for by 27 Nov).
-- **LMS-18** `todo` After Finish, reopening the course starts a new attempt on SCORM 2004: the LMS reports `unknown`, the saved progress is empty, and LMS-02 would write `incomplete` over a completed course. Decide (skip the write, or accept it) and test with T12 and on MySU.
+- **LMS-18** `test` Decided 12 Nov: Finish does not end the attempt. A SCORM 2004 LMS starts a new, empty attempt after an attempt that ended normally, and the course would then write `incomplete` over a learner who has passed. Suspended, the reopened course is the same attempt: nothing is written over the pass and the learner comes back where they left. If MySU needs Finish to end the attempt, switch `finishEndsAttempt` on and check on MySU what a reopened course shows (LMS-17).
 - **LMS-20** `test` Start over (offered only before a pass) clears the learner's place and answers and sends no result. The course keeps its record of attempts and best score; the LMS keeps the last score it was sent, and SCORM 1.2 keeps `failed` until the next result.

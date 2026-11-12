@@ -6,7 +6,8 @@ SF.scorm = (function () {
   'use strict';
   var CFG = window.COURSE_CFG || { version: '2004', passMark: 0.8 };
   var IS12 = CFG.version === '1.2';
-  var startTime = Date.now(), finished = false, logLines = [], api, mock = false, onError = null; var refused = false;
+  var startTime = Date.now(), finished = false, logLines = [], api, mock = false, onError = null, refused = false,
+      viewOnly = false;   // the LMS opened the course in browse or review mode: nothing about this visit may be recorded (LMS-23)
 
   function log(msg) { logLines.push(new Date().toISOString().substr(11, 8) + '  ' + msg); if (logLines.length > 400) logLines.shift(); }
 
@@ -43,11 +44,11 @@ SF.scorm = (function () {
   var E = IS12 ? {
     status: 'cmi.core.lesson_status', location: 'cmi.core.lesson_location', suspend: 'cmi.suspend_data',
     raw: 'cmi.core.score.raw', min: 'cmi.core.score.min', max: 'cmi.core.score.max', exit: 'cmi.core.exit',
-    time: 'cmi.core.session_time', name: 'cmi.core.student_name', entry: 'cmi.core.entry'
+    time: 'cmi.core.session_time', name: 'cmi.core.student_name', entry: 'cmi.core.entry', mode: 'cmi.core.lesson_mode'
   } : {
     completion: 'cmi.completion_status', success: 'cmi.success_status', location: 'cmi.location', suspend: 'cmi.suspend_data',
     raw: 'cmi.score.raw', min: 'cmi.score.min', max: 'cmi.score.max', scaled: 'cmi.score.scaled', exit: 'cmi.exit',
-    time: 'cmi.session_time', name: 'cmi.learner_name', entry: 'cmi.entry', progress: 'cmi.progress_measure'
+    time: 'cmi.session_time', name: 'cmi.learner_name', entry: 'cmi.entry', progress: 'cmi.progress_measure', mode: 'cmi.mode'
   };
 
   function call(fn) {
@@ -76,8 +77,9 @@ SF.scorm = (function () {
 
   return {
     version: CFG.version, passMark: CFG.passMark, get isMock() { return mock; },
-    /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
     get refused() { return refused; },   // an LMS was found but would not start the session (for example the course is already open in another tab)
+    get viewOnly() { return viewOnly; },   // browse or review mode
+    /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
     get orphan() { var inside = false; try { inside = window.parent !== window || !!window.opener; } catch (e) { inside = true; } return mock && inside && !window.COURSE_PREVIEW; }, get log() { return logLines; },
     /* Start the session. Returns { ok, name, entry, suspend }. The course is "incomplete" from the first launch. */
     init: function (opts) {
@@ -88,9 +90,11 @@ SF.scorm = (function () {
       var name = get(E.name);
       if (name.indexOf(',') > -1) name = name.split(',').reverse().join(' ').trim();
       var out = { ok: ok, name: name, entry: get(E.entry), suspend: get(E.suspend) };
-      if (IS12) { var st = get(E.status); if (st === 'not attempted' || st === '') set(E.status, 'incomplete'); }
+      viewOnly = !mock && /^(browse|review)$/.test(get(E.mode));
+      if (viewOnly) { log('lesson mode ' + get(E.mode) + ': nothing is sent'); }
+      else if (IS12) { var st = get(E.status); if (st === 'not attempted' || st === '') set(E.status, 'incomplete'); }
       else { var cs = get(E.completion); if (cs === 'not attempted' || cs === 'unknown' || cs === '') set(E.completion, 'incomplete'); }
-      commit();
+      if (!viewOnly) commit();
       window.addEventListener('pagehide', function () { SF.scorm.finish(false); });
       window.addEventListener('beforeunload', function () { SF.scorm.finish(false); });
       return out;
@@ -99,6 +103,7 @@ SF.scorm = (function () {
     commit: function () { return finished ? false : commit(); },
     save: function (suspend, location, progress) {
       if (finished) return false;
+      if (viewOnly) return true;      // a review visit keeps its place in this window only
       var kept = set(E.suspend, suspend); set(E.location, location);
       if (!IS12) set(E.progress, (isDone() ? 1 : Math.max(0, Math.min(1, progress))).toFixed(2));
       var ok = commit() && kept;      // the LMS refusing the progress itself (too long, or an error) is a failed save even when the commit succeeds
@@ -108,6 +113,7 @@ SF.scorm = (function () {
     /* Assessment result. The score is always recorded. A pass is the course's completion and is sent at once (decided 11 Nov): a learner
        who passes and closes the window before the closing screen is complete in the LMS. A recorded pass is never lowered. */
     setResult: function (percent, passed) {
+      if (viewOnly) return true;      // shown to the learner, never recorded
       var done = isDone();
       if (done && !passed) return false;
       var a = set(E.min, 0), b = set(E.max, 100), c = set(E.raw, Math.round(percent)), d = IS12 || set(E.scaled, (percent / 100).toFixed(2));
@@ -116,14 +122,22 @@ SF.scorm = (function () {
     },
     /* Passed = complete. Called by setResult on a pass, and again by Finish on the closing screen (it changes nothing then). */
     complete: function () {
+      if (viewOnly) return true;
       var ok = IS12 ? set(E.status, 'passed') : (set(E.completion, 'completed') && set(E.success, 'passed'));
       return commit() && ok;
     },
-    /* End the session. learnerExit = the learner pressed Finish or Leave course. atEnd = Finish on the closing screen: only then does the
-       attempt end (exit normal). Any other exit suspends, also after a pass, so the learner comes back to the screen they left. */
+    /* End the session. learnerExit = the learner pressed Finish or Leave course. atEnd = Finish on the closing screen.
+       Every exit suspends by default, Finish included (LMS-18, decided 12 Nov): a SCORM 2004 LMS starts a new, empty attempt after an
+       attempt that ended normally, and the course would then write "incomplete" over a learner who has passed. Suspended, the attempt keeps
+       its completed and passed status, and the learner comes back to where they left. COURSE_CFG.finishEndsAttempt = true switches Finish
+       back to ending the attempt (exit normal; 2004 exitAll), for an LMS that needs it (to be confirmed on MySU, LMS-17). */
     finish: function (learnerExit, atEnd) {
       if (finished) return;
-      var ms = Date.now() - startTime, end = !!atEnd && isDone();
+      if (viewOnly) {      // a review visit sends no tracking data, not even its time; the LMS is still asked to close the course (without it the learner was left inside the LMS frame in the MySU test)
+        if (!IS12 && learnerExit) set('adl.nav.request', 'exitAll');
+        finished = true; call('term', ''); return;
+      }
+      var ms = Date.now() - startTime, end = !!atEnd && isDone() && CFG.finishEndsAttempt === true;
       set(E.time, IS12 ? time12(ms) : time04(ms));
       set(E.exit, end ? (IS12 ? '' : 'normal') : 'suspend');
       commit();

@@ -1,11 +1,11 @@
 /* Tests the course against a fake LMS that records every SCORM call, for SCORM 1.2 and 2004.
    Usage: node test/lms.cjs  (needs Playwright) */
-const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 const url = 'file://' + path.resolve(__dirname, '../src/index.html') + '?fast=1';
 const ok = (n) => console.log('  ok  ' + n);
 function fakeLMS(o) {
   const version = o.version, store = o.store, failCommits = o.fail;
-  window.COURSE_CFG = { version: version, passMark: 0.8 };
+  window.COURSE_CFG = Object.assign({ version: version, passMark: 0.8 }, o.cfg || {});
   window.__calls = []; window.__store = store; window.__fail = failCommits;
   const g = (k) => { __calls.push('get ' + k); return __store[k] == null ? '' : String(__store[k]); };
   const s = (k, v) => { __calls.push('set ' + k + '=' + v); if (window.__refuse === k) return 'false'; __store[k] = String(v); return 'true'; };
@@ -21,7 +21,7 @@ function fakeLMS(o) {
     const K = ver === '1.2'
       ? { status: 'cmi.core.lesson_status', exit: 'cmi.core.exit', time: 'cmi.core.session_time', loc: 'cmi.core.lesson_location', raw: 'cmi.core.score.raw' }
       : { status: 'cmi.completion_status', exit: 'cmi.exit', time: 'cmi.session_time', loc: 'cmi.location', raw: 'cmi.score.raw' };
-    const open = async (store, fail = 0) => { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); await p.addInitScript(fakeLMS, { version: ver, store: store, fail: fail }); await p.goto(url); return p; };
+    const open = async (store, fail = 0, cfg) => { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); await p.addInitScript(fakeLMS, { version: ver, store: store, fail: fail, cfg: cfg }); await p.goto(url); return p; };
     const next = async (p) => { await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); await p.click('[data-act="next"]'); };
 
     let p = await open({ [ver === '1.2' ? 'cmi.core.student_name' : 'cmi.learner_name']: 'Tan, Mei Ling' });
@@ -59,8 +59,33 @@ function fakeLMS(o) {
     assert.equal(st[K.raw], '90'); if (ver === '1.2') assert.equal(st[K.status], 'passed'); else { assert.equal(st[K.status], 'completed'); assert.equal(st['cmi.success_status'], 'passed'); } ok('[LMS-09] pass after a fail: score 90, and the pass and completion reach the LMS at once');
     await p.evaluate(() => __course.scorm.setResult(40, false)); st = await p.evaluate(() => __store); assert.equal(st[K.raw], '90'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); ok('[LMS-10] a later fail changes nothing in the LMS');
     const sentByFinish = await p.evaluate(() => { const n = __calls.length; __course.scorm.finish(true, true); return __calls.slice(n).filter(c => /score|status=|success/.test(c)).length; }); assert.equal(sentByFinish, 0); st = await p.evaluate(() => __store);
-    if (ver === '1.2') { assert.equal(st[K.status], 'passed'); assert.equal(st[K.exit], ''); } else { assert.equal(st[K.status], 'completed'); assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st[K.exit], 'normal'); assert.equal(st['adl.nav.request'], 'exitAll'); }
-    ok('[LMS-14] Finish sends no result; the record stays ' + (ver === '1.2' ? 'passed, exit empty' : 'completed + passed, exit normal, exitAll')); await p.close();
+    assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') { assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st['adl.nav.request'], 'suspendAll'); }
+    assert.equal(st[K.exit], 'suspend'); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1);
+    ok('[LMS-14 LMS-18] Finish sends no result and suspends the attempt: the record stays ' + (ver === '1.2' ? 'passed' : 'completed + passed') + ', exit=suspend' + (ver === '2004' ? ', suspendAll' : '')); await p.close();
+    // reopened after Finish: the LMS resumes the same attempt, so nothing is written over the pass
+    { const kept = Object.assign({}, st, { [ver === '1.2' ? 'cmi.core.entry' : 'cmi.entry']: 'resume' }); delete kept['adl.nav.request'];
+      p = await open(kept); const after = await p.evaluate(() => ({ st: Object.assign({}, __store), sets: __calls.filter(c => /status=|success|score/.test(c)) }));
+      assert.deepEqual(after.sets, []); assert.equal(after.st[K.status], ver === '1.2' ? 'passed' : 'completed');
+      ok('[LMS-18 LMS-02] reopened as the same attempt: launch writes no status or score over the pass; still ' + (ver === '1.2' ? 'passed' : 'completed and passed')); await p.close(); }
+    // the switch for an LMS that needs Finish to end the attempt
+    p = await open({}, 0, { finishEndsAttempt: true });
+    await p.evaluate(() => { __course.scorm.setResult(90, true); __course.scorm.finish(true, true); }); st = await p.evaluate(() => __store);
+    if (ver === '1.2') assert.equal(st[K.exit], ''); else { assert.equal(st[K.exit], 'normal'); assert.equal(st['adl.nav.request'], 'exitAll'); }
+    ok('[LMS-14] with finishEndsAttempt: Finish ends the attempt (' + (ver === '1.2' ? 'exit empty' : 'exit normal, exitAll') + ')'); await p.close();
+    p = await open({}, 0, { finishEndsAttempt: true }); await p.evaluate(() => __course.scorm.finish(true, true)); st = await p.evaluate(() => __store); assert.equal(st[K.exit], 'suspend'); await p.close();
+    ok('[LMS-14] Finish on a course that is not complete still suspends, also with the switch');
+    // browse and review mode: the course works, and nothing about the visit is recorded
+    for (const mode of ['browse', 'review']) {
+      p = await open({ [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode }); await p.click('#gate-go');
+      assert.ok((await p.textContent('#notice')).includes('You’re viewing this course in review mode')); assert.equal(await p.getAttribute('#notice [role]', 'role'), 'status');
+      await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.screens.filter(s => s.template === 'question').forEach(q => { d.a[q.id] = q.correct; }); d.m = r; __course.engine.go(r); });
+      assert.equal(await p.locator('#main h1').textContent(), 'You passed.'); await p.evaluate(() => __course.engine.leave());
+      const sets = await p.evaluate(() => __calls.filter(c => c.startsWith('set ') || c === 'commit'));
+      assert.deepEqual(sets, ver === '2004' ? ['set adl.nav.request=exitAll'] : []); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1); assert.ok(await p.locator('#notice .sf-notice--warning').count() === 0);
+      assert.equal(await p.textContent('#main h1'), 'You’ve left the review.'); assert.ok((await p.textContent('#notice')).includes('review mode'));
+      await p.close();
+    }
+    ok('[LMS-23] browse and review mode: a notice says nothing is recorded; passing, saving and leaving send no SetValue and no Commit (2004: only exitAll, so the LMS closes the course), one Terminate, no save warning, and no screen says progress is saved');
 
     // the assessment through the screens: fail, look again, retake, pass
     p = await open({}); await p.click('#gate-go');

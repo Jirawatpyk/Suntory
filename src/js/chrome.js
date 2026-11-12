@@ -47,7 +47,6 @@ SF.chrome = (function () {
     d.id = id; d.className = 'sf-dialog' + (cls ? ' ' + cls : ''); d.setAttribute('aria-labelledby', id + '-t');
     d.innerHTML = '<form method="dialog"><div class="sf-dialog__body' + (id === 'dlg-help' ? ' sf-help' : '') + '">' + body + '</div><div class="sf-dialog__actions">' + actions + '</div></form>';
     overlay.appendChild(d);
-    var from = document.activeElement;
     /* The narration waits while a dialog is open, so nothing is spoken (and Next does not open) behind it. */
     if (SF.audio.playing && !SF.audio.paused) { SF.audio.toggle(); held = true; }
     d.addEventListener('close', function () {
@@ -55,7 +54,7 @@ SF.chrome = (function () {
       setTimeout(function () { if (held && !document.querySelector('dialog[open]')) { held = false; if (SF.audio.playing && SF.audio.paused) SF.audio.toggle(); } }, 0);   // a new screen has already started its own narration
       // a dialog opened from another dialog has lost its opener: send focus to the header instead of the page body
       if (d.hasAttribute('data-moved')) return;   // the action that closed it has already put focus on the new screen's heading
-      setTimeout(function () { if (!document.querySelector('dialog[open]') && (document.activeElement === document.body || !document.contains(from))) { var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
+      setTimeout(function () { if (!document.querySelector('dialog[open]') && (!document.activeElement || document.activeElement === document.body)) { /* only when focus was lost: a new screen may already have put it on its heading */ var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
     });
     d.showModal();
     /* A body too long for the window scrolls inside the dialog. If nothing in it can take focus (Help on a phone), a keyboard user
@@ -78,18 +77,18 @@ SF.chrome = (function () {
     var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the narration again. Your answers stay as they are.'],
       ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on, and they stay on until you unmute.'],
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
-      ['log-out', 'Leave course', 'Saves your place. Next time you start where you left off.']];
+      ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : 'Saves your place. Next time you start where you left off.']];
     dialog('dlg-help', '',
       '<h2 id="dlg-help-t" class="sf-h2">How this course works</h2><ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
       '<h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span class="sf-kbd">Tab</span> moves to the next button or answer.</li><li><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</li>' +
       '<li><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</li><li><span class="sf-kbd">Esc</span> closes this window.</li></ul>' +
-      '<p class="sf-small" style="color:var(--sf-fg-muted)">Your progress is saved as you go. If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
+      '<p class="sf-small" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + ' If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
       '<button class="sf-btn sf-btn--primary" autofocus>Close</button>');
   }
   function openLeave() {
     var ch = SF.engine.currentChapterLabel();
     var d = dialog('dlg-leave', '',
-      '<h2 id="dlg-leave-t" class="sf-h2">Leave the course?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">Your progress is saved. You’ll start from ' + h(ch) + ' next time.</p>',
+      '<h2 id="dlg-leave-t" class="sf-h2">Leave the course?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This review visit ends. Nothing from it is recorded.' : 'Your progress is saved. You’ll start from ' + h(ch) + ' next time.') + '</p>',
       '<button class="sf-btn sf-btn--secondary" autofocus>Stay</button><button type="button" class="sf-btn sf-btn--primary" data-go>Leave course</button>');
     d.querySelector('[data-go]').addEventListener('click', function () { d.close(); SF.engine.leave(); });
   }
@@ -199,19 +198,21 @@ SF.chrome = (function () {
       resume: ['info', 'status', '<b>Welcome back.</b> ' + h(text || '')],
       save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
       sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.'],
+      review: ['info', 'status', '<b>You’re viewing this course in review mode.</b> Your answers and progress in this visit won’t be recorded.'],
       lms: ['triangle-alert', 'alert', '<b>This course isn’t connected to the learning platform.</b> Your progress and result won’t be recorded. Close this window and open the course again from the learning platform.']
     }[kind];
     if (kind === 'sound') {      // subtitles come on, the button shows it, and the choice is kept
       SF.state.subtitles = true; showSubs(); SF.state.save();
       var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', 'true');
     }
-    var rank = { resume: 1, sound: 2, save: 3, lms: 4 }, now = noticeBox.getAttribute('data-kind');
+    var rank = { resume: 1, review: 2, sound: 3, save: 4, lms: 5 }, now = noticeBox.getAttribute('data-kind');
     if (now === kind || (!noticeBox.hidden && rank[now] > rank[kind])) return;      // one row: a warning is never replaced by a lesser message
     noticeBox.setAttribute('data-kind', kind);
-    noticeBox.innerHTML = '<div class="sf-notice' + (kind === 'resume' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
+    noticeBox.innerHTML = '<div class="sf-notice' + (map[1] === 'status' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
     noticeBox.hidden = false;
   }
-  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { noticeBox.hidden = true; noticeBox.innerHTML = ''; noticeBox.removeAttribute('data-kind'); } }
+  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { setTimeout(function () { if (SF.scorm.viewOnly && noticeBox.hidden) notice('review'); }, 0);   /* review mode stays on view */
+    noticeBox.hidden = true; noticeBox.innerHTML = ''; noticeBox.removeAttribute('data-kind'); } }
 
   return {
     init: function () {

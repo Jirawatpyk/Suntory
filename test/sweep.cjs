@@ -2,11 +2,11 @@
    What every screen must do whatever its template: one main heading with keyboard focus on it, no error in the console, no page
    scroll at 1280 × 720 when it opens, no sideways scroll at 390 px, and no accessibility violation (axe, WCAG 2.1 A and AA).
    The start gate, course home and the dialogs are checked too. A new screen is covered the day it is added to the course data. */
-const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const fs = require('fs'); const assert = require('assert');
 (async () => {
   const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
-  const b = await chromium.launch(); const errors = []; const problems = []; const ok = (n) => console.log('  ok  ' + n); let seen = 0, axed = 0, acted = 0, why = 0, total = 0;
+  const b = await chromium.launch(); const errors = []; const problems = []; const ok = (n) => console.log('  ok  ' + n); let seen = 0, axed = 0, acted = 0, why = 0, total = 0, dark = 0;
   for (const [w, h] of [[1280, 720], [390, 780]]) {
     const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })).newPage();
     let checking = false;   // axe reads the style sheets with a request that a page opened from a file may not make: those messages are axe's, not the course's
@@ -45,6 +45,16 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.click('[data-act="chapters"]'); await axe('Chapters menu'); await p.locator('dialog [data-leave]').click(); await axe('Leave dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     await p.click('[data-act="help"]'); await axe('Help dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     await p.evaluate(() => __course.engine.home()); await basics('course home, everything done', true); await axe('course home, everything done');
+    // the dark register: built templates switched to dark (no dark screen is built yet), checked for contrast and the same basics
+    await p.evaluate(() => { ['c4-meet', 'c7-vote-3', 'a-q1', 'c3-inbox'].forEach(id => { COURSE.screens.find(s => s.id === id).theme = 'dark'; }); });
+    for (const id of ['c4-meet', 'c7-vote-3', 'a-q1', 'c3-inbox']) {
+      await p.evaluate((id) => __course.engine.go(COURSE.screens.findIndex(s => s.id === id)), id); await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(60);
+      if (!(await p.evaluate(() => document.body.getAttribute('data-theme') === 'dark' && getComputedStyle(document.querySelector('#hdr')).backgroundColor !== 'rgb(255, 255, 255)'))) problems.push(w + ' px, ' + id + ': marked dark but not shown dark');
+      await basics(id + ' (dark)', true); await axe(id + ' (dark)'); dark++;
+    }
+    await p.click('[data-act="help"]'); await axe('Help dialog (dark)'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+    await p.click('[data-act="chapters"]'); await axe('Chapters menu (dark)'); await p.locator('dialog [data-leave]').click(); await axe('Leave dialog (dark)'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+    await p.evaluate(() => { COURSE.screens.forEach(s => { delete s.theme; }); __course.engine.home(); });
     await p.close();
   }
   assert.deepEqual(problems, [], '\n  ' + problems.join('\n  '));
@@ -52,6 +62,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok('[SH-04] ' + why + ' screens opened with Next locked: the footer says why on every one');
   ok('[LY-01 SH-20] ' + acted + ' screens checked again after their activity (answer checked, voted, all decided, review open): no page scroll at 1280 × 720, nothing cut off, no violation');
   ok('[SH-19 SH-10] ' + seen + ' screen visits (every screen at 1280 × 720 and 390 px): one main heading with focus on it, no page scroll at 1280 × 720, no sideways scroll');
+  assert.equal(dark, 8, 'dark screens checked');
+  ok('[SH-20 LY-13] the dark register: 4 screens, Help, the Chapters menu and the Leave dialog at both sizes pass the same checks and axe contrast');
   ok('[SH-20] ' + axed + ' accessibility checks (axe, WCAG 2.1 A and AA) on every screen, course home, the start gate and the four dialogs: no violation');
   assert.deepEqual(errors, []); ok('[SH-18] no console errors on any screen');
   await b.close(); console.log('All sweep tests passed.');

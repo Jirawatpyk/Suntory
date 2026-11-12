@@ -1,6 +1,6 @@
 /* Edge cases that cut across templates. Usage: node test/edge.cjs  (needs Playwright)
    Locks seen at real speed, Back, preferences kept between visits, sound that fails, and what a return visit reads out. */
-const { chromium } = require('playwright'); const path = require('path'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 const file = 'file://' + path.resolve(__dirname, '../src/index.html');
 const ok = (n) => console.log('  ok  ' + n);
 (async () => {

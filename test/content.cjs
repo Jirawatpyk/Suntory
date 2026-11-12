@@ -1,7 +1,7 @@
 /* The words of the course against the VO script. Usage: node test/content.cjs  (needs Playwright)
    Every spoken line anywhere in the course data must be the script's line with the same ID, word for word; an ID is used once;
    no line is invented. The script lines not yet in the course are listed (their chapters are not built). */
-const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const assert = require('assert');
+const { chromium } = require('./browser.cjs'); const path = require('path'); const fs = require('fs'); const assert = require('assert');
 (async () => {
   const script = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/vo-script-v1.1.json'), 'utf8')).lines; const byId = Object.fromEntries(script.map(l => [l.id, l]));
   const b = await chromium.launch(); const p = await b.newPage(); const errors = []; p.on('pageerror', e => errors.push(String(e)));
