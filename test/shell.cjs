@@ -89,7 +89,16 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     assert.notEqual(over, rest); assert.notEqual(over, 'rgb(255, 255, 255)');
     await p.click('[data-act="mute"]'); await p.mouse.move(5, 300); await p.waitForTimeout(250); const mRest = await bg('[data-act="mute"]'), sRest = await bg('[data-act="subs"]');
     await p.hover('[data-act="mute"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); const mOver = await bg('[data-act="mute"]'); assert.notEqual(mOver, mRest); assert.notEqual(mOver, over);
-    await p.hover('[data-act="subs"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="subs"]'), sRest);
+    await p.hover('[data-act="subs"]'); await p.waitForTimeout(250); assert.equal(await bg('[data-act="subs"]'), sRest);
+    const lock = await p.evaluate(() => { const b = document.querySelector('[data-act="subs"]'); b.click(); const c = getComputedStyle(b, '::after'); return { dis: b.getAttribute('aria-disabled'), on: b.getAttribute('aria-pressed'), subs: __course.state.subtitles, cursor: getComputedStyle(b).cursor, tip: c.content.replace(/"/g, ''), shown: c.visibility }; });
+    assert.deepEqual(lock, { dis: 'true', on: 'true', subs: true, cursor: 'not-allowed', tip: 'Subtitles stay on while sound is muted', shown: 'visible' });
+    await p.waitForFunction(() => /Subtitles stay on/.test(document.getElementById('live').textContent));
+    ok('[AU-13] muted: Subtitles shows on and is locked; pressing it changes nothing, and a tip and an announcement say why');
+    await p.click('[data-act="mute"]'); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-disabled'), null); await p.mouse.move(5, 300); await p.waitForTimeout(250); const sFree = await bg('[data-act="subs"]');
+    await p.hover('[data-act="subs"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="subs"]'), sFree);
+    await p.click('[data-act="subs"]'); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'false'); await p.click('[data-act="subs"]');
+    ok('[AU-13] unmuted: Subtitles can be switched off again');
+    await p.click('[data-act="mute"]'); await p.mouse.move(5, 300);
     ok('[CT-04] Back shows a hover on the white bar; pressed Mute and Subtitles show a hover too, in ink, not the pale fill'); }
   { const tip = (a) => p.evaluate((a) => { const e = document.querySelector('[data-act="' + a + '"]'), c = getComputedStyle(e, '::after'), r = e.getBoundingClientRect(); return c.content.replace(/"/g, '') + '|' + c.opacity + '|' + c.visibility; }, a);
     await p.mouse.move(5, 300); await p.waitForTimeout(300); assert.equal((await tip('replay')).split('|')[2], 'hidden');

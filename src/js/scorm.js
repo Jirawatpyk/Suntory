@@ -6,7 +6,7 @@ SF.scorm = (function () {
   'use strict';
   var CFG = window.COURSE_CFG || { version: '2004', passMark: 0.8 };
   var IS12 = CFG.version === '1.2';
-  var startTime = Date.now(), finished = false, logLines = [], api, mock = false, onError = null;
+  var startTime = Date.now(), finished = false, logLines = [], api, mock = false, onError = null; var refused = false;
 
   function log(msg) { logLines.push(new Date().toISOString().substr(11, 8) + '  ' + msg); if (logLines.length > 400) logLines.shift(); }
 
@@ -61,12 +61,10 @@ SF.scorm = (function () {
   function get(k) { return String(call('get', k)); }
   function set(k, v) { return String(call('set', k, String(v))) === 'true'; }
   function commit() {
-    var ok = String(call('commit', '')) === 'true';
-    if (onError) onError(!ok);
-    return ok;
+    return String(call('commit', '')) === 'true';
   }
   function time12(ms) {
-    var s = ms / 1000, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = (s % 60).toFixed(2);
+    var cs = Math.round(ms / 10), s = cs / 100, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = ((cs % 6000) / 100).toFixed(2);   // rounded first, so the seconds can never read 60.00
     function p(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
     return p(h, 4) + ':' + p(m, 2) + ':' + p(sec, 5);
   }
@@ -77,13 +75,16 @@ SF.scorm = (function () {
   function isDone() { return IS12 ? /passed|completed/.test(get(E.status)) : get(E.completion) === 'completed'; }
 
   return {
-    version: CFG.version, passMark: CFG.passMark, get isMock() { return mock; }, get log() { return logLines; },
+    version: CFG.version, passMark: CFG.passMark, get isMock() { return mock; },
+    /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
+    get refused() { return refused; },   // an LMS was found but would not start the session (for example the course is already open in another tab)
+    get orphan() { var inside = false; try { inside = window.parent !== window || !!window.opener; } catch (e) { inside = true; } return mock && inside && !window.COURSE_PREVIEW; }, get log() { return logLines; },
     /* Start the session. Returns { ok, name, entry, suspend }. The course is "incomplete" from the first launch. */
     init: function (opts) {
       onError = opts && opts.onSaveError;
       api = findAPI(IS12 ? 'API' : 'API_1484_11');
       mock = !api; if (mock) api = mockAPI();
-      var ok = String(call('init', '')) === 'true';
+      var ok = String(call('init', '')) === 'true'; refused = !mock && !ok;
       var name = get(E.name);
       if (name.indexOf(',') > -1) name = name.split(',').reverse().join(' ').trim();
       var out = { ok: ok, name: name, entry: get(E.entry), suspend: get(E.suspend) };
@@ -100,25 +101,23 @@ SF.scorm = (function () {
       if (finished) return false;
       var kept = set(E.suspend, suspend); set(E.location, location);
       if (!IS12) set(E.progress, (isDone() ? 1 : Math.max(0, Math.min(1, progress))).toFixed(2));
-      var ok = commit();
-      if (!kept && onError) onError(true);      // the LMS refused the progress itself (too long, or an error): that is a failed save even when the commit succeeds
-      return ok && kept;
+      var ok = commit() && kept;      // the LMS refusing the progress itself (too long, or an error) is a failed save even when the commit succeeds
+      if (onError) onError(!ok);      // only a save raises or clears the warning: a later good commit of something else must not hide it
+      return ok;
     },
     /* Assessment result. The score is always recorded. A pass is the course's completion and is sent at once (decided 11 Nov): a learner
        who passes and closes the window before the closing screen is complete in the LMS. A recorded pass is never lowered. */
     setResult: function (percent, passed) {
       var done = isDone();
       if (done && !passed) return false;
-      set(E.raw, Math.round(percent)); set(E.min, 0); set(E.max, 100);
-      if (!IS12) set(E.scaled, (percent / 100).toFixed(2));
-      if (passed) return this.complete();
-      if (IS12) set(E.status, 'failed'); else set(E.success, 'failed');
-      return commit();
+      var a = set(E.min, 0), b = set(E.max, 100), c = set(E.raw, Math.round(percent)), d = IS12 || set(E.scaled, (percent / 100).toFixed(2));
+      var sent = passed ? this.complete() : ((IS12 ? set(E.status, 'failed') : set(E.success, 'failed')) && commit());
+      return a && b && c && d && sent;      // false = the LMS did not take the whole result: the caller keeps it as not sent
     },
     /* Passed = complete. Called by setResult on a pass, and again by Finish on the closing screen (it changes nothing then). */
     complete: function () {
-      if (IS12) set(E.status, 'passed'); else { set(E.completion, 'completed'); set(E.success, 'passed'); }
-      return commit();
+      var ok = IS12 ? set(E.status, 'passed') : (set(E.completion, 'completed') && set(E.success, 'passed'));
+      return commit() && ok;
     },
     /* End the session. learnerExit = the learner pressed Finish or Leave course. atEnd = Finish on the closing screen: only then does the
        attempt end (exit normal). Any other exit suspends, also after a pass, so the learner comes back to the screen they left. */

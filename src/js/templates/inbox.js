@@ -51,7 +51,7 @@
           var ok = right(i), pre = sc.prefix[ok ? 'right' : 'wrong'].text.replace(/\.$/, '');
           c.setAttribute('data-state', ok ? 'correct' : 'incorrect');
           box.innerHTML = '<div class="sf-inbox-item__actions"><span class="sf-badge sf-badge--' + (ok ? 'correct' : 'incorrect') + '" tabindex="-1">You ' + (ans[i] === 'p' ? 'paused' : 'approved') + ' · ' + h(pre) + '</span>' +
-            '<button type="button" class="sf-icon-btn" data-show aria-expanded="' + (shown === i) + '" aria-controls="ib-fb" aria-label="Feedback: ' + h(R[i].subject) + '" title="Feedback for this request">' + SF.icon('info') + '</button></div>';
+            '<button type="button" class="sf-icon-btn" data-show aria-expanded="' + (shown === i) + '" aria-controls="ib-fb" aria-label="Feedback: ' + h(R[i].subject) + '">' + SF.icon('info') + '</button></div>';
         }
       }
       function drawAll() {

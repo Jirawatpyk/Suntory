@@ -44,11 +44,11 @@ SF.audio = (function () {
   function clear() { gen++; stopClock(); if (el) { el.pause(); el.onended = el.onerror = null; } }
   function toTimer() { mode = 'timer'; total = duration(queue[idx].text); elapsed = 0; last = Date.now(); }
   /* Start (or resume) the sound for the current line. `my` names this start: an answer that arrives after the line was replayed,
-     replaced or stopped is ignored. A play() cut short by our own pause (AbortError) is not a failure; anything else falls back to the timer. */
+     replaced or stopped is ignored. A play() cut short by our own pause (AbortError) is not a failure; anything else falls back to the timer and tells the learner. */
   function sound(my, fresh) {
     function fallback(notify) { if (my !== gen || mode === 'timer') return; if (notify) SF.chrome.notice('sound'); toTimer(); }
     if (fresh) { el.onended = function () { if (my === gen) nextLine(); }; el.onerror = function () { fallback(true); }; }
-    var p = el.play(); if (p && p.catch) p.catch(function (e) { if (!e || e.name !== 'AbortError') fallback(false); });
+    var p = el.play(); if (p && p.catch) p.catch(function (e) { if (!e || e.name !== 'AbortError') fallback(true); });
   }
   function progress() { return mode === 'audio' ? (el.duration > 0 ? el.currentTime / el.duration : 0) : Math.min(1, elapsed / total); }
   function tick() {

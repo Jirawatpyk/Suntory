@@ -7,7 +7,7 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 ## 1. Course shell
 
 ### Opening, order and locks
-- **SH-01** `test` The course opens on the start gate. A first visit reads "Before you start"; a return visit reads "Welcome back" and resumes.
+- **SH-01** `test` The course opens on the start gate. A first visit reads "Before you start" and its button opens course home; a return visit reads "Welcome back" and resumes on the screen the learner left (course home, if they left from there).
 - **SH-02** `test` Chapters unlock in order and the Final Assessment after Chapter 8. A locked screen cannot be reached from the Chapters list, the home page or by any jump.
 - **SH-03** `test` The first time on a screen, Next is locked until the screen is done: the narration has been heard, or the activity is finished. A screen that has been done can always be passed.
 - **SH-23** `test` Back goes to the screen before, also across a chapter boundary; from the first screen it goes to course home. Questions, the result and hubs have no Back.
@@ -26,12 +26,18 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 - **SH-11** `test` Leaving a screen stops its sound.
 
 ### Chapters menu, Help, Leave, Start over
-- **SH-12** `test` The Chapters menu shows progress and lets the learner reopen any chapter that is done. Esc closes it and focus returns to the Chapters button.
+- **SH-12** `test` The Chapters menu shows progress and lets the learner reopen any chapter that is done (at its opening screen) and the current chapter (at the furthest screen reached); the new screen takes focus on its heading. Esc closes the menu and focus returns to the Chapters button.
 - **SH-13** `test` Course home in the Chapters menu stops the sound and opens course home with focus on its heading. The place in the course is kept: Resume goes to the furthest screen reached.
 - **SH-14** `test` Help opens and closes; Esc closes it.
-- **SH-15** `test` Leave course asks first, with the safe action (Stay) focused and first. Leaving saves, then shows "Your progress is saved." with no notice left over from the screen before.
-- **SH-24** `todo` Where Leave course is offered. Today it is only in the Chapters menu of story screens: course home, the questions and the result have no Leave (the learner closes the window, which saves). Decide with T12.
-- **SH-16** `test` Start over asks first and clears progress. It is not offered once the assessment is passed.
+- **SH-15** `test` Leave course asks first, with the safe action (Stay) focused and first. Leaving saves, hides the header and footer, then shows "Your progress is saved." with no notice left over from the screen before (a save or connection warning stays); the window closes itself where the browser allows.
+- **SH-24** `test` Leave course can be reached from every screen after the start gate: in the Chapters menu on story screens, and as a header button on course home, the questions, the result and the review (they have no Chapters menu). Both open the same question (SH-15).
+- **SH-16** `test` Start over asks first, clears progress and puts focus on the course home heading. It is not offered once the assessment is passed.
+- **SH-25** `test` A double click on Next or Back moves one screen only: a press within 0.4 seconds of a screen change is ignored.
+- **SH-26** `test` While a dialog is open (Chapters, Help, Leave, Start over) the narration waits, and it carries on when the dialog closes; a pause the learner made stays. Esc closes every dialog and focus returns to the button that opened it; if that button is gone (a dialog opened from another dialog), to the first header button.
+- **SH-27** `gap` Notices share one row and are ranked: not connected (LMS-19) over save failed (LMS-06) over sound failed (AU-12) over welcome back; a lesser one never replaces a greater one (tested for the save warning only). Welcome back clears on the next screen; a warning stays until its cause is gone.
+- **SH-28** `gap` Everything announced after an action goes through the course's one fixed live region; subtitles are never announced. The reason under a locked Next is the button's description, not an announcement.
+- **SH-29** `gap` With reduced motion: no fades or draws, and scrolling to feedback is instant.
+- **SH-30** `gap` If a dialog's body scrolls and holds nothing that takes focus (Help on a phone), the body itself is a Tab stop so it can be scrolled by keyboard.
 - **SH-17** `test` Hub screens (start gate, course home, result, review answers) have no footer and carry their buttons in the content. Every screen in the sequence has the footer.
 
 ### Whole course
@@ -44,13 +50,15 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 
 - **AU-01** `test` Every voiced line is shown as a subtitle while it plays. The Subtitles button hides and shows them.
 - **AU-02** `test` Mute silences the course and switches subtitles on.
-- **AU-12** `test` A recording that fails to load never blocks the learner: a warning shows, subtitles come on, the Subtitles button shows on, the choice is kept, and the line runs on its text timing.
-- **AU-13** `todo` With Mute on, the learner can still switch subtitles off (no sound, no text). Decide whether to allow it; with T12.
+- **AU-12** `test` A recording that fails to load or to play never blocks the learner: a warning shows, subtitles come on, the Subtitles button shows on, the choice is kept, and the line runs on its text timing.
+- **AU-13** `test` While Mute is on, Subtitles stays on and cannot be switched off: the button shows on, does not react, and a tip and an announcement say why. Unmuting frees it. (With no sound the subtitles are the narration.)
+- **AU-14** `gap` No sound plays before the learner presses the start-gate button.
+- **AU-15** `gap` Pause does not carry over: a new screen starts playing. Unmuting leaves subtitles on; an earlier "off" is not restored.
 - **AU-03** `test` Pause holds the narration and everything timed to it. The button then reads Play (icon and name change; it is not a pressed toggle).
 - **AU-04** `test` Replay starts the screen's narration again from its first line and plays, also when paused.
 - **AU-05** `test` Replay replays narration only. It never resets an activity: a vote, a decision or an answer stays as it is, and after one the narration that replays is its feedback.
 - **AU-06** `test` After the last line the button reads Play, and Play runs the narration again.
-- **AU-07** `test` On a screen with no narration, Replay and Play are marked unavailable and do nothing.
+- **AU-07** `test` When there is nothing to replay, Replay and Play are marked unavailable and do nothing: a screen with no narration, a return visit on which nothing is played (an inbox or a vote left part-way or already finished), and after the learner closes a feedback they had opened again.
 - **AU-08** `test` A long line is shown as cues of at most 140 characters, cut at sentence ends; never inside a number or after an abbreviation; one long sentence is cut at a comma. No word is lost.
 - **AU-09** `test` While a recording is still loading, Pause, Play and Replay keep the line in step with the recording.
 - **AU-10** `test` Every spoken line in the course is the VO script's line, word for word, under the same ID. A line ID is used once.
@@ -71,30 +79,31 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **LY-09** `test` At 200% zoom the focused answer stays visible between the header and the footer.
 - **LY-10** `test` At 390 px: the story header has two rows; the Chapters menu, Leave and Help dialogs fit the screen with the safe action first.
 - **LY-11** `eye` Each screen looks balanced and finished at 1920, 1280, 1024 and 390 px (the UX/UI review, from screenshots).
+- **LY-12** `gap` On a phone, the feedback after a check, a vote or a decision is scrolled into view above the footer; in the inbox so is the next request.
 
 ## 4. Controls
 
 - **CT-01** `test` Every control that can be used looks different under the pointer and shows the hand cursor. Every control that cannot be used (disabled, waiting) does not react. Compared by the colour that is seen.
 - **CT-02** `test` Every control that can be used shows a visible focus mark when reached by keyboard.
-- **CT-03** `test` Icon-only buttons in the header and footer show a tooltip with their own name on hover.
+- **CT-03** `test` Icon-only buttons in the header and footer show a tooltip with their own name on hover and on keyboard focus (focus is not checked by test).
 - **CT-04** `test` A pressed toggle (Subtitles, Mute) and an outlined button on a white surface both show a hover.
 
 ## 5. Templates
 
 Each template has a state table, then its rules. Columns: what Next does, what the screen's own controls do, where keyboard focus goes, what is narrated, what is announced to a screen reader.
 
-Back is the same in every table (SH-23), so it has no column. How each state looks (default, hover, focus, pressed, disabled, waiting, selected, correct, incorrect) is in the Style guide, "States every control defines"; CT-01 and CT-02 check those looks on every control in every state listed here.
+Back is the same in every table (SH-23), so it has no column. How each state looks (rest, hover, focus, pressed or selected, unavailable, waiting, and the marked result: correct, incorrect, expected) is in the Style guide, "States every control defines"; CT-01 and CT-02 check those looks on every control in every state listed here.
 
 ### T01 Start gate and course home
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Start gate | No footer | One button (the press that lets sound play); a return visit reads "Welcome back" and resumes on the screen left (SH-01, SH-07) | Not moved | None | Nothing |
-| Home, nothing started | No footer | Start course; chapter rows locked except the first | Heading | None | Nothing |
+| Start gate | No footer | One button (the press that lets sound play), Help in the header; a return visit reads "Welcome back" and resumes on the screen left (SH-01, SH-07) | Heading | None | A connection warning, if there is one (LMS-19, LMS-21) |
+| Home, nothing started | No footer | Start course; chapter rows locked except the first; Leave course and Help in the header | Heading | None | Nothing |
 | Home, in progress | No footer | Resume (goes to the furthest screen); rows open up to there; Start over | Heading | None | Nothing |
 | Home, everything done | No footer | Rows all open; no Start over after a pass (SH-16). A closing button waits for T12 | Heading | None | Nothing |
 
-Rules: SH-01, SH-05 to SH-07, SH-16.
+Rules: SH-01, SH-05 to SH-07, SH-13, SH-16, SH-24.
 
 ### T02 Chapter opening
 
@@ -111,7 +120,7 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 | First visit, playing | Locked: "Listen, then continue." | Player bar | Heading (hidden) | The screen's lines in order | The hidden text alternative is there to read |
 | First visit, finished | Open | Play replays | Stays | None | "You can continue." |
 | Later visit | Open at once | Player bar | Heading | Plays again from the start | Nothing |
-| Paused | As it was | Play resumes; Replay starts the line again | Stays | Stopped; the subtitle stays | Nothing |
+| Paused | As it was | Play resumes; Replay starts the screen's narration again (AU-04) | Stays | Stopped; the subtitle stays | Nothing |
 | A recording fails | As it was | Subtitles button shows on | Stays | Runs on its text timing | The warning (AU-12) |
 
 - **SC-01** `test` What belongs to a line (bubble, name tag, trait, lesson, fact) appears with that line, and words taken from the line appear when they are spoken.
@@ -130,8 +139,8 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 | All decided, last feedback finished | Open | Feedback buttons | Stays | None | "You can continue." |
 | Return, part-way | Locked | The next undecided request is open | Heading | Not replayed | Nothing |
 | Return, all decided | Open at once | Feedback buttons | Heading | Not replayed | Nothing |
-| Feedback opened again with its button | As it was | That button is pressed; pressing it again closes | Stays on the button | That request's line; stops when closed | The feedback text |
-| Return, left during the last feedback | Locked until it has played again | All wait | Heading | The last feedback again | Its text |
+| Feedback opened again with its button | As it was | That button is expanded; pressing it again closes | Stays on the button | That request's line; stops when closed | The feedback text |
+| Return, left during the last feedback | Locked until it has played again | All wait | Heading | The last feedback again | Its text, then "You can continue." |
 
 - **IB-01** `test` Three requests, taken in order, one open at a time. While the Narrator speaks for the first time the decision buttons wait and a click does nothing.
 - **IB-02** `test` A decision is marked on its request, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps and the principles, and focus moves to the request's result.
@@ -147,7 +156,7 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Open, nothing chosen | "Check answer", locked: "Choose an answer." | Four options; no Back, no Chapters | Heading (question) | None | Nothing |
+| Open, nothing chosen | "Check answer", locked: "Choose an answer." | Four options; no Back, no Chapters; Leave course and Help in the header; the footer shows the running count "N correct so far" (QU-07) | Heading (question) | None | Nothing |
 | An option chosen | "Check answer", open | Options can still change | The option | None | Nothing |
 | Checked | Becomes "Next question" / "See your result"; ignores presses for 0.6 s | Options locked and marked | Stays on the button | None | Verdict, reason, principle, and the correct answer if wrong |
 | Return to a checked question | Open | Locked and marked | Heading | None | Nothing |
@@ -158,12 +167,13 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 - **QU-04** `test` The same button then reads "Next question", or "See your result" on the last question. A double click or a held Enter does not skip the feedback.
 - **QU-05** `test` A checked answer is kept and locked after leaving. A choice that was never checked is not kept. Saved data that is not an answer counts as not answered.
 - **QU-06** `test` A question with the wrong number of options, a bad answer key or an unknown principle is reported when it loads.
+- **QU-07** `gap` During the assessment the footer shows a running count ("N correct so far") after each checked question. No test names it; confirm with Suntory that learners should see it.
 
 ### T06 Result and review
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Not passed | No footer | Retake assessment (primary), Review answers | Heading | None | The heading carries "not passed" and the score |
+| Not passed | No footer | Retake assessment (primary), Review answers; Leave course and Help in the header | Heading | None | The heading carries "not passed" and the score |
 | Passed | No footer | Continue (primary), Review answers | Heading | None | The heading carries "passed" and the score |
 | Review answers | No footer | Each question opens and closes; Back to your result | Heading | None | Nothing |
 | Return to the result | Same as before | Same | Heading | None | Nothing |
@@ -190,13 +200,13 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 | Feedback finished | Open | Locked | Stays | None | "You can continue." |
 | Return before voting | Locked | Both votes open; the instruction is not replayed | Heading | None | Nothing |
 | Return after voting | Open at once | Locked and marked | Heading | The line plays again | Nothing |
-| Return, left during the feedback | Locked until it has played again | Locked and marked | Heading | The line again | Nothing |
+| Return, left during the feedback | Locked until it has played again | Locked and marked | Heading | The line again | "You can continue." when it ends |
 | Summary | Locked until C7-07 has played | Player bar | Heading | C7-07 | "You can continue." |
 | Return to the summary | Open at once | Player bar | Heading | C7-07 plays again | Nothing |
 
 - **VT-01** `test` Statement 1 opens with the instruction: the votes wait, a click does nothing, and they carry no tick or cross. The instruction is heard once; coming back before voting does not replay it.
 - **VT-02** `test` When voting opens, both votes can be used, Next is locked with the reason, the instruction's subtitle is cleared and screen-reader users are told.
-- **VT-03** `test` A vote is marked as the expected answer or not, saved at once and cannot be changed. After a vote that is not expected, the other button is marked as the expected answer.
+- **VT-03** `test` A vote is marked as the expected answer or not, saved at once and cannot be changed; it is not scored and nothing about it goes to the LMS. After a vote that is not expected, the other button is marked as the expected answer.
 - **VT-04** `test` The feedback is the voice-over line with its principle. It is read out once, drawn once (it does not flicker when the Narrator finishes), and focus moves to Next.
 - **VT-05** `test` Next opens when the Narrator has finished the feedback. On a later visit it is open at once. A vote saved before the feedback ended waits for the feedback again.
 - **VT-06** `test` A vote can be cast from the keyboard.

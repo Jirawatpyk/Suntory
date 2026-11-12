@@ -40,6 +40,7 @@ SF.chrome = (function () {
   }
 
   /* ---------- dialogs (native <dialog>: the browser handles Esc, the focus trap and returning focus) ---------- */
+  var held = false;   // the narration was paused by a dialog, not by the learner
   function dialog(id, cls, body, actions) {
     var old = $(id); if (old) old.remove();
     var d = document.createElement('dialog');
@@ -47,8 +48,11 @@ SF.chrome = (function () {
     d.innerHTML = '<form method="dialog"><div class="sf-dialog__body' + (id === 'dlg-help' ? ' sf-help' : '') + '">' + body + '</div><div class="sf-dialog__actions">' + actions + '</div></form>';
     overlay.appendChild(d);
     var from = document.activeElement;
+    /* The narration waits while a dialog is open, so nothing is spoken (and Next does not open) behind it. */
+    if (SF.audio.playing && !SF.audio.paused) { SF.audio.toggle(); held = true; }
     d.addEventListener('close', function () {
       d.remove();
+      setTimeout(function () { if (held && !document.querySelector('dialog[open]')) { held = false; if (SF.audio.playing && SF.audio.paused) SF.audio.toggle(); } }, 0);   // a new screen has already started its own narration
       // a dialog opened from another dialog has lost its opener: send focus to the header instead of the page body
       if (d.hasAttribute('data-moved')) return;   // the action that closed it has already put focus on the new screen's heading
       setTimeout(function () { if (!document.querySelector('dialog[open]') && (document.activeElement === document.body || !document.contains(from))) { var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
@@ -65,15 +69,16 @@ SF.chrome = (function () {
     var d = dialog('dlg-chapters', 'sf-dialog--menu',
       '<h2 id="dlg-chapters-t" class="sf-h2">Chapters</h2><p class="sf-small" style="color:var(--sf-fg-muted)">' + done + ' of ' + n + ' chapters done. You can go back to any chapter you’ve finished.</p>' + chapterList(),
       '<button type="button" class="sf-btn sf-btn--secondary" data-leave>Leave course</button><button type="button" class="sf-btn sf-btn--secondary" data-home>Course home</button><button class="sf-btn sf-btn--primary" autofocus>Close</button>');
-    wireChapters(d, function () { d.close(); });
+    wireChapters(d, function () { d.setAttribute('data-moved', ''); d.close(); });   // the chapter's screen takes focus on its heading
     /* Course home: the way back to the overview (progress, Resume, Start over) from any story screen. The place in the course is kept. */
     d.querySelector('[data-home]').addEventListener('click', function () { d.setAttribute('data-moved', ''); d.close(); SF.engine.home(); });
     d.querySelector('[data-leave]').addEventListener('click', function () { d.close(); openLeave(); });
   }
   function openHelp() {
     var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the narration again. Your answers stay as they are.'],
-      ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on.'],
-      ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.']];
+      ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on, and they stay on until you unmute.'],
+      ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
+      ['log-out', 'Leave course', 'Saves your place. Next time you start where you left off.']];
     dialog('dlg-help', '',
       '<h2 id="dlg-help-t" class="sf-h2">How this course works</h2><ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
       '<h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span class="sf-kbd">Tab</span> moves to the next button or answer.</li><li><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</li>' +
@@ -93,19 +98,21 @@ SF.chrome = (function () {
     var d = dialog('dlg-reset', '',
       '<h2 id="dlg-reset-t" class="sf-h2">Start the course again?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">Your progress and answers will be cleared. You’ll begin at Chapter 1.</p>',
       '<button class="sf-btn sf-btn--secondary" autofocus>Keep my progress</button><button type="button" class="sf-btn sf-btn--primary" data-go>Start over</button>');
-    d.querySelector('[data-go]').addEventListener('click', function () { d.close(); SF.engine.startOver(); });
+    d.querySelector('[data-go]').addEventListener('click', function () { d.setAttribute('data-moved', ''); d.close(); SF.engine.startOver(); });
   }
 
   /* ---------- header and footer ---------- */
   function helpBtn() { return '<button type="button" class="sf-icon-btn" aria-label="Help" data-act="help">' + ic('circle-help') + '</button>'; }
+  /* Story screens reach Leave course through the Chapters menu; course home, the questions and the result have no menu, so they carry it here. */
+  function leaveBtn() { return '<button type="button" class="sf-icon-btn" aria-label="Leave course" data-act="leave">' + ic('log-out') + '</button>'; }
   function setHeader(kind, o) {
     o = o || {};
     if (kind === 'home') {
       hdr.className = 'sf-header sf-header--page';
-      hdr.innerHTML = '<div class="sf-logo-slot">[Suntory logo]</div><div class="sf-header__title"><strong>' + h(COURSE.title) + '</strong><span class="sf-header__subtitle">' + h(COURSE.subtitle) + '</span></div>' + helpBtn();
+      hdr.innerHTML = '<div class="sf-logo-slot">[Suntory logo]</div><div class="sf-header__title"><strong>' + h(COURSE.title) + '</strong><span class="sf-header__subtitle">' + h(COURSE.subtitle) + '</span></div>' + (o.leave === false ? '' : leaveBtn()) + helpBtn();
     } else if (kind === 'page') {
       hdr.className = 'sf-header sf-header--page';
-      hdr.innerHTML = '<div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + helpBtn();
+      hdr.innerHTML = '<div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + leaveBtn() + helpBtn();
     } else {
       hdr.className = 'sf-header';
       hdr.innerHTML = '<button type="button" class="sf-btn sf-btn--quiet sf-btn--sm" data-act="chapters">' + ic('menu') + ' Chapters</button><div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + helpBtn();
@@ -125,7 +132,7 @@ SF.chrome = (function () {
       ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
-        '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs">' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
+        '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs"' + (SF.state.muted ? ' aria-disabled="true" data-tip="Subtitles stay on while sound is muted"' : '') + '>' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
         '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     }
     ftr.hidden = false;
@@ -143,15 +150,20 @@ SF.chrome = (function () {
     var act = b.getAttribute('data-act'), S = SF.state, A = SF.audio;
     if (act === 'chapters') openChapters();
     else if (act === 'help') openHelp();
+    else if (act === 'leave') openLeave();
     else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
     else if (act === 'back') SF.engine.back();
-    else if (b.getAttribute('aria-disabled') === 'true') return;
+    else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce('Subtitles stay on while sound is muted.'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
     else if (act === 'replay') A.replay();
     else if (act === 'pause') { if (A.playing) A.toggle(); else A.replay(); }   // after the last line, Play starts the narration again
     else if (act === 'mute') {
       S.muted = !S.muted; if (S.muted) S.subtitles = true; A.setMuted(S.muted);
       b.setAttribute('aria-pressed', String(S.muted)); b.setAttribute('data-tip', S.muted ? 'Unmute' : 'Mute'); b.innerHTML = ic(S.muted ? 'volume-x' : 'volume-2');
-      var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', String(S.subtitles));
+      var sb = ftr.querySelector('[data-act="subs"]');
+      if (sb) {      // with no sound the subtitles are the narration: they stay on until the sound is back
+        sb.setAttribute('aria-pressed', String(S.subtitles));
+        if (S.muted) { sb.setAttribute('aria-disabled', 'true'); sb.setAttribute('data-tip', 'Subtitles stay on while sound is muted'); } else { sb.removeAttribute('aria-disabled'); sb.removeAttribute('data-tip'); }
+      }
       showSubs(); S.save();
     } else if (act === 'subs') { S.subtitles = !S.subtitles; b.setAttribute('aria-pressed', String(S.subtitles)); showSubs(); S.save(); }
   }
@@ -186,13 +198,14 @@ SF.chrome = (function () {
     var map = {
       resume: ['info', 'status', '<b>Welcome back.</b> ' + h(text || '')],
       save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
-      sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.']
+      sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.'],
+      lms: ['triangle-alert', 'alert', '<b>This course isn’t connected to the learning platform.</b> Your progress and result won’t be recorded. Close this window and open the course again from the learning platform.']
     }[kind];
     if (kind === 'sound') {      // subtitles come on, the button shows it, and the choice is kept
       SF.state.subtitles = true; showSubs(); SF.state.save();
       var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', 'true');
     }
-    var rank = { resume: 1, sound: 2, save: 3 }, now = noticeBox.getAttribute('data-kind');
+    var rank = { resume: 1, sound: 2, save: 3, lms: 4 }, now = noticeBox.getAttribute('data-kind');
     if (now === kind || (!noticeBox.hidden && rank[now] > rank[kind])) return;      // one row: a warning is never replaced by a lesser message
     noticeBox.setAttribute('data-kind', kind);
     noticeBox.innerHTML = '<div class="sf-notice' + (kind === 'resume' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';

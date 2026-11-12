@@ -6,7 +6,7 @@ SF.templates = {};
 SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, holdUntil = 0,
-      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600;   // ms; see primary()
+      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0;   // ms; see primary()
   function S() { return SF.state.data; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -23,7 +23,7 @@ SF.engine = (function () {
   /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
   function gate() {
     cur = -2; SF.audio.stop();
-    SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
+    SF.chrome.setHeader('home', { leave: false }); SF.chrome.setFooter('none');
     setMain('sf-main--center t-main--quiet',
       SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
       '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1><ul class="sf-start__list">' +
@@ -62,6 +62,7 @@ SF.engine = (function () {
 
   /* ---------- a screen ---------- */
   function go(i) {
+    moved = Date.now() + (HOLD ? 400 : 0);   // a double click on Next or Back moves one screen only
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
     SF.audio.stop(); SF.chrome.clearNotice('resume');
@@ -96,7 +97,7 @@ SF.engine = (function () {
     /* Before render: a template may finish the screen or set the status text while it draws. */
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
-    if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i); }, hooks);
+    if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
     if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     SF.state.save(); focusMain();
@@ -113,14 +114,14 @@ SF.engine = (function () {
   return {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; gate(); },
     go: go, home: home,
-    next: function () { if (override) return override(); if (Date.now() < holdUntil) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
-    back: function () { go(cur - 1); },
+    next: function () { if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    back: function () { if (Date.now() < moved) return; go(cur - 1); },
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
     chapterState: chapterState, chaptersDone: chaptersDone,
     chapterStarted: function (ch) { return S().m > first(ch); },
     currentChapterLabel: function () { return label(chapterOf(cur < 0 ? S().m : cur)); },
     get current() { return cur; },
-    startOver: function () { var p = S().p; SF.state.reset(); S().p = p; home(); },
+    startOver: function () { var p = S().p, s = S().s; SF.state.reset(); S().p = p; S().s = s; SF.state.save(); home(); },   // preferences stay; so does the record of attempts and best score, which the LMS also keeps
     leave: function () {
       SF.audio.stop(); SF.state.save(); SF.scorm.finish(true);
       SF.chrome.hideChrome(); SF.chrome.clearNotice('resume'); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)

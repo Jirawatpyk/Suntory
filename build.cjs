@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ROOT = __dirname, SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
 const NAME = 'Suntory-Fraud-Prevention';
-const BUILD_ID = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);   // cache-buster: fresh files after every re-upload
+const BUILD_ID = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);   // cache-buster: fresh files after every re-upload
 
 function walk(dir, base = '') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {

@@ -49,7 +49,7 @@
 .sf-btn--primary { background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); }
 .sf-btn--primary:hover { background: var(--sf-btn-primary-hover); }
 .sf-btn--secondary { background: transparent; border-color: var(--sf-border-strong); color: var(--sf-fg-default); }
-.sf-btn--secondary:hover { background: var(--sf-bg-surface); }
+.sf-btn--secondary:hover { background: var(--sf-bg-soft); }
 .sf-btn--quiet { background: var(--sf-bg-surface); border: 1px solid var(--sf-border-subtle); color: var(--sf-fg-default); }
 .sf-btn--quiet:hover { border-color: var(--sf-border-control); }
 [data-theme="dark"] .sf-btn--quiet { background: transparent; border-color: var(--sf-border-control); }
@@ -142,7 +142,7 @@
   display: flex; align-items: center; gap: var(--sf-space-3); min-height: 50px; padding: 0 var(--sf-space-3);
   border-radius: var(--sf-radius-md); color: var(--sf-fg-default); text-decoration: none; font-size: 15px; font-weight: 500;
 }
-a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-canvas); }
+a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-soft); }
 .sf-chapter__mark {
   width: 30px; height: 30px; flex-shrink: 0; border-radius: var(--sf-radius-pill);
   display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;

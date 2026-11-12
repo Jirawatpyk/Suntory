@@ -45,6 +45,8 @@ SF.state = (function () {
           });
           Object.keys(n.a).forEach(function (k) { if (l.indexOf(k) < 0 || (typeof n.a[k] !== 'string' && typeof n.a[k] !== 'number')) delete n.a[k]; });
           n.m = index(x.m, l); n.c = x.c === '' || x.c == null ? -1 : Math.min(index(x.c, l), n.m, l.length - 1);
+          if (n.s.length !== 3 || n.s.some(function (v) { return typeof v !== 'number' || !isFinite(v); })) n.s = f.s;
+          if (n.p & 2) n.p |= 1;      // muted always means subtitles on
           d = n;
           return d.m > 0 || d.c > -1;
         }

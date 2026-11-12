@@ -10,7 +10,7 @@ function fakeLMS(o) {
   const g = (k) => { __calls.push('get ' + k); return __store[k] == null ? '' : String(__store[k]); };
   const s = (k, v) => { __calls.push('set ' + k + '=' + v); if (window.__refuse === k) return 'false'; __store[k] = String(v); return 'true'; };
   const c = () => { __calls.push('commit'); if (window.__fail > 0) { window.__fail--; return 'false'; } return 'true'; };
-  const i = () => { __calls.push('init'); return 'true'; }, t = () => { __calls.push('terminate'); return 'true'; }, z = () => '0', e = () => '';
+  const i = () => { __calls.push('init'); return store.__init === 'false' ? 'false' : 'true'; }, t = () => { __calls.push('terminate'); return 'true'; }, z = () => '0', e = () => '';
   if (version === '1.2') window.API = { LMSInitialize: i, LMSFinish: t, LMSGetValue: g, LMSSetValue: s, LMSCommit: c, LMSGetLastError: z, LMSGetErrorString: e, LMSGetDiagnostic: e };
   else window.API_1484_11 = { Initialize: i, Terminate: t, GetValue: g, SetValue: s, Commit: c, GetLastError: z, GetErrorString: e, GetDiagnostic: e };
 }
@@ -58,9 +58,9 @@ function fakeLMS(o) {
     await p.evaluate(() => __course.scorm.setResult(90, true)); st = await p.evaluate(() => __store);
     assert.equal(st[K.raw], '90'); if (ver === '1.2') assert.equal(st[K.status], 'passed'); else { assert.equal(st[K.status], 'completed'); assert.equal(st['cmi.success_status'], 'passed'); } ok('[LMS-09] pass after a fail: score 90, and the pass and completion reach the LMS at once');
     await p.evaluate(() => __course.scorm.setResult(40, false)); st = await p.evaluate(() => __store); assert.equal(st[K.raw], '90'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); ok('[LMS-10] a later fail changes nothing in the LMS');
-    await p.evaluate(() => { __course.scorm.complete(); __course.scorm.finish(true, true); }); st = await p.evaluate(() => __store);
+    const sentByFinish = await p.evaluate(() => { const n = __calls.length; __course.scorm.finish(true, true); return __calls.slice(n).filter(c => /score|status=|success/.test(c)).length; }); assert.equal(sentByFinish, 0); st = await p.evaluate(() => __store);
     if (ver === '1.2') { assert.equal(st[K.status], 'passed'); assert.equal(st[K.exit], ''); } else { assert.equal(st[K.status], 'completed'); assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st[K.exit], 'normal'); assert.equal(st['adl.nav.request'], 'exitAll'); }
-    ok('[LMS-14] Finish: ' + (ver === '1.2' ? 'passed' : 'completed + passed, exitAll')); await p.close();
+    ok('[LMS-14] Finish sends no result; the record stays ' + (ver === '1.2' ? 'passed, exit empty' : 'completed + passed, exit normal, exitAll')); await p.close();
 
     // the assessment through the screens: fail, look again, retake, pass
     p = await open({}); await p.click('#gate-go');
@@ -71,6 +71,7 @@ function fakeLMS(o) {
     assert.ok((await p.locator('#main h1').textContent()).startsWith('Not this time.')); assert.equal(st[K.raw], '50');
     if (ver === '1.2') assert.equal(st[K.status], 'failed'); else { assert.equal(st['cmi.success_status'], 'failed'); assert.equal(st[K.status], 'incomplete'); assert.equal(st['cmi.score.scaled'], '0.50'); }
     assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '50,1,0'); ok('[LMS-08] 1 of 2 on the screens: score 50 and failed reach the LMS, not completed');
+    { const lv = () => p.locator('#hdr [data-act="leave"]').count(); const onResult = await lv(); await p.click('[data-do="review"]'); const onReview = await lv(); await p.click('[data-do="result"]'); assert.deepEqual([onResult, onReview], [1, 1]); ok('[SH-24] the result and the review carry Leave course in the header'); }
     await p.click('[data-do="review"]'); await p.click('[data-do="result"]'); await p.evaluate(() => __course.engine.go(__course.engine.current));
     assert.equal(await raws(), '50'); assert.equal(await p.evaluate(() => __course.state.data.s[1]), 1); ok('[LMS-11] looking at the result again sends nothing and counts no new attempt');
     await p.click('[data-do="retake"]'); st = await p.evaluate(() => __store);
@@ -90,11 +91,21 @@ function fakeLMS(o) {
     // closing the window (no Leave): suspend and session time, the place is kept
     p = await open({}); await p.click('#gate-go'); await p.click('#home-go'); await next(p);
     await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); st = await p.evaluate(() => __store);
-    assert.equal(st[K.exit], 'suspend'); assert.ok(st[K.time]); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1); assert.equal(JSON.parse(st['cmi.suspend_data']).c, 'c1-stub');
-    ok('[LMS-13] closing the window: exit=suspend, session time sent, the session ended once, the screen kept'); await p.close();
+    assert.equal(st[K.exit], 'suspend'); assert.match(st[K.time], ver === '1.2' ? /^\d{4}:[0-5]\d:[0-5]\d\.\d\d$/ : /^PT\d+H\d+M\d+(\.\d{1,2})?S$/); assert.equal(st['adl.nav.request'], undefined);
+    await p.evaluate(() => { window.dispatchEvent(new Event('beforeunload')); window.dispatchEvent(new Event('pagehide')); __course.state.save(); }); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1); assert.equal(await p.evaluate(() => __calls[__calls.length - 1]), 'terminate'); assert.equal(JSON.parse(st['cmi.suspend_data']).c, 'c1-stub');
+    ok('[LMS-13] closing the window: exit=suspend, session time in the standard format, no suspendAll, the session ended once and nothing is sent after it, the screen kept'); await p.close();
     // the LMS says this is a first entry but holds progress: the progress wins
     p = await open({ [ver === '1.2' ? 'cmi.core.entry' : 'cmi.entry']: 'ab-initio', 'cmi.suspend_data': st['cmi.suspend_data'] }); await p.click('#gate-go');
     assert.equal(await p.evaluate(() => COURSE.screens[__course.engine.current].id), 'c1-stub'); ok('[LMS-05] progress is read from suspend_data whatever cmi.entry says'); await p.close();
+    // the LMS is there but will not start the session (already open in another tab): the learner is told
+    p = await open({ __init: 'false' }); assert.ok((await p.textContent('#notice')).includes('isn’t connected to the learning platform')); await p.click('#gate-go'); assert.ok((await p.textContent('#notice')).includes('won’t be recorded'));
+    ok('[LMS-21] Initialize refused: the course runs and the warning that nothing will be recorded stays'); await p.close();
+    // the LMS refuses the score: warned, not counted as sent, sent again when the result is opened again
+    p = await open({}); await p.click('#gate-go'); await p.evaluate((k) => { window.__refuse = k; const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.screens.filter(s => s.template === 'question').forEach(q => { d.a[q.id] = q.correct; }); d.m = r; __course.engine.go(r); }, K.raw);
+    st = await p.evaluate(() => __store); assert.equal(st[K.raw], undefined); assert.equal(await p.evaluate(() => __course.state.data.a['a-result']), undefined); assert.equal(await p.evaluate(() => __course.state.data.s.join()), '0,0,0');
+    await p.evaluate(() => { window.__refuse = null; __course.engine.go(__course.engine.current); }); st = await p.evaluate(() => __store);
+    assert.equal(st[K.raw], '100'); assert.equal(await p.evaluate(() => __course.state.data.s.join()), '100,1,1'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed');
+    ok('[LMS-22] the LMS refuses the score: the attempt is not marked as sent; opening the result again sends it once'); await p.close();
     // saved progress that cannot be read
     for (const bad of ['{{{not json', '{"v":1,"m":"c2-stub","c":"c2-intro","a":null,"s":5,"p":"x"}', '{"v":1,"m":7,"c":{},"a":{"c3-inbox":{"x":1},"nope":"a"},"k":"z"}', '[1,2,3]', '{"v":2,"m":"c2-stub"}']) {
       p = await open({ 'cmi.suspend_data': bad }); await p.click('#gate-go');
@@ -115,8 +126,24 @@ function fakeLMS(o) {
     await p.click('#home-go'); await next(p); await p.evaluate(() => __course.engine.home());
     await p.click('#home-reset'); await p.click('dialog [data-go]');
     assert.equal(await p.evaluate(() => __course.state.data.m), 0); assert.ok((await p.textContent('#home-go')).startsWith('Start course')); ok('[SH-16] Start over clears progress after confirming');
+    await p.evaluate(() => { const d = __course.state.data; d.s = [50, 1, 0]; d.m = 3; d.a['c3-inbox'] = 'a'; __course.scorm.setResult(50, false); __course.engine.home(); window.__calls.length = 0; });
+    await p.click('#home-reset'); await p.click('dialog [data-go]'); st = await p.evaluate(() => __store);
+    assert.deepEqual(await p.evaluate(() => ({ m: __course.state.data.m, a: Object.keys(__course.state.data.a).length, s: __course.state.data.s.join(), sent: __calls.filter(c => /score|status=|success/.test(c)).length })), { m: 0, a: 0, s: '50,1,0', sent: 0 });
+    assert.equal(st[K.raw], '50'); assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '50,1,0'); assert.equal(JSON.parse(st['cmi.suspend_data']).m, 'c1-intro');
+    ok('[LMS-20] Start over after a fail: place and answers cleared and saved, no result sent, attempts and best score kept');
     await p.close();
   }
+  // opened inside another page with no LMS API: the learner is told nothing will be recorded
+  { const frameUrl = 'file://' + path.resolve(__dirname, 'fixtures/frame.html');
+    const inFrame = async (init) => { const p = await b.newPage({ viewport: { width: 1300, height: 760 } }); p.on('pageerror', e => errors.push(String(e))); if (init) await p.addInitScript(init); await p.goto(frameUrl); const f = p.frames()[1]; await f.waitForSelector('#gate-go'); return [p, f]; };
+    let [p, f] = await inFrame();
+    assert.equal(await f.evaluate(() => __course.scorm.isMock), true); assert.ok((await f.textContent('#notice')).includes('isn’t connected to the learning platform')); assert.equal(await f.getAttribute('#notice [role]', 'role'), 'alert');
+    await f.click('#gate-go'); await f.click('#home-go'); await f.evaluate(() => { SF.chrome.notice('resume', 'x'); SF.chrome.notice('save'); SF.chrome.clearNotice('save'); SF.chrome.clearNotice('resume'); });
+    assert.ok((await f.textContent('#notice')).includes('won’t be recorded')); assert.equal(await f.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
+    ok('[LMS-19] framed with no LMS API: the course runs, and a warning that nothing will be recorded stays on every screen'); await p.close();
+    [p, f] = await inFrame(() => { window.COURSE_PREVIEW = true; }); assert.ok(await f.locator('#notice').isHidden()); await p.close();
+    p = await b.newPage(); await p.goto(url); assert.ok(await p.locator('#notice').isHidden()); await p.close();
+    ok('[LMS-19] no warning in the web preview, or when the course is opened on its own'); }
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All LMS tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

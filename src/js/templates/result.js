@@ -33,9 +33,10 @@
       var kept = S.s[2] === 1 && ctx.answer !== String(pct) && pct <= S.s[0];
       if (kept) { pct = S.s[0]; passed = true; }
       else if (ctx.answer !== String(pct)) {      // first time for this attempt: the score first, then the mark that it has been sent
+        var before = S.s.slice();
         S.s = [Math.max(S.s[0] || 0, pct), (S.s[1] || 0) + 1, passed ? 1 : 0];
-        SF.scorm.setResult(pct, passed);
-        S.a[sc.id] = String(pct);
+        if (SF.scorm.setResult(pct, passed)) S.a[sc.id] = String(pct);
+        else { S.s = before; SF.chrome.notice('save'); }      // the LMS did not take the result: not marked as sent, so opening this screen again sends it
       }
       if (passed) ctx.done(true); else S.m = Math.min(S.m, ctx.index);      // not passed: nothing after this screen is open
       SF.state.save();
