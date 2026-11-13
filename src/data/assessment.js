@@ -19,7 +19,7 @@ COURSE.questions = [
     principle: 'Follow controls and approval requirements' },
   { id: 'a-q2', sample: true, area: 'IT',
     review: 'A colleague asks to use your login',
-    picture: { src: 'media/img/vs-login.webp', at: '62% 40%' },
+    picture: { src: 'media/img/qp-login.webp', at: '55% 44%' },
     scenario: 'It’s the last working day of the month. A colleague in your team is locked out of the payment system and has a batch of supplier payments to release before 17:00. They send you a message:',
     message: { from: 'Colleague', time: '15:20', avatar: 'C', text: 'Can I use your login for ten minutes? IT says my reset won’t come through until tomorrow.' },
     question: 'What should you do?',
