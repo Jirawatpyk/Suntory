@@ -226,7 +226,7 @@ Design: proposal B on the Course Screens Board, approved by Tao on 12 Nov 2026. 
 
 ### T08 Concept build (Chapter 2, the fraud triangle)
 
-Design: proposal 2 on the Course Screens Board (row "T08 Concept build … proposal 2"), approved by Tao on 13 Nov 2026. One soft frame: the triangle on the left with its three numbered names and its source line; on the right the three ideas as picture rows while the Narrator builds the triangle, then the question card with the same three pictures as the answers, then the feedback. On a phone the triangle is a small fixed drawing with the names in a row, one idea is shown at a time and the answers are rows.
+Design: proposal 2 on the Course Screens Board (row "T08 Concept build … proposal 2"), approved by Tao on 13 Nov 2026. One soft frame: the triangle on the left with its three numbered names and its source line; on the right the three ideas as picture rows while the Narrator builds the triangle, then the question card with the same three pictures as the answers, then the feedback. On a phone the triangle is a small fixed drawing with the names in a row, one idea is shown at a time and the answers are rows. Two things differ from the board, both decided in the build: on a phone the last idea stays on the screen until the question (the board hid it, which made the screen jump), and between 768 and 1150 px wide the margins are slimmer and the answer names 13 px so "Rationalisation" stays inside its button.
 
 On-screen words drafted by DxT, not yet reviewed by Suntory: "Fraud" inside the triangle, "The fraud triangle · Donald R. Cressey, 1953", "Question", and the key words on each idea (taken from its line).
 
@@ -257,7 +257,7 @@ On-screen words drafted by DxT, not yet reviewed by Suntory: "Fraud" inside the 
 - **CB-11** `test` The triangle and the pictures are decoration and are hidden from screen readers. The screen is complete without them: the five lines of the build are there to read, each idea has its name and key words, and each answer has its name.
 - **CB-12** `test` At 1280×720, 1280×620, 1366×640 and 1024×700 the page does not scroll in any state, and the triangle does not move when the answers or the feedback arrive. On a phone one idea is shown at a time, the answers are rows, and the feedback is scrolled into view.
 - **CB-13** `test` The question can be answered from the keyboard.
-- **CB-14** `test` Motion: a side draws along its length, and the fill, the word, the dotted side, the ideas and the answers fade. With reduced motion every change is immediate.
+- **CB-14** `test` Motion: a side draws along its length at an even pace; the fill, the word, the dotted side, an arriving idea and the answers fade; the ideas fade out under the question card as it fades in, without moving anything. With reduced motion every change is immediate.
 
 ## 6. Not built yet
 

@@ -69,7 +69,9 @@
         });
         tri.classList.toggle('is-full', i >= ALL && !gone);
         if (asking && card.hidden && locked) card.classList.add('is-arriving');
-        list.hidden = asking; card.hidden = !asking; box.classList.toggle('t-concept--ask', asking);
+        if (asking && locked) list.classList.add('is-leaving'); if (!asking) list.classList.remove('is-leaving');   // in the build the ideas fade out under the arriving card; on a return they are simply not there
+        if (asking) list.setAttribute('aria-hidden', 'true'); else list.removeAttribute('aria-hidden');
+        card.hidden = !asking; box.classList.toggle('t-concept--ask', asking);
       }
       function mark() {
         if (!answer || fb.getAttribute('data-for')) return;   // drawn once

@@ -648,7 +648,8 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-triangle__word { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 800; color: var(--sf-fg-default); opacity: 0; }
 .sf-triangle.is-full .sf-triangle__fill, .sf-triangle.is-full .sf-triangle__word { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .sf-triangle__side { stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke-dashoffset var(--sf-dur-story) var(--sf-ease-out), opacity var(--sf-dur-slow) var(--sf-ease-out); }
+  /* The draw runs at an even pace (ease in and out): with ease-out most of the line is there in the first fifth of the time and it reads as a jump. */
+  .sf-triangle__side { stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke-dashoffset var(--sf-dur-story) var(--sf-ease-in-out), opacity var(--sf-dur-slow) var(--sf-ease-out), stroke var(--sf-dur-base) var(--sf-ease-out); }
   .sf-triangle__side.is-waiting { stroke-dashoffset: 400; opacity: 1; transition: none; }   /* going back to the start (Replay) is immediate */
   .sf-triangle__fill, .sf-triangle__word, .sf-triangle__dots { transition: opacity var(--sf-dur-slow) var(--sf-ease-out); }
 }
@@ -688,7 +689,10 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-picopt[data-state="incorrect"] .sf-picopt__mark { background: var(--sf-incorrect-fg); }
 .sf-picopt:disabled { cursor: default; }
 .sf-picopt:disabled:not([data-state]) { border-color: var(--sf-border-control); color: var(--sf-fg-muted); }
-@media (prefers-reduced-motion: no-preference) { .sf-idea.is-arriving > *, .sf-picopts.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-idea { transition: background-color var(--sf-dur-base) var(--sf-ease-out), box-shadow var(--sf-dur-base) var(--sf-ease-out); }   /* the empty place turns into the card, the current one settles back */
+  .sf-idea.is-arriving > *, .sf-picopts.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
+}
 @media (min-width: 768px) and (max-height: 719px) { .sf-triangle { max-width: 360px; } .sf-idea { min-height: 86px; grid-template-columns: 150px minmax(0, 1fr); } .sf-picopt__pic { height: 44px; } .sf-picopt__name { min-height: 32px; } }
 
 /* ---------- Timeline: checks that would have stopped it ---------- */

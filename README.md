@@ -62,4 +62,4 @@ Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build bo
 - Progress is saved by screen id, so it survives a re-upload that adds or removes screens. Never reuse or rename a screen id once testers have started.
 - British English. No requests to the internet: fonts, icons and media are all in the package.
 
-Status (11 Nov 2026): course shell done; templates T01 (start + home) and T02 (chapter intro) done; other screens are placeholders (`data/scaffold.js`).
+Status (13 Nov 2026): course shell done; templates T01 to T06, T08 (Chapter 2) and T11 (Chapter 7) built; Chapters 1, 5, 6 and 8 are placeholders (`data/scaffold.js`) until T07, T09, T10 and T12 are built.

@@ -54,7 +54,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await step(p, 4, 0.4); assert.deepEqual([(await see(p)).sides, (await see(p)).full], ['x,on,on', false]);
   await step(p, 4, 1); assert.equal((await see(p)).sides, 'x,on,on');
   ok('[CB-03] with C2-05 the triangle fills and reads "Fraud"; from "Take one side away" the Pressure side is dotted and the fill and the word are gone, never the Opportunity side');
-  await step(p, 5); const asked = await see(p);
+  await step(p, 5); assert.equal(await p.evaluate(() => { const l = document.querySelector('.sf-ideas'), c = getComputedStyle(l); return [l.classList.contains('is-leaving'), c.position, l.getAttribute('aria-hidden'), c.transitionProperty].join(' '); }), 'true absolute true opacity, visibility');
+  await p.waitForTimeout(350); const asked = await see(p);   // the ideas fade out (0.24 s) while the card fades in
   assert.deepEqual(asked, { sides: 'on,on,on', names: '1Pressure,2Opportunity,3Rationalisation', full: true, ideas: 'gone,gone,gone', card: true, opts: false, fb: false });
   assert.equal(await p.evaluate(() => { document.querySelector('.sf-picopt').click(); return document.getElementById('cb-q').textContent + '|' + (__course.state.data.a['c2-triangle'] || ''); }), script['C2-06'] + '|');
   await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => !!document.activeElement.closest('.sf-picopts')), false);
@@ -75,7 +76,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     { arriving: true, group: 'group cb-q', text: '1Pressure,2Opportunity,3Rationalisation', open: true, marks: 0, pics: true, focus: 'p', sub: true, saved: 'i', said: 'Choose a side.' });
   assert.equal(await status(p), 'Choose a side.'); assert.equal(await nextOpen(p), false);
   ok('[CB-05 SH-04] when C2-06 ends the three answers arrive with the same pictures, numbers and names in the same order, open and unmarked; focus is on the first, the subtitle is cleared, Next is locked with "Choose a side." and it is announced');
-  await p.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[4], 4, 0.9); });
+  await p.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[4], 4, 0.9); }); await p.waitForTimeout(350);
   assert.deepEqual(await see(p), { sides: 'on,on,on', names: '1Pressure,2Opportunity,3Rationalisation', full: true, ideas: 'gone,gone,gone', card: true, opts: true, fb: false });
   ok('[CB-10] once the answers are on the screen, a replayed line changes neither the triangle nor the answers');
   const boxes = () => p.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)].join(); }; return r('.sf-triangle') + ' ' + r('.sf-statement') + ' ' + (document.documentElement.scrollHeight - innerHeight); });
@@ -90,15 +91,16 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // ---------- a wrong answer ----------
   await p.evaluate(() => { __said.length = 0; __sent = []; const S = __course.scorm, set = S.set; if (set) S.set = function (k, v) { __sent.push(k); return set.apply(this, arguments); }; });
-  await p.evaluate(() => { document.querySelector('[data-side="r"]').click(); document.querySelector('[data-side="o"]').click(); document.querySelector('.sf-feedback').__same = true; });   // the second click must not change the answer
+  await p.evaluate(() => { document.querySelector('[data-side="r"]').click(); document.querySelector('[data-side="o"]').click(); document.querySelector('.sf-feedback').__same = true;
+    window.__after = { playing: __course.audio.playing, status: document.getElementById('ftr-status').textContent, locked: document.querySelector('[data-act="next"]').hasAttribute('aria-disabled') }; });   // the second click must not change the answer; what follows it is read in the same step (in fast mode the feedback is over within a moment)
   const wrong = await p.evaluate(() => { const bs = [...document.querySelectorAll('.sf-picopt')], f = document.querySelector('.sf-feedback'), sub = document.querySelector('.sf-subtitle');
     return { btns: bs.map(x => [x.textContent, x.disabled, x.getAttribute('data-state') || '', x.querySelectorAll('.sf-picopt__mark svg').length].join('|')), sides: [...document.querySelectorAll('.sf-triangle__side')].map(s => s.getAttribute('data-state') || '').join(),
-      head: f.querySelector('.sf-feedback__head').textContent.trim(), body: f.querySelector('.sf-feedback__body').textContent, cls: f.className, saved: __course.state.data.a['c2-triangle'], focus: document.activeElement.getAttribute('data-act'), sub: !sub || sub.hidden, playing: __course.audio.playing, said: __said.join('|'),
+      head: f.querySelector('.sf-feedback__head').textContent.trim(), body: f.querySelector('.sf-feedback__body').textContent, cls: f.className, saved: __course.state.data.a['c2-triangle'], focus: document.activeElement.getAttribute('data-act'), sub: !sub || sub.hidden, playing: __after.playing, said: __said.join('|'),
       under: f.getBoundingClientRect().top >= document.querySelector('.sf-picopts').getBoundingClientRect().bottom }; });
   assert.deepEqual(wrong.btns, ['1Pressure|true||0', 'Opportunity, the answer|true|correct|1', 'Rationalisation, your answer, not the answer|true|incorrect|1']); assert.equal(wrong.sides, ',correct,incorrect'); assert.equal(wrong.saved, 'r');
   ok('[CB-06] one press answers and cannot be changed; it is saved at once; a wrong choice is marked on its button and its side with a cross and hidden words, and Opportunity is marked as the answer on its button and its side');
   assert.deepEqual([wrong.head, wrong.body, wrong.cls, wrong.focus, wrong.sub, wrong.playing, wrong.said, wrong.under], [script['C2-08'], script['C2-09'], 'sf-feedback sf-feedback--incorrect', 'next', true, true, script['C2-08'] + ' ' + script['C2-09'], true]);
-  assert.equal(await status(p), 'Listen to the feedback, then continue.'); assert.equal(await nextOpen(p), false);
+  assert.deepEqual(await p.evaluate(() => [__after.status, __after.locked]), ['Listen to the feedback, then continue.', true]);
   assert.equal(await boxes(), before);
   ok('[CB-07 CB-12 AU-01] the feedback is under the answers: "Not quite." (C2-08) as its heading and C2-09 as its body, word for word, announced once, with no subtitle bar; focus moves to Next; the triangle and the question have not moved and the page does not scroll');
   await idle(p); assert.equal(await nextOpen(p), true);
@@ -139,11 +141,13 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // ---------- motion ----------
   const motion = (q) => q.evaluate(() => { const d = s => getComputedStyle(document.querySelector(s)); return [d('.sf-triangle__side:not(.is-waiting)').transitionDuration, d('.sf-triangle__fill').transitionDuration, d('.sf-triangle__word').transitionDuration, d('.sf-triangle__dots').transitionDuration, d('.sf-idea.is-arriving > *').animationName].join(' '); });
-  assert.equal(await motion(p), '0.7s, 0.4s 0.4s 0.4s 0.4s sf-fade-in');
+  assert.equal(await motion(p), '0.7s, 0.4s, 0.24s 0.4s 0.4s 0.4s sf-fade-in');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-triangle__side')).transitionTimingFunction.split('), ')[0]), 'cubic-bezier(0.65, 0, 0.35, 1');
   { const q = await page({ width: 1280, height: 720 }, { reducedMotion: 'reduce' }); await held(q); await step(q, 0); await step(q, 1);
     assert.equal(await motion(q), '0s 0s 0s 0s none');
+    await step(q, 5); assert.equal(await q.evaluate(() => { const c = getComputedStyle(document.querySelector('.sf-ideas')); return c.visibility + ' ' + c.transitionDuration; }), 'hidden 0s'); await step(q, 1);
     for (const i of [2, 3, 4, 5]) await step(q, i); await end(q); assert.equal(await q.evaluate(() => getComputedStyle(document.querySelector('.sf-picopts')).animationName), 'none'); await q.context().close(); }
-  ok('[CB-14 CB-05] motion: a side draws along its length (0.7 s) and the fill, the word, the dotted side and an arriving idea fade; with reduced motion every change is immediate, the arriving answers too');
+  ok('[CB-14 CB-05] motion: a side draws along its length at an even pace (0.7 s), the fill, the word, the dotted side and an arriving idea fade, and the ideas fade out under the arriving question card; with reduced motion every change is immediate, the arriving answers too');
 
   // ---------- layout ----------
   for (const [w, h] of [[1280, 720], [1280, 620], [1366, 640], [1024, 700]]) { const q = await page({ width: w, height: h }); const seen = [];
