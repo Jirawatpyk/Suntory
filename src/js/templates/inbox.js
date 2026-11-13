@@ -114,7 +114,7 @@
         drawPane();
         speak([sc.prefix[right(i) ? 'right' : 'wrong'], R[i].vo], 'Listen to the feedback, then continue.');
         var res = mail.querySelector('.sf-badge'); if (res) res.focus({ preventScroll: true });
-        SF.chrome.show(fb);
+        SF.chrome.show(res || fb, fb);   // the result that has focus stays in view above its feedback
       }
       function open(i) {     // the learner opens a request from the list
         if (ctx.listening || i === pane || !(decided(i) || i === next())) return;

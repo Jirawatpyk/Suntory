@@ -20,14 +20,18 @@ node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, 
 node test/question.cjs # T05 Question with the sample assessment questions: keyboard, checking, feedback, resume, window sizes
 node test/result.cjs # T06 Result + review: scoring once, pass and fail, retake, a recorded pass is final, review list, window sizes
 node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
+node test/concept.cjs # T08 Concept build with the Chapter 2 screen (the fraud triangle)
 node test/shell.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, dialogs, phone header, live region, zoom
 node test/edge.cjs   # locks at real speed, Back, kept preferences, failed recording, return visits
 node test/states.cjs # every control in every state: hover, cursor, focus mark
 node test/sweep.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe
+node test/sizes.cjs  # the size matrix (spec LY-14): every built screen at 13 window sizes, before and after its activity
+node test/structure.cjs # the data check at load, the word clock and recorded cue times, "listen, then act", the Mark
 node test/content.cjs # spoken lines against the VO script
 node test/spec.cjs   # every rule in spec/ has a test, every test cites a rule
 node test/cross.cjs  # notices, live region, reduced motion, sound before the start, pause/mute between screens, phone scrolling, save retry
 npm test             # all of them, and proof that every named check ran
+node tools/cues.cjs  # after recording: the lines that need a cue time in COURSE.timing (src/data/course.js)
 BROWSER=webkit npm test   # the same in WebKit (Safari's engine) or firefox; CI runs both
 ```
 Both need Playwright (Chromium).

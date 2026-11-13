@@ -212,9 +212,11 @@ SF.chrome = (function () {
   }
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
-  function dock(el) { el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
+  var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
+  function dock(el) { rested = false; el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
+  function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }
   function place(el) {
-    if (!el.isConnected || el.hidden) { el.classList.remove('is-docked'); return; }
+    if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); return; }
     function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
     el.classList.remove('is-docked');   /* measured in its own place */
     if (getComputedStyle(el).position === 'absolute') return;   // laid over a picture: it is in view with the picture
@@ -272,7 +274,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(); },
-    notice: notice, clearNotice: clearNotice, show: show, room: room, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, room: room, rest: rest, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

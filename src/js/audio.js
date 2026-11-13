@@ -84,7 +84,7 @@ SF.audio = (function () {
   function nextLine() { idx++; playLine(); }
   function playLine() {
     clear();
-    if (idx >= queue.length) { playing = false; paused = false; var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
+    if (idx >= queue.length) { playing = false; paused = false; SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
     var line = queue[idx];
     cues = split(line.text); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
