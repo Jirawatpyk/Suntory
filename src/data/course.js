@@ -14,7 +14,7 @@ window.COURSE = {
     intro: 'Meet Erica, everyone’s most trusted colleague. Spot the warning signs, decide what you would do, and learn when and how to speak up.'
   },
   chapters: [
-    { n: 1, title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.' },
+    { n: 1, title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.', img: 'media/img/bg-team-area.webp' },
     { n: 2, title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and which one the company can control.' },
     { n: 3, title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.', img: 'media/img/bg-your-desk.webp' },
     { n: 4, title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/bg-ap-desk.webp' },
