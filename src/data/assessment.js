@@ -6,7 +6,7 @@
 COURSE.questions = [
   { id: 'a-q1', sample: true, area: 'Procurement',
     review: 'A purchase over your approval limit',
-    picture: { src: 'media/img/vs-receipts.webp', at: '42% 46%' },   // stand-in from Chapter 7 until this question has its own picture
+    picture: { src: 'media/img/qp-purchase.webp', at: '50% 62%' },
     scenario: 'You need new packing equipment for the line. The quote is S$ 12,000. Your approval limit is S$ 10,000. Your manager asks you to have the supplier split it into two invoices of S$ 6,000 so you can approve both yourself.',
     question: 'What should you do?',
     options: ['Ask for the split. The equipment is genuinely needed.',
