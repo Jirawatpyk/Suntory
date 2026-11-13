@@ -28,10 +28,10 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // ---------- the data ----------
   let p = await page({ width: 1280, height: 720 });
-  const data = await p.evaluate(() => { const s = COURSE.built[2][0]; return { n: COURSE.built[2].length, id: s.id, keys: s.sides.map(x => x.key).join(''), names: s.sides.map(x => x.name).join(), answer: s.answer, away: s.all.takeAway,
+  const data = await p.evaluate(() => { const s = COURSE.built[2][0]; return { n: COURSE.built[2].length, id: s.id, keys: s.sides.map(x => x.key).join(''), names: s.sides.map(x => x.name).join(), answer: s.answer, away: s.all.takeAway, source: s.source,
     lines: [s.open].concat(s.sides.map(x => x.vo), [s.all.vo, s.ask, s.right, s.wrong, s.why]).map(l => l.id).join(), pics: new Set(s.sides.map(x => x.pic)).size,
     words: s.sides.every(x => x.words.split(' · ').every(w => (' ' + x.vo.text.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' ').includes(' ' + w.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '))) }; });
-  assert.deepEqual(data, { n: 1, id: ID, keys: 'por', names: 'Pressure,Opportunity,Rationalisation', answer: 'o', away: 'p', lines: 'C2-01,C2-02,C2-03,C2-04,C2-05,C2-06,C2-07,C2-08,C2-09', pics: 3, words: true });
+  assert.deepEqual(data, { n: 1, id: ID, keys: 'por', names: 'Pressure,Opportunity,Rationalisation', answer: 'o', away: 'p', source: 'Based on Donald R. Cressey (1953)', lines: 'C2-01,C2-02,C2-03,C2-04,C2-05,C2-06,C2-07,C2-08,C2-09', pics: 3, words: true });
   ok('[CB-02 CB-03 AU-10] Chapter 2 data: one screen, lines C2-01 to C2-09, three sides in the order Pressure, Opportunity, Rationalisation, each with its own picture and key words from its line; the answer is Opportunity and the side taken away is Pressure');
 
   // ---------- the build, moment by moment ----------
@@ -49,9 +49,10 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.sf-idea')].map(l => [l.querySelector('.sf-concept__num').textContent, l.querySelector('.sf-concept__text').textContent === COURSE.built[2][0].sides[+l.querySelector('.sf-concept__num').textContent - 1].words, l.querySelector('img').naturalWidth > 0].join()).join(';')), '1,true,true;2,true,true;3,true,true');
   ok('[CB-02] C2-02, C2-03 and C2-04 each bring their side, name and idea, in the order Pressure, Opportunity, Rationalisation; each idea has its number, key words and a picture that loads; the one being spoken is the current one');
   await step(p, 4); assert.deepEqual(await see(p), { sides: 'on,on,on', names: '1Pressure,2Opportunity,3Rationalisation', full: true, ideas: 'Pressure,Opportunity,Rationalisation', card: false, opts: false, fb: false });
-  assert.deepEqual(await p.evaluate(() => { const w = document.querySelector('.sf-triangle__word'); return [w.textContent, getComputedStyle(w).opacity !== '0' || getComputedStyle(w).transitionDuration !== '0s']; }), ['Fraud', true]);
+  await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => { const w = document.querySelector('.sf-triangle__word'), f = document.querySelector('.sf-triangle__fill'); return [w.textContent, getComputedStyle(w).opacity, getComputedStyle(f).opacity]; }), ['Fraud', '1', '1']);
   await step(p, 4, 0.2); assert.equal((await see(p)).sides, 'on,on,on');
   await step(p, 4, 0.4); assert.deepEqual([(await see(p)).sides, (await see(p)).full], ['x,on,on', false]);
+  await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => { const o = s => getComputedStyle(document.querySelector(s)).opacity; return [o('.sf-triangle__side.is-removed'), o('.sf-triangle__dots'), o('.sf-triangle__word'), o('.sf-triangle__fill'), document.querySelector('.sf-triangle__label--pressure').classList.contains('is-removed'), document.querySelectorAll('.sf-triangle__label.is-removed').length]; }), ['0', '1', '0', '0', true, 1]);
   await step(p, 4, 1); assert.equal((await see(p)).sides, 'x,on,on');
   ok('[CB-03] with C2-05 the triangle fills and reads "Fraud"; from "Take one side away" the Pressure side is dotted and the fill and the word are gone, never the Opportunity side');
   await step(p, 5); assert.equal(await p.evaluate(() => { const l = document.querySelector('.sf-ideas'), c = getComputedStyle(l); return [l.classList.contains('is-leaving'), c.position, l.getAttribute('aria-hidden'), c.transitionProperty].join(' '); }), 'true absolute true opacity, visibility');
@@ -69,13 +70,15 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // the question has been asked
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; });
+  await p.evaluate(() => { window.__f = document.activeElement; });
   await end(p);
   assert.deepEqual(await p.evaluate(() => { const g = document.querySelector('.sf-picopts'), bs = [...g.querySelectorAll('.sf-picopt')], s = COURSE.built[2][0].sides, sub = document.querySelector('.sf-subtitle');
-    return { arriving: g.classList.contains('is-arriving'), group: g.getAttribute('role') + ' ' + g.getAttribute('aria-labelledby'), text: bs.map(x => x.textContent).join(), open: bs.every(x => !x.disabled), marks: g.querySelectorAll('.sf-picopt__mark').length,
-      pics: bs.every((x, i) => x.querySelector('img').getAttribute('src').split('?')[0] === s[i].pic), focus: document.activeElement.getAttribute('data-side'), sub: !sub || sub.hidden, saved: __course.state.data.a['c2-triangle'], said: __said.join('|') }; }),
-    { arriving: true, group: 'group cb-q', text: '1Pressure,2Opportunity,3Rationalisation', open: true, marks: 0, pics: true, focus: 'p', sub: true, saved: 'i', said: 'Choose a side.' });
+    return { arriving: g.classList.contains('is-arriving'), group: g.getAttribute('role') + ' ' + g.getAttribute('aria-labelledby'), text: bs.map(x => x.textContent).join(), open: bs.every(x => !x.disabled), marks: g.querySelectorAll('.sf-mark').length,
+      pics: bs.every((x, i) => x.querySelector('img').getAttribute('src').split('?')[0] === s[i].pic), focus: document.activeElement === __f && !document.activeElement.closest('.sf-picopts'), replay: document.querySelector('[data-act="replay"]').getAttribute('aria-disabled'), play: document.querySelector('[data-act="pause"]').getAttribute('aria-disabled'), sub: !sub || sub.hidden, saved: __course.state.data.a['c2-triangle'], said: __said.join('|') }; }),
+    { arriving: true, group: 'group cb-q', text: '1Pressure,2Opportunity,3Rationalisation', open: true, marks: 0, pics: true, focus: true, replay: 'true', play: 'true', sub: true, saved: 'i', said: 'Choose a side.' });
+  await p.click('[data-act="replay"]', { force: true }); await p.click('[data-act="pause"]', { force: true }); assert.deepEqual(await p.evaluate(() => { const sub = document.querySelector('.sf-subtitle'); return [__course.audio.playing, !sub || sub.hidden, document.activeElement.closest('.sf-picopts') === null]; }), [false, true, true]);
   assert.equal(await status(p), 'Choose a side.'); assert.equal(await nextOpen(p), false);
-  ok('[CB-05 SH-04] when C2-06 ends the three answers arrive with the same pictures, numbers and names in the same order, open and unmarked; focus is on the first, the subtitle is cleared, Next is locked with "Choose a side." and it is announced');
+  ok('[CB-05 CB-10 AU-07 SH-04] when C2-06 ends the three answers arrive with the same pictures, numbers and names in the same order, open and unmarked; focus stays where it was, the subtitle is cleared, Next is locked with "Choose a side.", it is announced, and Replay and Play are unavailable and do nothing when pressed');
   await p.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[4], 4, 0.9); }); await p.waitForTimeout(350);
   assert.deepEqual(await see(p), { sides: 'on,on,on', names: '1Pressure,2Opportunity,3Rationalisation', full: true, ideas: 'gone,gone,gone', card: true, opts: true, fb: false });
   ok('[CB-10] once the answers are on the screen, a replayed line changes neither the triangle nor the answers');
@@ -85,36 +88,40 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // coming back before answering
   assert.equal(await p.evaluate(() => { __course.engine.go(__course.engine.current); return [__course.audio.playing, document.querySelector('.sf-picopts').classList.contains('is-arriving'), document.activeElement.tagName, document.getElementById('ftr-status').textContent].join(); }), 'false,false,H1,Choose a side.');
   assert.deepEqual(await see(p), { sides: 'on,on,on', names: '1Pressure,2Opportunity,3Rationalisation', full: true, ideas: 'gone,gone,gone', card: true, opts: true, fb: false });
-  for (const bad of ['x', 7, { p: 1 }, null]) assert.equal(await p.evaluate((v) => { __course.state.data.a['c2-triangle'] = v; __course.engine.go(__course.engine.current); const r = !!document.querySelector('.sf-feedback') || [...document.querySelectorAll('.sf-picopt')].some(x => x.disabled); __course.audio.stop && __course.audio.stop(); return r; }, bad), false);
+  for (const bad of ['x', 7, { p: 1 }, null]) assert.equal(await p.evaluate((v) => { __course.state.data.a['c2-triangle'] = v; __course.engine.go(__course.engine.current); const g = document.querySelector('.sf-picopts'); const r = [!!document.querySelector('.sf-feedback'), g.hidden, __course.audio.playing, document.getElementById('ftr-status').textContent].join(); __course.audio.stop(); return r; }, bad), 'false,true,true,Listen, then answer.');   // not an answer and not "heard": the screen starts from the beginning
   await p.evaluate(() => { __course.state.data.a['c2-triangle'] = 'i'; __course.engine.go(__course.engine.current); });
   ok('[CB-09] the question is heard once: coming back before answering shows the complete triangle, the question and the open answers and replays nothing; saved data that is not an answer counts as no answer');
 
   // ---------- a wrong answer ----------
-  await p.evaluate(() => { __said.length = 0; __sent = []; const S = __course.scorm, set = S.set; if (set) S.set = function (k, v) { __sent.push(k); return set.apply(this, arguments); }; });
+  await p.evaluate(() => { __said.length = 0; window.__lms = { n: __course.scorm.log.length, s: JSON.stringify(__course.state.data.s) }; });
   await p.evaluate(() => { document.querySelector('[data-side="r"]').click(); document.querySelector('[data-side="o"]').click(); document.querySelector('.sf-feedback').__same = true;
     window.__after = { playing: __course.audio.playing, status: document.getElementById('ftr-status').textContent, locked: document.querySelector('[data-act="next"]').hasAttribute('aria-disabled') }; });   // the second click must not change the answer; what follows it is read in the same step (in fast mode the feedback is over within a moment)
   const wrong = await p.evaluate(() => { const bs = [...document.querySelectorAll('.sf-picopt')], f = document.querySelector('.sf-feedback'), sub = document.querySelector('.sf-subtitle');
-    return { btns: bs.map(x => [x.textContent, x.disabled, x.getAttribute('data-state') || '', x.querySelectorAll('.sf-picopt__mark svg').length].join('|')), sides: [...document.querySelectorAll('.sf-triangle__side')].map(s => s.getAttribute('data-state') || '').join(),
+    return { btns: bs.map(x => [x.textContent, x.disabled, x.getAttribute('data-state') || (x.classList.contains('is-expected') ? 'expected' : ''), x.querySelectorAll('.sf-mark svg').length].join('|')), sides: [...document.querySelectorAll('.sf-triangle__side')].map(s => s.getAttribute('data-state') || '').join(),
+      names: [...document.querySelectorAll('.sf-triangle__label')].map(l => (l.getAttribute('data-state') || '') + ':' + l.querySelectorAll('.sf-mark svg').length + ':' + l.textContent).join(), fills: bs.map(x => getComputedStyle(x).backgroundColor === getComputedStyle(document.querySelector('.sf-statement')).backgroundColor).join(),
       head: f.querySelector('.sf-feedback__head').textContent.trim(), body: f.querySelector('.sf-feedback__body').textContent, cls: f.className, saved: __course.state.data.a['c2-triangle'], focus: document.activeElement.getAttribute('data-act'), sub: !sub || sub.hidden, playing: __after.playing, said: __said.join('|'),
       under: f.getBoundingClientRect().top >= document.querySelector('.sf-picopts').getBoundingClientRect().bottom }; });
-  assert.deepEqual(wrong.btns, ['1Pressure|true||0', 'Opportunity, the answer|true|correct|1', 'Rationalisation, your answer, not the answer|true|incorrect|1']); assert.equal(wrong.sides, ',correct,incorrect'); assert.equal(wrong.saved, 'r');
-  ok('[CB-06] one press answers and cannot be changed; it is saved at once; a wrong choice is marked on its button and its side with a cross and hidden words, and Opportunity is marked as the answer on its button and its side');
+  assert.deepEqual(wrong.btns, ['1Pressure|true||0', 'Opportunity, correct answer|true|expected|1', 'Rationalisation, your answer, not correct|true|incorrect|1']); assert.equal(wrong.sides, ',correct,incorrect'); assert.equal(wrong.saved, 'r');
+  assert.equal(wrong.names, ':0:1Pressure,correct:1:Opportunity,incorrect:1:Rationalisation');
+  ok('[CB-06] one press answers and cannot be changed; it is saved at once; the wrong choice is filled and marked with a cross and hidden words; Opportunity is marked as the answer with a tick, outlined on a white fill (only one button looks chosen); the two sides are coloured and their names beside the triangle carry the same tick and cross');
   assert.deepEqual([wrong.head, wrong.body, wrong.cls, wrong.focus, wrong.sub, wrong.playing, wrong.said, wrong.under], [script['C2-08'], script['C2-09'], 'sf-feedback sf-feedback--incorrect', 'next', true, true, script['C2-08'] + ' ' + script['C2-09'], true]);
   assert.deepEqual(await p.evaluate(() => [__after.status, __after.locked]), ['Listen to the feedback, then continue.', true]);
   assert.equal(await boxes(), before);
   ok('[CB-07 CB-12 AU-01] the feedback is under the answers: "Not quite." (C2-08) as its heading and C2-09 as its body, word for word, announced once, with no subtitle bar; focus moves to Next; the triangle and the question have not moved and the page does not scroll');
   await idle(p); assert.equal(await nextOpen(p), true);
   assert.equal(await p.evaluate(() => document.querySelector('.sf-feedback').__same === true), true);
+  await p.waitForTimeout(300); assert.equal(await p.evaluate(() => { const white = getComputedStyle(document.querySelector('.sf-statement')).backgroundColor; return [...document.querySelectorAll('.sf-picopt')].map(x => getComputedStyle(x).backgroundColor === white).join(); }), 'true,true,false');   // only the learner's choice is filled
   assert.equal(await p.evaluate(() => { const i = __course.engine.current; return __course.state.data.m === i + 1; }), true);
   ok('[CB-07 CB-08] Next opens when the Narrator has finished C2-09, and the feedback is not drawn again when it ends');
-  assert.deepEqual(await p.evaluate(() => ({ score: __course.state.data.s, sent: (window.__sent || []).filter(k => /score|interactions|objectives/.test(k)) })), { score: await p.evaluate(() => __course.state.data.s), sent: [] });
+  assert.deepEqual(await p.evaluate(() => ({ score: JSON.stringify(__course.state.data.s) === __lms.s, sent: __course.scorm.log.slice(__lms.n).filter(l => /SetValue\("cmi\.(core\.)?(score|interactions|objectives|success_status|completion_status|lesson_status)/.test(String(l))).length, any: __course.scorm.log.length > __lms.n })), { score: true, sent: 0, any: true });   // the answer was saved (suspend data and progress went out) but no score, interaction or status was set
   ok('[CB-06] the answer is not scored and nothing about it goes to the LMS');
   // Replay after the answer: the feedback again, still no subtitle
   await p.click('[data-act="replay"]'); assert.deepEqual(await p.evaluate(() => { const sub = document.querySelector('.sf-subtitle'); return [__course.audio.playing, !sub || sub.hidden, document.querySelector('.sf-feedback').__same === true]; }), [true, true, true]); await idle(p);
   ok('[CB-07 AU-05] Replay after the answer replays the feedback with no subtitle bar and resets nothing');
 
   // later visits
-  assert.deepEqual(await p.evaluate(() => { __course.engine.go(__course.engine.current); return [!document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), [...document.querySelectorAll('.sf-picopt')].map(x => x.getAttribute('data-state') || '-').join(), document.activeElement.tagName, __course.audio.playing]; }), [true, '-,correct,incorrect', 'H1', true]);
+  assert.deepEqual(await p.evaluate(() => { __course.engine.go(__course.engine.current); return [!document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), [...document.querySelectorAll('.sf-picopt')].map(x => x.getAttribute('data-state') || '-').join(), document.activeElement.tagName, __course.audio.playing]; }), [true, '-,-,incorrect', 'H1', true]);
+  assert.deepEqual(await p.evaluate(() => { const sub = document.querySelector('.sf-subtitle'); return [!sub || sub.hidden, document.querySelector('[data-side="o"]').classList.contains('is-expected')]; }), [true, true]);
   await idle(p);
   ok('[CB-08] on a later visit the answer is marked, Next is open at once and the feedback plays again');
   assert.deepEqual(await p.evaluate(() => { const i = __course.engine.current; __course.state.data.m = i; __course.engine.go(i); return [!document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), document.getElementById('ftr-status').textContent, __course.audio.playing]; }), [false, 'Listen to the feedback, then continue.', true]);
@@ -123,13 +130,15 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // ---------- the right answer, from the keyboard ----------
   await held(p); for (const i of [0, 1, 2, 3, 4, 5]) await step(p, i); await end(p);
-  await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-side')), 'o');
+  await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-side')), 'p'); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-side')), 'o');
   assert.equal(await p.evaluate(() => { const b = document.activeElement, c = getComputedStyle(b); return c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0; }), true);
-  await p.keyboard.press('Enter');
+  await p.keyboard.press('Space');
   const right = await p.evaluate(() => { const f = document.querySelector('.sf-feedback'); return { btns: [...document.querySelectorAll('.sf-picopt')].map(x => [x.textContent, x.getAttribute('data-state') || ''].join('|')), sides: [...document.querySelectorAll('.sf-triangle__side')].map(s => s.getAttribute('data-state') || '').join(), head: f.querySelector('.sf-feedback__head').textContent.trim(), cls: f.className, focus: document.activeElement.getAttribute('data-act') }; });
-  assert.deepEqual(right, { btns: ['1Pressure|', 'Opportunity, your answer, the answer|correct', '3Rationalisation|'], sides: ',correct,', head: script['C2-07'], cls: 'sf-feedback sf-feedback--correct', focus: 'next' });
+  assert.deepEqual(right, { btns: ['1Pressure|', 'Opportunity, your answer, correct answer|correct', '3Rationalisation|'], sides: ',correct,', head: script['C2-07'], cls: 'sf-feedback sf-feedback--correct', focus: 'next' });
   await idle(p); assert.equal(await nextOpen(p), true);
-  ok('[CB-13 CB-06 CB-07 CT-02] the question can be answered from the keyboard (Tab shows a focus mark, Enter answers): Opportunity is marked as the answer, the heading is "That’s right." (C2-07), focus moves to Next');
+  await held(p); for (const i of [0, 1, 2, 3, 4, 5]) await step(p, i); await end(p); await p.keyboard.press('Tab'); await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => [__course.state.data.a['c2-triangle'], document.querySelector('.sf-feedback__head').textContent.trim()].join()), 'p,' + script['C2-08']); await idle(p);
+  ok('[CB-13 CB-06 CB-07 CT-02] the question can be answered from the keyboard (Tab reaches the first answer and shows a focus mark; Space and Enter both answer): Opportunity is marked as the answer, the heading is "That’s right." (C2-07), focus moves to Next');
 
   // ---------- for screen readers ----------
   await held(p); await step(p, 0); await step(p, 1);
@@ -142,19 +151,20 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // ---------- motion ----------
   const motion = (q) => q.evaluate(() => { const d = s => getComputedStyle(document.querySelector(s)); return [d('.sf-triangle__side:not(.is-waiting)').transitionDuration, d('.sf-triangle__fill').transitionDuration, d('.sf-triangle__word').transitionDuration, d('.sf-triangle__dots').transitionDuration, d('.sf-idea.is-arriving > *').animationName].join(' '); });
   assert.equal(await motion(p), '0.7s, 0.4s, 0.24s 0.4s 0.4s 0.4s sf-fade-in');
+  assert.deepEqual(await p.evaluate(() => { const s = document.querySelector('.sf-triangle__side'), c = getComputedStyle(s); return [s.getAttribute('pathLength'), c.strokeDasharray, getComputedStyle(document.querySelector('.sf-picopt')).transitionDuration]; }), ['1', '1px', '0.16s, 0.16s']);
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-triangle__side')).transitionTimingFunction.split('), ')[0]), 'cubic-bezier(0.65, 0, 0.35, 1');
   { const q = await page({ width: 1280, height: 720 }, { reducedMotion: 'reduce' }); await held(q); await step(q, 0); await step(q, 1);
-    assert.equal(await motion(q), '0s 0s 0s 0s none');
+    assert.equal(await motion(q), '0s 0s 0s 0s none'); assert.equal(await q.evaluate(() => getComputedStyle(document.querySelector('.sf-picopt')).transitionDuration), '0s');
     await step(q, 5); assert.equal(await q.evaluate(() => { const c = getComputedStyle(document.querySelector('.sf-ideas')); return c.visibility + ' ' + c.transitionDuration; }), 'hidden 0s'); await step(q, 1);
     for (const i of [2, 3, 4, 5]) await step(q, i); await end(q); assert.equal(await q.evaluate(() => getComputedStyle(document.querySelector('.sf-picopts')).animationName), 'none'); await q.context().close(); }
-  ok('[CB-14 CB-05] motion: a side draws along its length at an even pace (0.7 s), the fill, the word, the dotted side and an arriving idea fade, and the ideas fade out under the arriving question card; with reduced motion every change is immediate, the arriving answers too');
+  ok('[CB-14 CB-05 SH-29] motion: a side draws along the whole of its length in 0.7 s, easing in and out; the fill, the word, the dotted side and an arriving idea fade, and the ideas fade out under the arriving question card; with reduced motion every change is immediate, the arriving answers and the colours of the answers too');
 
   // ---------- layout ----------
   for (const [w, h] of [[1280, 720], [1280, 620], [1366, 640], [1024, 700]]) { const q = await page({ width: w, height: h }); const seen = [];
     const m = () => q.evaluate(() => { const r = document.querySelector('.sf-triangle').getBoundingClientRect(), f = document.querySelector('.t-concept').getBoundingClientRect(), last = [...document.querySelectorAll('.t-concept__right > *')].filter(e => e.getBoundingClientRect().height > 0).pop().getBoundingClientRect(), sub = document.querySelector('.sf-subtitle');
       const ideas = [...document.querySelectorAll('.sf-idea')].filter(e => e.getBoundingClientRect().height > 0).pop(), under = ideas && sub && !sub.hidden ? sub.getBoundingClientRect().top - ideas.getBoundingClientRect().bottom : 99;
-      const fit = [...document.querySelectorAll('.sf-picopt, .sf-idea, .sf-triangle__label')].filter(e => e.getBoundingClientRect().width > 0).every(e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('span, h2, p')].every(t => { const b = t.getBoundingClientRect(); return !b.width || (b.right <= r.right + 0.5 && b.left >= r.left - 0.5); }); }), col = document.querySelector('.t-concept__right').getBoundingClientRect().left, nm = Math.max.apply(null, [...document.querySelectorAll('.sf-triangle__label')].map(l => l.getBoundingClientRect().right));
-      return { fit: fit && nm <= col, scroll: document.documentElement.scrollHeight - innerHeight, tri: Math.round(r.left) + ',' + Math.round(r.top), inside: last.bottom <= f.bottom + 0.5, clear: under >= 0 }; });
+      const fit = [...document.querySelectorAll('.sf-picopt, .sf-idea, .sf-triangle__label')].filter(e => e.getBoundingClientRect().width > 0).every(e => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('span, h2, p')].every(t => { const b = t.getBoundingClientRect(); return !b.width || (b.right <= r.right + 0.5 && b.left >= r.left - 0.5); }); }), col = document.querySelector('.t-concept__right').getBoundingClientRect().left, nm = Math.max.apply(null, [...document.querySelectorAll('.sf-triangle__label')].map(l => l.getBoundingClientRect().right)), tight = [...document.querySelectorAll('.sf-picopt__name, .sf-triangle__name')].every(n => n.scrollWidth <= n.clientWidth + 1);
+      return { fit: fit && tight && nm <= col - 16, scroll: document.documentElement.scrollHeight - innerHeight, tri: Math.round(r.left) + ',' + Math.round(r.top), inside: last.bottom <= f.bottom + 0.5, clear: under >= 0 }; });
     await held(q); await step(q, 0); seen.push(await m()); for (const i of [1, 2, 3]) await step(q, i);
     await q.evaluate(() => { const l = __n.lines.slice(0, 5).sort((a, b) => b.text.length - a.text.length)[0]; SF.chrome.subtitle({ speaker: l.speaker, text: l.text.slice(0, 140) }); });   // the longest cue of the build, on the screen with all three ideas
     assert.equal(await q.evaluate(() => { const e = document.querySelector('.t-concept > .sf-subtitle'); return !!e && !e.hidden && e.getBoundingClientRect().height > 20; }), true); seen.push(await m()); await step(q, 4); await step(q, 5); await end(q); seen.push(await m());
@@ -162,17 +172,25 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     assert.deepEqual(seen.map(s => s.scroll), [0, 0, 0, 0], w + '×' + h + ' scrolls'); assert.equal(new Set(seen.map(s => s.tri)).size, 1, w + '×' + h + ': the triangle moved ' + seen.map(s => s.tri).join(' | '));
     assert.equal(seen.every(s => s.inside), true, w + '×' + h + ': content runs out of the frame'); assert.equal(seen.every(s => s.fit), true, w + '×' + h + ': a name runs out of its box or into the other column'); assert.equal(seen.every(s => s.clear), true, w + '×' + h + ': the subtitle covers an idea');
     await q.context().close(); }
-  ok('[CB-12 LY-01] at 1280×720, 1280×620, 1366×640 and 1024×700 the page does not scroll at the start, with three ideas, with the answers or with the feedback; the triangle never moves, nothing leaves the frame, every name stays inside its box and the subtitle does not cover an idea');
-  { const q = await page({ width: 390, height: 780 }); await held(q); await step(q, 0); await step(q, 2);
-    assert.deepEqual(await q.evaluate(() => [[...document.querySelectorAll('.sf-idea')].map(e => e.getBoundingClientRect().height > 0 ? e.querySelector('.sf-concept__title').textContent : '-').join(), document.documentElement.scrollWidth <= innerWidth]), ['-,Opportunity,-', true]);
+  ok('[CB-12 LY-01] at 1280×720, 1280×620, 1366×640 and 1024×700 the page does not scroll at the start, with three ideas, with the answers or with the feedback; the triangle never moves, nothing leaves the frame, every name stays inside its box and at least 16 px clear of the other column, and the subtitle does not cover an idea');
+  // one column: phones, and tablets held upright (under 1024 px wide)
+  for (const [w, h] of [[390, 780], [360, 640], [768, 1024], [800, 600], [900, 700]]) { const q = await page({ width: w, height: h }); await held(q);
+    const room = (sel) => q.evaluate((sel) => { const top = document.getElementById('hdr').getBoundingClientRect().bottom, bottom = document.getElementById('ftr').getBoundingClientRect().top, es = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().height > 0);
+      return es.length && es.every(e => { const r = e.getBoundingClientRect(); return r.top >= top - 1 && r.bottom <= bottom + 1; }); }, sel);
+    const tidy = () => q.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.sf-picopt__name, .sf-triangle__name, .sf-idea__word')].filter(n => n.getBoundingClientRect().width > 0).every(n => { const r = n.getBoundingClientRect(), b = n.closest('.sf-picopt, .t-concept__left, .sf-idea').getBoundingClientRect(); return n.scrollWidth <= n.clientWidth + 1 && r.left >= b.left - 1 && r.right <= b.right + 1; }));
+    await step(q, 0); await step(q, 2); await q.evaluate(() => SF.chrome.subtitle(__n.lines[2])); await step(q, 2); await q.waitForTimeout(500);
+    assert.equal(await q.evaluate(() => [...document.querySelectorAll('.sf-idea')].map(e => e.getBoundingClientRect().height > 0 ? e.querySelector('.sf-concept__title').textContent : '-').join()), '-,Opportunity,-', w + '×' + h);
+    assert.equal(await tidy(), true, w + '×' + h + ': something is wider than its box while it builds'); assert.equal(await room('.sf-idea, .t-concept > .sf-subtitle'), true, w + '×' + h + ': the idea being spoken or its subtitle is not in view');
     await step(q, 4); assert.equal(await q.evaluate(() => [...document.querySelectorAll('.sf-idea')].map(e => e.getBoundingClientRect().height > 0 ? 1 : 0).join('')), '001');
-    await step(q, 5); await end(q);
+    await q.evaluate(() => SF.chrome.subtitle(null)); await step(q, 5); await q.waitForTimeout(400); await end(q); await q.waitForTimeout(600);
     assert.deepEqual(await q.evaluate(() => { const bs = [...document.querySelectorAll('.sf-picopt')].map(x => x.getBoundingClientRect()), c = document.querySelector('.sf-statement').getBoundingClientRect(), t = document.querySelector('.sf-triangle').getBoundingClientRect();
-      return [bs[1].top >= bs[0].bottom && bs[2].top >= bs[1].bottom, bs.every(x => x.height >= 44 && x.width > 300), c.bottom <= t.top, document.documentElement.scrollWidth <= innerWidth]; }), [true, true, true, true]);
+      return [bs[1].top >= bs[0].bottom && bs[2].top >= bs[1].bottom, bs.every(x => x.height >= 44 && x.width >= 300), c.bottom <= t.top]; }), [true, true, true], w + '×' + h);
+    assert.equal(await tidy(), true, w + '×' + h + ': a name is wider than its box'); assert.equal(await room('.sf-picopt'), true, w + '×' + h + ': the three answers are not all in view when they arrive');
     await q.evaluate(() => document.querySelector('[data-side="p"]').click()); await q.waitForTimeout(700);
-    assert.deepEqual(await q.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), ftr = document.getElementById('ftr').getBoundingClientRect(); return [f.top >= 0, f.bottom <= ftr.top + 1 || f.bottom <= innerHeight]; }), [true, true]);
+    assert.equal(await tidy(), true, w + '×' + h + ': a name is wider than its box after the answer');
+    assert.deepEqual(await q.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), top = document.getElementById('hdr').getBoundingClientRect().bottom, bottom = document.getElementById('ftr').getBoundingClientRect().top; return [f.top >= top - 1, f.height > bottom - top ? f.top < bottom - 80 : f.bottom <= bottom + 1]; }), [true, true], w + '×' + h + ': the feedback is not in view');
     await q.context().close(); }
-  ok('[CB-12] on a phone one idea is shown at a time (the last one stays until the question), the question sits above the triangle, the answers are full-width rows at least 44 px high, nothing is wider than the screen, and the feedback is scrolled into view');
+  ok('[CB-12 LY-12] in one column (390×780, 360×640, 768×1024, 800×600, 900×700): one idea at a time (the last one stays until the question), the idea being spoken and its subtitle are in view, the question sits above the triangle, the answers are full-width rows at least 44 px high and all three are in view when they arrive, no name is wider than its box, nothing is wider than the screen, and the feedback comes into view between the header and the footer');
 
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All concept tests passed.');

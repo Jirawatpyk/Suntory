@@ -7,14 +7,14 @@
   function line(id, text) { return { id: id, speaker: N, text: text }; }
   COURSE.built[2] = [
     { id: 'c2-triangle', template: 'concept', title: 'The fraud triangle', unlockNext: 'answered',
-      word: 'Fraud', source: 'The fraud triangle · Donald R. Cressey, 1953',
+      word: 'Fraud', source: 'Based on Donald R. Cressey (1953)',   // Cressey described the three conditions; the name and the drawing of a "fraud triangle" came later, so the line does not credit them to him
       open: line('C2-01', 'In a study published in 1953, the criminologist Donald Cressey looked at people who had abused their employers’ trust. He found that fraud usually needs three things.'),
       sides: [
         { key: 'p', name: 'Pressure', words: 'A debt · A target · A family emergency', pic: 'media/img/ft-pressure.webp', at: '50% 56%',
           vo: line('C2-02', 'First, pressure. A debt, a target, a family emergency – something the person feels they can’t share.') },
         { key: 'o', name: 'Opportunity', words: 'A gap in a process · A check nobody does · A system one person controls', pic: 'media/img/ft-opportunity.webp', at: '45% 62%',
           vo: line('C2-03', 'Second, opportunity. A gap in a process. A check nobody does. A system one person controls.') },
-        { key: 'r', name: 'Rationalisation', words: '“I’ll pay it back.” · “Everyone does it.” · “I deserve this.”', pic: 'media/img/ft-rationalisation.webp', at: '60% 40%',
+        { key: 'r', name: 'Rationalisation', words: '“I’ll pay it back.” · “Everyone does it.” · “I deserve this.”', pic: 'media/img/ft-rationalisation.webp', at: '50% 68%',
           vo: line('C2-04', 'Third, rationalisation. The story people tell themselves. “I’ll pay it back.” “Everyone does it.” “I deserve this.”') }
       ],
       all: { vo: line('C2-05', 'Usually, all three are there. Take one side away, and fraud becomes much harder.'), takeAway: 'p', from: 'Take one side away' },

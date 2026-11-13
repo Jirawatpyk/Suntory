@@ -2,7 +2,7 @@
 
 What the course does. How it looks is in the Style guide; what it says to the LMS is in `technical.md`. Marks (`test`, `eye`, `manual`, `gap`, `todo`) are explained in `README.md`.
 
-Built so far: the course shell and templates T01 to T06 and T11. Sections for T07 to T10 and T12 are at the end, to be filled in the Plan step of each.
+Built so far: the course shell and templates T01 to T06, T08 and T11. T07, T09, T10 and T12 are listed at the end; each gets its section in its Plan step.
 
 ## 1. Course shell
 
@@ -58,7 +58,7 @@ Built so far: the course shell and templates T01 to T06 and T11. Sections for T0
 - **AU-04** `test` Replay starts the screen's narration again from its first line and plays, also when paused.
 - **AU-05** `test` Replay replays narration only. It never resets an activity: a vote, a decision or an answer stays as it is, and after one the narration that replays is its feedback.
 - **AU-06** `test` After the last line the button reads Play, and Play runs the narration again.
-- **AU-07** `test` When there is nothing to replay, Replay and Play are marked unavailable and do nothing: a screen with no narration, a return visit on which nothing is played (an inbox or a vote left part-way or already finished), and after the learner closes a feedback they had opened again.
+- **AU-07** `test` When there is nothing to replay, Replay and Play are marked unavailable and do nothing: a screen with no narration, a return visit on which nothing is played (an inbox or a vote left part-way or already finished), the Chapter 2 question once its answers are on the screen, and after the learner closes a feedback they had opened again.
 - **AU-08** `test` A long line is shown as cues of at most 140 characters, cut at sentence ends; never inside a number or after an abbreviation; one long sentence is cut at a comma. No word is lost.
 - **AU-09** `test` While a recording is still loading, Pause, Play and Replay keep the line in step with the recording.
 - **AU-10** `test` Every spoken line in the course is the VO script's line, word for word, under the same ID. A line ID is used once.
@@ -226,9 +226,13 @@ Design: proposal B on the Course Screens Board, approved by Tao on 12 Nov 2026. 
 
 ### T08 Concept build (Chapter 2, the fraud triangle)
 
-Design: proposal 2 on the Course Screens Board (row "T08 Concept build … proposal 2"), approved by Tao on 13 Nov 2026. One soft frame: the triangle on the left with its three numbered names and its source line; on the right the three ideas as picture rows while the Narrator builds the triangle, then the question card with the same three pictures as the answers, then the feedback. On a phone the triangle is a small fixed drawing with the names in a row, one idea is shown at a time and the answers are rows. Two things differ from the board, both decided in the build: on a phone the last idea stays on the screen until the question (the board hid it, which made the screen jump), and between 768 and 1150 px wide the margins are slimmer and the answer names 13 px so "Rationalisation" stays inside its button.
+Design: proposal 2 on the Course Screens Board (row "T08 Concept build"), approved by Tao on 13 Nov 2026; reviewed by two independent reviewers (code, UX/UI) the same day and corrected. One soft frame: the triangle on the left with its three numbered names and its source line; on the right the three ideas as picture rows while the Narrator builds the triangle, then the question card with the same three pictures as the answers, then the feedback.
 
-On-screen words drafted by DxT, not yet reviewed by Suntory: "Fraud" inside the triangle, "The fraud triangle · Donald R. Cressey, 1953", "Question", and the key words on each idea (taken from its line).
+Three layouts by window width. From 1151 px: the names sit beside the sides of the triangle. 1024 to 1150 px: the same two columns with slimmer margins, the names in a row under the triangle and the answer names at 13 px. Under 1024 px (a phone, a tablet held upright): one column: the question first once it is asked, a small drawing of a fixed size with the names in a row, one idea at a time, the answers as full-width rows; the page may scroll, and what has just arrived is brought into view.
+
+On-screen words drafted by DxT, not yet reviewed by Suntory: "Fraud" inside the triangle, "Based on Donald R. Cressey (1953)", "Question", and the key words on each idea (taken from its line). The source line does not call the triangle Cressey's: his 1953 study described the three conditions; the name and the drawing came later.
+
+Decided after the review, different from the approved drawing: focus is not moved when the answers arrive (as on the vote); the answer the learner did not choose is outlined, not filled; the names beside the triangle carry the tick and the cross; the side that is taken away becomes small dots and its name is dimmed; once the answers are on the screen there is nothing to replay; on a phone the last idea stays until the question.
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
@@ -237,27 +241,27 @@ On-screen words drafted by DxT, not yet reviewed by Suntory: "Fraud" inside the 
 | All three | Locked | The triangle fills and reads "Fraud"; no idea is current | Stays | C2-05, first sentence | Nothing |
 | One side away | Locked | From "Take one side away": the Pressure side is dotted, the fill and the word are gone. All back when the line ends | Stays | C2-05, second sentence | Nothing |
 | Question | Locked | The ideas give way to the question card; the answers are not on the screen | Stays | C2-06 | Nothing |
-| Ready to answer | Locked: "Choose a side." | The three picture answers arrive and are open; the subtitle is cleared | First answer | None | "Choose a side." |
-| Just answered | Locked: "Listen to the feedback, then continue." | All three locked; the choice and Opportunity marked on the answers and on the sides; feedback under the answers; no subtitle | Next | C2-07 or C2-08, then C2-09 | Verdict and C2-09 |
+| Ready to answer | Locked: "Choose a side." | The three picture answers arrive and are open; the subtitle is cleared; Replay and Play are unavailable | Stays | None | "Choose a side." |
+| Just answered | Locked: "Listen to the feedback, then continue." | All three locked; the choice filled and marked, Opportunity marked as the answer (outlined if it was not chosen); the same marks on the sides and their names; feedback under the answers; no subtitle | Next | C2-07 or C2-08, then C2-09 | Verdict and C2-09 |
 | Feedback finished | Open | Locked | Stays | None | "You can continue." |
 | Return before answering | Locked: "Choose a side." | Triangle complete, question and answers open; nothing is replayed | Heading | None | Nothing |
 | Return after answering | Open at once | Locked and marked | Heading | The feedback plays again, no subtitle | Nothing |
 | Return, left during the feedback | Locked until it has played again | Locked and marked | Heading | The feedback again | "You can continue." when it ends |
 
-- **CB-01** `test` The screen opens with the track of the triangle and three empty places: no side, name, picture or idea can be seen or read, and nothing can be pressed. Next is locked with "Listen, then answer."
+- **CB-01** `test` The screen opens with the track of the triangle and three empty places: no side, name, picture or idea can be seen, and nothing can be pressed. Next is locked with "Listen, then answer." (The lines of the build are there for a screen reader from the start: CB-11.)
 - **CB-02** `test` Each of C2-02, C2-03 and C2-04 brings its side, its name and its idea together, in the order Pressure, Opportunity, Rationalisation, each with its own number and picture. The idea of the line being spoken is marked as the current one. The key words of an idea are words from its line.
-- **CB-03** `test` With C2-05 the triangle fills and reads "Fraud". When "Take one side away" is spoken the Pressure side turns dotted and the fill and the word go; when the line ends all three are back. The side taken away is never Opportunity (it would give the answer away).
+- **CB-03** `test` With C2-05 the triangle fills and reads "Fraud". When "Take one side away" is spoken the Pressure side gives way to a row of small dots, its name is dimmed and the fill and the word go; when the line ends all are back. The side taken away is never Opportunity (it would give the answer away).
 - **CB-04** `test` With C2-06 the ideas give way to the question card, whose words are the line's. Until the line ends the answers are not on the screen and cannot be reached or pressed.
-- **CB-05** `test` When C2-06 ends the three answers arrive (a short fade, none with reduced motion): the same pictures, numbers and names, in the same order. Focus moves to the first, the subtitle is cleared, Next is locked with "Choose a side." and screen-reader users are told.
-- **CB-06** `test` One press answers. The answer is saved at once and cannot be changed; it is not scored and nothing about it goes to the LMS. Opportunity is always marked as the answer, on its button and on its side; a different choice is marked as not the answer on its button and its side. Each mark has an icon, a colour and hidden words.
-- **CB-07** `test` The feedback has the verdict as its heading ("That’s right." or "Not quite.", the words of C2-07 and C2-08) and C2-09 as its body, word for word. The Narrator says the verdict, then C2-09. No subtitle bar is shown for it, also on Replay. It is read out once, drawn once, and focus moves to Next.
+- **CB-05** `test` When C2-06 ends the three answers arrive (a short fade, none with reduced motion): the same pictures, numbers and names, in the same order. Focus stays where it is (an answer cannot be changed, so a key press meant for another control must never answer), the subtitle is cleared, Next is locked with "Choose a side." and screen-reader users are told. In one column the answers are brought into view.
+- **CB-06** `test` One press answers. The answer is saved at once and cannot be changed; it is not scored and nothing about it goes to the LMS. Opportunity is always marked as the answer: a tick on its button, on its side's name, and its side in the correct colour. The learner's choice is the only button that is filled; a wrong choice has a cross on its button and on its side's name. Each mark has an icon and a colour, and on the buttons hidden words ("your answer", "correct answer", "not correct").
+- **CB-07** `test` The feedback opens with the verdict ("That’s right." or "Not quite.", the words of C2-07 and C2-08) and C2-09 as its body, word for word. The Narrator says the verdict, then C2-09. No subtitle bar is shown for it, also on Replay. It is read out once, drawn once, and focus moves to Next.
 - **CB-08** `test` Next opens when the Narrator has finished C2-09. On a later visit it is open at once. An answer saved before the feedback ended waits for the feedback again.
 - **CB-09** `test` The question is heard once: coming back before answering shows the complete triangle with the question and the open answers and replays nothing. Saved data that is not an answer counts as no answer.
-- **CB-10** `test` Replay while the triangle builds starts it again from the empty triangle. Once the answers are on the screen the triangle and the answers stay as they are, whatever is replayed.
+- **CB-10** `test` Replay while the triangle builds starts it again from the empty triangle. Once the answers are on the screen the build is over: there is nothing to replay (AU-07), and the triangle and the answers stay as they are.
 - **CB-11** `test` The triangle and the pictures are decoration and are hidden from screen readers. The screen is complete without them: the five lines of the build are there to read, each idea has its name and key words, and each answer has its name.
-- **CB-12** `test` At 1280×720, 1280×620, 1366×640 and 1024×700 the page does not scroll in any state, and the triangle does not move when the answers or the feedback arrive. On a phone one idea is shown at a time, the answers are rows, and the feedback is scrolled into view.
+- **CB-12** `test` At 1280×720, 1280×620, 1366×640 and 1024×700 the page does not scroll in any state, the triangle does not move when the answers or the feedback arrive, and every name stays inside its box and clear of the other column. In one column (checked at 390×780, 360×640, 768×1024, 800×600 and 900×700) one idea is shown at a time, no name is wider than its box, and the idea being spoken with its subtitle, then the three answers, then the feedback each come into view between the header and the footer. There the question card takes its place above the triangle when it is asked, so the triangle moves down once.
 - **CB-13** `test` The question can be answered from the keyboard.
-- **CB-14** `test` Motion: a side draws along its length at an even pace; the fill, the word, the dotted side, an arriving idea and the answers fade; the ideas fade out under the question card as it fades in, without moving anything. With reduced motion every change is immediate.
+- **CB-14** `test` Motion: a side draws along the whole of its length, easing in and out; the fill, the word, the dotted side, an arriving idea and the answers fade; the ideas fade out under the question card as it fades in, without moving anything. With reduced motion every change is immediate.
 
 ## 6. Not built yet
 
