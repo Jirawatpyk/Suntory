@@ -1,0 +1,11 @@
+/* Lists the lines whose screen shows something at a phrase, so their cue time can be measured after recording and written into
+   COURSE.timing (src/data/course.js). Usage: node tools/cues.cjs   (needs Playwright)
+   For each: the line's id, the phrase, where the even clock puts it (share of the line), and the recorded second if one is set. */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(); const p = await b.newPage(); await p.goto('file://' + path.resolve(__dirname, '../src/index.html?fast=1'));
+  const rows = await p.evaluate(() => { const out = [], T = COURSE.timing || {}; const add = (sc, l, phrase, what) => { const at = SF.words.startOf(phrase, l.text); if (at > 0) out.push({ screen: sc.id, line: l.id, what, phrase, share: at.toFixed(2), seconds: ((T[l.id] || []).find(x => x[1] === phrase) || [''])[0] }); };
+    COURSE.screens.forEach(sc => { (Array.isArray(sc.vo) ? sc.vo : []).forEach(l => { (l.traits ? l.traits.items : []).forEach(t => add(sc, l, t, 'trait')); if (l.lesson) add(sc, l, l.lesson.text, 'lesson'); });
+      if (sc.template === 'concept' && sc.all) add(sc, sc.all.vo, sc.all.from, 'side taken away'); });
+    return out; });
+  if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' cue(s). Lines not listed need no time.'); }
+  await b.close(); })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

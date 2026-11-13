@@ -4,6 +4,10 @@
    `img` is the picture of the chapter's place on that screen (21:9, no people); a chapter without one shows the text panel at full width.
    `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4). */
 window.COURSE = {
+  /* Recorded cue times, filled in after the voice-over is recorded: for a line, the second at which a phrase is spoken.
+     { 'C2-05': [[6.4, 'Take one side away']] }. Only lines whose screen shows something at a phrase need one (a trait, a lesson, the side
+     of the triangle that is taken away: tools/cues.cjs lists them). A line with no entry is timed evenly over its recording. */
+  timing: {},
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
   subtitle: 'Ethics & Compliance · Suntory Beverage & Food Asia',

@@ -42,6 +42,7 @@
   --sf-bg-highlight-soft: var(--sf-sun-100);
   --sf-bg-disabled: var(--sf-ink-300);
   --sf-bg-subtitle: rgba(11, 63, 82, 0.92);
+  --sf-bg-subtitle-solid: rgb(11, 63, 82);   /* a docked subtitle lies over text, not over a picture: nothing shows through */
   --sf-fg-default: var(--sf-ink-900);
   --sf-fg-muted: var(--sf-ink-600);
   --sf-fg-accent: var(--sf-water-600);
@@ -107,6 +108,7 @@
   --sf-bg-highlight-soft: var(--sf-sun-100);
   --sf-bg-disabled: var(--sf-night-600);
   --sf-bg-subtitle: rgba(10, 38, 51, 0.94);
+  --sf-bg-subtitle-solid: rgb(10, 38, 51);
   --sf-fg-default: var(--sf-night-fg);
   --sf-fg-muted: var(--sf-night-fg2);
   --sf-fg-accent: var(--sf-night-accent);

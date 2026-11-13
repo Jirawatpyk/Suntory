@@ -677,6 +677,12 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-triangle__name { font-size: 15px; padding: 0 4px; }
 }
 
+/* A narrow phone: the five player buttons and Next still share one row (a footer of two rows, not three). Targets stay 44 px down to
+   360 px; under 340 px they are 40 px. */
+@media (max-width: 374px) { .sf-footer { padding-inline: var(--sf-space-3); } .sf-footer .sf-btn--primary:not(.sf-btn--block) { padding-inline: 14px; } .sf-footer .sf-btn--collapse { width: 44px; height: 44px; min-height: 44px; padding: 0; } }
+@media (max-width: 339px) { .sf-footer { padding-inline: var(--sf-space-2); column-gap: 2px; } .sf-footer .sf-icon-btn, .sf-footer .sf-toggle, .sf-footer .sf-btn--collapse { width: 40px; height: 40px; min-height: 40px; } .sf-footer .sf-btn--primary:not(.sf-btn--block) { padding-inline: 10px; }
+  .sf-statement__top .sf-steps > span { width: 10px; } .sf-badge { max-width: 100%; } }
+
 /* A tick or a cross in a small disc: the mark of a result beside a name (the triangle's names, the picture options). */
 .sf-mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sf-radius-pill); color: var(--sf-fg-on-inverse); }
 .sf-mark .sf-icon { width: 60%; height: 60%; }

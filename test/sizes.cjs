@@ -1,0 +1,74 @@
+/* The size matrix (spec LY-14): every built screen at every size, before and after the learner acts. Usage: node test/sizes.cjs
+   What is measured: page scroll, sideways scroll, where the header and the footer are, how much room they leave, whether a
+   subtitle is in view and what it covers, and whether the feedback is in view. One page per size; the narration runs fast. */
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
+const MATRIX = [[1280, 720, 'desktop'], [1280, 620, 'desktop'], [1366, 640, 'desktop'], [1024, 700, 'desktop'], [1024, 768, 'desktop'], [768, 1024, 'tablet'], [820, 1180, 'tablet'], [1000, 700, 'tablet'],
+  [390, 664, 'phone'], [360, 640, 'phone'], [320, 568, 'phone'], [844, 390, 'veryshort'], [640, 360, 'veryshort']];
+const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the criminologist Donald Cressey looked at people who had abused their employers’ trust. He found that fraud usually needs three things.' };
+(async () => {
+  const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1'); const b = await chromium.launch(); const errors = []; const bad = {};
+  const ok = (name) => console.log('  ok  ' + name); const add = (k, v) => { (bad[k] = bad[k] || []).push(v); };
+  let screens = 0, acted = 0, subs = 0, docked = 0;
+  for (const [w, h, tier] of MATRIX) {
+    const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })).newPage(); const S = w + '×' + h;
+    p.on('console', m => { if (m.type() === 'error') errors.push(S + ' ' + m.text()); }); p.on('pageerror', e => errors.push(S + ' ' + e));
+    await p.goto(base); await p.click('#gate-go');
+    const m = () => p.evaluate(() => { const H = document.getElementById('hdr'), F = document.getElementById('ftr'), hr = H.getBoundingClientRect(), fr = F.getBoundingClientRect();
+      const stay = e => !e.hidden && getComputedStyle(e).position === 'sticky'; const top = stay(H) ? hr.bottom : 0, bottom = stay(F) ? fr.top : innerHeight;
+      const fb = [...document.querySelectorAll('#main .sf-feedback')].filter(e => e.getClientRects().length)[0]; const r = fb && fb.getBoundingClientRect();
+      return { hdr: Math.round(hr.top), stay: stay(H), footStay: stay(F), foot: F.hidden ? 0 : Math.round(fr.height), room: Math.round(bottom - top), side: document.documentElement.scrollWidth - innerWidth, down: document.documentElement.scrollHeight - innerHeight,
+        fb: r ? (r.top >= top - 1 && r.top < bottom - 60) : null, small: [...F.querySelectorAll('button')].filter(e => e.getClientRects().length && Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height) < (innerWidth < 340 ? 40 : 44)).length,
+        rows: new Set([...F.querySelectorAll('button')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size }; });
+    const sub = async () => { const on = await p.evaluate((line) => { if (document.getElementById('main').classList.contains('sf-main--worded')) return false; SF.chrome.subtitle(line); return true; }, LINE);
+      if (!on) return null; await p.waitForTimeout(120);
+      return p.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'); if (!s || s.hidden) { SF.chrome.subtitle(null); return null; } const r = s.getBoundingClientRect(), H = document.getElementById('hdr'), F = document.getElementById('ftr');
+        const stay = e => !e.hidden && getComputedStyle(e).position === 'sticky'; const top = stay(H) ? H.getBoundingClientRect().bottom : 0, bottom = !F.hidden && F.getBoundingClientRect().top < innerHeight ? F.getBoundingClientRect().top : innerHeight;
+        const hit = [...document.querySelectorAll('#main p, #main h1, #main h2, #main h3, #main li, #main button, #main .sf-bubble, #main .sf-nametag')].filter(e => !s.contains(e) && !e.closest('.sf-visually-hidden') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+          .filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 4 && Math.min(q.right, r.right) - Math.max(q.left, r.left) > 4; }).map(e => e.className.split(' ')[0] || e.tagName);
+        const res = { vis: r.top >= top - 1 && r.bottom <= bottom + 1, docked: s.classList.contains('is-docked'), solid: !/rgba/.test(getComputedStyle(s).backgroundColor), hit: [...new Set(hit)].join(',') }; SF.chrome.subtitle(null); return res; }); };
+    const ids = await p.evaluate(() => COURSE.screens.map(s => s.id)); let prev = null;
+    for (const id of ids) {
+      await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+      await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(80); const a = await m(); const tpl = await p.evaluate(() => COURSE.screens[__course.engine.current].template); screens++;
+      if (a.side > 0) add('sideways', S + ' ' + id + ' ' + a.side);
+      if (tier === 'desktop' && a.down > 0) add('scroll', S + ' ' + id + ' ' + a.down);
+      if (tier === 'veryshort' ? a.stay || a.footStay : !a.stay) add('bars', S + ' ' + id);
+      if (a.stay && prev !== null && Math.abs(a.hdr - prev) > 1) add('header-jump', S + ' ' + id + ' ' + prev + '→' + a.hdr); prev = a.hdr;
+      if (tier !== 'desktop' && tier !== 'veryshort' && a.hdr !== 0) add('header-not-at-top', S + ' ' + id + ' ' + a.hdr);
+      if (a.footStay && a.foot && a.room < h * 0.5) add('room', S + ' ' + id + ' ' + a.room);
+      if (tier === 'phone' && a.foot && (a.rows > 1 || a.foot > 104 || a.small)) add('footer', S + ' ' + id + ' rows ' + a.rows + ', ' + a.foot + ' px, small ' + a.small);
+      const so = await sub(); if (so) { subs++; if (so.docked) docked++; if (!so.vis) add('subtitle-out-of-view', S + ' ' + id); if (so.hit && !so.docked) add('subtitle-covers', S + ' ' + id + ' ' + so.hit); if (so.docked && !so.solid) add('dock-not-solid', S + ' ' + id); }
+      let did = true;
+      if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
+      else if (tpl === 'vote' && await p.locator('.sf-vote__btn[data-v="a"]').count()) await p.locator('.sf-vote__btn[data-v="a"]').click();
+      else if (tpl === 'inbox') { await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); }
+      else if (tpl === 'concept') await p.locator('.sf-picopt[data-side="p"]').click();
+      else did = false;
+      if (did) { acted++; await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(450); const z = await m();
+        if (z.stay && Math.abs(z.hdr - a.hdr) > 1) add('header-moves', S + ' ' + id + ' ' + a.hdr + '→' + z.hdr);
+        if (tier === 'desktop' && z.down > 0) add('scroll-after', S + ' ' + id + ' ' + z.down);
+        if (z.side > 0) add('sideways-after', S + ' ' + id + ' ' + z.side);
+        if (z.fb === false) add('feedback-out-of-view', S + ' ' + id); }
+    }
+    await p.close();
+  }
+  const none = (...keys) => { for (const k of keys) assert.deepEqual(bad[k] || [], [], k); };
+  assert.ok(screens >= MATRIX.length * 20 && acted >= MATRIX.length * 8 && subs >= MATRIX.length * 8, JSON.stringify({ screens, acted, subs }));
+  none('sideways', 'sideways-after'); ok('[LY-14 LY-03] no sideways scroll on any built screen at any of the 13 sizes of the matrix, before and after the learner acts');
+  none('scroll', 'scroll-after'); ok('[LY-14 LY-01] no page scroll at 1280×720, 1280×620, 1366×640, 1024×700 and 1024×768 on any built screen, before and after the learner acts');
+  none('header-not-at-top', 'header-jump', 'header-moves'); ok('[LY-15] phone and tablet: the header is at the top of the window; at every size where it stays on the window it does not move between screens nor when the feedback arrives');
+  none('footer', 'room'); ok('[LY-16] 390, 360 and 320 px: the footer buttons share one row, the footer is at most 104 px, targets are 44 px (40 px under 340 px); the bars leave at least half of the window');
+  none('bars'); ok('[LY-17] 844×390 and 640×360: the header and the footer scroll with the page; at every other size they stay on the window');
+  assert.ok(docked > 0, 'no subtitle docked anywhere'); none('subtitle-out-of-view', 'subtitle-covers', 'dock-not-solid'); ok('[LY-18 LY-04] a subtitle is in view on every screen at every size; in its own place it covers no text and no control; a docked one is on a solid ground');
+  none('feedback-out-of-view'); ok('[LY-12] the feedback is in view after a check, a vote, a decision and a choice at every size');
+  /* "Welcome back" leaves at the learner's first action; a warning stays */
+  { const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(base); await p.click('#gate-go');
+    await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); }); await p.waitForFunction(() => !__course.audio.playing);
+    await p.evaluate(() => SF.chrome.notice('resume', 'We’ve kept your place.')); const shown = await p.evaluate(() => !document.getElementById('notice').hidden);
+    await p.locator('.sf-vote__btn[data-v="a"]').click(); const gone = await p.evaluate(() => document.getElementById('notice').hidden);
+    await p.evaluate(() => SF.chrome.notice('lms')); await p.click('[data-act="next"]'); await p.waitForFunction(() => !__course.audio.playing); await p.locator('.sf-vote__btn[data-v="a"]').click();
+    const kept = await p.evaluate(() => document.getElementById('notice').getAttribute('data-kind'));
+    assert.deepEqual({ shown, gone, kept }, { shown: true, gone: true, kept: 'lms' }); ok('[LY-05] "Welcome back" leaves at the learner’s first action on the screen; a warning stays'); await p.close(); }
+  assert.deepEqual(errors, [], errors.join('\n')); ok('[SH-18] no console errors');
+  await b.close();
+})().catch(e => { console.error('FAILED', e.message); process.exit(1); });

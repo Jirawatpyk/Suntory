@@ -4,6 +4,7 @@
    character is on the right, close to the camera and cut at the hips. Without one, the card is plain with the wave. On a phone the picture is a band above the text. */
 SF.templates.intro = {
   layout: 'story', mainClass: 't-main--intro',
+  check: function (sc, stop) { var ch = COURSE.chapters[sc.chapter - 1]; if (!ch) return; if (!ch.title || !ch.min) stop('the chapter needs a title and its minutes'); },
   render: function (sc, ctx) {
     var ch = COURSE.chapters[sc.chapter - 1], h = SF.h;
     ctx.main.innerHTML = '<div class="t-intro' + (ch.img ? ' t-intro--pic' : '') + '">' +

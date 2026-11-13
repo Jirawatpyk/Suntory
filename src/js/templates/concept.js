@@ -18,10 +18,7 @@
   var h = SF.h, PROMPT = 'Choose a side.';
   /* The drawing: where each side is (viewBox 560 x 380) and where its name sits. */
   var POS = [{ d: 'M112 330 L280 28', cls: 'pressure' }, { d: 'M448 330 L112 330', cls: 'opportunity' }, { d: 'M280 28 L448 330', cls: 'rationalisation' }];
-  function norm(t) { return t.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-  function has(phrase, line) { return (' ' + norm(line) + ' ').indexOf(' ' + norm(phrase) + ' ') >= 0; }
-  /* share of the line (by words) at which a phrase begins */
-  function startOf(phrase, line) { var l = norm(line), i = (' ' + l + ' ').indexOf(' ' + norm(phrase) + ' '); return i < 0 ? -1 : (i ? l.slice(0, i).trim().split(' ').length : 0) / l.split(' ').length; }
+  var has = SF.words.has, startOf = SF.words.startOf;   // share of the line (by words) at which a phrase begins
   function img(s) { return '<img src="' + h(SF.asset(s.pic)) + '" alt=""' + (s.at ? ' style="object-position: ' + h(s.at) + '"' : '') + '>'; }
   /* Key words: an item goes to the next line whole, with its separator, and breaks inside only when it alone is wider than the row. */
   function words(w) { var a = w.split(' · '); return a.map(function (x, k) { return '<span class="sf-idea__word">' + h(x) + (k < a.length - 1 ? ' ·' : '') + '</span>'; }).join(' '); }
@@ -29,17 +26,23 @@
 
   SF.templates.concept = {
     layout: 'story', ownAudio: true, mainClass: 't-main--concept',
+    /* Data the drawing cannot show stops the screen with a readable error and an open Next: a half-built or a locked screen would be worse. */
+    check: function (sc, stop, warn, line) {
+      var all = sc.all || {}, sides = Array.isArray(sc.sides) ? sc.sides : [], keys = sides.map(function (s) { return s && s.key; }), lines = true;
+      if (sides.length !== POS.length) stop('the triangle needs exactly three sides');
+      sides.forEach(function (s, k) { if (!s || !s.key || !s.name || !s.words || !s.vo || !s.vo.text) { stop('side ' + (k + 1) + ' needs a key, a name, its words and its line'); lines = false; } });
+      if (keys.indexOf(sc.answer) < 0) stop('answer is not one of the sides');
+      if (!all.vo || !all.vo.text || !sc.open || !sc.ask) { stop('a line is missing (open, all.vo or ask)'); lines = false; }
+      ['right', 'wrong', 'why'].forEach(function (k) { if (!sc[k] || !sc[k].text) stop('the feedback needs its line "' + k + '"'); });
+      if (keys.indexOf(all.takeAway) < 0 || all.takeAway === sc.answer) stop('the side taken away must be a side and must not be the answer');
+      if (lines && (!all.from || startOf(all.from, all.vo.text) < 0)) stop('all.from must be words from line ' + all.vo.id);
+      if (lines) sides.forEach(function (s) { s.words.split(' · ').forEach(function (w) { if (!has(w, s.vo.text)) warn('"' + w + '" is not words from line ' + s.vo.id); }); });
+    },
     render: function (sc, ctx) {
-      /* Data the drawing cannot show stops here with a readable error and an open Next: a half-built or a locked screen would be worse. */
-      var all = sc.all || {}, sides = sc.sides || [], keys = sides.map(function (s) { return s.key; }),
-          wrong = sides.length !== POS.length ? 'the triangle needs exactly three sides' : keys.indexOf(sc.answer) < 0 ? 'answer is not one of the sides' :
-            !all.vo || !sc.open || !sc.ask ? 'a line is missing (open, all.vo or ask)' : keys.indexOf(all.takeAway) < 0 || all.takeAway === sc.answer ? 'the side taken away must be a side and must not be the answer' :
-            !all.from || startOf(all.from, all.vo.text) < 0 ? 'all.from must be words from line ' + all.vo.id : '';
-      if (wrong) { console.error('Concept ' + sc.id + ': ' + wrong); ctx.main.innerHTML = '<h1 class="sf-h2">' + h(sc.title) + '</h1>'; ctx.done(true); return; }
+      var all = sc.all, sides = sc.sides, keys = sides.map(function (s) { return s.key; });   // the data has been checked (check, below): a screen that cannot be drawn never gets here
       var answer = keys.indexOf(ctx.answer) >= 0 ? ctx.answer : null, heard = ctx.answer === 'i',
           lines = [sc.open].concat(sides.map(function (s) { return s.vo; }), [all.vo, sc.ask]), ALL = sides.length + 1, ASK = ALL + 1,
-          away = keys.indexOf(all.takeAway), from = startOf(all.from, all.vo.text), ready = false, locked = false;
-      sides.forEach(function (s) { s.words.split(' · ').forEach(function (w) { if (!has(w, s.vo.text)) console.error('Concept ' + sc.id + ': "' + w + '" is not words from line ' + s.vo.id); }); });
+          away = keys.indexOf(all.takeAway), from = startOf(all.from, all.vo.text), ready = false;
 
       ctx.main.innerHTML = '<div class="t-concept" data-subtitles="mirror"><h1 class="sf-visually-hidden">' + h(sc.title) + '</h1><div class="t-concept__left">' +
         '<div class="sf-triangle" aria-hidden="true"><div class="sf-triangle__art"><svg viewBox="0 0 560 380"><path class="sf-triangle__fill" d="M112 330 L280 28 L448 330 Z"/><path class="sf-triangle__track" d="M112 330 L280 28 L448 330 Z"/>' +
@@ -70,8 +73,8 @@
           ideas[k].classList.toggle('is-shown', k === Math.min(i, sides.length) - 1);   // on a phone one idea is shown at a time: the one being spoken, then the last one until the question
         });
         tri.classList.toggle('is-full', i >= ALL && !gone);
-        if (asking && card.hidden && locked) card.classList.add('is-arriving');
-        if (asking && locked) list.classList.add('is-leaving'); if (!asking) list.classList.remove('is-leaving');   // in the build the ideas fade out under the arriving card; on a return they are simply not there
+        if (asking && card.hidden && ctx.listening) card.classList.add('is-arriving');
+        if (asking && ctx.listening) list.classList.add('is-leaving'); if (!asking) list.classList.remove('is-leaving');   // in the build the ideas fade out under the arriving card; on a return they are simply not there
         card.hidden = !asking; box.classList.toggle('t-concept--ask', asking);
       }
       function mark() {
@@ -81,7 +84,7 @@
         sides.forEach(function (s, k) {
           var st = s.key === sc.answer ? 'correct' : s.key === answer ? 'incorrect' : '', mine = s.key === answer, b = btns[k]; b.disabled = true;
           if (!st) return;
-          var tick = '<span class="sf-mark sf-mark--' + st + '" aria-hidden="true">' + SF.icon(st === 'correct' ? 'check' : 'x') + '</span>';
+          var tick = SF.mark(st);
           paths[k].setAttribute('data-state', st);
           names[k].querySelector('.sf-triangle__name').innerHTML = tick + h(s.name); names[k].setAttribute('data-state', st);   // not colour alone: the side's name carries the tick or the cross
           /* The learner's choice is filled; the answer they did not choose is outlined, as on the vote, so only one button looks chosen. */
@@ -98,21 +101,10 @@
         ready = true; view(ASK, 0);
         if (arrive) opts.classList.add('is-arriving'); opts.hidden = false;
         if (!ctx.seen && !answer) ctx.status(PROMPT);
-        if (arrive) show(card, opts);
+        if (arrive) SF.chrome.show(card, opts);   // in one column the answers can be below the fold
       }
-      /* One column (a phone, a tablet held upright): what has just arrived can be below the fold. Bring `last` into view between the header
-         and the footer (whatever their height: on a narrow phone the footer wraps) without pushing the top of `first` out. Only at three
-         moments (the question, the answers, the feedback), never while a line plays: the learner's own scrolling is left alone. */
-      function show(first, last) {
-        if (!box.isConnected || !window.matchMedia('(max-width: 1023px)').matches) return;
-        var top = document.getElementById('hdr').getBoundingClientRect().bottom + 12, bottom = document.getElementById('ftr').getBoundingClientRect().top - 12,
-            a = first.getBoundingClientRect(), b = (last || first).getBoundingClientRect(), d = b.bottom > bottom ? Math.min(b.bottom - bottom, a.top - top) : a.top < top ? a.top - top : 0;
-        if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      }
-      /* The subtitle of the build stays just above the footer in one column (CSS: sticky), so it needs the footer's real height. */
-      function foot() { box.style.setProperty('--t-foot', document.getElementById('ftr').offsetHeight + 'px'); }
       function open() {
-        locked = false; if (!answer) { heard = true; ctx.answer = 'i'; }
+        if (!answer) { heard = true; ctx.answer = 'i'; }
         /* The build is over: stopping the narration clears the subtitle and leaves nothing to replay over the finished triangle (as on a return visit).
            Focus stays where it is, as on the vote: moving it onto an answer would let a key press meant for Pause answer the question. */
         SF.audio.stop(); ask(true); SF.chrome.announce(PROMPT);
@@ -121,10 +113,8 @@
         var ok = answer === sc.answer, said = [ok ? sc.right : sc.wrong, sc.why];
         ask(false); mark();
         if (announce) SF.chrome.announce(said[0].text + ' ' + said[1].text);
-        locked = !ctx.seen; if (locked) ctx.status('Listen to the feedback, then continue.');
-        ctx.say(said, locked ? function () { locked = false; ctx.done(false); } : null);
-        if (!locked) ctx.done(true);
-        show(opts, fb);
+        ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { ctx.done(quiet); });
+        if (announce) SF.chrome.show(opts, fb);   // the learner's choice stays in view with its feedback
       }
       opts.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-picopt'); if (!b || !ready || answer || b.disabled) return;
@@ -136,8 +126,7 @@
       if (answer) feedback(false);                 // answered on an earlier visit (or left during the feedback: it plays again before Next opens)
       else if (heard || ctx.seen) ask(false);      // the question has been heard: it is not replayed
       else {
-        locked = true; view(0, 0); ctx.status('Listen, then answer.');
-        ctx.say(lines, open, { onLine: function (l, i) { if (ready) return; foot(); view(i, 0); if (i === ASK) requestAnimationFrame(function () { if (!ready) show(card); }); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
+        ctx.listen(lines, 'Listen, then answer.', open, { before: function () { view(0, 0); }, onLine: function (l, i) { if (!ready) view(i, 0); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
       }
     }
   };

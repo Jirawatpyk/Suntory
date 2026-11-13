@@ -23,13 +23,11 @@
     'Verify important information', 'Maintain accurate records', 'Protect access and company assets', 'Declare conflicts of interest', 'Respond to pressure appropriately'];
   function isLetter(x) { return typeof x === 'string' && x.length === 1 && KEYS.indexOf(x) > -1; }
   function questions() { return COURSE.screens.filter(function (s) { return s.template === 'question'; }); }
-  function check(sc) {
-    var bad = [];
-    if (!sc.options || sc.options.length !== 4) bad.push('needs 4 options');
-    if (KEYS.indexOf(sc.correct) < 0 || sc.correct.length !== 1) bad.push('correct must be A, B, C or D');
-    if (PRINCIPLES.indexOf(sc.principle) < 0) bad.push('principle is not one of the nine');
-    if (!sc.area || !sc.scenario || !sc.question || !sc.feedback || !sc.feedback.correct || !sc.feedback.incorrect) bad.push('a field is empty');
-    if (bad.length) console.error('Question ' + sc.id + ': ' + bad.join('; '));
+  function check(sc, stop, warn) {
+    if (!sc.options || sc.options.length !== 4) stop('needs 4 options');
+    if (!isLetter(sc.correct)) stop('correct must be A, B, C or D');
+    if (PRINCIPLES.indexOf(sc.principle) < 0) warn('principle is not one of the nine');
+    if (!sc.area || !sc.scenario || !sc.question || !sc.feedback || !sc.feedback.correct || !sc.feedback.incorrect) stop('a field is empty');
   }
   /* shared with the result screen (T06) */
   SF.assessment = {
@@ -46,9 +44,8 @@
   };
 
   SF.templates.question = {
-    layout: 'page', mainClass: 't-main--q',
+    layout: 'page', mainClass: 't-main--q', check: check,
     render: function (sc, ctx) {
-      check(sc);
       var Q = questions(), n = Q.indexOf(sc), last = n === Q.length - 1, saved = ctx.answer, picked = -1,
           answered = isLetter(saved);
       if (!answered) saved = null;
@@ -95,7 +92,7 @@
         ctx.answer = KEYS[picked];
         reveal(KEYS[picked], true);
         ctx.primary(null); ctx.done(true); SF.chrome.setNext(true, status());
-        if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   // on a phone the feedback is below the fold
+        SF.chrome.show(fb);   // on a phone the feedback is below the fold
       }
       group.addEventListener('click', function (e) { var o = e.target.closest('.sf-option'); if (o && !o.disabled) pick(+o.getAttribute('data-i'), false); });
       group.addEventListener('keydown', function (e) {

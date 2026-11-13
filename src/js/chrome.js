@@ -3,6 +3,12 @@
 window.SF = window.SF || {};
 SF.h = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 /* Icon stroke widths follow the Style guide Icons rule: 2.2, check and x 2.6, search 2.4. */
+/* The tick or the cross in a small disc (Style guide: Mark): the one sign for "correct" and "not correct" wherever a template adds it to
+   something that is not itself a feedback panel. `words` are read out by a screen reader after the thing the mark sits on. */
+SF.mark = function (state, words) {
+  return '<span class="sf-mark sf-mark--' + (state === 'correct' ? 'correct' : 'incorrect') + '" aria-hidden="true">' + SF.icon(state === 'correct' ? 'check' : 'x') + '</span>' +
+    (words ? '<span class="sf-visually-hidden">' + SF.h(words) + '</span>' : '');
+};
 SF.icon = function (name, cls) {
   var w = (name === 'check' || name === 'x') ? '2.6' : name === 'search' ? '2.4' : '2.2';
   return '<svg class="' + (cls || 'sf-icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SF.ICONS[name] + '</svg>';
@@ -194,6 +200,43 @@ SF.chrome = (function () {
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
+    dock(el);
+  }
+  /* The room for the screen: between the header and the footer while they stay on the window; the whole window where they scroll with
+     the page (a very short window). Their real heights are measured: on a narrow phone the footer wraps. */
+  function room() {
+    var top = 0, bottom = window.innerHeight;
+    if (hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky') top = Math.max(0, hdr.getBoundingClientRect().bottom);
+    if (ftr && !ftr.hidden && getComputedStyle(ftr).position === 'sticky') bottom = Math.min(bottom, ftr.getBoundingClientRect().top);
+    return { top: top + 12, bottom: bottom - 12 };
+  }
+  /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
+     it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
+  function dock(el) {
+    el.classList.remove('is-docked');
+    if (el.hidden) return;
+    requestAnimationFrame(function () {
+      if (!el.isConnected || el.hidden || getComputedStyle(el).position === 'absolute') return;   // laid over a picture: it is in view with the picture
+      function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
+      if (el.getBoundingClientRect().bottom <= foot() - 4) return;
+      el.classList.add('is-docked');   /* out of the flow first: the footer is then measured where it will be */
+      var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);   /* fixed to the window, so it holds whatever box its own place is in */
+      el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
+    });
+  }
+  /* Bring what has just arrived into view (answers, a feedback, the request that was opened). `last` comes into view as far as it can without the top of
+     `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
+     Used by every template, at every size where the page scrolls. Never called while a line is only playing: the page is moved for the
+     learner only when something arrives. */
+  function show(first, last) {
+    if (!first || !first.isConnected) return;
+    last = last && last.isConnected ? last : first;
+    var r = room(), a = first.getBoundingClientRect(), b = last.getBoundingClientRect(), d = 0;
+    if (b.bottom > r.bottom) d = Math.min(b.bottom - r.bottom, a.top - r.top);
+    else if (a.top < r.top) d = a.top - r.top;
+    var prev = first.previousElementSibling;
+    if (d > 0 && prev) { var p = prev.getBoundingClientRect(); if (p.height > 0 && p.top - d < r.top - 12 && p.bottom - d > r.top - 12) d = Math.max(d, Math.min(a.top - r.top, d + (p.bottom - d - (r.top - 12)) + 4)); }
+    if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function notice(kind, text) {
     var map = {
@@ -220,11 +263,14 @@ SF.chrome = (function () {
     init: function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
       document.addEventListener('click', onAction);
+      /* "Welcome back" has done its job once the learner does something on the screen: it leaves, and gives its row back to the screen. */
+      main.addEventListener('click', function (e) { if (e.target.closest('button, a, [role="button"], summary') && noticeBox.getAttribute('data-kind') === 'resume') clearNotice('resume'); }, true);
+      window.addEventListener('resize', function () { var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) dock(s); });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(); },
-    notice: notice, clearNotice: clearNotice, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, room: room, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

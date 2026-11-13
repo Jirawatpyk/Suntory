@@ -17,16 +17,18 @@
   'use strict';
   var h = SF.h;
   function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%;max-width:' + Math.min(o.width || 100, 98 - o.left) + '%'; }   // never past the scene's right edge (2% margin)
-  function norm(t) { return t.toLowerCase().replace(/[^a-z0-9$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   /* share of the line (by words) at which a phrase begins; -1 if the phrase is not in the line */
-  function startOf(phrase, line) {
-    var l = norm(line), i = (' ' + l + ' ').indexOf(' ' + norm(phrase) + ' ');
-    return i < 0 ? -1 : (i ? l.slice(0, i).trim().split(' ').length : 0) / l.split(' ').length;
-  }
+  var startOf = SF.words.startOf;
   function beat(i, keep, cls, style, inner, at) { return '<div class="t-beat ' + cls + '" data-line="' + i + '" data-at="' + (at || 0) + '"' + (keep ? ' data-keep' : '') + ' style="' + style + '">' + inner + '</div>'; }
 
   SF.templates.scene = {
     layout: 'story', mainClass: 'sf-main--scene',
+    check: function (sc, stop, warn) {
+      if (!sc.bg) stop('no background picture (bg)');
+      (sc.vo || []).forEach(function (l) { if (!l || typeof l.text !== 'string') return;
+        if (l.traits) (l.traits.items || []).forEach(function (t) { if (startOf(t, l.text) < 0) warn('trait "' + t + '" is not in line ' + l.id); });
+        if (l.lesson && startOf(l.lesson.text, l.text) < 0) warn('lesson is not words from line ' + l.id); });
+    },
     render: function (sc, ctx) {
       var inScene = '', over = '', lines = sc.vo || [];
       (sc.cast || []).forEach(function (c) {
@@ -37,10 +39,10 @@
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
         if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
         if (l.traits) over += beat(i, l.keep, 't-over', pos(l.traits), '<ul class="sf-traits">' + l.traits.items.map(function (t) {
-          var at = startOf(t, l.text); if (at < 0) console.error('Scene ' + sc.id + ': trait "' + t + '" is not in line ' + l.id);
+          var at = startOf(t, l.text);
           return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('') + '</ul>');
         if (l.lesson) {
-          var la = startOf(l.lesson.text, l.text); if (la < 0) console.error('Scene ' + sc.id + ': lesson is not words from line ' + l.id);
+          var la = startOf(l.lesson.text, l.text);
           over += beat(i, l.keep, 't-over', pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
         }
         if (l.fact) over += beat(i, l.keep, 't-over', pos(l.fact), '<figure class="sf-fact' + (l.fact.figure ? '' : ' sf-fact--plain') + '">' + (l.fact.figure ? '<p class="sf-fact__figure">' + h(l.fact.figure) + '</p>' : '') +

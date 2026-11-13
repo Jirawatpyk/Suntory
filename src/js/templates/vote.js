@@ -27,11 +27,14 @@
   }
   SF.templates.vote = {
     layout: 'story', ownAudio: true, mainClass: 't-main--vote',
+    check: function (sc, stop, warn, line) {
+      if (sc.expected !== 'a' && sc.expected !== 'n') stop('expected must be a or n');
+      if (!sc.statement) stop('no statement'); line(sc.vo, 'the feedback line'); (sc.intro || []).forEach(function (l) { line(l, 'an intro line'); });
+      if (SF.assessment && SF.assessment.principles.indexOf(sc.principle) < 0) warn('principle is not one of the nine');
+    },
     render: function (sc, ctx) {
       var set = votesOf(sc), n = set.indexOf(sc) + 1,
-          vote = ctx.answer === 'a' || ctx.answer === 'n' ? ctx.answer : null, heard = ctx.answer === 'i', locked = false;
-      if (sc.expected !== 'a' && sc.expected !== 'n') console.error('Vote ' + sc.id + ': expected must be a or n');
-      if (SF.assessment && SF.assessment.principles.indexOf(sc.principle) < 0) console.error('Vote ' + sc.id + ': principle is not one of the nine');
+          vote = ctx.answer === 'a' || ctx.answer === 'n' ? ctx.answer : null, heard = ctx.answer === 'i';
 
       /* The instruction's subtitle sits on the bottom edge of the frame (data-subtitles), as it does on a scene. */
       ctx.main.innerHTML = '<div class="t-vote' + (sc.pic ? '' : ' t-vote--plain') + '" data-subtitles>' + pic(sc.pic, 't-vote__pic') + '<div class="t-vote__col">' +
@@ -45,12 +48,12 @@
       function right() { return vote === sc.expected; }
       function draw() {
         /* While the instruction is spoken the votes are not there at all: a button that cannot be pressed reads as a broken screen. */
-        var wait = locked && !vote; if (!wait && group.hidden) group.classList.add('is-arriving'); group.hidden = wait;
+        var wait = ctx.listening && !vote; if (!wait && group.hidden) group.classList.add('is-arriving'); group.hidden = wait;
         btns.forEach(function (b) {
           var v = b.getAttribute('data-v'), mine = v === vote;
           if (b.hasAttribute('data-drawn')) return;   // a voted button is drawn once
           b.setAttribute('aria-pressed', String(mine)); b.disabled = !!vote; if (vote) b.setAttribute('data-drawn', '');
-          if (locked && !vote) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+          if (ctx.listening && !vote) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
           /* No icon before the vote: a tick on "Acceptable" or a cross on "Not acceptable" would read as right and wrong. The chosen button gets the mark of its result. */
           if (mine) { b.setAttribute('data-state', right() ? 'correct' : 'incorrect'); b.innerHTML = SF.icon(right() ? 'check' : 'x') + ' <span>' + LABEL[v] + '<span class="sf-visually-hidden">, your vote, ' + (right() ? '' : 'not ') + 'the expected answer</span></span>'; }
           /* After a wrong vote the other button is the expected answer: it is marked, not faded, so the answer can be seen without reading the panel. */
@@ -64,11 +67,7 @@
           '<p class="sf-feedback__body">' + h(sc.vo.text) + '</p><p class="sf-feedback__principle"><b>Principle:</b> <span>' + h(sc.principle) + '</span></p></div>';
       }
       /* While the Narrator speaks for the first time the screen waits: the buttons before a vote, Next after it. */
-      function speak(lines, wait, after) {
-        locked = !ctx.seen; draw(); if (locked) ctx.status(wait);
-        ctx.say(lines, locked ? function () { locked = false; after(false); } : null);
-        if (!locked) after(true);
-      }
+      function speak(lines, wait, after) { ctx.listen(lines, wait, after, { before: draw }); }
       function ask() { draw(); if (!ctx.seen) ctx.status(PROMPT); }
       /* The instruction has been heard to the end: remember it (a return before voting does not make the learner sit through it again),
          take its last words off the subtitle bar, and tell screen-reader users that the vote is open. */
@@ -77,10 +76,10 @@
       function feedback(announce) {
         if (announce) SF.chrome.announce((right() ? 'That’s right. ' : 'Not quite. ') + sc.vo.text + ' Principle: ' + sc.principle + '.');
         speak([sc.vo], 'Listen to the feedback, then continue.', finish);
-        if (fb.scrollIntoView) fb.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   // on a phone the feedback can be below the fold
+        SF.chrome.show(group, fb);   // on a phone the feedback can be below the fold
       }
       group.addEventListener('click', function (e) {
-        var b = e.target.closest('.sf-vote__btn'); if (!b || locked || vote || b.getAttribute('aria-disabled') === 'true') return;
+        var b = e.target.closest('.sf-vote__btn'); if (!b || ctx.listening || vote || b.getAttribute('aria-disabled') === 'true') return;
         vote = b.getAttribute('data-v'); ctx.answer = vote;
         feedback(true);
         var next = document.querySelector('#ftr [data-act="next"]'); if (next) next.focus({ preventScroll: true });   // the pressed button is now disabled: keep keyboard focus on something
@@ -96,6 +95,7 @@
      Narrator has finished, the chapter's statements with their expected answers. Nothing is counted: the votes are not scored. */
   SF.templates.summary = {
     layout: 'story', ownAudio: true, mainClass: 't-main--vote sf-main--worded',
+    check: function (sc, stop) { if (!Array.isArray(sc.vo) || !sc.vo.length) stop('the summary needs its lines (vo)'); },
     render: function (sc, ctx) {
       var text = sc.vo.map(function (l) { return l.text; }).join(' '), cut = text.indexOf('. ') + 1, set = votesOf(sc);
       var first = cut > 0 ? text.slice(0, cut) : text, rest = cut > 0 ? text.slice(cut + 1) : '';

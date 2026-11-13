@@ -25,12 +25,20 @@
   var OPEN = 'Open the next request.';
   SF.templates.inbox = {
     layout: 'story', ownAudio: true, mainClass: 't-main--inbox',
+    check: function (sc, stop, warn, line) {
+      var R = sc.requests; if (!Array.isArray(R) || !R.length) { stop('no requests'); return; }
+      if (!sc.prefix || !sc.prefix.right || !sc.prefix.wrong) stop('prefix needs a right and a wrong line'); else { line(sc.prefix.right, 'prefix.right'); line(sc.prefix.wrong, 'prefix.wrong'); }
+      (sc.intro || []).forEach(function (l) { line(l, 'an intro line'); });
+      R.forEach(function (r, k) { var at = 'request ' + (k + 1);
+        if (r.correct !== 'approve' && r.correct !== 'pause') stop(at + ': correct must be approve or pause');
+        if (!r.from || !r.subject || !r.body || !r.why || !r.check || !r.ask) stop(at + ': a field is empty');
+        if (!r.vo || !r.vo.id || !r.vo.text) stop(at + ' needs its feedback line (vo)'); else if (r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text) warn('the parts of ' + r.vo.id + ' do not add up to the line'); });
+    },
     render: function (sc, ctx) {
-      var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), locked = false, waited = false, pane = 0, ready = false;
+      var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), waited = false, pane = 0, ready = false;
       ans = ans.slice(0, n).map(function (a) { return a === 'a' || a === 'p' ? a : '-'; });   // anything unexpected in saved data counts as not decided
       while (ans.length < n) ans.push('-');
       if (unwatch) { unwatch(); unwatch = null; }
-      R.forEach(function (r) { if (r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text) console.error('Inbox ' + sc.id + ': the parts of ' + r.vo.id + ' do not add up to the line'); });
       function decided(i) { return ans[i] !== '-'; }
       function left() { return ans.filter(function (a) { return a === '-'; }).length; }
       function right(i) { return (ans[i] === 'p' ? 'pause' : 'approve') === R[i].correct; }
@@ -49,7 +57,7 @@
       function drawRows() {
         var nx = next();
         rows.forEach(function (b, i) {
-          var r = R[i], can = !locked && (decided(i) || i === nx || i === pane);
+          var r = R[i], can = !ctx.listening && (decided(i) || i === nx || i === pane);
           b.className = 'sf-mailrow' + (i === pane ? ' is-open' : '') + (!decided(i) && i !== pane ? ' is-unread' : '') + (i === nx ? ' is-next' : '');
           b.disabled = !can || i === pane;   /* the open request's row does nothing: it is not offered as a control */ if (i === pane) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
           b.innerHTML = '<span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span><span class="sf-mailrow__from">' + h(r.from) + '</span><span class="sf-mailrow__time">' + (!decided(i) && i !== pane ? '<span class="sf-mailrow__dot" aria-hidden="true"></span>' : '') + h(r.time) + '</span>' +
@@ -80,44 +88,42 @@
          reads as a broken screen. When they arrive, the line under them moves down to make room. */
       function buttons() {
         var acts = mail.querySelector('.sf-mail__actions'); if (!acts) { waited = false; return; }
-        acts.classList.toggle('is-waiting', locked); if (!locked && waited) acts.classList.add('is-arriving');
-        [].forEach.call(acts.children, function (b) { if (locked) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('tabindex'); } });
-        waited = locked;
+        acts.classList.toggle('is-waiting', ctx.listening); if (!ctx.listening && waited) acts.classList.add('is-arriving');
+        [].forEach.call(acts.children, function (b) { if (ctx.listening) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('tabindex'); } });
+        waited = ctx.listening;
       }
       function place() {     // phone: the pane sits under its request in the list; wider screens: in the right-hand column
         var li = rows[pane].parentNode;
         if (phone.matches) { if (li.nextSibling !== paneEl && paneEl.parentNode !== li) li.appendChild(paneEl); } else if (paneEl.parentNode !== box) box.appendChild(paneEl);
       }
       function settle(quiet) {     // the Narrator has finished (or there is nothing to wait for); quiet = do not announce "You can continue." over the feedback just read out
-        var was = locked; locked = false; ready = true; drawRows(); buttons();
+        var was = quiet === false; ready = true; drawRows(); buttons();   // false = the learner has just listened to the end
         if (!left()) { ctx.done(quiet === true); return; }
         var nx = next();
         if (nx > -1) {     // the feedback has been heard: the next request can be opened
           ctx.status(OPEN);
-          if (was) { SF.chrome.announce(OPEN); if (paneEl.contains(document.activeElement) || document.activeElement === document.body) rows[nx].focus({ preventScroll: !phone.matches }); }
+          if (was) { SF.chrome.announce(OPEN); if (paneEl.contains(document.activeElement) || document.activeElement === document.body) rows[nx].focus({ preventScroll: true }); }
         } else ctx.status(waiting());   // why Next is locked; the count is in the badge above the list
       }
       function speak(lines, wait) {
-        locked = !ctx.seen; drawRows(); buttons(); if (locked) ctx.status(wait);
-        ctx.say(lines, locked ? settle : null);
-        if (!locked) settle(true);
+        ctx.listen(lines, wait, settle, { before: function () { drawRows(); buttons(); } });
       }
       function decide(choice) {
-        var i = pane; if (locked || decided(i)) return;
+        var i = pane; if (ctx.listening || decided(i)) return;
         ans[i] = choice; ctx.answer = ans.join(''); ready = false;
         drawPane();
         speak([sc.prefix[right(i) ? 'right' : 'wrong'], R[i].vo], 'Listen to the feedback, then continue.');
-        var res = mail.querySelector('.sf-badge'); if (res) res.focus({ preventScroll: !phone.matches });
-        if (phone.matches) fb.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        var res = mail.querySelector('.sf-badge'); if (res) res.focus({ preventScroll: true });
+        SF.chrome.show(fb);
       }
       function open(i) {     // the learner opens a request from the list
-        if (locked || i === pane || !(decided(i) || i === next())) return;
+        if (ctx.listening || i === pane || !(decided(i) || i === next())) return;
         SF.audio.stop(); SF.chrome.subtitle(null);
         pane = i; drawPane(true); drawRows();
         if (decided(i)) { SF.chrome.announce(sc.prefix[right(i) ? 'right' : 'wrong'].text + ' ' + R[i].vo.text); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
         else ctx.status(waiting());
-        var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: !phone.matches });
-        if (phone.matches) rows[i].scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: true });
+        if (phone.matches) SF.chrome.show(rows[i], mail);
       }
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;

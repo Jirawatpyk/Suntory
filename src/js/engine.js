@@ -72,6 +72,7 @@ SF.engine = (function () {
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template], seen = i < S().m; theme(sc.theme === 'dark');
     if (!tpl) throw new Error('No template "' + sc.template + '" for screen ' + sc.id);
+    report(sc);
     var ch = COURSE.chapters[sc.chapter - 1];
     var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : sc.chapter === 'A' ? 'Final Assessment' : h(COURSE.title);
     var title = sc.headerTitle || (ch ? ch.title : sc.title);
@@ -95,10 +96,24 @@ SF.engine = (function () {
       },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
-      say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); }
+      say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); },
+      /* Listen, then act: the one way a screen waits for the Narrator. The first time, the screen is `listening` until the lines end: the
+         footer says why (`wait`), and `after(false)` runs at the end. On a screen the learner has completed nothing waits: the lines
+         still play and `after(true)` runs at once (true = quiet: "You can continue." is not announced). `o.before` draws the waiting
+         state; o.onLine and o.onProgress follow the lines. */
+      listening: false,
+      listen: function (lines, wait, after, o) {
+        o = o || {}; var must = !seen; ctx.listening = must; if (o.before) o.before(); if (must) ctx.status(wait);
+        ctx.say(lines, must ? function () { ctx.listening = false; after(false); } : null, o);
+        if (!must) after(true);
+      }
     };
     /* Before render: a template may finish the screen or set the status text while it draws. */
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
+    var stop = problems(sc).filter(function (p) { return p.stop; });
+    if (stop.length) {   /* the screen cannot be shown from this data: its title and an open Next; a half-built or a locked screen would be worse */
+      report(sc); main.innerHTML = '<h1 class="sf-h2">' + h(sc.title || title) + '</h1>'; complete(i, true); SF.chrome.syncPause(); SF.state.save(); focusMain(); return;
+    }
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
     if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
@@ -112,10 +127,41 @@ SF.engine = (function () {
     if (!quiet) SF.chrome.announce('You can continue.');
     SF.state.save();
   }
+  /* ---------- the course data is checked when the course loads ----------
+     Each template says what it needs from a screen: check(sc, stop, warn). `stop` = the screen cannot be shown; `warn` = it can, but something
+     is wrong (a word that is not in its line). Every problem is written to the console with the screen's id, once, at load: a mistake in
+     a late chapter is seen at once, not when someone reaches that screen. A screen that cannot be shown is replaced by its title (go()). */
+  var told = {};
+  function problems(sc) {
+    var out = [], tpl = SF.templates[sc.template];
+    function stop(t) { out.push({ stop: true, text: t }); } function warn(t) { out.push({ stop: false, text: t }); }
+    function line(l, where) { if (!l || typeof l.text !== 'string' || !l.text.trim() || !l.id) stop(where + ' needs an id and a text'); }
+    if (!sc.id) stop('no id');
+    if (!tpl) { stop('no template "' + sc.template + '"'); return out; }
+    if (sc.chapter !== 'A' && sc.chapter !== 'Z' && !COURSE.chapters[sc.chapter - 1]) stop('chapter ' + sc.chapter + ' is not in the chapter list');
+    if (Array.isArray(sc.vo)) sc.vo.forEach(function (l, k) { line(l, 'line ' + (k + 1)); });
+    if (tpl.check) tpl.check(sc, stop, warn, line);
+    return out;
+  }
+  function report(sc) {
+    problems(sc).forEach(function (p) { var m = 'Screen ' + sc.id + ' (' + sc.template + '): ' + p.text; if (!told[m]) { told[m] = 1; console.error(m); } });
+  }
+  function checkAll() {
+    var ids = {}, bad = [];
+    screens().forEach(function (sc) { if (sc.id && ids[sc.id]) { var m = 'Screen ' + sc.id + ': this id is used twice'; if (!told[m]) { told[m] = 1; console.error(m); } bad.push({ id: sc.id, stop: true, text: 'this id is used twice' }); } ids[sc.id] = 1;
+      if (SF.templates[sc.template]) report(sc); else { var e = 'Screen ' + sc.id + ': no template "' + sc.template + '"'; if (!told[e]) { told[e] = 1; console.error(e); } }
+      problems(sc).forEach(function (p) { bad.push({ id: sc.id, stop: p.stop, text: p.text }); }); });
+    Object.keys(COURSE.timing || {}).forEach(function (id) {   // recorded cue times: the line exists, the phrase is in it, the seconds go up
+      var l = null; screens().forEach(function (sc) { JSON.stringify(sc, function (k, v) { if (v && v.id === id && typeof v.text === 'string') l = v; return v; }); });
+      var t = COURSE.timing[id], msg = !l ? 'no line with this id' : !Array.isArray(t) || t.some(function (p, k) { return !(p[0] > 0) || SF.words.startOf(p[1], l.text) <= 0 || (k && p[0] <= t[k - 1][0]) || (k && SF.words.startOf(p[1], l.text) <= SF.words.startOf(t[k - 1][1], l.text)); }) ? 'each entry is [seconds, words from the line], in the order they are spoken' : '';
+      if (msg) { bad.push({ id: id, stop: false, text: 'timing: ' + msg }); if (!told['t' + id]) { told['t' + id] = 1; console.error('Timing ' + id + ': ' + msg); } } });
+    return bad;
+  }
   function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }
 
   return {
-    boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; gate(); },
+    boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
+    problems: [], check: checkAll,
     go: go, home: home,
     next: function () { if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
     back: function () { if (Date.now() < moved) return; go(cur - 1); },

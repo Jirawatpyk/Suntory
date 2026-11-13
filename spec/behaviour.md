@@ -38,6 +38,7 @@ Built so far: the course shell and templates T01 to T06, T08 and T11. T07, T09, 
 - **SH-28** `test` Everything announced after an action goes through the course's one fixed live region; subtitles are never announced. The reason under a locked Next is the button's description, not an announcement.
 - **SH-29** `test` With reduced motion: no fades or draws, and scrolling to feedback is instant.
 - **SH-30** `test` If a dialog's body scrolls and holds nothing that takes focus (Help on a phone), the body itself is a Tab stop so it can be scrolled by keyboard.
+- **SH-31** `test` The course data is checked when the course loads, not when a screen is reached. Each template says what it needs from its screens; every problem is written to the console once, with the screen's id. A screen that cannot be shown from its data (a missing line, an answer that is not one of the choices) is replaced by its title with Next open; a screen that can be shown with a fault in it (a phrase that is not in its line) is shown. The shipped data has no problem.
 - **SH-17** `test` Hub screens (start gate, course home, result, review answers) have no footer and carry their buttons in the content. Every screen in the sequence has the footer.
 
 ### Whole course
@@ -54,6 +55,8 @@ Built so far: the course shell and templates T01 to T06, T08 and T11. T07, T09, 
 - **AU-13** `test` While Mute is on, Subtitles stays on and cannot be switched off: the button shows on, does not react, and a tip and an announcement say why. Unmuting frees it. (With no sound the subtitles are the narration.)
 - **AU-14** `test` No sound plays before the learner presses the start-gate button.
 - **AU-15** `test` Pause does not carry over: a new screen starts playing. Unmuting leaves subtitles on; an earlier "off" is not restored.
+- **AU-16** `test` Everything a screen ties to the Narrator's words (a subtitle cue, a trait, a lesson, the side of the triangle that is taken away) follows one clock that counts in words. Without a recording the clock is even. With a recording, `COURSE.timing` may give the second at which a phrase is spoken, and the clock passes through those points; a line with no entry is timed evenly over its recording. The table is checked at load (the line exists, the phrase is in it, the seconds go up). `node tools/cues.cjs` lists the lines that need a time after recording.
+- **AU-17** `test` Listen, then act: a template waits for the Narrator in one way (`ctx.listen`). On the first visit the screen is waiting until the lines end, the footer says why, and Next stays locked; on a completed screen the lines play and nothing waits.
 - **AU-03** `test` Pause holds the narration and everything timed to it. The button then reads Play (icon and name change; it is not a pressed toggle).
 - **AU-04** `test` Replay starts the screen's narration again from its first line and plays, also when paused.
 - **AU-05** `test` Replay replays narration only. It never resets an activity: a vote, a decision or an answer stays as it is, and after one the narration that replays is its feedback.
@@ -68,19 +71,24 @@ Built so far: the course shell and templates T01 to T06, T08 and T11. T07, T09, 
 
 How things look is the Style guide's. These are the positions a test can hold.
 
-- **LY-01** `test` In every state of every built screen, nothing needs page scrolling at 1280 × 720, nor at 1366 × 640, 1280 × 620 and 1024 × 700 for the screens with the most content.
+- **LY-01** `test` In every state of every built screen, with no notice showing, nothing needs page scrolling at the desktop sizes of the matrix (LY-14): 1280 × 720, 1280 × 620, 1366 × 640, 1024 × 700 and 1024 × 768.
 - **LY-02** `test` On a window larger than the stage, the stage is centred and dialogs stay inside it.
 - **LY-03** `test` At 390 px no screen scrolls sideways, and each template restacks as its section says.
-- **LY-04** `test` The subtitle has one place per kind of screen: the bottom edge of a scene; the bottom of the screen where there is no scene; the bottom of the reading pane in the inbox.
-- **LY-05** `test` A notice sits in its own row between the header and the screen, inside the stage; a scene still fits with a notice showing.
+- **LY-04** `test` The subtitle has one place per kind of screen: the bottom edge of a scene (under the scene below 1024 px); the bottom of the screen where there is no scene; the bottom of the reading pane in the inbox. Where that place is out of view, LY-18 applies.
+- **LY-05** `test` A notice sits in its own row between the header and the screen, inside the stage; a scene still fits with a notice showing. On a screen that fills the stage, a notice may make the page scroll by the height of its row; the header and the footer stay in place. "Welcome back" leaves at the learner's first action on the screen; the warnings stay until their cause is gone.
 - **LY-06** `test` The footer status sits right beside Back and Next on every screen that has a footer.
 - **LY-07** `test` A scene keeps its shape and stays above the footer; nothing covers a character's face or leaves the scene; a lesson card is as wide as its words.
 - **LY-08** `test` Course home fills the stage with no footer; the start gate has the wave along its bottom edge and does not scroll.
 - **LY-09** `test` At 200% zoom the focused answer stays visible between the header and the footer.
 - **LY-10** `test` At 390 px: the story header has two rows; the Chapters menu, Leave and Help dialogs fit the screen with the safe action first.
 - **LY-11** `eye` Each screen looks balanced and finished at 1920, 1280, 1024 and 390 px (the UX/UI review, from screenshots).
-- **LY-12** `test` On a phone, the feedback after a check, a vote or a decision is scrolled into view above the footer; in the inbox the request the learner opens comes into view under the header.
+- **LY-12** `test` Wherever the page scrolls, the feedback after a check, a vote or a decision is brought into view between the header and the footer, from its top when it is taller than the room; in the inbox on a phone the request the learner opens comes into view under the header. The page is moved only when something arrives, never while a line is only playing, and never when the feedback has been heard (the learner may still be reading). Every template does this through one helper (`SF.chrome.show`).
 - **LY-13** `test` A screen marked dark (Chapter 8 from the reveal, the Final Takeaways) turns the whole course dark: header, footer, dialogs and the ground around the stage. Course home, the start gate and "Your progress is saved." are always light. Dark screens pass the same checks as light ones (CT-01, CT-02, SH-20).
+- **LY-14** `test` Window tiers. Phone: under 768 px wide. Tablet: 768 to 1023 px. Desktop: from 1024 px. Short: under 720 px high. Very short: 430 px high or less (a phone on its side, a small window at 200% zoom). Every template is designed, built and tested at the size matrix: 1280 × 720, 1280 × 620, 1366 × 640, 1024 × 700, 1024 × 768 (desktop); 768 × 1024, 820 × 1180, 1000 × 700 (tablet); 390 × 664, 360 × 640, 320 × 568 (phone); 844 × 390, 640 × 360 (very short). At every size in the matrix, on every built screen, before and after the learner acts: no sideways scroll; and at the desktop sizes no page scroll (LY-01).
+- **LY-15** `test` Below 1024 px wide, and in a desktop window up to 800 px high, the stage fills the window's height: the header is at the top of the window and the footer at the bottom. On every size where they stay on the window, the header does not move from one screen to the next, nor when a screen's feedback arrives.
+- **LY-16** `test` On a phone the footer has two rows down to 320 px: the status line, then the five player buttons and Next in one row. Targets are 44 px down to 340 px wide and 40 px below that. The header and the footer together never take more than half of the window's height while they stay on the window.
+- **LY-17** `test` In a very short window the header and the footer scroll with the page instead of staying on the window.
+- **LY-18** `test` A subtitle is never out of view while its line plays. Where its own place is below the fold, it docks: fixed just above the footer (the bottom of the window when the footer has scrolled away), on a solid ground, as wide as the screen allows. Its place is looked at again at every line and when the window changes size. A subtitle in its own place covers no text and no control; a docked one may, as the learner can scroll under it. It is never laid over the statement or the answers in a very short window.
 
 ## 4. Controls
 
@@ -88,6 +96,7 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **CT-02** `test` Every control that can be used shows a visible focus mark when reached by keyboard.
 - **CT-03** `test` Icon-only buttons in the header and footer show a tooltip with their own name on hover and on keyboard focus (focus is not checked by test).
 - **CT-04** `test` A pressed toggle (Subtitles, Mute) and an outlined button on a white surface both show a hover.
+- **CT-05** `test` A tick or a cross that a template adds to an answer or to a name is the Mark component, made by one function (`SF.mark`): a disc with the sign, hidden from screen readers, with its meaning given in words beside it.
 
 ## 5. Templates
 

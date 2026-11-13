@@ -4,11 +4,18 @@
    text, so they always match. A long line is shown as two-line cues, split at sentence ends.
    One clock drives everything: the subtitle cue and the screen's own timing (onProgress). */
 window.SF = window.SF || {};
+/* Words of a line, compared without case or punctuation. Templates time what they show to a phrase of the line (a trait, a lesson, the
+   side of the triangle that is taken away): `startOf` is the share of the line, by words, at which the phrase begins; -1 if it is not there. */
+SF.words = (function () {
+  function norm(t) { return String(t).toLowerCase().replace(/[^a-z0-9$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function startOf(phrase, line) { var l = norm(line), i = (' ' + l + ' ').indexOf(' ' + norm(phrase) + ' '); return i < 0 ? -1 : (i ? l.slice(0, i).trim().split(' ').length : 0) / l.split(' ').length; }
+  return { norm: norm, startOf: startOf, has: function (phrase, line) { return startOf(phrase, line) >= 0; } };
+})();
 SF.audio = (function () {
   'use strict';
   var FAST = /[?&]fast=1/.test(location.search), TICK = FAST ? 10 : 100, CUE_MAX = 140;
   var el = null, queue = [], idx = 0, opts = {}, ticker = null, mode = 'timer', total = 0, elapsed = 0, last = 0,
-      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0;
+      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [];
   function have(id) { return (window.COURSE_AUDIO || []).indexOf(id) > -1; }
   function words(t) { return t.trim().split(/\s+/).length; }
   function duration(text) { return FAST ? 30 : Math.max(1200, words(text) / 140 * 60000 + 400); }
@@ -50,7 +57,21 @@ SF.audio = (function () {
     if (fresh) { el.onended = function () { if (my === gen) nextLine(); }; el.onerror = function () { fallback(true); }; }
     var p = el.play(); if (p && p.catch) p.catch(function (e) { if (!e || e.name !== 'AbortError') fallback(true); });
   }
-  function progress() { return mode === 'audio' ? (el.duration > 0 ? el.currentTime / el.duration : 0) : Math.min(1, elapsed / total); }
+  /* Progress through a line is counted in words, because everything on the screen is tied to words (a subtitle cue ends at a word, a
+     trait appears at its word). Without a recording the clock is spread evenly over the words. A voice is not even: so once a line is
+     recorded, COURSE.timing may give the second at which a phrase is spoken ({ 'C2-05': [[6.4, 'Take one side away']] }), and the clock
+     is bent to pass through those points. A line with no timing is spread evenly over its recording, as before. */
+  function points(line) {
+    return ((window.COURSE && COURSE.timing && COURSE.timing[line.id]) || []).map(function (p) { return [p[0], SF.words.startOf(p[1], line.text)]; })
+      .filter(function (p) { return p[0] > 0 && p[1] > 0; }).sort(function (a, b) { return a[0] - b[0]; });
+  }
+  function warp(pts, t, d) {
+    if (!(d > 0)) return 0;
+    var a = [0, 0], b = [d, 1], k;
+    for (k = 0; k < pts.length; k++) { if (pts[k][0] >= d || pts[k][1] <= a[1]) continue; if (t >= pts[k][0]) a = pts[k]; else { b = pts[k]; break; } }
+    return Math.max(0, Math.min(1, a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0])));
+  }
+  function progress() { return mode === 'audio' ? warp(marks, el.currentTime, el.duration) : Math.min(1, elapsed / total); }
   function tick() {
     var now = Date.now(); if (mode === 'timer' && !paused) elapsed += now - last; last = now;
     var line = queue[idx], f = progress(), c = 0;
@@ -64,7 +85,7 @@ SF.audio = (function () {
     clear();
     if (idx >= queue.length) { playing = false; paused = false; var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
     var line = queue[idx];
-    cues = split(line.text); cueIdx = -1;
+    cues = split(line.text); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
     var my = ++gen;
     if (have(line.id)) {
@@ -78,7 +99,7 @@ SF.audio = (function () {
   }
   return {
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
-    cues: split,
+    cues: split, warp: warp,
     /* lines: [{ id, speaker, text }]. o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
     play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; playLine(); SF.chrome.syncPause(); },
     replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; playLine(); SF.chrome.syncPause(); },
