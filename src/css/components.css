@@ -314,6 +314,15 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 @media (max-width: 767px) { .sf-root .sf-feedback--guide .sf-feedback__principles { flex-direction: column; align-items: flex-start; } }
 
 /* ---------- Scenario panel and chat message ---------- */
+/* ScenarioPanel, picture variant: the panel is a picture of the situation; the words sit in a white card over its foot and the picture
+   fades into the panel behind the card. The picture is decoration (alt=""): it never holds what the learner needs to answer. */
+.sf-panel--picture { display: flex; flex-direction: column; padding: 0; }
+.sf-panel__pic { position: relative; flex: 1; min-height: 120px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); }
+.sf-panel__pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.sf-panel__card { position: relative; display: flex; flex-direction: column; gap: var(--sf-space-4); margin: calc(-1 * var(--sf-space-8)) var(--sf-space-3) var(--sf-space-3); padding: var(--sf-space-5); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); }
+.sf-panel__card p { margin: 0; }
+.sf-panel__card .sf-message__bubble { background: var(--sf-bg-soft); box-shadow: none; }   /* on a white card a white bubble would sink */
+@media (max-width: 767px) { .sf-root .sf-panel--picture { padding: 0; } .sf-panel__pic { flex: none; height: 136px; min-height: 0; } .sf-panel__card { margin: -44px var(--sf-space-3) var(--sf-space-3); padding: var(--sf-space-4); gap: var(--sf-space-3); } }
 .sf-message { display: flex; gap: var(--sf-space-3); align-items: flex-start; }
 .sf-avatar {
   width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--sf-radius-pill);

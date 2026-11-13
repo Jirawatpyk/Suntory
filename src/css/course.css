@@ -90,6 +90,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-q__scenario { display: flex; flex-direction: column; gap: var(--sf-space-4); }
 .t-q__scenario p { margin: 0; }
 .t-q__tags { display: flex; flex-wrap: wrap; gap: var(--sf-space-2); }
+/* With a picture (QU-08): the panel takes the height of the screen, the answer column stays at the top, the tags sit on the picture. */
+.t-main--q { display: flex; flex-direction: column; }
+.t-q--pic { flex: 1; min-height: 0; align-items: stretch; }
+.t-q--pic .t-q__answer { align-self: start; }
+.t-q--pic .t-q__scenario { gap: 0; }
+.t-q--pic .t-q__tags { position: absolute; z-index: 1; top: var(--sf-space-4); left: var(--sf-space-4); right: var(--sf-space-4); }
+@media (max-width: 767px) { .t-main--q { display: block; } .t-q--pic .t-q__tags { top: var(--sf-space-3); left: var(--sf-space-3); } }
 .t-q__msg { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .t-q__answer { display: flex; flex-direction: column; gap: var(--sf-space-3); }
 .t-q__answer h1 { margin: 0; }
@@ -100,6 +107,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* A short window: tighter rows, so a checked question with its feedback still fits about 640 high. Longer questions scroll; the feedback is then scrolled into view. */
 @media (min-width: 768px) and (max-height: 719px) {
   .t-main--q { padding-block: var(--sf-space-3); } .t-q__scenario { padding: var(--sf-space-5); }
+  .t-q--pic .t-q__scenario { padding: 0; } .t-q--pic .sf-panel__pic { min-height: 96px; } .t-q--pic .sf-panel__card { padding: var(--sf-space-4); gap: var(--sf-space-3); }
   .t-q .sf-options { gap: 6px; } .t-q .sf-option { min-height: 48px; padding-block: 6px; }
   .t-q__answer { gap: var(--sf-space-2); } .t-q__fb .sf-feedback { padding-block: 12px; }
 }

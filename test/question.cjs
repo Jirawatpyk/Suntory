@@ -89,6 +89,26 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(ph1, { wide: true, seen: true }); ok('[LY-03] 390 px: title and Help above the steps; after checking, the feedback is scrolled into view above the footer; no sideways scroll');
   await p.close();
 
+  // QU-08, QU-09 the picture in the scenario panel
+  for (const [w, h] of [[1280, 720], [1280, 620], [1366, 640], [1024, 700]]) {
+    p = await page({ width: w, height: h }); await p.evaluate(jump('a-q2')); await p.waitForFunction(() => { const i = document.querySelector('.sf-panel__pic img'); return i && i.complete && i.naturalWidth > 0; });
+    const shape = () => p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), m = document.getElementById('main'), cs = getComputedStyle(m), f = r('.t-q__scenario'), pic = r('.sf-panel__pic'), card = r('.sf-panel__card'), tags = r('.t-q__tags'), ans = r('.t-q__answer');
+      return { alt: document.querySelector('.sf-panel__pic img').getAttribute('alt'), full: Math.abs(f.height - (m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))) <= 1, top: Math.abs(ans.top - f.top) <= 1, seen: Math.round(card.top - f.top) >= 96, tagsOnPic: tags.top >= pic.top && tags.bottom <= card.top, inCard: card.bottom <= f.bottom && r('#q-s').top >= card.top && r('.sf-message__bubble').bottom <= card.bottom,
+        cardFill: getComputedStyle(document.querySelector('.sf-panel__card')).backgroundColor !== getComputedStyle(document.querySelector('.sf-message__bubble')).backgroundColor, y: Math.round(ans.top), scroll: document.documentElement.scrollHeight - innerHeight }; });
+    const before = await shape(); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]'); await p.waitForTimeout(150); const after = await shape();
+    assert.deepEqual(before, { alt: '', full: true, top: true, seen: true, tagsOnPic: true, inCard: true, cardFill: true, y: before.y, scroll: 0 }, 'picture panel at ' + w + ' x ' + h + ': ' + JSON.stringify(before));
+    assert.deepEqual(after, before, 'something moved when the answer was checked at ' + w + ' x ' + h); await p.close();
+  }
+  ok('[QU-08 LY-01] with a picture: the panel fills the height, tags on the picture, words in the white card, picture still in view, nothing moves or scrolls when checked (four window sizes)');
+  p = await page({ width: 390, height: 780 }); await p.evaluate(jump('a-q1'));
+  const strip = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return { pic: Math.round(r('.sf-panel__pic').height), over: r('.sf-panel__card').top < r('.sf-panel__pic').bottom, order: r('.sf-panel__card').bottom <= r('#q-t').top, wide: document.documentElement.scrollWidth <= innerWidth }; });
+  assert.deepEqual(strip, { pic: 136, over: true, order: true, wide: true }); ok('[QU-08 LY-03] 390 px: the picture is a 136 px strip, the card overlaps it, the question follows');
+  await p.close();
+  p = await page({ width: 1280, height: 720 }); await p.evaluate(() => { delete COURSE.screens.find(s => s.id === 'a-q1').picture; }); await p.evaluate(jump('a-q1'));
+  const plain = await p.evaluate(() => { const s = document.querySelector('.t-q__scenario'); return { pic: document.querySelectorAll('.sf-panel__pic, .sf-panel__card').length, cls: s.className, tags: s.firstElementChild.className, words: !!s.querySelector(':scope > #q-s'), scroll: document.documentElement.scrollHeight - innerHeight }; });
+  assert.deepEqual(plain, { pic: 0, cls: 'sf-panel sf-panel--soft t-q__scenario', tags: 't-q__tags', words: true, scroll: 0 }); ok('[QU-09] with no picture the plain scenario panel is used');
+  await p.close();
+
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All question tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

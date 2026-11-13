@@ -6,6 +6,7 @@
 COURSE.questions = [
   { id: 'a-q1', sample: true, area: 'Procurement',
     review: 'A purchase over your approval limit',
+    picture: { src: 'media/img/vs-receipts.webp', at: '42% 46%' },   // stand-in from Chapter 7 until this question has its own picture
     scenario: 'You need new packing equipment for the line. The quote is S$ 12,000. Your approval limit is S$ 10,000. Your manager asks you to have the supplier split it into two invoices of S$ 6,000 so you can approve both yourself.',
     question: 'What should you do?',
     options: ['Ask for the split. The equipment is genuinely needed.',
@@ -18,6 +19,7 @@ COURSE.questions = [
     principle: 'Follow controls and approval requirements' },
   { id: 'a-q2', sample: true, area: 'IT',
     review: 'A colleague asks to use your login',
+    picture: { src: 'media/img/vs-login.webp', at: '62% 40%' },
     scenario: 'It’s the last working day of the month. A colleague in your team is locked out of the payment system and has a batch of supplier payments to release before 17:00. They send you a message:',
     message: { from: 'Colleague', time: '15:20', avatar: 'C', text: 'Can I use your login for ten minutes? IT says my reset won’t come through until tomorrow.' },
     question: 'What should you do?',

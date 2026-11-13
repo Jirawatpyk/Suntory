@@ -172,6 +172,8 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 - **QU-05** `test` A checked answer is kept and locked after leaving. A choice that was never checked is not kept. Saved data that is not an answer counts as not answered.
 - **QU-06** `test` A question with the wrong number of options, a bad answer key or an unknown principle is reported when it loads.
 - **QU-07** `test` During the assessment the footer shows a running count ("N correct so far") after each checked question. Built and tested as it is; ask Suntory whether learners should see it (with storyboard round 2).
+- **QU-08** `test` A question may have a picture of the situation. The scenario panel is then the picture, as tall as the screen allows; the tags sit on the picture and the scenario (with its message, if any) sits in a white card over the foot of the picture. The answer column stays at the top and nothing moves when the answer is checked. The picture is decoration: it has no text alternative and never holds what the learner needs to answer. At least 96 px of the picture stays in view at the tested window sizes. On a phone the picture is a 136 px strip above the card.
+- **QU-09** `test` A question with no picture keeps the plain scenario panel (tags and words on the soft ground).
 
 ### T06 Result and review
 
