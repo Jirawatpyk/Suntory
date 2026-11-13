@@ -70,8 +70,7 @@ SF.engine = (function () {
     if (i > S().m || i >= screens().length) return;
     SF.audio.stop(); SF.chrome.clearNotice('resume');
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
-    var sc = screens()[i], tpl = SF.templates[sc.template], seen = i < S().m; theme(sc.theme === 'dark');
-    if (!tpl) throw new Error('No template "' + sc.template + '" for screen ' + sc.id);
+    var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark');   // an unknown template: reported, and the screen is its title (below)
     report(sc);
     var ch = COURSE.chapters[sc.chapter - 1];
     var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : sc.chapter === 'A' ? 'Final Assessment' : h(COURSE.title);
@@ -140,7 +139,9 @@ SF.engine = (function () {
     if (!tpl) { stop('no template "' + sc.template + '"'); return out; }
     if (sc.chapter !== 'A' && sc.chapter !== 'Z' && !COURSE.chapters[sc.chapter - 1]) stop('chapter ' + sc.chapter + ' is not in the chapter list');
     if (Array.isArray(sc.vo)) sc.vo.forEach(function (l, k) { line(l, 'line ' + (k + 1)); });
-    if (tpl.check) tpl.check(sc, stop, warn, line);
+    if (out.some(function (p) { return p.stop; })) return out;   // the lines themselves are wrong: the template's own check would only trip over them
+    /* a check reads data that may have any shape: whatever it trips over is itself the finding, never an error that stops the course */
+    if (tpl.check) { try { tpl.check(sc, stop, warn, line); } catch (e) { stop('the data has the wrong shape (' + (e && e.message) + ')'); } }
     return out;
   }
   function report(sc) {
@@ -148,12 +149,13 @@ SF.engine = (function () {
   }
   function checkAll() {
     var ids = {}, bad = [];
-    screens().forEach(function (sc) { if (sc.id && ids[sc.id]) { var m = 'Screen ' + sc.id + ': this id is used twice'; if (!told[m]) { told[m] = 1; console.error(m); } bad.push({ id: sc.id, stop: true, text: 'this id is used twice' }); } ids[sc.id] = 1;
-      if (SF.templates[sc.template]) report(sc); else { var e = 'Screen ' + sc.id + ': no template "' + sc.template + '"'; if (!told[e]) { told[e] = 1; console.error(e); } }
+    screens().forEach(function (sc) { if (sc.id && ids[sc.id]) { var m = 'Screen ' + sc.id + ': this id is used twice'; if (!told[m]) { told[m] = 1; console.error(m); } bad.push({ id: sc.id, stop: false, text: 'this id is used twice' }); } ids[sc.id] = 1;
+      report(sc);
       problems(sc).forEach(function (p) { bad.push({ id: sc.id, stop: p.stop, text: p.text }); }); });
     Object.keys(COURSE.timing || {}).forEach(function (id) {   // recorded cue times: the line exists, the phrase is in it, the seconds go up
       var l = null; screens().forEach(function (sc) { JSON.stringify(sc, function (k, v) { if (v && v.id === id && typeof v.text === 'string') l = v; return v; }); });
-      var t = COURSE.timing[id], msg = !l ? 'no line with this id' : !Array.isArray(t) || t.some(function (p, k) { return !(p[0] > 0) || SF.words.startOf(p[1], l.text) <= 0 || (k && p[0] <= t[k - 1][0]) || (k && SF.words.startOf(p[1], l.text) <= SF.words.startOf(t[k - 1][1], l.text)); }) ? 'each entry is [seconds, words from the line], in the order they are spoken' : '';
+      var t = COURSE.timing[id], shape = 'each entry is [seconds, words from the line], in the order they are spoken', msg;
+      try { msg = !l ? 'no line with this id' : !Array.isArray(t) || t.some(function (p, k) { return !Array.isArray(p) || !(p[0] > 0) || SF.words.startOf(p[1], l.text) <= 0 || (k && p[0] <= t[k - 1][0]) || (k && SF.words.startOf(p[1], l.text) <= SF.words.startOf(t[k - 1][1], l.text)); }) ? shape : ''; } catch (e) { msg = shape; }
       if (msg) { bad.push({ id: id, stop: false, text: 'timing: ' + msg }); if (!told['t' + id]) { told['t' + id] = 1; console.error('Timing ' + id + ': ' + msg); } } });
     return bad;
   }

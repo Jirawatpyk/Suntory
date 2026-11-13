@@ -62,7 +62,8 @@ SF.audio = (function () {
      recorded, COURSE.timing may give the second at which a phrase is spoken ({ 'C2-05': [[6.4, 'Take one side away']] }), and the clock
      is bent to pass through those points. A line with no timing is spread evenly over its recording, as before. */
   function points(line) {
-    return ((window.COURSE && COURSE.timing && COURSE.timing[line.id]) || []).map(function (p) { return [p[0], SF.words.startOf(p[1], line.text)]; })
+    var t = window.COURSE && COURSE.timing && COURSE.timing[line.id];
+    return (Array.isArray(t) ? t : []).filter(Array.isArray).map(function (p) { return [p[0], SF.words.startOf(p[1], line.text)]; })
       .filter(function (p) { return p[0] > 0 && p[1] > 0; }).sort(function (a, b) { return a[0] - b[0]; });
   }
   function warp(pts, t, d) {

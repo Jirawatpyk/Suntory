@@ -59,8 +59,24 @@ const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the cri
   none('header-not-at-top', 'header-jump', 'header-moves'); ok('[LY-15] phone and tablet: the header is at the top of the window; at every size where it stays on the window it does not move between screens nor when the feedback arrives');
   none('footer', 'room'); ok('[LY-16] 390, 360 and 320 px: the footer buttons share one row, the footer is at most 104 px, targets are 44 px (40 px under 340 px); the bars leave at least half of the window');
   none('bars'); ok('[LY-17] 844×390 and 640×360: the header and the footer scroll with the page; at every other size they stay on the window');
-  assert.ok(docked > 0, 'no subtitle docked anywhere'); none('subtitle-out-of-view', 'subtitle-covers', 'dock-not-solid'); ok('[LY-18 LY-04] a subtitle is in view on every screen at every size; in its own place it covers no text and no control; a docked one is on a solid ground');
-  none('feedback-out-of-view'); ok('[LY-12] the feedback is in view after a check, a vote, a decision and a choice at every size');
+  /* a docked subtitle follows the page: with the footer scrolled into a very short window it sits above the footer; back in its own place it is not docked */
+  { const p = await (await b.newContext({ viewport: { width: 640, height: 360 }, reducedMotion: 'reduce' })).newPage(); await p.goto(base); await p.click('#gate-go');
+    await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); __course.state.data.m = i; __course.engine.go(i); }); await p.waitForFunction(() => !__course.audio.playing);
+    await p.evaluate((line) => SF.chrome.subtitle(line), LINE); await p.waitForTimeout(150);
+    const at = () => p.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'), r = s.getBoundingClientRect(), f = document.getElementById('ftr').getBoundingClientRect(); return { docked: s.classList.contains('is-docked'), in: r.top >= 0 && r.bottom <= Math.min(innerHeight, f.top) + 1 }; });
+    const top = await at(); const seen = []; const H = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (let k = 1; k <= 8; k++) { await p.evaluate((y) => scrollTo(0, y), Math.round(H * k / 8)); await p.waitForTimeout(120); seen.push((await at()).in); } const end = seen.every(Boolean);
+    await p.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'); s.classList.remove('is-docked'); scrollTo(0, scrollY + s.getBoundingClientRect().top - 150); }); await p.waitForTimeout(150); const own = await at();
+    assert.deepEqual({ top, end, own }, { top: { docked: true, in: true }, end: true, own: { docked: false, in: true } }, JSON.stringify({ top, seen, own })); await p.close(); }
+  assert.ok(docked > 0, 'no subtitle docked anywhere'); none('subtitle-out-of-view', 'subtitle-covers', 'dock-not-solid'); ok('[LY-18 LY-04] a subtitle is in view on every screen at every size; in its own place it covers no text and no control; a docked one is on a solid ground; at 640×360 the subtitle stays in view, above the footer, at every step of scrolling the page to its end, and is in its own place when that is in view');
+  none('feedback-out-of-view');
+  { const p = await (await b.newContext({ viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' })).newPage(); await p.goto(base); await p.click('#gate-go');
+    await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); __course.state.data.m = i; __course.engine.go(i); });
+    await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(300);
+    const f = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), H = document.getElementById('hdr').getBoundingClientRect().bottom, F = document.getElementById('ftr').getBoundingClientRect().top, fb = document.querySelector('#main .sf-feedback').getBoundingClientRect();
+      return { focusInView: a === document.body || (r.bottom <= F + 13 && !a.hasAttribute('data-row')), fbTop: Math.round(fb.top - H) >= 0 && Math.round(fb.top - H) < 40 }; });
+    assert.deepEqual(f, { focusInView: true, fbTop: true }, JSON.stringify(f)); await p.close(); }
+  ok('[LY-12 LY-09] the feedback is in view after a check, a vote, a decision and a choice at every size; in the inbox on a phone a feedback taller than the room is shown from its top, stays there when it has been heard, and focus is not put below the fold');
   /* "Welcome back" leaves at the learner's first action; a warning stays */
   { const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(base); await p.click('#gate-go');
     await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); }); await p.waitForFunction(() => !__course.audio.playing);

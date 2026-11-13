@@ -65,12 +65,15 @@ const ok = (n) => console.log('  ok  ' + n);
   { const p = await open('?fast=1', { ctx: { viewport: { width: 390, height: 700 } } }); const inView = (sel) => p.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].pop(), r = e.getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect();
       return r.top >= h.bottom - 1 && r.top < f.top && r.height > 0; }, sel);
     await go(p, 'c3-inbox'); await idle(p); await p.locator('[data-choice="a"]:not([aria-disabled])').first().click(); await idle(p); await p.waitForTimeout(200);
-    { await p.waitForFunction(() => document.activeElement.getAttribute('data-row') === '1'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    { /* the next request is below the fold here: focus is not sent there (the page stays on the feedback); Tab reaches it */
+      assert.notEqual(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'focus was put on a request that is out of view');
+      for (let k = 0; k < 8 && await p.evaluate(() => document.activeElement.getAttribute('data-row')) !== '1'; k++) await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'Tab does not reach the next request'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
       const r = await p.evaluate(() => { const c = document.querySelector('[data-row="1"]').getBoundingClientRect(), m = document.querySelector('.sf-mail__subject').getBoundingClientRect(); return [c.top, m.bottom, document.querySelector('#ftr').getBoundingClientRect().top, document.querySelector('#hdr').getBoundingClientRect().bottom, document.activeElement.id].map(v => typeof v === 'number' ? Math.round(v) : v); });
       assert.ok(r[0] >= r[3] - 1 && r[1] < r[2] && r[4] === 'ib-m', 'next request: ' + r.join()); }
         await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'question feedback');
     await go(p, 'c7-vote-4'); await idle(p); await p.click('[data-v="n"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'vote feedback');
-ok('[LY-12] 390 px: after a check and a vote the feedback is in view above the footer; in the inbox the request the learner opens comes into view under the header'); await p.context().close(); }
+ok('[LY-12] 390 px: after a check and a vote the feedback is in view above the footer; in the inbox focus is not sent to a request below the fold, Tab reaches it, and the request the learner opens comes into view under the header'); await p.context().close(); }
 
   // QU-07 the running count in the assessment footer
   { const p = await open('?fast=1'); await go(p, 'a-q1'); assert.equal(await p.textContent('#ftr-status'), 'Choose an answer.');

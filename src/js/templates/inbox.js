@@ -102,7 +102,7 @@
         var nx = next();
         if (nx > -1) {     // the feedback has been heard: the next request can be opened
           ctx.status(OPEN);
-          if (was) { SF.chrome.announce(OPEN); if (paneEl.contains(document.activeElement) || document.activeElement === document.body) rows[nx].focus({ preventScroll: true }); }
+          if (was) { SF.chrome.announce(OPEN); if (paneEl.contains(document.activeElement) || document.activeElement === document.body) { var q = rows[nx].getBoundingClientRect(), rm = SF.chrome.room(); if (q.top >= rm.top - 12 && q.bottom <= rm.bottom + 12) rows[nx].focus({ preventScroll: true }); } }   // only when it is in view: focus is never put below the fold, and the page is not moved under a learner who is still reading (the footer and the announcement say what is next)
         } else ctx.status(waiting());   // why Next is locked; the count is in the badge above the list
       }
       function speak(lines, wait) {

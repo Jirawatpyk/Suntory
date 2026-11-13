@@ -15,15 +15,22 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     return { list, seen, twice }; });
   const has = (id, re, stop) => broken.list.some(x => x.id === id && re.test(x.text) && (stop === undefined || x.stop === stop));
   assert.ok(has('c2-triangle', /answer is not one of the sides/, true) && has('c7-vote-1', /expected must be a or n/, true) && has('c3-inbox', /do not add up/, false) && has('c3-key', /line 1 needs an id and a text/, true) && has('a-q1', /needs 4 options/, true)
-    && has('c7-vote-2', /used twice/, true) && has('c7-vote-2', /no template "nothing"/, true) && has('C2-05', /timing/) && has('ZZ-99', /no line with this id/), JSON.stringify(broken.list));
+    && has('c7-vote-2', /used twice/, false) && has('c7-vote-2', /no template "nothing"/, true) && has('C2-05', /timing/) && has('ZZ-99', /no line with this id/), JSON.stringify(broken.list));
   assert.ok(broken.twice && broken.seen.some(m => /^Screen c2-triangle \(concept\): answer is not one of the sides/.test(m)) && broken.seen.length >= 9, broken.seen.join('\n'));
+  /* data of the wrong shape is reported, and never stops the course */
+  const shapes = await p.evaluate(() => { const keep = console.error; console.error = () => {}; const S = COURSE.screens, by = id => S.find(s => s.id === id); let threw = '';
+    by('c3-inbox').requests[0] = null; by('c2-triangle').answer = 'o'; by('c2-triangle').sides[0].words = ['a', 'b']; by('c4-meet').vo.forEach(l => { if (l.traits) l.traits.items = 'Careful'; }); by('a-q2').feedback = null; by('c7-vote-3').vo = 7; COURSE.timing = { 'C2-05': [null], 'C2-02': 'soon' };
+    let list = []; try { list = __course.engine.check(); } catch (e) { threw = String(e); }
+    const one = id => list.some(x => x.id === id && x.stop); console.error = keep; return { threw, inbox: one('c3-inbox'), tri: one('c2-triangle'), meet: one('c4-meet'), q: one('a-q2'), vote: one('c7-vote-3'), timing: list.filter(x => /timing/.test(x.text)).length }; });
+  assert.deepEqual(shapes, { threw: '', inbox: true, tri: true, meet: true, q: true, vote: true, timing: 2 }, JSON.stringify(shapes));
   /* a screen that cannot be shown: its title, Next open; one with a fault only is shown */
-  await p.click('#gate-go');
+  await p.evaluate(() => { __course.state.data.m = COURSE.screens.length - 1; }); await p.click('#gate-go');
   const shown = await p.evaluate(() => { const keep = console.error; console.error = () => {}; const go = id => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); };
     go('c2-triangle'); const a = { h1: document.querySelector('#main h1').textContent, tri: !!document.querySelector('.sf-triangle'), next: !document.querySelector('#ftr [data-act="next"]').disabled && document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled') !== 'true', playing: __course.audio.playing, m: __course.state.data.m > __course.engine.current };
-    go('c3-inbox'); const inbox = !!document.querySelector('#main .sf-mailrow, #main [data-row]'); __course.audio.stop(); console.error = keep; return { a, inbox }; });
-  assert.deepEqual(shown, { a: { h1: 'The fraud triangle', tri: false, next: true, playing: false, m: true }, inbox: true }, JSON.stringify(shown));
-  ok('[SH-31] the shipped data has no problem; a wrong answer key, a bad vote, an empty line, a short question, a repeated id, an unknown template and a wrong timing entry are each reported once with the screen’s id at load; a screen that cannot be shown is its title with Next open, a screen with a fault only is shown');
+    go('c3-key'); const key = !!document.querySelector('#main .sf-scene'); let unknown = ''; try { __course.state.data.m = COURSE.screens.length - 1; __course.engine.go(COURSE.screens.length - 1); unknown = document.querySelector('#main h1').textContent + '|' + (__course.state.data.m > __course.engine.current); } catch (e) { unknown = 'threw ' + e; }
+    __course.audio.stop(); console.error = keep; return { a, key, unknown }; });
+  assert.deepEqual(shown, { a: { h1: 'The fraud triangle', tri: false, next: true, playing: false, m: true }, key: false, unknown: 'Twice|true' }, JSON.stringify(shown));
+  ok('[SH-31] the shipped data has no problem; a wrong answer key, a bad vote, an empty line, a short question, a repeated id, an unknown template and a wrong timing entry are each reported once with the screen’s id at load; data of the wrong shape (a missing request, a list where words should be, a number where lines should be) is reported and does not stop the course; a screen that cannot be shown, or whose template is unknown, is its title with Next open');
   await p.close(); errors.length = 0;
   /* ---- the word clock ---- */
   p = await open();

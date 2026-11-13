@@ -212,17 +212,17 @@ SF.chrome = (function () {
   }
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
-  function dock(el) {
-    el.classList.remove('is-docked');
-    if (el.hidden) return;
-    requestAnimationFrame(function () {
-      if (!el.isConnected || el.hidden || getComputedStyle(el).position === 'absolute') return;   // laid over a picture: it is in view with the picture
-      function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
-      if (el.getBoundingClientRect().bottom <= foot() - 4) return;
-      el.classList.add('is-docked');   /* out of the flow first: the footer is then measured where it will be */
-      var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);   /* fixed to the window, so it holds whatever box its own place is in */
-      el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
-    });
+  function dock(el) { el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
+  function place(el) {
+    if (!el.isConnected || el.hidden) { el.classList.remove('is-docked'); return; }
+    function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
+    el.classList.remove('is-docked');   /* measured in its own place */
+    if (getComputedStyle(el).position === 'absolute') return;   // laid over a picture: it is in view with the picture
+    var r = el.getBoundingClientRect(), hd = hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().bottom : 0;
+    if (r.bottom <= foot() - 4 && r.top >= hd) return;   // its own place is in view
+    el.classList.add('is-docked');   /* out of the flow first: the footer is then measured where it will be */
+    var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);   /* fixed to the window, so it holds whatever box its own place is in */
+    el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
   }
   /* Bring what has just arrived into view (answers, a feedback, the request that was opened). `last` comes into view as far as it can without the top of
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
@@ -265,7 +265,9 @@ SF.chrome = (function () {
       document.addEventListener('click', onAction);
       /* "Welcome back" has done its job once the learner does something on the screen: it leaves, and gives its row back to the screen. */
       main.addEventListener('click', function (e) { if (e.target.closest('button, a, [role="button"], summary') && noticeBox.getAttribute('data-kind') === 'resume') clearNotice('resume'); }, true);
-      window.addEventListener('resize', function () { var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) dock(s); });
+      /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
+      var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
+      window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },

@@ -26,12 +26,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (max-width: 1023px) { .sf-stage { min-height: 100dvh; } body.sf-root { align-content: start; } }
 /* A desktop window only a little taller than the stage (1024 x 768): the stage fills it too, so a screen that needs a few more pixels
    than 720 does not push the header up when its feedback arrives. */
-@media (min-width: 1024px) and (max-height: 800px) { .sf-stage { min-height: 100dvh; } }
+@media (min-width: 1024px) and (max-height: 800px) { .sf-stage { min-height: 100dvh; border-radius: 0; } }
 /* A very short window (a phone on its side, 200% zoom): the header and the footer scroll with the page instead of covering it. */
 @media (max-height: 430px) { .sf-stage > .sf-header, .sf-stage > .sf-footer { position: static; } html { scroll-padding-block: var(--sf-space-3); } }
 /* A subtitle whose place is below the fold docks just above the footer while its line plays (chrome.js sets is-docked and its box). */
 .sf-root .sf-subtitle.is-docked { position: fixed; left: var(--sf-dock-l, 12px); bottom: var(--sf-dock-b, 8px); width: var(--sf-dock-w, auto); max-width: none; margin: 0; transform: none; z-index: calc(var(--sf-z-chrome) - 1); box-shadow: var(--sf-shadow-lg); background: var(--sf-bg-subtitle-solid); }
 @media (max-width: 767px), (max-height: 430px) { .sf-root .sf-subtitle.is-docked { font-size: 15px; padding: 10px 14px; text-align: left; } }
+@media (max-width: 339px) { .sf-root .sf-subtitle.is-docked { font-size: 14px; line-height: 1.4; padding: 8px 12px; } }
 
 
 /* ---------- T03 Story scene ---------- */
@@ -44,6 +45,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
     .t-scene { width: min(100%, calc(100cqh * 1232 / 554)); }
   }
 }
+/* A very short window: the page scrolls (LY-17), so the scene is not held to the free height; its cards go under it. */
+@media (min-width: 768px) and (max-height: 430px) { .sf-main--scene { container-type: normal; } .t-scene { width: min(100%, 560px); } }
 /* Things that appear with a voice-over line. Off = not there at all, so on a phone they take no room until shown. */
 .t-beat:not(.is-on) { display: none; }
 .t-trait:not(.is-on) { visibility: hidden; }
@@ -56,13 +59,16 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-beat.is-on, .t-trait.is-on { animation: sf-fade-in var(--sf-dur-slow) var(--sf-ease-out); }
 }
 /* A tablet: the scene is not tall enough to carry the subtitle over its cards, so the subtitle sits under the picture. */
-@media (min-width: 768px) and (max-width: 1023px) { .sf-scene-area > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); } }
-@media (max-width: 767px) {
-  /* Phone: the scene is too small to carry cards, so they sit under it, after the subtitle. */
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-height: 430px) { .sf-scene-area > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); } }
+@media (max-width: 767px), (max-height: 430px), (max-width: 1023px) and (orientation: portrait) {
+  /* Phone, a tablet held upright, a very short window: the scene is too small to carry cards, so they sit under it, after the subtitle,
+     at the full width (the place and the width given for the big scene do not apply). */
   .t-scene > .sf-subtitle { order: 1; }
-  .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-2); }
-  .t-over { position: static; max-width: none; left: auto !important; top: auto !important; }
-  .t-over .sf-traits { flex-direction: row; }
+  .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
+  .t-over { position: static; max-width: none !important; left: auto !important; top: auto !important; }
+  .t-over .sf-lesson { width: auto !important; }
+  .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }
+  .sf-scene .sf-bubble { display: none; }   /* the words are in the subtitle */
 }
 
 /* ---------- T04 Inbox decision ---------- */
@@ -73,6 +79,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
 .t-inbox__head h1 { margin: 0; }
 .t-inbox__fb:empty { display: none; }
+/* The three steps stand side by side only where the feedback is wide enough for their words (it is narrow on a tablet and in a small window). */
+.t-inbox__fb { container-type: inline-size; }
+@container (max-width: 520px) { .sf-root .sf-feedback--guide .sf-prompt { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-6); } .sf-root .sf-feedback--guide .sf-prompt > li + li::before { content: "↓"; content: "↓" / ""; left: 50%; top: -12px; } }
 .t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); margin-top: var(--sf-space-2); padding-top: var(--sf-space-4); border-top: 1px solid var(--sf-border-subtle); color: var(--sf-fg-muted); }
 .t-inbox__hint p { margin: 0; font-size: 15px; }
 .t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
@@ -287,6 +296,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 }
 /* A very short window: nothing is laid over the statement; the subtitle is in the flow and docks at the bottom of the window. */
 @media (max-height: 430px) { .t-vote > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); grid-column: 1 / -1; } }
+@media (max-width: 767px) and (max-height: 430px) { .t-vote .t-vote__pic { display: none; } }   /* a phone on its side: the statement comes first */
+@media (max-width: 767px) and (max-height: 600px) { .t-vote .t-vote__pic { height: 84px; } .t-vote .t-vote__pic + .t-vote__col > .sf-statement { margin-top: -36px; } }   /* a small phone: a lower band, so the statement and its two votes fit */
 @media (max-width: 767px) {   /* phone: the picture is a band, the card overlaps it, the two votes stack so neither label wraps */
   .t-main--vote { display: block; padding: var(--sf-space-4); }
   .t-vote { display: flex; flex-direction: column; gap: var(--sf-space-4); padding: 0; border-radius: 0; background: transparent; overflow: visible; }
