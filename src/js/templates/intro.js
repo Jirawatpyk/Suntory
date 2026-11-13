@@ -1,7 +1,7 @@
 /* T02 Chapter intro (Style guide: ChapterIntro). Data: { template: "intro", chapter: n }; the number, title, minutes, the one-sentence
    intro, the picture (img: the chapter's place) and the character (who, optional) come from COURSE.chapters. The card fills the screen.
    With a picture, the picture fills the card and the text sits on the left on the card's own colour, which fades out to the right; the
-   character stands on the right. Without one, the card is plain with the wave. On a phone the picture is a band above the text. */
+   character is on the right, close to the camera and cut at the hips. Without one, the card is plain with the wave. On a phone the picture is a band above the text. */
 SF.templates.intro = {
   layout: 'story', mainClass: 't-main--intro',
   render: function (sc, ctx) {

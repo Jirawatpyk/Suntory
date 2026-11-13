@@ -127,18 +127,19 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-intro__lead { max-width: 30em; color: var(--sf-fg-default); }
 .t-intro--pic { position: relative; border-radius: var(--sf-radius-xl); overflow: hidden; background: var(--sf-bg-soft); }
 /* Picture version: the chapter's place fills the whole card at its own wide ratio; the text sits on the left on the card's soft colour,
-   which fades out to the right, so the words are on a plain ground. A character, when the chapter has one, stands on the right. */
+   which fades out to the right, so the words are on a plain ground. A character, when the chapter has one, is on the right. */
 .t-intro__pic { position: absolute; inset: 0; }
 .t-intro__pic > img:first-child { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
 .t-intro__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sf-bg-soft) 0%, var(--sf-bg-soft) 40%, color-mix(in srgb, var(--sf-bg-soft) 70%, transparent) 54%, transparent 72%); }
-.t-intro__who { position: absolute; z-index: 1; right: 21%; bottom: 0; height: 94%; width: auto; filter: drop-shadow(0 10px 18px rgb(10 62 82 / .18)); }
+/* The character is close to the camera and cut by the card at the hips: no feet, so nothing has to stand on the picture's floor
+   (a full figure looked pasted on: tried 11 and 13 Nov). */
+.t-intro__who { position: absolute; z-index: 1; right: 14%; bottom: -62%; height: 158%; width: auto; }
 .t-intro--pic .t-intro__text { background: transparent; padding-right: 46%; }
 @media (max-width: 767px) {
   .t-intro, .t-intro--pic { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--sf-space-3); }
   .t-intro--pic { border-radius: 0; overflow: visible; background: none; }
   .t-intro__pic { position: relative; inset: auto; aspect-ratio: var(--sf-scene-ratio); border-radius: var(--sf-radius-xl); overflow: hidden; }
   .t-intro__pic::after { content: none; }
-  .t-intro__who { right: 30%; height: 96%; }
   .t-intro--pic .t-intro__text { background: var(--sf-bg-soft); padding-right: var(--sf-space-4); }
   .t-intro:not(.t-intro--pic) { grid-template-rows: 1fr; }
 }
