@@ -633,35 +633,63 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 }
 
 /* ---------- Fraud triangle (Chapter 2) ---------- */
-.sf-triangle { position: relative; width: 100%; max-width: 560px; aspect-ratio: 560 / 380; margin-bottom: var(--sf-space-12); } /* room for the Opportunity label under the base */
+/* A drawing, not a control: a pale track, three thick sides that draw in one by one, a fill and the word "Fraud" once all three are
+   there. A side that is taken away fades to a dotted line. The three names beside it are text; the answers are PictureOptions. */
+.sf-triangle { position: relative; width: 100%; max-width: 470px; aspect-ratio: 560 / 380; margin-bottom: var(--sf-space-2); }
 .sf-triangle > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.sf-triangle__side { fill: none; stroke: var(--sf-fg-accent); stroke-width: 8; stroke-linecap: round; }
-.sf-triangle__side.is-removed { stroke: var(--sf-border-control); stroke-dasharray: 2 14; }
-.sf-triangle__side.is-waiting { opacity: 0; }
+.sf-triangle__fill { fill: var(--sf-bg-surface); opacity: 0; }
+.sf-triangle__track { fill: none; stroke: var(--sf-bg-surface); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.sf-triangle__side { fill: none; stroke: var(--sf-fg-accent); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.sf-triangle__dots { fill: none; stroke: var(--sf-border-control); stroke-width: 16; stroke-linecap: round; stroke-dasharray: 2 14; opacity: 0; }
+.sf-triangle__side.is-waiting, .sf-triangle__side.is-removed { opacity: 0; }
+.sf-triangle__side.is-removed + .sf-triangle__dots { opacity: 1; }
 .sf-triangle__side[data-state="correct"] { stroke: var(--sf-correct-fg); }
 .sf-triangle__side[data-state="incorrect"] { stroke: var(--sf-incorrect-fg); }
+.sf-triangle__word { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 800; color: var(--sf-fg-default); opacity: 0; }
+.sf-triangle.is-full .sf-triangle__fill, .sf-triangle.is-full .sf-triangle__word { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .sf-triangle__side { stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke-dashoffset var(--sf-dur-story) var(--sf-ease-out), opacity var(--sf-dur-base); }
-  .sf-triangle__side.is-waiting { stroke-dashoffset: 400; opacity: 1; }
-  .sf-triangle__side.is-removed { stroke-dasharray: 2 14; }
+  .sf-triangle__side { stroke-dasharray: 400; stroke-dashoffset: 0; transition: stroke-dashoffset var(--sf-dur-story) var(--sf-ease-out), opacity var(--sf-dur-slow) var(--sf-ease-out); }
+  .sf-triangle__side.is-waiting { stroke-dashoffset: 400; opacity: 1; transition: none; }   /* going back to the start (Replay) is immediate */
+  .sf-triangle__fill, .sf-triangle__word, .sf-triangle__dots { transition: opacity var(--sf-dur-slow) var(--sf-ease-out); }
 }
 .sf-triangle__label { position: absolute; transform: translate(-50%, -50%); }
-/* side labels sit outside the lines: right edge / left edge 4% clear of each side's midpoint (35% / 65% of the width) */
+.sf-triangle__label.is-waiting { visibility: hidden; }
+/* side names sit outside the lines: right edge / left edge 4% clear of each side's midpoint (35% / 65% of the width) */
 .sf-triangle__label--pressure { right: 69%; top: 47%; transform: translate(0, -50%); }
 .sf-triangle__label--rationalisation { left: 69%; top: 47%; transform: translate(0, -50%); }
 .sf-triangle__label--opportunity { left: 50%; top: calc(86.8% + 12px); transform: translate(-50%, 0); } /* just under the base line (y 330 of 380) */
-.sf-triangle__btn {
-  display: inline-flex; align-items: center; gap: 6px; min-height: var(--sf-target-min); padding: 0 18px;
-  border-radius: var(--sf-radius-pill); border: var(--sf-stroke) solid var(--sf-border-strong);
-  background: var(--sf-bg-surface); color: var(--sf-fg-default); font-size: 15px; font-weight: 800; white-space: nowrap;
-  transition: background-color var(--sf-dur-fast), border-color var(--sf-dur-fast);
-}
-.sf-triangle__btn:hover:not(:disabled):not([data-state]) { background: var(--sf-bg-hover); }
-.sf-triangle__btn[data-state="correct"] { background: var(--sf-correct-bg); border-color: var(--sf-correct-fg); color: var(--sf-correct-fg); }
-.sf-triangle__btn[data-state="incorrect"] { background: var(--sf-incorrect-bg); border-color: var(--sf-incorrect-fg); color: var(--sf-incorrect-fg); }
-.sf-triangle__btn:disabled { cursor: default; }
-.sf-triangle__btn:disabled:not([data-state]) { color: var(--sf-fg-muted); border-color: var(--sf-border-control); }
-span.sf-triangle__btn { cursor: default; } /* label only, while the triangle builds */
+.sf-triangle__name { display: inline-flex; align-items: center; gap: 8px; padding: 0 6px; border: var(--sf-stroke) solid transparent; color: var(--sf-fg-default); font-size: 17px; font-weight: 800; white-space: nowrap; }
+.sf-triangle__name .sf-concept__num { width: 24px; height: 24px; font-size: 12px; }
+
+/* ---------- Idea rows and picture options (Chapter 2) ---------- */
+/* IdeaRow: a picture, a number, a name and a few key words. A place that is still waiting is an empty dashed box of the same size. */
+.sf-ideas { display: grid; gap: var(--sf-space-3); margin: 0; padding: 0; list-style: none; }
+.sf-idea { display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: center; column-gap: var(--sf-space-5); min-height: 112px; padding: 6px; border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); border: 1px solid var(--sf-border-subtle); }
+.sf-idea__pic { position: relative; align-self: stretch; border-radius: var(--sf-radius-md); overflow: hidden; background: var(--sf-bg-soft); }
+.sf-idea__pic img, .sf-picopt__pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.sf-idea__words { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sf-space-3); row-gap: 4px; align-items: center; padding-right: var(--sf-space-4); }
+.sf-idea__words .sf-concept__text { grid-column: 1 / -1; font-size: 15px; }
+.sf-idea.is-waiting { background: transparent; border: 2px dashed var(--sf-border-control); }
+.sf-idea.is-waiting .sf-idea__pic, .sf-idea.is-waiting .sf-concept__title, .sf-idea.is-waiting .sf-concept__text { visibility: hidden; }
+.sf-idea.is-current { box-shadow: var(--sf-shadow-lg); }
+/* PictureOptions: one press answers. Each option is a small picture over its numbered name; a marked one shows a tick or a cross in place of the number. */
+.sf-picopts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sf-space-3); }
+.sf-picopts[hidden] { display: none; }
+.sf-picopt { display: flex; flex-direction: column; padding: 4px; border-radius: var(--sf-radius-md); border: var(--sf-stroke) solid var(--sf-border-strong); background: var(--sf-bg-surface); color: var(--sf-fg-default); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--sf-dur-fast), border-color var(--sf-dur-fast); }
+.sf-picopt:hover:not(:disabled):not([data-state]) { background: var(--sf-bg-hover); }
+.sf-picopt__pic { position: relative; height: 64px; border-radius: var(--sf-radius-sm); overflow: hidden; background: var(--sf-bg-soft); }
+.sf-picopt__name { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; font-size: 14px; font-weight: 800; }
+.sf-picopt__name .sf-concept__num { width: 22px; height: 22px; font-size: 12px; flex: none; }
+.sf-picopt__mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sf-radius-pill); color: var(--sf-fg-on-inverse); }
+.sf-picopt__mark .sf-icon { width: 14px; height: 14px; }
+.sf-picopt[data-state="correct"] { background: var(--sf-correct-bg); border-color: var(--sf-correct-fg); color: var(--sf-correct-fg); }
+.sf-picopt[data-state="correct"] .sf-picopt__mark { background: var(--sf-correct-fg); }
+.sf-picopt[data-state="incorrect"] { background: var(--sf-incorrect-bg); border-color: var(--sf-incorrect-fg); color: var(--sf-incorrect-fg); }
+.sf-picopt[data-state="incorrect"] .sf-picopt__mark { background: var(--sf-incorrect-fg); }
+.sf-picopt:disabled { cursor: default; }
+.sf-picopt:disabled:not([data-state]) { border-color: var(--sf-border-control); color: var(--sf-fg-muted); }
+@media (prefers-reduced-motion: no-preference) { .sf-idea.is-arriving > *, .sf-picopts.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+@media (min-width: 768px) and (max-height: 719px) { .sf-triangle { max-width: 360px; } .sf-idea { min-height: 86px; grid-template-columns: 150px minmax(0, 1fr); } .sf-picopt__pic { height: 44px; } .sf-picopt__name { min-height: 32px; } }
 
 /* ---------- Timeline: checks that would have stopped it ---------- */
 .sf-timeline__checks { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -695,13 +723,21 @@ span.sf-triangle__btn { cursor: default; } /* label only, while the triangle bui
   .sf-fact { grid-template-columns: minmax(0, 1fr); padding: var(--sf-space-4); }
   .sf-fact__figure { font-size: 40px; }
   .sf-help__list { grid-template-columns: minmax(0, 1fr); }
-  .sf-triangle__btn { font-size: 14px; padding: 0 12px; }
-  /* Mobile: the triangle on top, the three labels as a row of buttons under it (beside the sides they would touch the lines) */
-  .sf-triangle { aspect-ratio: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sf-space-2); padding-top: calc(67.86% + 12px); margin-bottom: 0; }
-  .sf-triangle > svg { inset: 0 0 auto 0; height: auto; aspect-ratio: 560 / 380; }
+  /* Mobile: a small drawing of a fixed height, the three names in a row under it (beside the sides they would touch the lines) */
+  .sf-triangle { aspect-ratio: auto; max-width: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 158px; margin-bottom: 0; }
+  .sf-triangle > svg { inset: 0 auto auto 50%; width: 220px; height: 150px; transform: translateX(-50%); }
+  .sf-triangle__side, .sf-triangle__track, .sf-triangle__dots { stroke-width: 20; }
+  .sf-triangle__word { top: 96px; font-size: 18px; }
   .sf-triangle__label, .sf-triangle__label--pressure, .sf-triangle__label--rationalisation, .sf-triangle__label--opportunity { position: static; transform: none; }
   .sf-triangle__label--opportunity { order: 2; }
   .sf-triangle__label--rationalisation { order: 3; }
+  .sf-triangle__name { font-size: 15px; padding: 0 4px; }
+  .sf-idea:not(.is-shown) { display: none; }
+  .sf-idea { grid-template-columns: 112px minmax(0, 1fr); min-height: 96px; column-gap: var(--sf-space-3); }
+  .sf-picopts { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-2); }
+  .sf-picopt { flex-direction: row; align-items: center; gap: var(--sf-space-3); min-height: 56px; }
+  .sf-picopt__pic { flex: none; width: 84px; height: 48px; }
+  .sf-picopt__name { font-size: 15px; }
   .sf-review__item > summary { grid-template-columns: minmax(0, 1fr) auto auto; padding: 10px 14px; }
   .sf-review__num { grid-column: 1 / -1; }
 }

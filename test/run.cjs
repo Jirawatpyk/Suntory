@@ -46,6 +46,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     if (await p.evaluate(() => __course.engine.current) < 0) break;
     while (await p.locator('#ib-count').count() && !(await p.textContent('#ib-count')).startsWith('All')) { await p.waitForSelector('[data-choice="p"]:not([aria-disabled]), .sf-mailrow.is-next', { timeout: 60000 }); if (await p.locator('[data-choice="p"]:not([aria-disabled])').count()) await p.locator('[data-choice="p"]:not([aria-disabled])').click(); else await p.locator('.sf-mailrow.is-next').click(); }   // the Chapter 3 inbox: decide, then open the next request
     if (await p.locator('.sf-vote__btn:not([disabled])').count()) await p.locator('.sf-vote__btn:not([disabled]):not([aria-disabled])').first().click();   // a Chapter 7 vote
+    if (await p.locator('.sf-picopt:not([disabled])').count()) await p.locator('.sf-picopt:not([disabled])').nth(1).click();   // the Chapter 2 question (the answers arrive when it has been asked)
     if (await p.locator('.sf-option:not([disabled])').count()) {   // an assessment question: choose the right answer, then Check answer
       const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(k).click(); await p.click('[data-act="next"]'); }
     if (await p.locator('[data-do="continue"]').count()) { await p.click('[data-do="continue"]'); continue; }   // the result screen has its own buttons

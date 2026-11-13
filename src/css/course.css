@@ -184,6 +184,44 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-main--quiet > .sf-panel { position: relative; z-index: 1; }
 
 
+/* ---------- T08 Concept build (Chapter 2) ---------- */
+/* One soft frame. Left: the triangle and its source. Right: the three ideas, then the question, its answers and the feedback. Both
+   columns start at the top of the frame, so nothing moves from one moment to the next. The subtitle sits at the foot of the frame. */
+.t-main--concept { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
+.t-concept { position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sf-space-10); align-items: start; padding: var(--sf-space-6) var(--sf-space-12); border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); overflow: hidden; }
+.t-concept__left { display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-3); min-width: 0; }
+.t-concept__src { margin: 0; font-size: 13px; color: var(--sf-fg-muted); }
+.t-concept__right { display: flex; flex-direction: column; gap: var(--sf-space-4); min-width: 0; }
+.t-concept [hidden] { display: none; }
+.t-concept .sf-eyebrow { margin: 0; color: var(--sf-fg-accent); }
+.t-concept .sf-statement { padding: var(--sf-space-5) var(--sf-space-6) var(--sf-space-6); gap: var(--sf-space-3); }
+.t-concept .sf-statement__text { font-size: 24px; }
+.t-concept > .sf-subtitle { position: absolute; left: 50%; bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .t-concept .sf-statement.is-arriving, .t-concept__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+@media (min-width: 768px) and (max-height: 719px) {   /* a short window: a smaller triangle and tighter rows, so nothing scrolls */
+  .t-main--concept { padding-block: var(--sf-space-3); }
+  .t-concept { padding: var(--sf-space-4) var(--sf-space-10); }
+  .t-concept__left { gap: var(--sf-space-2); } .t-concept__right { gap: var(--sf-space-3); }
+  .t-concept .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); } .t-concept .sf-statement__text { font-size: 22px; }
+  .t-concept .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
+  .t-concept > .sf-subtitle { bottom: var(--sf-space-3); }
+}
+@media (min-width: 768px) and (max-width: 1150px) {   /* a narrow window: slimmer margins and smaller answer names, so "Rationalisation" stays inside its button */
+  .t-concept { column-gap: var(--sf-space-6); padding-inline: var(--sf-space-6); }
+  .t-concept .sf-picopts { gap: var(--sf-space-2); }
+  .t-concept .sf-picopt__name { font-size: 13px; gap: 4px; padding: 0 2px; }
+  .t-concept .sf-picopt__name .sf-concept__num, .t-concept .sf-picopt__mark { width: 18px; height: 18px; font-size: 11px; }
+}
+@media (max-width: 767px) {   /* phone: the question first, then the triangle with its names in a row, then one idea at a time, or the answers and the feedback */
+  .t-main--concept { display: block; padding: var(--sf-space-4); }
+  .t-concept { display: flex; flex-direction: column; align-items: stretch; gap: var(--sf-space-3); padding: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .t-concept__left { padding: var(--sf-space-3) var(--sf-space-4); border-radius: var(--sf-radius-lg); background: var(--sf-bg-soft); gap: var(--sf-space-2); }
+  .t-concept--ask .t-concept__right { display: contents; }
+  .t-concept--ask .sf-statement { order: -1; }
+  .t-concept > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; }
+  .t-concept .sf-statement__text { font-size: 18px; }
+}
+
 /* ---------- T11 Vote and chapter summary ---------- */
 /* One soft frame fills the screen. Left: the statement card, the two votes, then the feedback, always from the top so nothing jumps
    when the feedback arrives. Right: the picture of the situation. The summary keeps the frame: closing words left, the recap right. */

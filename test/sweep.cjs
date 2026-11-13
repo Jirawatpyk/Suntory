@@ -13,10 +13,10 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     p.on('console', m => { if (m.type() === 'error' && !checking) errors.push(w + ': ' + m.text()); }); p.on('pageerror', e => errors.push(w + ': ' + String(e)));
     const axe = async (where) => { checking = true; await p.addScriptTag({ content: axeSrc }); const r = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
       await p.waitForTimeout(20); checking = false; axed++; for (const v of r.violations) problems.push(w + ' px, ' + where + ': axe ' + v.id + ' at ' + v.nodes[0].target.join(' ')); };
-    const basics = async (where, wantFocus) => { const r = await p.evaluate(() => ({ h1: document.querySelectorAll('#main h1').length, focus: document.activeElement && document.activeElement.tagName === 'H1' && !!document.activeElement.closest('#main'),
+    const basics = async (where, wantFocus) => { const r = await p.evaluate(() => { const opened = window.__h1focus; delete window.__h1focus; return ({ h1: document.querySelectorAll('#main h1').length, focus: opened === true || (!!document.activeElement && document.activeElement.tagName === 'H1' && !!document.activeElement.closest('#main')),
         side: document.documentElement.scrollWidth - innerWidth, down: document.documentElement.scrollHeight - innerHeight,
         cut: [...document.querySelectorAll('#main *')].filter(e => /hidden|clip/.test(getComputedStyle(e).overflowY) && !e.closest('.sf-visually-hidden, [aria-hidden="true"]') && e.clientHeight > 0).flatMap(box => { const R = box.getBoundingClientRect();
-          return [...box.querySelectorAll('p, h1, h2, h3, li, button, a, label, td, th, dd, dt')].filter(t => !t.closest('.sf-visually-hidden, [aria-hidden="true"]') && t.textContent.trim() && t.getClientRects().length).filter(t => { const r = t.getBoundingClientRect(); return r.bottom > R.bottom + 2 || r.right > R.right + 2 || r.top < R.top - 2 || r.left < R.left - 2; }).map(t => (box.className || box.tagName) + ': "' + t.textContent.trim().slice(0, 30) + '"'); }) }));
+          return [...box.querySelectorAll('p, h1, h2, h3, li, button, a, label, td, th, dd, dt')].filter(t => !t.closest('.sf-visually-hidden, [aria-hidden="true"]') && t.textContent.trim() && t.getClientRects().length).filter(t => { const r = t.getBoundingClientRect(); return r.bottom > R.bottom + 2 || r.right > R.right + 2 || r.top < R.top - 2 || r.left < R.left - 2; }).map(t => (box.className || box.tagName) + ': "' + t.textContent.trim().slice(0, 30) + '"'); }) }); });
       if (r.h1 !== 1) problems.push(w + ' px, ' + where + ': ' + r.h1 + ' main headings'); if (wantFocus && !r.focus) problems.push(w + ' px, ' + where + ': keyboard focus is not on the heading');
       if (r.side > 0) problems.push(w + ' px, ' + where + ': scrolls sideways by ' + r.side + 'px'); if (w === 1280 && r.down > 0 && !/review open/.test(where)) problems.push(w + ' px, ' + where + ': needs ' + r.down + 'px of page scroll at 1280 × 720');
       for (const c of r.cut) problems.push(w + ' px, ' + where + ': text is cut off inside ' + c); };
@@ -25,7 +25,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     await p.click('#home-go'); await p.click('[data-act="next"]'); await p.evaluate(() => __course.engine.home()); await basics('course home, in progress', true); await axe('course home, in progress'); await p.click('#home-reset'); await axe('Start over dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     const ids = await p.evaluate(() => COURSE.screens.map(s => s.id));
     for (const id of ids) {
-      await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+      await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
+        window.__h1focus = !!document.activeElement && document.activeElement.tagName === 'H1' && !!document.activeElement.closest('#main'); }, id);   // read as the screen opens: a screen may move focus to its activity when the narration ends (CB-05)
       const at = await p.evaluate(() => COURSE.screens[__course.engine.current].id);
       if (at !== id) { problems.push(w + ' px: asked for ' + id + ', got ' + at); continue; }
       const lock = await p.evaluate(() => { const n = document.querySelector('[data-act="next"]'), s = document.querySelector('#ftr-status'); return n && n.hasAttribute('aria-disabled') ? (s && s.textContent.trim() ? 'said' : 'silent') : 'open'; });
@@ -39,6 +40,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); did = 'answer checked'; }
       else if (tpl === 'vote') { await p.locator('.sf-vote__btn[data-v="a"]').click(); did = 'voted'; }
       else if (tpl === 'inbox') { for (let i = 0; i < 3; i++) { if (i) { await p.waitForFunction((i) => !__course.audio.playing && document.querySelector('[data-row="' + i + '"].is-next'), i); await p.locator('[data-row="' + i + '"]').click(); } await p.waitForFunction(() => !__course.audio.playing && document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); } did = 'all decided'; }
+      else if (tpl === 'concept') { await p.locator('.sf-picopt[data-side="p"]').click(); did = 'answered'; }
       else if (tpl === 'result') { await p.click('[data-do="review"]'); did = 'review open'; }
       if (did) { await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(60); acted++; await basics(id + ' (' + did + ')', false); await axe(id + ' (' + did + ')'); }
     }
