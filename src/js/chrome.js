@@ -183,7 +183,9 @@ SF.chrome = (function () {
     var el = main.querySelector('.sf-subtitle');
     if (!el) {
       el = document.createElement('div'); el.className = 'sf-subtitle'; el.setAttribute('aria-live', 'off');
-      (main.querySelector('.sf-scene-area') || main.querySelector('[data-subtitles]') || main).appendChild(el);   // a template can give the subtitle a place with data-subtitles
+      var host = main.querySelector('.sf-scene-area') || main.querySelector('[data-subtitles]') || main;   // a template can give the subtitle a place with data-subtitles
+      if (host.getAttribute('data-subtitles') === 'mirror') el.setAttribute('aria-hidden', 'true');   // "mirror": the screen already lists every spoken line for screen readers, so the bar would only repeat them
+      host.appendChild(el);
     }
     return el;
   }

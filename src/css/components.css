@@ -667,8 +667,8 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-triangle__label.is-removed .sf-triangle__name { color: var(--sf-fg-muted); }
 .sf-triangle__label[data-state="correct"] .sf-triangle__name { color: var(--sf-correct-fg); }
 .sf-triangle__label[data-state="incorrect"] .sf-triangle__name { color: var(--sf-incorrect-fg); }
-/* Where the column is too narrow for names beside the sides (a window under 1151 px wide, and every phone): the names sit in a row under the drawing. */
-@media (max-width: 1150px) {
+/* Where the column is too narrow for names beside the sides (a window under 1220 px wide, and every phone): the names sit in a row under the drawing. */
+@media (max-width: 1219px) {
   .sf-triangle { aspect-ratio: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px var(--sf-space-3); }
   .sf-triangle__art { position: relative; inset: auto; flex: 0 0 100%; aspect-ratio: 560 / 380; margin-bottom: calc(-1 * var(--sf-space-3)); }   /* the drawing has empty room under its base */
   .sf-triangle__label, .sf-triangle__label--pressure, .sf-triangle__label--rationalisation, .sf-triangle__label--opportunity { position: static; transform: none; }
@@ -691,7 +691,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-idea__pic img, .sf-picopt__pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .sf-idea__words { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sf-space-3); row-gap: 4px; align-items: center; padding-right: var(--sf-space-4); }
 .sf-idea__words .sf-concept__text { grid-column: 1 / -1; font-size: 15px; text-wrap: pretty; }
-.sf-idea__word { white-space: nowrap; }   /* a line breaks between items, never inside one */
+.sf-idea__word { display: inline-block; max-width: 100%; }   /* an item goes to the next line whole (with its separator); it breaks inside only when it alone is wider than the row */
 .sf-idea.is-waiting { background: transparent; border: 2px dashed var(--sf-border-control); }
 .sf-idea.is-waiting .sf-idea__pic, .sf-idea.is-waiting .sf-concept__title, .sf-idea.is-waiting .sf-concept__text { visibility: hidden; }
 .sf-idea.is-current { box-shadow: var(--sf-shadow-lg); }
@@ -714,8 +714,9 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-idea { transition: background-color var(--sf-dur-base) var(--sf-ease-out), box-shadow var(--sf-dur-base) var(--sf-ease-out); }   /* the empty place turns into the card, the current one settles back */
   .sf-idea.is-arriving > *, .sf-picopts.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
 }
-@media (min-width: 1024px) and (max-height: 719px) { .sf-triangle { max-width: 360px; } .sf-idea { min-height: 86px; grid-template-columns: 150px minmax(0, 1fr); } .sf-picopt__pic { height: 44px; } .sf-picopt__name { min-height: 32px; } }
-/* Under 1024 px wide the screen is one column (see the template's layout): a small drawing of a fixed size, one idea at a time, the answers as full-width rows. */
+/* Less room (a short window, or a window 1024 to 1150 px wide): a smaller triangle and tighter rows, so nothing scrolls. */
+@media (min-width: 1024px) and (max-height: 719px), (min-width: 1024px) and (max-width: 1150px) { .sf-triangle { max-width: 360px; } .sf-idea { min-height: 86px; grid-template-columns: 150px minmax(0, 1fr); } .sf-picopt__pic { height: 44px; } .sf-picopt__name { min-height: 32px; } }
+/* Under 1024 px wide the screen is one column (see the template's layout): a small drawing of a fixed size and one idea at a time. */
 @media (max-width: 1023px) {
   .sf-triangle { max-width: none; margin-bottom: 0; }
   .sf-triangle__art { flex: 0 0 220px; height: 150px; aspect-ratio: auto; margin: 0 calc(50% - 110px) 2px; }
@@ -724,16 +725,20 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-triangle__word { font-size: 18px; }
   .sf-idea:not(.is-shown) { display: none; }
   .sf-idea { grid-template-columns: 112px minmax(0, 1fr); min-height: 96px; column-gap: var(--sf-space-3); }
+}
+/* A phone: the answers are full-width rows. */
+@media (max-width: 599px) {
   .sf-picopts { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-2); }
   .sf-picopt { flex-direction: row; align-items: center; gap: var(--sf-space-3); min-height: 56px; }
   .sf-picopt__pic { flex: none; width: 84px; height: 48px; }
   .sf-picopt__name { font-size: 15px; }
 }
-@media (max-width: 1023px) and (max-height: 700px) {   /* a small phone: a smaller drawing, so the idea and the subtitle fit under it */
+@media (max-width: 599px) and (max-height: 700px) {   /* a small phone: a smaller drawing and tighter rows, so more of the moment fits */
   .sf-triangle__art { flex-basis: 160px; height: 109px; margin-inline: calc(50% - 80px); }
   .sf-triangle__word { font-size: 15px; }
   .sf-triangle__name { font-size: 14px; }
-  .sf-idea { min-height: 80px; grid-template-columns: 96px minmax(0, 1fr); }
+  .sf-idea { min-height: 72px; grid-template-columns: 96px minmax(0, 1fr); }
+  .sf-picopt { min-height: 44px; } .sf-picopt__pic { height: 36px; width: 68px; }
 }
 
 /* ---------- Timeline: checks that would have stopped it ---------- */
