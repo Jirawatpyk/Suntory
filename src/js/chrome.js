@@ -195,12 +195,12 @@ SF.chrome = (function () {
     }
     return el;
   }
-  function showSubs() {
+  function showSubs(fresh) {
     if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) old.hidden = true; return; }
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
-    dock(el);
+    dock(el, fresh === true);   // only a new line may dock: switching subtitles off and on does not put finished words back over the screen
   }
   /* The room for the screen: between the header and the footer while they stay on the window; the whole window where they scroll with
      the page (a very short window). Their real heights are measured: on a narrow phone the footer wraps. */
@@ -213,7 +213,7 @@ SF.chrome = (function () {
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
-  function dock(el) { rested = false; el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
+  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
   function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }
   function place(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); return; }
@@ -237,7 +237,8 @@ SF.chrome = (function () {
     if (b.bottom > r.bottom) d = Math.min(b.bottom - r.bottom, a.top - r.top);
     else if (a.top < r.top) d = a.top - r.top;
     var prev = first.previousElementSibling;
-    if (d > 0 && prev) { var p = prev.getBoundingClientRect(); if (p.height > 0 && p.top - d < r.top - 12 && p.bottom - d > r.top - 12) d = Math.max(d, Math.min(a.top - r.top, d + (p.bottom - d - (r.top - 12)) + 4)); }
+    if (d > 0 && prev) { var p = prev.getBoundingClientRect(), edge = r.top - 12;   /* edge = the header's lower edge: what is cut by it goes wholly under it */
+      if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
     if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function notice(kind, text) {
@@ -273,7 +274,7 @@ SF.chrome = (function () {
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
-    subtitle: function (line) { subLine = line; showSubs(); },
+    subtitle: function (line) { subLine = line; showSubs(true); },
     notice: notice, clearNotice: clearNotice, show: show, room: room, rest: rest, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
