@@ -1,6 +1,6 @@
 /* Chapter 2 · Why Good People Commit Fraud. Lines: VO script v1.1 (C2-01 to C2-09), word for word.
-   On-screen words drafted by DxT from the storyboard, not yet reviewed by Suntory: the word in the triangle, the source line and the
-   key words of each idea (words from its line). Pictures: Grok, FT-01 to FT-03 in the Character Bible (objects only, no people).
+   On-screen words drafted by DxT from the storyboard, not yet reviewed by Suntory: the word in the triangle, the source line, the
+   key words of each idea (words from its line) and its lead line (`lead`: words from C2-02 and C2-04; the one for Opportunity is DxT's own, as C2-03 has no such phrase). Pictures: Grok, FT-01 to FT-03 in the Character Bible (objects only, no people).
    C2-05 takes away Pressure, not Opportunity: taking away the answer to C2-06 would give it away. */
 (function () {
   var N = 'Narrator';
