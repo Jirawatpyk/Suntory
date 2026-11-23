@@ -316,14 +316,16 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 
 /* ---------- A tablet held upright (768 to 1023 px wide, at least 900 px high) uses its height (spec LY-19; board row "tablets held upright", approved 23 Nov).
    Nothing is centred top to bottom: these screens fill in steps, and a centred block would move at every step. Bigger pieces instead. ---------- */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 900px) {
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 899.02px) {
   /* scene: a taller cut of the same picture (4:3), so the picture, not empty ground, takes the room */
   .t-scene .sf-scene { aspect-ratio: 4 / 3; }
   .t-scene .sf-scene__bg { object-fit: cover; object-position: center; }
   /* the taller picture has room again: the lesson, the traits and the speech bubble go back onto it, as on a desktop; the subtitle stays under the picture */
   .t-over { max-width: 36% !important; } .t-over .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); } .t-over .sf-lesson__text { font-size: 22px; }   /* narrower than on a desktop, so a card never reaches the character in the middle */
   /* question: the scenario gets as much width as the answers */
-  .sf-split--question.t-q { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: var(--sf-space-5); }
+  .sf-split--question.t-q { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: var(--sf-space-5); }
+  /* the state badge goes under the answer, as on a phone, so the answer keeps the column's width */
+  .t-q .sf-option:has(> .sf-badge) { flex-wrap: wrap; } .t-q .sf-option:has(> .sf-badge) .sf-option__text { flex: 1 1 calc(100% - var(--sf-indicator) - 14px); } .t-q .sf-option > .sf-badge { order: 3; margin-left: calc(var(--sf-indicator) + 14px); }
   /* fraud triangle: a bigger drawing and legend */
   .t-concept { max-width: 680px; gap: var(--sf-space-4); padding: var(--sf-space-6); }
   .t-concept .sf-triangle { grid-template-columns: 340px minmax(0, 1fr); column-gap: var(--sf-space-8); row-gap: var(--sf-space-3); }
