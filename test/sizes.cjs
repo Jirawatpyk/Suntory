@@ -3,7 +3,7 @@
    subtitle is in view and what it covers, and whether the feedback is in view. One page per size; the narration runs fast. */
 const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
 const MATRIX = [[1280, 720, 'desktop'], [1280, 620, 'desktop'], [1366, 640, 'desktop'], [1024, 700, 'desktop'], [1024, 768, 'desktop'], [768, 1024, 'tablet'], [820, 1180, 'tablet'], [1000, 700, 'tablet'],
-  [390, 664, 'phone'], [360, 640, 'phone'], [320, 568, 'phone'], [844, 390, 'veryshort'], [640, 360, 'veryshort']];
+  [390, 664, 'phone'], [375, 667, 'phone'], [360, 640, 'phone'], [320, 568, 'phone'], [844, 390, 'veryshort'], [640, 360, 'veryshort']];
 const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the criminologist Donald Cressey looked at people who had abused their employers’ trust. He found that fraud usually needs three things.' };
 (async () => {
   const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1'); const b = await chromium.launch(); const errors = []; const bad = {};
@@ -55,10 +55,10 @@ const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the cri
   }
   const none = (...keys) => { for (const k of keys) assert.deepEqual(bad[k] || [], [], k + ': ' + (bad[k] || []).join(' | ')); };
   assert.ok(screens >= MATRIX.length * 20 && acted >= MATRIX.length * 8 && subs >= MATRIX.length * 8, JSON.stringify({ screens, acted, subs }));
-  none('sideways', 'sideways-after', 'sticks-out'); ok('[LY-14 LY-03] no sideways scroll on any built screen at any of the 13 sizes of the matrix, before and after the learner acts, and no badge or button sticks out of the box it is in');
+  none('sideways', 'sideways-after', 'sticks-out'); ok('[LY-14 LY-03] no sideways scroll on any built screen at any of the 14 sizes of the matrix, before and after the learner acts, and no badge or button sticks out of the box it is in');
   none('scroll', 'scroll-after'); ok('[LY-14 LY-01] no page scroll at 1280×720, 1280×620, 1366×640, 1024×700 and 1024×768 on any built screen, before and after the learner acts');
   none('header-not-at-top', 'header-jump', 'header-moves'); ok('[LY-15] phone and tablet: the header is at the top of the window; at every size where it stays on the window it does not move between screens nor when the feedback arrives');
-  none('footer', 'room'); ok('[LY-16] 390, 360 and 320 px: the footer buttons share one row, the footer is at most 104 px, targets are 44 px (40 px under 340 px); the bars leave at least half of the window');
+  none('footer', 'room'); ok('[LY-16] 390, 375, 360 and 320 px: the footer buttons share one row, the footer is at most 104 px, targets are 44 px (40 px under 340 px); the bars leave at least half of the window');
   none('bars'); ok('[LY-17] 844×390 and 640×360: the header and the footer scroll with the page; at every other size they stay on the window');
   /* a docked subtitle follows the page: with the footer scrolled into a very short window it sits above the footer; back in its own place it is not docked */
   { const p = await (await b.newContext({ viewport: { width: 640, height: 360 }, reducedMotion: 'reduce' })).newPage(); await p.goto(base); await p.click('#gate-go');

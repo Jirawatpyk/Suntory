@@ -30,7 +30,8 @@
     check: function (sc, stop, warn, line) {
       var all = sc.all || {}, sides = Array.isArray(sc.sides) ? sc.sides : [], keys = sides.map(function (s) { return s && s.key; }), lines = true;
       if (sides.length !== POS.length) stop('the triangle needs exactly three sides');
-      sides.forEach(function (s, k) { if (!s || !s.key || !s.name || !s.words || !s.vo || !s.vo.text) { stop('side ' + (k + 1) + ' needs a key, a name, its words and its line'); lines = false; } });
+      sides.forEach(function (s, k) { if (!s || !s.key || !s.name || !s.words || !s.vo || !s.vo.text) { stop('side ' + (k + 1) + ' needs a key, a name, its words and its line'); lines = false; }
+        else if (typeof s.lead !== 'string' || !s.lead.trim()) warn('side ' + (k + 1) + ' has no lead line: below 1220 px its idea shows the name alone'); });
       if (keys.indexOf(sc.answer) < 0) stop('answer is not one of the sides');
       if (!all.vo || !all.vo.text || !sc.open || !sc.ask) { stop('a line is missing (open, all.vo or ask)'); lines = false; }
       ['right', 'wrong', 'why'].forEach(function (k) { if (!sc[k] || !sc[k].text) stop('the feedback needs its line "' + k + '"'); });
@@ -90,8 +91,8 @@
           /* The learner's choice is filled; the answer they did not choose is outlined, as on the vote, so only one button looks chosen. */
           if (mine) b.setAttribute('data-state', st); else b.classList.add('is-expected');
           b.querySelector('.sf-picopt__name').innerHTML = tick + '<span>' + h(s.name) +
-            '<span class="sf-visually-hidden">' + (st === 'correct' ? ', correct answer' : ', not correct') + '</span></span>';
-          if (mine) b.insertAdjacentHTML('beforeend', '<span class="sf-badge sf-badge--' + st + ' sf-picopt__you">Your answer</span>');   // said in words, not by the fill alone
+            '<span class="sf-visually-hidden">' + (mine ? ', your answer' : '') + (st === 'correct' ? ', correct answer' : ', not correct') + '</span></span>';   // read out as "Rationalisation, your answer, not correct"
+          if (mine) b.insertAdjacentHTML('beforeend', '<span class="sf-badge sf-badge--' + st + ' sf-picopt__you" aria-hidden="true">Your answer</span>');   // said in words for the eye too, not by the fill alone
         });
         ctx.main.classList.add('sf-main--worded'); box.classList.add('t-concept--done');   // the panel carries the spoken words: no subtitle bar for them
         fb.hidden = false;
@@ -127,7 +128,9 @@
       if (answer) feedback(false);                 // answered on an earlier visit (or left during the feedback: it plays again before Next opens)
       else if (heard || ctx.seen) ask(false);      // the question has been heard: it is not replayed
       else {
-        ctx.listen(lines, 'Listen, then answer.', open, { before: function () { view(0, 0); }, onLine: function (l, i) { if (!ready) view(i, 0); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
+        ctx.listen(lines, 'Listen, then answer.', open, { before: function () { view(0, 0); }, onLine: function (l, i) { if (ready) return; view(i, 0);
+          /* A very short window (the header scrolls with the page): once, as the build starts, the screen is brought to the top of the window, so the drawing, the idea and the subtitle fit under one another. */
+          if (i === 0) requestAnimationFrame(function () { if (box.isConnected && !ready && getComputedStyle(document.getElementById('hdr')).position !== 'sticky') window.scrollBy({ top: box.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
       }
     }
   };

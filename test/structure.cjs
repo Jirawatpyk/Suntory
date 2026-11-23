@@ -23,6 +23,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     let list = []; try { list = __course.engine.check(); } catch (e) { threw = String(e); }
     const one = id => list.some(x => x.id === id && x.stop); console.error = keep; return { threw, inbox: one('c3-inbox'), tri: one('c2-triangle'), meet: one('c4-meet'), q: one('a-q2'), vote: one('c7-vote-3'), timing: list.filter(x => /timing/.test(x.text)).length }; });
   assert.deepEqual(shapes, { threw: '', inbox: true, tri: true, meet: true, q: true, vote: true, timing: 2 }, JSON.stringify(shapes));
+  { const lead = await p.evaluate(() => { const keep = console.error; console.error = () => {}; delete COURSE.screens.find(s => s.id === 'c2-triangle').sides[2].lead; const l = __course.engine.check(); console.error = keep; return l.filter(x => x.id === 'c2-triangle' && /no lead line/.test(x.text)).length; }); assert.ok(lead >= 1, 'a missing lead line is not reported'); }
   /* a screen that cannot be shown: its title, Next open; one with a fault only is shown */
   await p.evaluate(() => { __course.state.data.m = COURSE.screens.length - 1; }); await p.click('#gate-go');
   const shown = await p.evaluate(() => { const keep = console.error; console.error = () => {}; const go = id => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); };
