@@ -235,34 +235,34 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
   .t-concept > .sf-subtitle { bottom: var(--sf-space-3); }
 }
+@media (min-width: 1151px) and (max-width: 1219px) { .t-concept .sf-idea .sf-concept__text { display: none; } }   /* the legend is under the drawing, so the column is shorter: the lead line only, as below 1151 px */
 @media (min-width: 1024px) and (max-width: 1150px) {   /* a narrow window: slimmer margins and smaller answer names, so "Rationalisation" stays inside its button */
   .t-concept { column-gap: var(--sf-space-6); padding-inline: var(--sf-space-6); }
   .t-concept .sf-picopts { gap: var(--sf-space-2); }
   .t-concept .sf-picopt__name { font-size: 13px; gap: 4px; padding: 0 2px; }
   .t-concept .sf-picopt__name .sf-concept__num, .t-concept .sf-picopt__name .sf-mark { width: 18px; height: 18px; font-size: 11px; }
+  .t-concept .sf-idea .sf-concept__text { display: none; }   /* the lead line only: the examples are in the narration and the subtitle */
 }
-/* Under 1024 px (a phone, a tablet held upright): one column, and the page may scroll. While the triangle builds: the drawing with its
-   names in a row, then the idea being spoken; the subtitle stays just above the footer. Once the question is asked: the question, its
-   answers and the feedback together at the top, the triangle under them. */
+/* Under 1024 px (a phone, a tablet held upright): one column in reading order, and nothing changes place: the drawing with its legend,
+   then the idea being spoken (later the question, its answers and the feedback in the same place), then the subtitle in its own slot. */
 @media (max-width: 1023px) {
   .t-main--concept { display: block; padding: var(--sf-space-4); }
-  .t-concept { display: flex; flex-direction: column; align-items: stretch; gap: var(--sf-space-3); max-width: 600px; margin-inline: auto; padding: var(--sf-space-5); overflow: visible; }
-  .t-concept__left { gap: var(--sf-space-2); }
-  .t-concept--ask .t-concept__right { display: contents; }
+  .t-concept { display: flex; flex-direction: column; align-items: stretch; gap: var(--sf-space-3); max-width: 640px; margin-inline: auto; padding: var(--sf-space-5); overflow: visible; }
+  .t-concept__left { gap: var(--sf-space-2); align-items: stretch; }
+  .t-concept__src { text-align: center; }
+  .t-concept__right { gap: var(--sf-space-3); }
   .t-concept--ask .sf-ideas { display: none; }
-  .t-concept--ask .sf-statement { order: -3; } .t-concept--ask .sf-picopts { order: -2; } .t-concept--ask .t-concept__fb { order: -1; }
-  .t-concept > .sf-subtitle { position: static; left: auto; transform: none; width: auto; max-width: none; margin: 0; order: 9; }
-  .t-concept .sf-statement__text { font-size: 18px; }
+  .t-concept > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin: 0; }   /* its own place under the idea; where that is below the fold the course docks it (LY-18) */
+  .t-concept .sf-statement__text { font-size: 20px; }
+  .t-concept .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-2); }
 }
 @media (min-width: 1024px) and (max-width: 1150px) and (max-height: 660px) { .t-concept .sf-statement__text { font-size: 20px; } .t-concept .sf-picopt__pic { height: 28px; } .t-concept .sf-feedback__body { font-size: 14px; line-height: 1.45; } }   /* narrow and short at once */
-@media (max-width: 599px) and (max-height: 700px) {   /* a small phone: the drawing, the idea and the subtitle fit while it builds (the source line waits for the question); then the question and its three answers fit together */
-  .t-concept .sf-statement { padding: var(--sf-space-3) var(--sf-space-4); gap: var(--sf-space-2); } .t-concept .sf-statement__text { font-size: 16px; }
-  .t-concept:not(.t-concept--ask) .t-concept__src { display: none; }
-  .t-concept .t-concept__left { padding: var(--sf-space-2) var(--sf-space-3); }
-}
 @media (max-width: 599px) {   /* a phone: no frame; the drawing has its own soft box */
   .t-concept { padding: 0; border-radius: 0; background: transparent; }
   .t-concept__left { padding: var(--sf-space-3) var(--sf-space-4); border-radius: var(--sf-radius-lg); background: var(--sf-bg-soft); }
+  .t-concept .sf-statement__text { font-size: 17px; }
+  .t-concept .sf-statement { padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-concept .sf-statement__top { display: none; }   /* the heading itself is the question; the room goes to the answers */
 }
 
 /* ---------- T11 Vote and chapter summary ---------- */

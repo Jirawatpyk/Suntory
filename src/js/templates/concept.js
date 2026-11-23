@@ -47,19 +47,19 @@
       ctx.main.innerHTML = '<div class="t-concept" data-subtitles="mirror"><h1 class="sf-visually-hidden">' + h(sc.title) + '</h1><div class="t-concept__left">' +
         '<div class="sf-triangle" aria-hidden="true"><div class="sf-triangle__art"><svg viewBox="0 0 560 380"><path class="sf-triangle__fill" d="M112 330 L280 28 L448 330 Z"/><path class="sf-triangle__track" d="M112 330 L280 28 L448 330 Z"/>' +
         sides.map(function (s, i) { return '<path class="sf-triangle__side is-waiting" pathLength="1" d="' + POS[i].d + '"/>' + (i === away ? '<path class="sf-triangle__dots" d="' + POS[i].d + '"/>' : ''); }).join('') + '</svg>' +
-        '<span class="sf-triangle__word">' + h(sc.word) + '</span></div>' +
+        '<span class="sf-triangle__word">' + h(sc.word) + '</span>' + sides.map(function (s, i) { return '<span class="sf-triangle__pin sf-triangle__pin--' + POS[i].cls + ' is-waiting">' + num(i) + '</span>'; }).join('') + '</div>' +
         sides.map(function (s, i) { return '<div class="sf-triangle__label sf-triangle__label--' + POS[i].cls + ' is-waiting"><span class="sf-triangle__name">' + num(i) + h(s.name) + '</span></div>'; }).join('') + '</div>' +
         '<p class="t-concept__src">' + h(sc.source) + '</p>' +
         /* The build is listed once, so a screen-reader or braille user can read it at their own pace: the drawing only repeats these words. */
         '<div class="sf-visually-hidden">' + lines.slice(0, ASK).map(function (l) { return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>'; }).join('') + '</div></div>' +
         '<div class="t-concept__right"><ol class="sf-ideas" aria-hidden="true">' + sides.map(function (s, i) {
-          return '<li class="sf-idea is-waiting"><span class="sf-idea__pic">' + img(s) + '</span><div class="sf-idea__words">' + num(i) + '<h2 class="sf-concept__title">' + h(s.name) + '</h2><p class="sf-concept__text">' + words(s.words) + '</p></div></li>'; }).join('') + '</ol>' +
+          return '<li class="sf-idea is-waiting"><span class="sf-idea__pic">' + img(s) + '</span><div class="sf-idea__words">' + num(i) + '<h2 class="sf-concept__title">' + h(s.name) + '</h2>' + (s.lead ? '<p class="sf-idea__lead">' + h(s.lead) + '</p>' : '') + '<p class="sf-concept__text">' + words(s.words) + '</p></div></li>'; }).join('') + '</ol>' +
         '<section class="sf-statement" hidden><div class="sf-statement__top"><span class="sf-statement__icon" aria-hidden="true">' + SF.icon('circle-help') + '</span><span class="sf-eyebrow" aria-hidden="true">Question</span></div><h2 class="sf-statement__text" id="cb-q">' + h(sc.ask.text) + '</h2></section>' +
         '<div class="sf-picopts" role="group" aria-labelledby="cb-q" hidden>' + sides.map(function (s, i) {
           return '<button type="button" class="sf-picopt" data-side="' + h(s.key) + '"><span class="sf-picopt__pic" aria-hidden="true">' + img(s) + '</span><span class="sf-picopt__name">' + num(i) + '<span>' + h(s.name) + '</span></span></button>'; }).join('') + '</div>' +
         '<div class="t-concept__fb" hidden></div></div></div>';
       var $ = function (q) { return [].slice.call(ctx.main.querySelectorAll(q)); }, box = ctx.main.querySelector('.t-concept'), tri = box.querySelector('.sf-triangle'),
-          paths = $('.sf-triangle__side'), names = $('.sf-triangle__label'), ideas = $('.sf-idea'), list = box.querySelector('.sf-ideas'),
+          paths = $('.sf-triangle__side'), names = $('.sf-triangle__label'), pins = $('.sf-triangle__pin'), ideas = $('.sf-idea'), list = box.querySelector('.sf-ideas'),
           card = box.querySelector('.sf-statement'), opts = box.querySelector('.sf-picopts'), btns = $('.sf-picopt'), fb = box.querySelector('.t-concept__fb');
 
       /* What the screen shows follows from where the narration is: line i, and how far through it (f, 0 to 1). So Replay rebuilds it. */
@@ -67,7 +67,7 @@
         var asking = i >= ASK, gone = i === ALL && f >= from;
         sides.forEach(function (s, k) {
           var on = k < i;
-          paths[k].classList.toggle('is-waiting', !on); paths[k].classList.toggle('is-removed', gone && k === away); names[k].classList.toggle('is-removed', gone && k === away); names[k].classList.toggle('is-waiting', !on);
+          paths[k].classList.toggle('is-waiting', !on); paths[k].classList.toggle('is-removed', gone && k === away); names[k].classList.toggle('is-removed', gone && k === away); names[k].classList.toggle('is-waiting', !on); pins[k].classList.toggle('is-waiting', !on); pins[k].classList.toggle('is-removed', gone && k === away);
           if (on && ideas[k].classList.contains('is-waiting')) ideas[k].classList.add('is-arriving'); if (!on) ideas[k].classList.remove('is-arriving');
           ideas[k].classList.toggle('is-waiting', !on); ideas[k].classList.toggle('is-current', k === i - 1 && i < ALL);
           ideas[k].classList.toggle('is-shown', k === Math.min(i, sides.length) - 1);   // on a phone one idea is shown at a time: the one being spoken, then the last one until the question
@@ -85,12 +85,13 @@
           var st = s.key === sc.answer ? 'correct' : s.key === answer ? 'incorrect' : '', mine = s.key === answer, b = btns[k]; b.disabled = true;
           if (!st) return;
           var tick = SF.mark(st);
-          paths[k].setAttribute('data-state', st);
+          paths[k].setAttribute('data-state', st); pins[k].innerHTML = tick;
           names[k].querySelector('.sf-triangle__name').innerHTML = tick + h(s.name); names[k].setAttribute('data-state', st);   // not colour alone: the side's name carries the tick or the cross
           /* The learner's choice is filled; the answer they did not choose is outlined, as on the vote, so only one button looks chosen. */
           if (mine) b.setAttribute('data-state', st); else b.classList.add('is-expected');
           b.querySelector('.sf-picopt__name').innerHTML = tick + '<span>' + h(s.name) +
-            '<span class="sf-visually-hidden">' + (mine ? ', your answer' : '') + (st === 'correct' ? ', correct answer' : ', not correct') + '</span></span>';
+            '<span class="sf-visually-hidden">' + (st === 'correct' ? ', correct answer' : ', not correct') + '</span></span>';
+          if (mine) b.insertAdjacentHTML('beforeend', '<span class="sf-badge sf-badge--' + st + ' sf-picopt__you">Your answer</span>');   // said in words, not by the fill alone
         });
         ctx.main.classList.add('sf-main--worded'); box.classList.add('t-concept--done');   // the panel carries the spoken words: no subtitle bar for them
         fb.hidden = false;

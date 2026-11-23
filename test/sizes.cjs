@@ -53,7 +53,7 @@ const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the cri
     }
     await p.close();
   }
-  const none = (...keys) => { for (const k of keys) assert.deepEqual(bad[k] || [], [], k); };
+  const none = (...keys) => { for (const k of keys) assert.deepEqual(bad[k] || [], [], k + ': ' + (bad[k] || []).join(' | ')); };
   assert.ok(screens >= MATRIX.length * 20 && acted >= MATRIX.length * 8 && subs >= MATRIX.length * 8, JSON.stringify({ screens, acted, subs }));
   none('sideways', 'sideways-after', 'sticks-out'); ok('[LY-14 LY-03] no sideways scroll on any built screen at any of the 13 sizes of the matrix, before and after the learner acts, and no badge or button sticks out of the box it is in');
   none('scroll', 'scroll-after'); ok('[LY-14 LY-01] no page scroll at 1280×720, 1280×620, 1366×640, 1024×700 and 1024×768 on any built screen, before and after the learner acts');
