@@ -48,7 +48,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.evaluate(() => { document.querySelector('[data-v="a"]').click(); document.querySelector('[data-v="n"]').click(); document.querySelector('.sf-feedback').__same = true; document.querySelector('.sf-vote__btn[data-state] svg').__same = true;
     window.__after = { playing: __course.audio.playing, status: document.getElementById('ftr-status').textContent, at: __course.state.data.m === COURSE.screens.findIndex(x => x.id === 'c7-vote-1') }; });   // the second click must not change the vote; what follows the vote is read in the same step (in fast mode the line is over within a moment)
   let s = await state(p);
-  assert.deepEqual(s.btns, ['Acceptable, your vote, not the expected answer|true|true|incorrect|', 'Not acceptable, the expected answer|true|false||']);
+  assert.deepEqual(s.btns, ['Acceptable, your vote, not the expected answerYour vote|true|true|incorrect|', 'Not acceptable, the expected answer|true|false||']);
   assert.equal(s.head, 'Not quite.'); assert.equal(s.body, await p.evaluate(() => COURSE.built[7][0].vo.text)); assert.equal(s.principle, 'Principle: Protect access and company assets');
   assert.equal(await p.evaluate(() => __course.state.data.a['c7-vote-1']), 'a');
   assert.equal(await p.evaluate(() => __said[0]), 'Not quite. ' + await p.evaluate(() => COURSE.built[7][0].vo.text) + ' Principle: Protect access and company assets.');
@@ -58,11 +58,16 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       return [m.className.split('--')[1], Math.round(r.width) + 'x' + Math.round(r.height), c.borderRadius !== '0px', c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== getComputedStyle(b).backgroundColor, c.color === 'rgb(255, 255, 255)', m.getAttribute('aria-hidden'), b.querySelectorAll('svg').length, b.querySelector('.sf-visually-hidden') ? 'words' : 'no words'].join(' '); }));
     /* in button order: Acceptable (the learner's wrong vote) has the cross, Not acceptable (the expected answer) the tick */
     assert.deepEqual(mk, ['incorrect 24x24 true true true true 1 words', 'correct 24x24 true true true true 1 words'], JSON.stringify(mk));
+    /* "Your vote" is on the learner's button only, hidden from screen readers, and the label beside it stays on one line */
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(x => { const y = x.querySelector('.sf-vote__you'), l = x.querySelector('span:not(.sf-mark):not(.sf-badge)'); return (y ? y.textContent + '|' + y.getAttribute('aria-hidden') + '|' + (y.getBoundingClientRect().right <= x.getBoundingClientRect().right) : 'none') + '|' + (l.getBoundingClientRect().height < 30); })), ['Your vote|true|true|true', 'none|true']);
     /* a right vote: one Mark only, the tick, on the learner's vote; the other button has no sign at all */
     const q = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await q.goto(p.url().split('#')[0]); await q.click('#gate-go');
     await q.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); }); await q.waitForFunction(() => !__course.audio.playing);
     await q.click('[data-v="n"]'); await q.waitForTimeout(150);
-    assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(x => [...x.querySelectorAll('.sf-mark')].map(m => m.className.split('--')[1]).join('+') + '/' + x.querySelectorAll('svg').length)), ['/0', 'correct/1']); await q.context().close(); ok('[CT-05] after a vote each marked button carries the Mark: a 24 px solid disc with a white sign, hidden from screen readers, one sign only, with its meaning in hidden words'); }
+    assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(x => [...x.querySelectorAll('.sf-mark')].map(m => m.className.split('--')[1]).join('+') + '/' + x.querySelectorAll('svg').length)), ['/0', 'correct/1']);
+    for (const [w, h] of [[1280, 720], [1024, 700], [768, 1024], [640, 360], [390, 664], [320, 568]]) { await q.setViewportSize({ width: w, height: h }); await q.waitForTimeout(120);
+      assert.deepEqual(await q.evaluate(() => { const x = document.querySelector('.sf-vote__btn[data-state]'), y = x.querySelector('.sf-vote__you').getBoundingClientRect(), r = x.getBoundingClientRect(), l = x.querySelector('span:not(.sf-mark):not(.sf-badge)').getBoundingClientRect(); return [y.right <= r.right - 4 && y.left >= l.right - 1, l.height < 30, document.documentElement.scrollWidth <= innerWidth]; }), [true, true, true], w + '×' + h + ': "Your vote" does not fit beside "Not acceptable"'); }
+    await q.context().close(); ok('[CT-05] after a vote each marked button carries the Mark: a 24 px solid disc with a white sign, hidden from screen readers, one sign only, with its meaning in hidden words; the learner’s vote alone carries "Your vote", hidden from screen readers, beside a one-line label from 320 to 1280 px'); }
   assert.deepEqual(await p.evaluate(() => { const v = document.querySelector('.sf-vote').getBoundingClientRect(), f = document.querySelector('.sf-feedback').getBoundingClientRect(), sub = document.querySelector('.sf-subtitle'); return [__after.playing, f.top >= v.bottom, Math.round(f.left) === Math.round(v.left), !sub || sub.hidden]; }), [true, true, true, true]);
   ok('[VT-03 VT-04] wrong vote: marked "not the expected answer", cannot be changed, feedback is the VO line with its principle under the votes, read out once with no subtitle bar, focus moves to Next');
   assert.deepEqual(await p.evaluate(() => [__after.playing && __after.at, __after.status]), [true, 'Listen to the feedback, then continue.']);
@@ -71,25 +76,25 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
   { const r = await p.evaluate(() => { document.querySelector('[data-act="replay"]').click(); return { playing: __course.audio.playing, saved: __course.state.data.a['c7-vote-1'], same: document.querySelector('.sf-feedback').__same === true, next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), sub: (() => { const e = document.querySelector('.sf-subtitle'); return !e || e.hidden; })() }; });
     assert.equal(r.playing, true); assert.equal(r.saved, 'a'); assert.equal(r.same, true); assert.equal(r.next, true); assert.equal(r.sub, true);
-    assert.deepEqual((await state(p)).btns, ['Acceptable, your vote, not the expected answer|true|true|incorrect|', 'Not acceptable, the expected answer|true|false||']); await idle(p);
+    assert.deepEqual((await state(p)).btns, ['Acceptable, your vote, not the expected answerYour vote|true|true|incorrect|', 'Not acceptable, the expected answer|true|false||']); await idle(p);
     ok('[AU-05 VT-04] Replay after a vote plays the feedback again with no subtitle bar and leaves the vote, the panel and Next as they are'); }
 
   // statement 2: no instruction, a right vote by keyboard
   await p.waitForTimeout(650); await p.click('[data-act="next"]');
   assert.equal(await p.evaluate(() => COURSE.screens[__course.engine.current].id), 'c7-vote-2'); assert.equal(await status(p), 'Choose Acceptable or Not acceptable.'); assert.equal(await p.evaluate(() => __course.audio.playing), false);
   await p.focus('[data-v="n"]'); await p.keyboard.press('Enter'); s = await state(p);
-  assert.deepEqual(s.btns, ['Acceptable|true|false||', 'Not acceptable, your vote, the expected answer|true|true|correct|']); assert.equal(s.head, 'That’s right.'); await idle(p); assert.equal(await nextOpen(p), true);
+  assert.deepEqual(s.btns, ['Acceptable|true|false||', 'Not acceptable, your vote, the expected answerYour vote|true|true|correct|']); assert.equal(s.head, 'That’s right.'); await idle(p); assert.equal(await nextOpen(p), true);
   ok('[VT-06 VT-03] statement 2: no instruction, votes by keyboard, right vote marked "the expected answer"');
 
   // back to statement 1: the vote and feedback are still there, Next is open at once
   await p.click('[data-act="back"]'); s = await state(p);
-  assert.equal(s.btns[0], 'Acceptable, your vote, not the expected answer|true|true|incorrect|'); assert.equal(s.head, 'Not quite.'); assert.equal(await nextOpen(p), true); assert.equal(await p.evaluate(() => __said.filter(t => t.startsWith('Not quite.')).length), 1);
+  assert.equal(s.btns[0], 'Acceptable, your vote, not the expected answerYour vote|true|true|incorrect|'); assert.equal(s.head, 'Not quite.'); assert.equal(await nextOpen(p), true); assert.equal(await p.evaluate(() => __said.filter(t => t.startsWith('Not quite.')).length), 1);
   assert.equal(await p.evaluate(() => __course.audio.hasLines), true); ok('[VT-05] revisit: vote and feedback kept, Next open at once, the line can be replayed, nothing announced twice');
   await idle(p);
 
   // left during the feedback (vote saved, screen not finished): the feedback plays again before Next opens
   await p.evaluate(() => { const i = COURSE.screens.findIndex(x => x.id === 'c7-vote-4'); __course.state.data.a['c7-vote-4'] = 'a'; __course.state.data.m = i; __course.engine.go(i); });
-  s = await state(p); assert.equal(s.head, 'That’s right.'); assert.equal(s.btns[0], 'Acceptable, your vote, the expected answer|true|true|correct|'); assert.equal(await nextOpen(p), false); await idle(p); assert.equal(await nextOpen(p), true);
+  s = await state(p); assert.equal(s.head, 'That’s right.'); assert.equal(s.btns[0], 'Acceptable, your vote, the expected answerYour vote|true|true|correct|'); assert.equal(await nextOpen(p), false); await idle(p); assert.equal(await nextOpen(p), true);
   ok('[VT-05] statement 4 (Acceptable is expected): a vote saved before the feedback ended is shown, and Next waits for the feedback again');
 
   // unexpected saved data counts as no vote

@@ -55,7 +55,7 @@
           b.setAttribute('aria-pressed', String(mine)); b.disabled = !!vote; if (vote) b.setAttribute('data-drawn', '');
           if (ctx.listening && !vote) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
           /* No icon before the vote: a tick on "Acceptable" or a cross on "Not acceptable" would read as right and wrong. The chosen button gets the mark of its result. */
-          if (mine) { b.setAttribute('data-state', right() ? 'correct' : 'incorrect'); b.innerHTML = SF.mark(right() ? 'correct' : 'incorrect') + ' <span>' + LABEL[v] + '<span class="sf-visually-hidden">, your vote, ' + (right() ? '' : 'not ') + 'the expected answer</span></span>'; }
+          if (mine) { b.setAttribute('data-state', right() ? 'correct' : 'incorrect'); b.innerHTML = SF.mark(right() ? 'correct' : 'incorrect') + ' <span>' + LABEL[v] + '<span class="sf-visually-hidden">, your vote, ' + (right() ? '' : 'not ') + 'the expected answer</span></span><span class="sf-badge sf-badge--' + (right() ? 'correct' : 'incorrect') + ' sf-vote__you" aria-hidden="true">Your vote</span>'; }
           /* After a wrong vote the other button is the expected answer: it is marked, not faded, so the answer can be seen without reading the panel. */
           else if (vote && v === sc.expected) { b.classList.add('is-expected'); b.innerHTML = SF.mark('correct') + ' <span>' + LABEL[v] + '<span class="sf-visually-hidden">, the expected answer</span></span>'; }
         });

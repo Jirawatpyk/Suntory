@@ -1015,3 +1015,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-picopt__name { flex: 1 1 calc(100% - 72px - var(--sf-space-3) - 16px); }
   .sf-picopt__you { margin: 0 0 6px calc(72px + var(--sf-space-3)); }
 }
+
+/* The learner's vote says so in words ("Your vote"), as "Your answer" does on the question and the triangle (approved 23 Nov). */
+.sf-vote__btn .sf-vote__you { margin-left: 2px; flex: none; }
+.sf-vote__btn:has(.sf-vote__you) { padding-inline: var(--sf-space-3); gap: 6px; } .sf-vote__btn:has(.sf-vote__you) > span:not(.sf-mark):not(.sf-badge) { white-space: nowrap; }   /* the label stays on one line beside the badge */
