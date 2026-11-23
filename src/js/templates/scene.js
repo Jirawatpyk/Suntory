@@ -6,7 +6,7 @@
        bg: 'media/img/….webp',
        cast: [{ img, left, bottom, height, shadow: { left, width } }],            // all positions in % of the scene
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
-              bubble: { left, top, side },                    // shows this line as a speech bubble; side 'left' = speaker is below-left
+              bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
               tag:    { name, role, left, top },              // name tag
               traits: { items: [...], left, top },            // each item must be words from this line; appears as it is spoken
               lesson: { text, left, top, width },                 // text must be words from this line; appears as it is spoken
@@ -16,7 +16,8 @@
 (function () {
   'use strict';
   var h = SF.h;
-  function pos(o) { return 'left:' + o.left + '%;top:' + o.top + '%;max-width:' + Math.min(o.width || 100, 98 - o.left) + '%'; }   // never past the scene's right edge (2% margin)
+  function pos(o) { var u = o.upright; return 'left:' + o.left + '%;top:' + o.top + '%;max-width:' + Math.min(o.width || 100, 98 - o.left) + '%' +
+    (u ? ';--up-l:' + u.left + '%;--up-t:' + u.top + '%;--up-w:' + (98 - u.left) + '%' : ''); }   // never past the scene's right edge (2% margin)
   /* share of the line (by words) at which a phrase begins; -1 if the phrase is not in the line */
   var startOf = SF.words.startOf;
   function beat(i, keep, cls, style, inner, at) { return '<div class="t-beat ' + cls + '" data-line="' + i + '" data-at="' + (at || 0) + '"' + (keep ? ' data-keep' : '') + ' style="' + style + '">' + inner + '</div>'; }

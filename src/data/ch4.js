@@ -9,7 +9,7 @@
       vo: [
         { id: 'C4-01', speaker: 'Narrator', text: 'This is Erica. Fourteen years with the company. Reliable. Helpful. She hasn’t taken a proper holiday in years.',
           traits: { items: ['Fourteen years with the company', 'Reliable', 'Helpful'], left: 5, top: 14 }, keep: true },
-        { id: 'C4-02', speaker: 'Erica', text: 'Leave it with me. I’ll sort it out.', bubble: { left: 57, top: 9, side: 'left' } },
+        { id: 'C4-02', speaker: 'Erica', text: 'Leave it with me. I’ll sort it out.', bubble: { left: 57, top: 9, side: 'left', upright: { left: 65, top: 9 } } },
         { id: 'C4-03', speaker: 'Colleague', text: 'If Erica approved it, it must be okay.', bubble: { left: 76, top: 44 } }
       ] },
     { id: 'c4-trust', template: 'scene', title: 'Trust is never a control', bg: OFFICE, cast: [ERICA],

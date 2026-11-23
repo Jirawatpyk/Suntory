@@ -322,6 +322,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-scene .sf-scene__bg { object-fit: cover; object-position: center; }
   /* the taller picture has room again: the lesson, the traits and the speech bubble go back onto it, as on a desktop; the subtitle stays under the picture */
   .t-over { max-width: 36% !important; } .t-over .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); } .t-over .sf-lesson__text { font-size: 22px; }   /* narrower than on a desktop, so a card never reaches the character in the middle */
+  /* a character takes more of the 4:3 cut's width than of the wide picture's: a bubble may name its own place for this cut (data: bubble.upright) */
+  .sf-scene__layer[style*="--up-l"] { left: var(--up-l) !important; top: var(--up-t) !important; max-width: var(--up-w) !important; }
   /* question: the scenario gets as much width as the answers */
   .sf-split--question.t-q { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: var(--sf-space-5); }
   /* the state badge goes under the answer, as on a phone, so the answer keeps the column's width */
