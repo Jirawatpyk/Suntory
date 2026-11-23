@@ -101,7 +101,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-root .t-inbox .sf-feedback--guide .sf-feedback__body { font-size: 15px; line-height: 1.45; }
 }
 /* A narrow desktop window: the list gives room to the pane. */
-@media (min-width: 768px) and (max-width: 1150px) { .t-inbox { grid-template-columns: 290px minmax(0, 1fr); gap: var(--sf-space-4); } .t-inbox .sf-mailpane { padding-inline: var(--sf-space-5); } }
+@media (min-width: 768px) and (max-width: 1150px) { .t-inbox { grid-template-columns: 290px minmax(0, 1fr); gap: var(--sf-space-4); } .t-inbox .sf-mailrow .sf-badge { grid-column: 1 / 4; }   /* the narrow list: the result takes the row's full width, so it stays on one line */ .t-inbox .sf-mailpane { padding-inline: var(--sf-space-5); } }
 @media (max-width: 767px) {   /* phone: one column; the pane sits under its request in the list */
   .t-inbox { display: block; }
   .t-inbox .sf-maillist .sf-mailpane { margin-top: var(--sf-space-2); }

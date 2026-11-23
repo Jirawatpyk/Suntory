@@ -263,7 +263,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-mailrow__from, .sf-mailrow__time { font-size: 13px; line-height: 1.45; color: var(--sf-fg-muted); }   /* = .sf-caption */
 .sf-mailrow__time { display: inline-flex; align-items: center; gap: 6px; }
 .sf-mailrow__subject { grid-column: 2 / 4; font-size: 15px; line-height: 1.35; font-weight: 600; }
-.sf-mailrow .sf-badge { grid-column: 2 / 4; justify-self: start; margin-top: var(--sf-space-1); }
+.sf-mailrow .sf-badge { grid-column: 2 / 4; justify-self: start; margin-top: var(--sf-space-1); max-width: 100%; white-space: normal; }   /* never wider than its row: it wraps before it sticks out */
 .sf-mailrow.is-unread .sf-mailrow__subject { font-weight: 800; }
 .sf-mailrow__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--sf-fg-accent); }
 .sf-mailrow:hover:not(:disabled):not(.is-open) { background: var(--sf-bg-hover); }

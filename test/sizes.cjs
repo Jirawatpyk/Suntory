@@ -18,6 +18,7 @@ const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the cri
       const fb = [...document.querySelectorAll('#main .sf-feedback')].filter(e => e.getClientRects().length)[0]; const r = fb && fb.getBoundingClientRect();
       return { hdr: Math.round(hr.top), stay: stay(H), footStay: stay(F), foot: F.hidden ? 0 : Math.round(fr.height), room: Math.round(bottom - top), side: document.documentElement.scrollWidth - innerWidth, down: document.documentElement.scrollHeight - innerHeight,
         fb: r ? (r.top >= top - 1 && r.top < bottom - 60) : null, small: [...F.querySelectorAll('button')].filter(e => e.getClientRects().length && Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height) < (innerWidth < 340 ? 40 : 44)).length,
+        out: [...document.querySelectorAll('#main .sf-badge, #main .sf-btn, #main .sf-vote__btn')].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1).map(e => e.className.split(' ').slice(0, 2).join('.')).join(','),
         rows: new Set([...F.querySelectorAll('button')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size }; });
     const sub = async () => { const on = await p.evaluate((line) => { if (document.getElementById('main').classList.contains('sf-main--worded')) return false; SF.chrome.subtitle(line); return true; }, LINE);
       if (!on) return null; await p.waitForTimeout(120);
@@ -30,7 +31,7 @@ const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the cri
     for (const id of ids) {
       await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
       await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(80); const a = await m(); const tpl = await p.evaluate(() => COURSE.screens[__course.engine.current].template); screens++;
-      if (a.side > 0) add('sideways', S + ' ' + id + ' ' + a.side);
+      if (a.side > 0) add('sideways', S + ' ' + id + ' ' + a.side); if (a.out) add('sticks-out', S + ' ' + id + ' ' + a.out);
       if (tier === 'desktop' && a.down > 0) add('scroll', S + ' ' + id + ' ' + a.down);
       if (tier === 'veryshort' ? a.stay || a.footStay : !a.stay) add('bars', S + ' ' + id);
       if (a.stay && prev !== null && Math.abs(a.hdr - prev) > 1) add('header-jump', S + ' ' + id + ' ' + prev + '→' + a.hdr); prev = a.hdr;
@@ -47,14 +48,14 @@ const LINE = { speaker: 'Narrator', text: 'In a study published in 1953, the cri
       if (did) { acted++; await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(450); const z = await m();
         if (z.stay && Math.abs(z.hdr - a.hdr) > 1) add('header-moves', S + ' ' + id + ' ' + a.hdr + '→' + z.hdr);
         if (tier === 'desktop' && z.down > 0) add('scroll-after', S + ' ' + id + ' ' + z.down);
-        if (z.side > 0) add('sideways-after', S + ' ' + id + ' ' + z.side);
+        if (z.side > 0) add('sideways-after', S + ' ' + id + ' ' + z.side); if (z.out) add('sticks-out', S + ' ' + id + ' after: ' + z.out);
         if (z.fb === false) add('feedback-out-of-view', S + ' ' + id); }
     }
     await p.close();
   }
   const none = (...keys) => { for (const k of keys) assert.deepEqual(bad[k] || [], [], k); };
   assert.ok(screens >= MATRIX.length * 20 && acted >= MATRIX.length * 8 && subs >= MATRIX.length * 8, JSON.stringify({ screens, acted, subs }));
-  none('sideways', 'sideways-after'); ok('[LY-14 LY-03] no sideways scroll on any built screen at any of the 13 sizes of the matrix, before and after the learner acts');
+  none('sideways', 'sideways-after', 'sticks-out'); ok('[LY-14 LY-03] no sideways scroll on any built screen at any of the 13 sizes of the matrix, before and after the learner acts, and no badge or button sticks out of the box it is in');
   none('scroll', 'scroll-after'); ok('[LY-14 LY-01] no page scroll at 1280×720, 1280×620, 1366×640, 1024×700 and 1024×768 on any built screen, before and after the learner acts');
   none('header-not-at-top', 'header-jump', 'header-moves'); ok('[LY-15] phone and tablet: the header is at the top of the window; at every size where it stays on the window it does not move between screens nor when the feedback arrives');
   none('footer', 'room'); ok('[LY-16] 390, 360 and 320 px: the footer buttons share one row, the footer is at most 104 px, targets are 44 px (40 px under 340 px); the bars leave at least half of the window');
