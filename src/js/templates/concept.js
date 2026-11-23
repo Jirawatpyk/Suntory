@@ -98,6 +98,10 @@
         fb.hidden = false;
         fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h((ok ? sc.right : sc.wrong).text) + '</div><p class="sf-feedback__body">' + h(sc.why.text) + '</p></div>';
       }
+      /* A very short window (the header scrolls with the page): once per visit, as the screen opens, it is brought to the top of the window, so
+         the drawing, the idea and the subtitle (or the question and its answers) fit under one another. Not again on Replay: the learner may have scrolled. */
+      var topped = false;
+      function toTop() { if (topped) return; topped = true; requestAnimationFrame(function () { if (box.isConnected && getComputedStyle(document.getElementById('hdr')).position !== 'sticky') window.scrollBy({ top: box.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); }
       /* The question is on the screen with its answers. `arrive`: they have just come in with the end of the question. */
       function ask(arrive) {
         ready = true; view(ASK, 0);
@@ -126,11 +130,10 @@
       });
 
       if (answer) feedback(false);                 // answered on an earlier visit (or left during the feedback: it plays again before Next opens)
-      else if (heard || ctx.seen) ask(false);      // the question has been heard: it is not replayed
+      else if (heard || ctx.seen) { ask(false); toTop(); }      // the question has been heard: it is not replayed
       else {
         ctx.listen(lines, 'Listen, then answer.', open, { before: function () { view(0, 0); }, onLine: function (l, i) { if (ready) return; view(i, 0);
-          /* A very short window (the header scrolls with the page): once, as the build starts, the screen is brought to the top of the window, so the drawing, the idea and the subtitle fit under one another. */
-          if (i === 0) requestAnimationFrame(function () { if (box.isConnected && !ready && getComputedStyle(document.getElementById('hdr')).position !== 'sticky') window.scrollBy({ top: box.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
+          if (i === 0) toTop(); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
       }
     }
   };
