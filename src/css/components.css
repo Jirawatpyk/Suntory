@@ -696,6 +696,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-mark .sf-icon { width: 60%; height: 60%; }
 .sf-mark--correct { background: var(--sf-correct-fg); }
 .sf-mark--incorrect { background: var(--sf-incorrect-fg); }
+.sf-vote__btn .sf-mark { width: 24px; height: 24px; }   /* the vote buttons carry the Mark after a vote, as the question's answers and the triangle's do (approved 23 Nov) */
 
 /* ---------- Idea rows and picture options (Chapter 2) ---------- */
 /* IdeaRow: a picture, a number, a name and a few key words. A place that is still waiting is an empty dashed box of the same size. */

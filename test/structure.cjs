@@ -61,7 +61,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   const M = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = SF.mark('correct', ', correct answer') + SF.mark('incorrect'); document.body.appendChild(d); const m = d.querySelectorAll('.sf-mark');
     const r = { n: m.length, cls: [m[0].className, m[1].className], hidden: [...m].every(x => x.getAttribute('aria-hidden') === 'true'), words: d.querySelector('.sf-visually-hidden').textContent, round: getComputedStyle(m[0]).borderRadius !== '0px', differ: getComputedStyle(m[0]).backgroundColor !== getComputedStyle(m[1]).backgroundColor, icon: !!m[0].querySelector('svg') }; d.remove(); return r; });
   assert.deepEqual(M, { n: 2, cls: ['sf-mark sf-mark--correct', 'sf-mark sf-mark--incorrect'], hidden: true, words: ', correct answer', round: true, differ: true, icon: true });
-  assert.ok(/SF\.mark\(/.test(src[2]) && !/class="sf-mark/.test(src.join('')), 'a template writes the mark by hand');
+  assert.ok(/SF\.mark\(/.test(src[2]) && /SF\.mark\(/.test(src[0]) && !/class="sf-mark/.test(src.join('')), 'a template writes the mark by hand');
   ok('[CT-05] the Mark is a round disc with a tick or a cross, hidden from screen readers, its meaning in words beside it; the templates make it with SF.mark');
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close();

@@ -96,7 +96,7 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **CT-02** `test` Every control that can be used shows a visible focus mark when reached by keyboard.
 - **CT-03** `test` Icon-only buttons in the header and footer show a tooltip with their own name on hover and on keyboard focus (focus is not checked by test).
 - **CT-04** `test` A pressed toggle (Subtitles, Mute) and an outlined button on a white surface both show a hover.
-- **CT-05** `test` A tick or a cross that a template adds beside an answer or a name (the picture answers and the side names of T08) is the Mark component, made by one function (`SF.mark`): a disc with the sign, hidden from screen readers, with its meaning given in words beside it. The vote buttons and the answer options of the question carry the sign that their own Style guide component defines.
+- **CT-05** `test` "Correct" and "not correct" have one sign across the course, the Mark: a solid disc with a white tick or cross, hidden from screen readers, with its meaning given in words beside it. A template makes it with one function (`SF.mark`): the vote buttons after a vote (approved by Tao on 23 Nov, board row "one Mark"), the picture answers and the sides and names of the triangle. The answer options of the question show the same disc in their key. Two signs are not the Mark, on purpose: the head of a feedback panel keeps its light disc, because it stands on the dark panel; the chapter summary's small tick and cross say "Acceptable" and "Not acceptable" about a statement, not "correct" about the learner.
 
 ## 5. Templates
 
