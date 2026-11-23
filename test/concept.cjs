@@ -211,6 +211,9 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       if (i === 0) { y0 = v.y; assert.ok(y0 > 0, at + ': the screen was not brought to the top of the window'); } else assert.equal(v.y, y0, at + ': the page was moved during line ' + i);
       assert.deepEqual([v.seen, v.covers], [true, false], at + ': drawing, idea and subtitle are not all in view and clear of each other during line ' + i); }
     await q.context().close(); }
+  /* a very short window, back before answering: the question and all three answers are in view */
+  for (const [w, h] of [[640, 360], [844, 390]]) { const q = await page({ width: w, height: h }); await q.evaluate(() => { __course.state.data.a['c2-triangle'] = 'i'; }); await go(q); await q.waitForTimeout(400);
+    assert.equal(await q.evaluate(() => [...document.querySelectorAll('.sf-statement, .sf-picopt')].every(e => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1; })), true, w + '×' + h + ': on a return the question and its answers are not all in view'); await q.context().close(); }
   /* the longest name chosen: "Your answer" stays inside its button at every width, and the name is not cut */
   for (const [w, h] of [[320, 568], [360, 640], [375, 667], [390, 664], [600, 800], [768, 1024], [1024, 700], [1280, 720]]) { const q = await page({ width: w, height: h }); await go(q); await q.waitForSelector('.sf-picopt:not([disabled])');
     await q.evaluate(() => document.querySelector('[data-side="r"]').click()); await q.waitForTimeout(300);

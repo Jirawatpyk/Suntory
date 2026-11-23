@@ -130,7 +130,11 @@
       });
 
       if (answer) feedback(false);                 // answered on an earlier visit (or left during the feedback: it plays again before Next opens)
-      else if (heard || ctx.seen) { ask(false); toTop(); }      // the question has been heard: it is not replayed
+      else if (heard || ctx.seen) {      // the question has been heard: it is not replayed
+        ask(false); topped = true;
+        /* a very short window: the question and its answers are below the header, so they are brought into view as on the first visit */
+        requestAnimationFrame(function () { if (box.isConnected && getComputedStyle(document.getElementById('hdr')).position !== 'sticky') SF.chrome.show(card, opts); });
+      }
       else {
         ctx.listen(lines, 'Listen, then answer.', open, { before: function () { view(0, 0); }, onLine: function (l, i) { if (ready) return; view(i, 0);
           if (i === 0) toTop(); }, onProgress: function (l, i, f) { if (!ready && i === ALL) view(i, f); } });
