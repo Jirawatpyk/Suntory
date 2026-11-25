@@ -137,7 +137,7 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 - **SC-01** `test` What belongs to a line (bubble, name tag, trait, lesson, fact) appears with that line, and words taken from the line appear when they are spoken.
 - **SC-02** `test` At the end of a screen the kept items stay and only the last bubble shows; a lesson card stays to the end.
 - **SC-03** `test` For screen readers the scene is one description of the picture followed by every line as "Speaker: text"; nothing in the moving scene can take focus.
-- **SC-04** `test` At 390 px the order is scene, subtitle, then the items; bubbles are not shown (their words are the subtitle).
+- **SC-04** `test` At 390 px the order is scene, subtitle, then the items (a lesson before the traits of the same line when it is spoken first); bubbles are not shown (their words are the subtitle).
 
 ### T04 Inbox decision (Chapter 3)
 
@@ -145,7 +145,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
-| Opening, first visit | Locked: "Listen, then choose." | Request A open in the pane; Approve / Pause not on the screen; the other rows cannot be opened | Heading | C3-01, C3-02, with subtitles at the bottom of the pane | Nothing |
+| Opening, first visit | Locked: "Listen, then choose." | Request A open in the pane; Approve / Pause not on the screen; the other rows cannot be opened | Heading | C3-02, with subtitles at the bottom of the pane | Nothing |
 | A request open | Locked: "Answer all 3 requests to continue." | Approve / Pause in the pane | Stays (the request's heading when it was opened from the list) | None | Nothing |
 | Just decided | Locked: "Listen to the feedback, then continue." | The pane shows the result and the feedback; no row can be opened; no subtitle | The result in the pane | Prefix + the request's line | Prefix, the line, the principles |
 | Feedback finished, more to do | Locked: "Open the next request." | The next request is marked as ready in the list (accent edge, a pulsing dot); decided rows can be opened | The next request's row | None | "Open the next request." |
@@ -156,7 +156,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 | Return, left during the last feedback | Locked until it has played again | The last request with its feedback | Heading | The last feedback again | Its text, then "You can continue." |
 
 - **IB-01** `test` Three requests in a list, taken in order; the first is open in the reading pane. While the Narrator speaks for the first time the decision buttons are not on the screen and cannot be reached or pressed; they arrive when the learner can decide (as the votes in T11), and the line under them moves down to make room (no movement with reduced motion). The other requests cannot be opened yet, but every row stays readable.
-- **IB-02** `test` A decision is marked on its row and in the pane, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps and the principles under the request's heading, and focus moves to the request's result. No subtitle bar is shown for it: the panel holds the words. Where the line itself says the steps (C3-06), the reason is the line up to "Pause." and the steps are the rest of it; where it does not (C3-05 and C3-07, Suntory's wording of 24 Nov), the reason is the whole line. Request A then shows its Check and Ask steps as on-screen text only, read out to screen-reader users after the line; request C shows no steps, because its line says what to do itself (25 Nov).
+- **IB-02** `test` A decision is marked on its row and in the pane, saved at once and cannot be changed. The feedback shows the reason, the Pause, Check, Ask steps where the request has them, and the principles under the request's heading, and focus moves to the request's result. No subtitle bar is shown for it: the panel holds the words. Where the line itself says the steps (C3-06), the reason is the line up to "Pause." and the steps are the rest of it; where it does not (C3-05 and C3-07, Suntory's wording of 24 Nov), the reason is the whole line. Request A then shows its Check and Ask steps as on-screen text only, read out to screen-reader users after the line; request C shows no steps, because its line says what to do itself (25 Nov).
 - **IB-03** `test` When the feedback ends, the next request is marked as ready, the status and the announcement say "Open the next request." and focus moves to its row. It opens when the learner chooses it, not by itself: the feedback stays until then. Opening it puts focus on its heading.
 - **IB-04** `test` Next opens when all three are decided and the last feedback has been heard, not before.
 - **IB-05** `test` A decided request opens its result and feedback again from the list and replays its line. Focus moves to its heading.
@@ -165,7 +165,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 - **IB-08** `test` At 390 px the pane sits under its request in the list; in a wider window it returns to the right-hand column.
 - **IB-09** `test` The principles shown are the storyboard's for each request.
 - **IB-10** `test` A request that is not open and not decided is marked as not opened (heavier subject, a dot); the one that can be opened next is also named "ready to open" for screen readers. The dot pulses only without reduced motion.
-- **IB-11** `test` The long bridge line C3-01 (80 words since VO script v1.2) plays on its own story scene before the inbox (board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026), so the learner is not kept in front of a locked inbox. The four things the line asks for appear on the picture as the Narrator says them, with the lesson "Everyone has a part in preventing fraud."; every word on the scene is from the line, and Next opens when the line ends. The inbox then opens with the instruction C3-02 only.
+- **IB-11** `test` The long bridge line C3-01 (80 words since VO script v1.2) plays on its own story scene before the inbox (board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026), so the learner is not kept in front of a locked inbox. The lesson "Everyone has a part in preventing fraud." appears on the picture when the Narrator says it, then four of the things the line asks for, each as it is said, under the lesson (two columns on a wide window, so they end above the subtitle); every word on the scene is from the line, and Next opens when the line ends. Under a phone's picture the lesson comes first, as it is spoken first. The inbox then opens with the instruction C3-02 only.
 
 ### T05 Question (Final Assessment)
 

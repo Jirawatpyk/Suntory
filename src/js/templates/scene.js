@@ -8,7 +8,7 @@
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
               bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
               tag:    { name, role, left, top },              // name tag
-              traits: { items: [...], left, top },            // each item must be words from this line; appears as it is spoken
+              traits: { items: [...], left, top, cols },      // each item must be words from this line; appears as it is spoken; cols: 2 = two columns on a wide window (four or more items under a lesson)
               lesson: { text, left, top, width },                 // text must be words from this line; appears as it is spoken
               fact:   { figure, text, source, left, top },    // source: the work's title (shown in italics after "Source: ACFE, ")
               keep: true }] }                                 // keep what this line shows until the screen ends (default: until the next line)
@@ -39,13 +39,15 @@
       lines.forEach(function (l, i) {
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
         if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
-        if (l.traits) over += beat(i, l.keep, 't-over', pos(l.traits), '<ul class="sf-traits">' + l.traits.items.map(function (t) {
-          var at = startOf(t, l.text);
+        var traits = '', lesson = '', first = Infinity, la = -1;
+        if (l.traits) traits = beat(i, l.keep, 't-over', pos(l.traits), '<ul class="sf-traits' + (l.traits.cols === 2 ? ' sf-traits--2' : '') + '">' + l.traits.items.map(function (t) {
+          var at = startOf(t, l.text); if (at >= 0) first = Math.min(first, at);
           return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('') + '</ul>');
         if (l.lesson) {
-          var la = startOf(l.lesson.text, l.text);
-          over += beat(i, l.keep, 't-over', pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
+          la = startOf(l.lesson.text, l.text);
+          lesson = beat(i, l.keep, 't-over', pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
         }
+        over += la >= 0 && la < first ? lesson + traits : traits + lesson;   // in the order they are spoken: under a phone's picture the items stack in this order (c3-bridge says its lesson before its four points)
         if (l.fact) over += beat(i, l.keep, 't-over', pos(l.fact), '<figure class="sf-fact' + (l.fact.figure ? '' : ' sf-fact--plain') + '">' + (l.fact.figure ? '<p class="sf-fact__figure">' + h(l.fact.figure) + '</p>' : '') +
           '<figcaption><p class="sf-fact__text">' + h(l.fact.text) + '</p><p class="sf-fact__source">Source: ' + h(l.fact.by || 'ACFE') + ', <cite>' + h(l.fact.source) + '</cite></p></figcaption></figure>');
       });

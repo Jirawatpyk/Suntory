@@ -12,7 +12,7 @@
          from, time, avatar, subject, body: [paragraph, …],    // the email: on-screen text only
          correct: 'pause' | 'approve',
          vo: { id, speaker, text },                            // the feedback line, word for word
-         why, check, ask,                                      // what the panel shows: either the line in three parts (why + " Pause. " + check + " " + ask = vo.text), or why = the whole line, with check and ask as on-screen text only
+         why, check, ask,                                      // what the panel shows: either the line in three parts (why + " Pause. " + check + " " + ask = vo.text), or why = the whole line, with check and ask as on-screen text only; or why = the whole line and no check / ask at all, when the line says what to do itself (C3-07): no steps are shown
          principles: [ … ] }] }                                // exact wording from the storyboard's principle table
    Rules: the requests are taken in order; nothing is marked until the learner decides; a decision cannot be changed. When the
    Narrator has finished a feedback, the next request is marked as ready and the learner opens it: the feedback is not taken away
@@ -33,7 +33,7 @@
         if (r.correct !== 'approve' && r.correct !== 'pause') stop(at + ': correct must be approve or pause');
         if (!r.from || !r.subject || !r.body || !r.why) stop(at + ': a field is empty');
         if (!r.check !== !r.ask) stop(at + ': check and ask go together'); else if (!r.check && r.vo && r.why !== r.vo.text) stop(at + ': without its steps the reason must be the whole line');   // a line that says its steps itself (C3-07) has none on screen
-        if (!r.vo || !r.vo.id || !r.vo.text) stop(at + ' needs its feedback line (vo)'); else if (r.why !== r.vo.text && r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text) warn('the parts of ' + r.vo.id + ' do not add up to the line'); });
+        if (!r.vo || !r.vo.id || !r.vo.text) stop(at + ' needs its feedback line (vo)'); else if (r.check && r.why !== r.vo.text && r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text) warn('the parts of ' + r.vo.id + ' do not add up to the line'); });
     },
     render: function (sc, ctx) {
       var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), waited = false, pane = 0, ready = false;

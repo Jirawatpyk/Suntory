@@ -311,7 +311,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-root .sf-feedback--guide .sf-prompt__word::before { content: counter(step); content: counter(step) / ""; flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-fg-on-inverse-label); color: var(--sf-bg-inverse); font-size: 13px; font-weight: 800; }
 .sf-root .sf-feedback--guide .sf-prompt__text { padding-left: 30px; font-size: 15px; line-height: 1.4; }
 .sf-root .sf-feedback--guide .sf-feedback__principles { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sf-space-2); }
-.sf-root .sf-feedback--guide .sf-feedback__principles ul { flex-direction: row; flex-wrap: wrap; gap: var(--sf-space-2); }
+.sf-root .sf-feedback--guide .sf-feedback__principles ul { flex-direction: row; flex-wrap: wrap; gap: var(--sf-space-2); flex-basis: 100%; }   /* always under its label: two principles (request C) sit as three do */
 .sf-root .sf-feedback--guide .sf-feedback__principles li { padding: 3px 10px; border-radius: var(--sf-radius-pill); border: 1px solid var(--sf-border-on-inverse); font-size: 13px; line-height: 1.45; color: var(--sf-fg-on-inverse); }
 @media (min-width: 768px) { .sf-root .sf-feedback--guide .sf-prompt > li:first-child { padding-inline: var(--sf-space-3) var(--sf-space-6); } }
 @media (max-width: 767px) { .sf-root .sf-feedback--guide .sf-feedback__principles { flex-direction: column; align-items: flex-start; } }
