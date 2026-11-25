@@ -1,4 +1,6 @@
-/* Chapter 3 · Review and Approval Carry Responsibility. Lines: VO script v1.1 (C3-01 to C3-09), word for word.
+/* Chapter 3 · Review and Approval Carry Responsibility. Lines: VO script v1.2 (C3-01 to C3-09), word for word (v1.2 = Suntory's review of 24 Nov; DxT's draft, not signed off yet).
+   C3-05 and C3-07 are Suntory's wording and no longer end in the three steps, so for requests A and C the panel shows the whole line and
+   the Check and Ask steps are on-screen text only (DxT's, from VO script v1.1). C3-06 still says its steps.
    Principles: storyboard v5, Chapter 3, requests A to C (wording from its principle table).
    The three emails are on-screen text only and are DxT's draft from the storyboard's one-line description of each request:
    Suntory has not reviewed this wording yet. Senders are roles, not names, so no real employee or supplier can be matched. */
@@ -8,7 +10,7 @@
     { id: 'c3-inbox', template: 'inbox', title: 'Your inbox', unlockNext: 'answered',
       hint: 'Your feedback will appear here after each decision.',
       intro: [
-        { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Let’s see how you handle a busy morning.' },
+        { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.' },
         { id: 'C3-02', speaker: N, text: 'Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check.' }
       ],
       prefix: {
@@ -19,9 +21,9 @@
         { from: 'Colleague · Purchasing', time: '09:12', avatar: 'C', subject: 'Please confirm goods received today',
           body: ['The supplier needs paying today. I know you haven’t looked at the delivery yet, but could you confirm it as received now so Finance can pay?'],
           correct: 'pause',
-          vo: { id: 'C3-05', speaker: N, text: 'Confirming goods received is your check, not a formality. Until you’ve seen the delivery, the record would say something nobody has verified. Pause. Check the delivery. Ask the warehouse if anything doesn’t match. Then confirm.' },
-          why: 'Confirming goods received is your check, not a formality. Until you’ve seen the delivery, the record would say something nobody has verified.',
-          check: 'Check the delivery.', ask: 'Ask the warehouse if anything doesn’t match. Then confirm.',
+          vo: { id: 'C3-05', speaker: N, text: 'Confirming goods received is a responsibility, not a formality. Verify that the goods have arrived, using the required checks and supporting evidence. Record only what has actually been received.' },
+          why: 'Confirming goods received is a responsibility, not a formality. Verify that the goods have arrived, using the required checks and supporting evidence. Record only what has actually been received.',
+          check: 'Check the delivery.', ask: 'Ask the warehouse if anything doesn’t match.',
           principles: ['Understand your responsibilities', 'Follow controls and approval requirements', 'Maintain accurate records'] },
         { from: 'Long-standing supplier · Accounts', time: '10:42', avatar: 'S', subject: 'Our bank details have changed',
           body: ['We have moved to a new bank. Please pay future invoices to the account in the attached letter, or call the number below.',
@@ -34,9 +36,9 @@
         { from: 'Your manager', time: '11:30', avatar: 'M', subject: 'Contract award: needed before quarter end',
           body: ['We have to award this contract before quarter end. Go with the supplier I mentioned. My cousin owns it, so I know they will deliver. No need to go back to the other bidders.'],
           correct: 'pause',
-          vo: { id: 'C3-07', speaker: N, text: 'Your manager’s cousin owns this supplier. That’s a conflict of interest, and quarter-end pressure doesn’t change the rules. Pause. Check the policy. Ask Procurement or Compliance before anything moves forward.' },
-          why: 'Your manager’s cousin owns this supplier. That’s a conflict of interest, and quarter-end pressure doesn’t change the rules.',
-          check: 'Check the policy.', ask: 'Ask Procurement or Compliance before anything moves forward.',
+          vo: { id: 'C3-07', speaker: N, text: 'Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements.' },
+          why: 'Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements.',
+          check: 'Check the policy.', ask: 'Ask Procurement or Compliance.',
           principles: ['Declare conflicts of interest', 'Respond to pressure appropriately'] }
       ] },
     { id: 'c3-key', template: 'scene', title: 'An approval means you’ve done your checks', bg: 'media/img/bg-ap-desk.webp',

@@ -18,14 +18,14 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // the data: five statements and a summary, lines C7-01 to C7-07
   let p = await page({ width: 1280, height: 720 });
   const data = await p.evaluate(() => { const s = COURSE.built[7]; return { ids: s.map(x => x.id).join(), lines: [].concat(s[0].intro, s.slice(0, 5).map(x => x.vo), s[5].vo).map(l => l.id).join(), expected: s.slice(0, 5).map(x => x.expected).join(''),
-    starts: s.slice(0, 5).every(x => x.vo.text.startsWith(x.expected === 'a' ? 'Acceptable.' : 'Not acceptable.')), principles: s.slice(0, 5).every(x => SF.assessment.principles.includes(x.principle)) }; });
+    starts: s.slice(0, 5).every(x => (x.expected === 'a' ? /^Acceptable[.,] / : /^Not acceptable\. /).test(x.vo.text)), principles: s.slice(0, 5).every(x => SF.assessment.principles.includes(x.principle)) }; });
   assert.deepEqual(data, { ids: 'c7-vote-1,c7-vote-2,c7-vote-3,c7-vote-4,c7-vote-5,c7-summary', lines: 'C7-01,C7-02,C7-03,C7-04,C7-05,C7-06,C7-07', expected: 'nnnan', starts: true, principles: true });
   ok('[VT-09 AU-10] Chapter 7 data: 5 statements + summary, lines C7-01 to C7-07, each feedback line opens with its expected answer, principles are from the nine');
 
   // statement 1, the instant it opens: the Narrator gives the instruction, the buttons wait
   const first = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); const g = document.querySelector('.sf-vote'), btn = document.querySelector('[data-v="a"]'); btn.click();
     return { hidden: g.hidden, shown: getComputedStyle(g).display, box: btn.getBoundingClientRect().width, saved: __course.state.data.a['c7-vote-1'] || '', h1: document.querySelector('#main h1').textContent, eyebrow: document.querySelector('.t-vote .sf-eyebrow').textContent, status: document.getElementById('ftr-status').textContent, focus: document.activeElement.id,
-      sub: (() => { const e = document.querySelector('.t-vote > .sf-subtitle'); return !!e && !e.hidden && e.textContent.includes('Fraud isn’t only about big schemes'); })() }; });
+      sub: (() => { const e = document.querySelector('.t-vote > .sf-subtitle'); return !!e && !e.hidden && e.textContent.includes('Everyday choices can protect the company'); })() }; });
   assert.deepEqual(first, { hidden: true, shown: 'none', box: 0, saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', sub: true });
   await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => !!document.activeElement.closest('.sf-vote')), false);
   ok('[VT-01 AU-01] statement 1 opens with the instruction: the votes are not on the screen, cannot be pressed or reached with Tab, focus is on the statement, the instruction has its subtitle on the frame');
@@ -119,11 +119,11 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.close();
 
   // sizes: nothing scrolls after the longest feedback on a short window; on a phone the two votes stack and no label wraps
-  p = await page({ width: 1280, height: 620 }); await go(p, 'c7-vote-1'); await idle(p); await p.click('[data-v="a"]');
+  for (const hh of [720, 620]) { p = await page({ width: 1280, height: hh }); await go(p, 'c7-vote-4'); await idle(p); await p.click('[data-v="a"]'); assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, 'statement 4 scrolls at 1280×' + hh); if (hh === 720) { assert.deepEqual(await p.evaluate(() => { const t = document.getElementById('vt-t'); return [t.classList.contains('is-long'), getComputedStyle(t).fontSize]; }), [true, '22px']); await p.close(); } }
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
   assert.equal(await p.evaluate(() => { const f = document.querySelector('.sf-feedback').getBoundingClientRect(), t = document.querySelector('.t-vote').getBoundingClientRect(), pc = document.querySelector('.t-vote__pic').getBoundingClientRect(); return f.bottom <= t.bottom && f.right <= pc.left; }), true);
   await go(p, 'c7-summary'); await idle(p); assert.equal(await p.evaluate(() => { const m = document.querySelector('.t-vote').getBoundingClientRect(); return document.documentElement.scrollHeight - innerHeight === 0 && [...document.querySelectorAll('.sf-recap li, .sf-statement')].every(x => { const r = x.getBoundingClientRect(); return r.top >= m.top && r.bottom <= m.bottom; }); }), true);
-  ok('[LY-01] 1280 × 620: the longest feedback stays inside the frame and clear of the picture, and the summary with its list fits, without scrolling'); await p.close();
+  assert.deepEqual(await p.evaluate(() => COURSE.built[7].slice(0, 5).map(x => x.statement.length > 120)), [false, false, false, true, false]); ok('[VT-02 LY-01] statement 4 (more than 120 characters) takes the smaller heading and does not scroll at 1280 × 720; 1280 × 620: the longest feedback stays inside the frame and clear of the picture, and the summary with its list fits, without scrolling'); await p.close();
   p = await page({ width: 390, height: 780 }); await go(p, 'c7-vote-1'); await idle(p);
   const ph = await p.evaluate(() => { const [a, n] = [...document.querySelectorAll('.sf-vote__btn')].map(x => x.getBoundingClientRect()); return { stacked: n.top >= a.bottom, oneLine: a.height < 60 && n.height < 60, side: document.documentElement.scrollWidth <= innerWidth }; });
   assert.deepEqual(ph, { stacked: true, oneLine: true, side: true });

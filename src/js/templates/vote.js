@@ -39,7 +39,7 @@
       /* The instruction's subtitle sits on the bottom edge of the frame (data-subtitles), as it does on a scene. */
       ctx.main.innerHTML = '<div class="t-vote' + (sc.pic ? '' : ' t-vote--plain') + '" data-subtitles>' + pic(sc.pic, 't-vote__pic') + '<div class="t-vote__col">' +
         card({ icon: sc.icon, n: n, of: set.length, label: '<span class="sf-eyebrow" aria-hidden="true">Statement ' + n + ' of ' + set.length + '</span>',
-          body: '<h1 id="vt-t" class="sf-statement__text"><span class="sf-visually-hidden">Statement ' + n + ' of ' + set.length + ': </span>' + h(sc.statement) + '</h1>' }) +
+          body: '<h1 id="vt-t" class="sf-statement__text' + (sc.statement.length > 120 ? ' is-long' : '') + '"><span class="sf-visually-hidden">Statement ' + n + ' of ' + set.length + ': </span>' + h(sc.statement) + '</h1>' }) +
         '<div class="sf-vote" role="group" aria-labelledby="vt-t">' + ['a', 'n'].map(function (v) {
           return '<button type="button" class="sf-vote__btn" data-v="' + v + '" aria-pressed="false"><span>' + LABEL[v] + '</span></button>'; }).join('') +
         '</div><div class="t-vote__fb"></div></div></div>';

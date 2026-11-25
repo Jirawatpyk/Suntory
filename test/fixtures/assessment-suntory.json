@@ -1,0 +1,245 @@
+{
+ "source": "Fraud_Awareness_Assessment_15_Questions.docx (Suntory, received 24 Nov 2026), extracted 25 Nov 2026. The course uses questions 1 to 10; 11 to 15 are in reserve. Suntory's own words: never edit a question here by hand.",
+ "questions": [
+  {
+   "n": 1,
+   "area": "Finance",
+   "title": "Reviewing an expense claim",
+   "focus": "Prevention",
+   "principle": "Understand your responsibilities",
+   "text": "You are reviewing a colleague’s expense claim. Their claims have always been accurate, but you are busy today. What should you do?",
+   "options": [
+    "Approve it because their previous claims were accurate.",
+    "Complete the required checks, including reviewing the receipts.",
+    "Ask the colleague to confirm it is correct and then approve.",
+    "Approve it now and check the receipts if someone raises a concern."
+   ],
+   "correct": "B",
+   "feedback": "Previous accuracy does not replace the checks required for the current claim. Your approval confirms that you have performed the review assigned to your role."
+  },
+  {
+   "n": 2,
+   "area": "Treasury",
+   "title": "Changing supplier bank details",
+   "focus": "Prevention",
+   "principle": "Verify important information; Exercise independent judgement",
+   "text": "A regular supplier emails new bank details and requests urgent payment. A senior colleague has endorsed the change, but independent verification is still required. What should you do?",
+   "options": [
+    "Update the details because a senior colleague has endorsed them.",
+    "Ask the sender to confirm the new details by replying to the email.",
+    "Use the new account for a small payment to test whether it works.",
+    "Verify the change using established contact details and follow the approval process."
+   ],
+   "correct": "D",
+   "feedback": "Verify bank-detail changes through an established, independent channel. An endorsement or an urgent deadline does not replace your required checks."
+  },
+  {
+   "n": 3,
+   "area": "Warehouse",
+   "title": "Confirming goods received",
+   "focus": "Prevention",
+   "principle": "Maintain accurate records; Respond to pressure appropriately",
+   "text": "A supplier says a delivery is on its way. Your colleague asks you to confirm receipt in the system now so payment can proceed. What is the best response?",
+   "options": [
+    "Wait until the goods arrive and complete the required receipt checks.",
+    "Confirm receipt because the supplier has promised delivery.",
+    "Confirm receipt and add a note saying the goods are still in transit.",
+    "Ask the supplier to confirm receipt on the company’s behalf."
+   ],
+   "correct": "A",
+   "feedback": "A goods-received record must reflect what has actually been received and verified. Recording receipt early could allow payment for goods that have not arrived."
+  },
+  {
+   "n": 4,
+   "area": "Marketing",
+   "title": "Splitting a purchase",
+   "focus": "Prevention",
+   "principle": "Follow controls and approval requirements",
+   "text": "A marketing agency’s quotation exceeds your manager’s approval limit. Your manager suggests splitting the same purchase into two invoices so both fall within the limit. What should you do?",
+   "options": [
+    "Proceed because the total cost remains within the department’s budget.",
+    "Ask the agency to date the invoices in different months.",
+    "Seek approval for the full purchase through the correct approval route.",
+    "Proceed if the agency agrees to issue separate invoices."
+   ],
+   "correct": "C",
+   "feedback": "Splitting a purchase to avoid an approval threshold bypasses the control. Being within budget does not remove the requirement for the correct approval."
+  },
+  {
+   "n": 5,
+   "area": "Procurement",
+   "title": "A supplier connected to a colleague",
+   "focus": "Prevention",
+   "principle": "Declare conflicts of interest",
+   "text": "You are helping select a supplier. A member of the evaluation team tells you privately that their spouse owns one of the bidding companies. What should happen next?",
+   "options": [
+    "Continue without disclosure if that supplier offers the lowest price.",
+    "Declare the relationship and follow the required conflict-management process.",
+    "Automatically cancel the tender and reject every supplier.",
+    "Wait until the contract is awarded before recording the relationship."
+   ],
+   "correct": "B",
+   "feedback": "The relationship must be disclosed so the company can assess and manage the conflict, including any need for the employee to step away from the decision. A relationship does not itself establish fraud."
+  },
+  {
+   "n": 6,
+   "area": "IT",
+   "title": "Sharing access during leave",
+   "focus": "Prevention",
+   "principle": "Protect access and company assets",
+   "text": "Your teammate is going on leave and offers you their password so you can approve requests while they are away. What should you do?",
+   "options": [
+    "Arrange an authorised delegate or the appropriate access through the approved process.",
+    "Accept the password and use it only for urgent requests.",
+    "Use their account but keep a separate list of your actions.",
+    "Ask them to change their password after returning from leave."
+   ],
+   "correct": "A",
+   "feedback": "Sharing credentials weakens access controls and makes actions appear under the wrong person’s identity. Use the authorised delegation or access process."
+  },
+  {
+   "n": 7,
+   "area": "Production",
+   "title": "Signing off a service",
+   "focus": "Prevention",
+   "principle": "Understand your responsibilities; Maintain accurate records",
+   "text": "A contractor submits an invoice for machine maintenance. You are responsible for confirming that the work was completed, but you have not checked it. Finance asks for your sign-off before its payment deadline. What should you do?",
+   "options": [
+    "Sign off because Finance has already received the invoice.",
+    "Sign off because the contractor has worked with the company before.",
+    "Sign off and ask the contractor for confirmation next week.",
+    "Verify completion against the agreed work before signing off."
+   ],
+   "correct": "D",
+   "feedback": "An invoice alone does not establish that a service was delivered. Complete the verification assigned to you before confirming the work."
+  },
+  {
+   "n": 8,
+   "area": "P&C",
+   "title": "Preventing ghost employees",
+   "focus": "Prevention",
+   "principle": "Keep incompatible duties separate",
+   "text": "Which arrangement best reduces the opportunity for a payroll employee to create fictitious employees and pay them?",
+   "options": [
+    "One employee creates staff records and releases payroll to avoid delays.",
+    "The payroll employee checks their own changes at the end of each year.",
+    "Staff-record changes and payroll payments receive appropriate independent checks.",
+    "Payroll processing remains confidential to one trusted employee."
+   ],
+   "correct": "C",
+   "feedback": "Independent checks make it harder for one person to create false records, arrange payments and conceal the activity. Trust and confidentiality do not replace controls."
+  },
+  {
+   "n": 9,
+   "area": "Sales",
+   "title": "Duplicate travel claims",
+   "focus": "Detection",
+   "principle": "Review supporting evidence",
+   "text": "While reviewing a travel claim, you notice a taxi receipt with the same date, amount and receipt number as one claimed previously. What should you do?",
+   "options": [
+    "Check the earlier claim and resolve the possible duplicate before approval.",
+    "Approve it because taxi fares are usually small.",
+    "Reject every item in the claim without asking any questions.",
+    "Approve it unless the employee has previously committed fraud."
+   ],
+   "correct": "A",
+   "feedback": "Matching receipt details indicate a possible duplicate that needs checking. Small amounts still require review, but a possible duplicate does not by itself prove deliberate fraud."
+  },
+  {
+   "n": 10,
+   "area": "Supply Chain",
+   "title": "A pattern of unusual requests",
+   "focus": "Detection",
+   "principle": "Recognise combinations of red flags",
+   "text": "Over several months, one employee repeatedly requests urgent payments to the same supplier, provides incomplete documents and discourages colleagues from asking questions. What is the most appropriate conclusion?",
+   "options": [
+    "Repeated use proves that the supplier is reliable.",
+    "Urgent requests are normal, so no further attention is needed.",
+    "The employee has definitely committed fraud.",
+    "The combination raises a reasonable concern that warrants review."
+   ],
+   "correct": "D",
+   "feedback": "Several warning signs together deserve closer attention. They provide a reason to question and review the transactions, rather than a basis for assuming guilt."
+  },
+  {
+   "n": 11,
+   "area": "Behavioural red flags",
+   "title": "Refusing leave",
+   "focus": "Detection",
+   "principle": "Assess warning signs in context",
+   "text": "An employee repeatedly refuses leave and insists that nobody else handle their work. Which statement is most accurate?",
+   "options": [
+    "This proves that the employee is concealing fraud.",
+    "This may be a warning sign when considered alongside other concerns.",
+    "This removes the need for review because it demonstrates commitment.",
+    "This matters only if the employee works in Finance."
+   ],
+   "correct": "B",
+   "feedback": "Reluctance to take leave or allow others to review work can be a warning sign. Consider the wider circumstances and other concerns before drawing conclusions."
+  },
+  {
+   "n": 12,
+   "area": "Understanding fraud",
+   "title": "Opportunity",
+   "focus": "Detection and understanding",
+   "principle": "Recognise control weaknesses",
+   "text": "A trusted employee can create a supplier, process its invoices and release payment without an independent check. Which part of the Fraud Triangle does this most clearly illustrate?",
+   "options": [
+    "Pressure to meet a personal financial commitment.",
+    "Rationalisation that the company will not miss the money.",
+    "Opportunity created by weak controls.",
+    "Proof that the employee intends to commit fraud."
+   ],
+   "correct": "C",
+   "feedback": "The absence of independent checks creates an opportunity for misuse. A control weakness increases risk, but does not prove that the employee has committed fraud."
+  },
+  {
+   "n": 13,
+   "area": "Everyday decisions",
+   "title": "An inaccurate expense description",
+   "focus": "Detection",
+   "principle": "Maintain accurate records",
+   "text": "You review a company-card transaction described as a client dinner. The supporting information shows that only the employee’s family attended. What is the issue that needs clarification?",
+   "options": [
+    "The restaurant should have issued separate receipts for each person.",
+    "The description does not match the apparent purpose of the expense.",
+    "Family dinners are acceptable if the amount is below the meal limit.",
+    "Company-card transactions do not require a business-purpose review."
+   ],
+   "correct": "B",
+   "feedback": "Recording a personal dinner as a client meal misrepresents the expense. Resolve the discrepancy before approval and follow the appropriate process for any improper charge."
+  },
+  {
+   "n": 14,
+   "area": "Speaking up",
+   "title": "Concern without complete proof",
+   "focus": "Response",
+   "principle": "Raise reasonable concerns",
+   "text": "You notice several unusual supplier transactions, but you do not have enough information to establish whether fraud occurred. What should you do?",
+   "options": [
+    "Raise the facts and your concerns through an approved reporting channel.",
+    "Wait until you can prove that the employee committed fraud.",
+    "Ask colleagues to circulate the employee’s name and collect rumours.",
+    "Ignore the transactions because you are not an investigator."
+   ],
+   "correct": "A",
+   "feedback": "You can raise a reasonable concern without proving fraud. Describe what you observed accurately and allow the authorised team to assess it."
+  },
+  {
+   "n": 15,
+   "area": "Responding to a concern",
+   "title": "A trusted colleague",
+   "focus": "Response",
+   "principle": "Handle concerns appropriately",
+   "text": "You suspect that a well-liked colleague may be using a fictitious supplier. What is the best next step?",
+   "options": [
+    "Confront the colleague publicly so others can hear their explanation.",
+    "Access their account to search for evidence before making a report.",
+    "Ask the supplier whether your colleague is receiving any money.",
+    "Report your observations through an approved channel and let the authorised team assess them."
+   ],
+   "correct": "D",
+   "feedback": "Report the concern through the proper channel. Public accusations, unauthorised access or your own investigation could harm people and interfere with the company’s review."
+  }
+ ]
+}

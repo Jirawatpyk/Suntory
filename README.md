@@ -17,7 +17,7 @@ node test/run.cjs   # the shell with the mock LMS: locks, resume, menus, phone w
 node test/lms.cjs   # a fake LMS that records every SCORM call, for 1.2 and 2004
 node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
 node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
-node test/question.cjs # T05 Question with the sample assessment questions: keyboard, checking, feedback, resume, window sizes
+node test/question.cjs # T05 Question with Suntory's 10 assessment questions: keyboard, checking, feedback, resume, window sizes
 node test/result.cjs # T06 Result + review: scoring once, pass and fail, retake, a recorded pass is final, review list, window sizes
 node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
 node test/concept.cjs # T08 Concept build with the Chapter 2 screen (the fraud triangle)
@@ -41,7 +41,7 @@ Both need Playwright (Chromium).
 2. Add `<script src="data/chN.js"></script>` to `src/index.html`, before `data/scaffold.js`. The placeholder screen for that chapter goes away by itself.
 3. Each template documents its data at the top of its file in `src/js/templates/`. Built so far: `intro` (T02), `scene` (T03), `inbox` (T04), `question` (T05), `result` (T06).
 
-Assessment questions live in `src/data/assessment.js`, one entry per question with the same fields as `Suntory_Assessment_Question_Template.docx`. The two there now are samples (`sample: true`).
+Assessment questions live in `src/data/assessment.js`: Suntory's questions 1 to 10 (received 24 Nov 2026), word for word, checked against `test/fixtures/assessment-suntory.json` (its file, all 15; 11 to 15 are in reserve). Spoken lines are checked against `test/fixtures/vo-script-v1.2.json` (VO script v1.2, DxT's draft of Suntory's review of 24 Nov, not signed off yet).
 
 ## CI
 Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build both packages, run `npm test` (rules, content, behaviour, states and accessibility; Chromium), and keep the two zips as a download on the run page for 30 days. Run it locally with `npm install && npx playwright install chromium && npm run build && npm test`.

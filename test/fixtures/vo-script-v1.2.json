@@ -1,5 +1,5 @@
 {
- "source": "Suntory_eLearning_VO_Script_v1.1_DxT.docx (tracked changes accepted), extracted 11 Nov 2026. Regenerate when the script changes; never edit a line here by hand.",
+ "source": "Suntory_eLearning_VO_Script_v1.2_DxT.docx (tracked changes accepted), extracted 25 Nov 2026. v1.2 is DxT's draft of Suntory's review of 24 Nov and is not signed off yet. Regenerate when the script changes; never edit a line here by hand.",
  "lines": [
   {
    "id": "C0-01",
@@ -25,23 +25,23 @@
   {
    "id": "C1-03",
    "talent": "VO3",
-   "speaker": "Ravi (B)",
+   "speaker": "Alex (B)",
    "words": 11,
-   "text": "I’m Ravi, Key Account Manager. Most weeks I’m out visiting customers."
+   "text": "I’m Alex, Key Account Manager. Most weeks I’m out visiting customers."
   },
   {
    "id": "C1-04",
    "talent": "VO1",
    "speaker": "Narrator",
    "words": 21,
-   "text": "This is Mai, from Procurement. She makes sure we buy the right things, from the right suppliers, at the right price."
+   "text": "This is Jamie, from Procurement. She makes sure we buy the right things, from the right suppliers, at the right price."
   },
   {
    "id": "C1-05",
    "talent": "VO3",
-   "speaker": "Hafiz (D)",
+   "speaker": "Ryan (D)",
    "words": 13,
-   "text": "Hafiz, Payroll. If your salary arrives on time, you can thank my team."
+   "text": "Ryan, Payroll. If your salary arrives on time, you can thank my team."
   },
   {
    "id": "C1-06",
@@ -75,8 +75,8 @@
    "id": "C2-01",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 27,
-   "text": "In a study published in 1953, the criminologist Donald Cressey looked at people who had abused their employers’ trust. He found that fraud usually needs three things."
+   "words": 19,
+   "text": "The Fraud Triangle helps explain how pressure, opportunity and rationalisation can come together to increase the risk of fraud."
   },
   {
    "id": "C2-02",
@@ -110,8 +110,8 @@
    "id": "C2-06",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 9,
-   "text": "Which side of the triangle can the company control?"
+   "words": 12,
+   "text": "Which part of the triangle do strong internal controls address most directly?"
   },
   {
    "id": "C2-07",
@@ -131,15 +131,15 @@
    "id": "C2-09",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 41,
-   "text": "The side we can control is opportunity. We can’t see into people’s lives, but we can design our processes so that no one person can act alone. In more than half of fraud cases, controls were missing or someone overrode them."
+   "words": 27,
+   "text": "Strong internal controls address opportunity most directly. We can’t see into people’s lives, but we can design our processes so that no one person can act alone."
   },
   {
    "id": "C3-01",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 27,
-   "text": "Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Let’s see how you handle a busy morning."
+   "words": 80,
+   "text": "Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning."
   },
   {
    "id": "C3-02",
@@ -166,8 +166,8 @@
    "id": "C3-05",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 35,
-   "text": "Confirming goods received is your check, not a formality. Until you’ve seen the delivery, the record would say something nobody has verified. Pause. Check the delivery. Ask the warehouse if anything doesn’t match. Then confirm."
+   "words": 29,
+   "text": "Confirming goods received is a responsibility, not a formality. Verify that the goods have arrived, using the required checks and supporting evidence. Record only what has actually been received."
   },
   {
    "id": "C3-06",
@@ -180,8 +180,8 @@
    "id": "C3-07",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 31,
-   "text": "Your manager’s cousin owns this supplier. That’s a conflict of interest, and quarter-end pressure doesn’t change the rules. Pause. Check the policy. Ask Procurement or Compliance before anything moves forward."
+   "words": 41,
+   "text": "Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements."
   },
   {
    "id": "C3-08",
@@ -229,8 +229,8 @@
    "id": "C4-05",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 13,
-   "text": "Over the next few scenes, watch closely. Nothing looks wrong. That’s the point."
+   "words": 21,
+   "text": "Watch the requests and decisions that follow. Some may seem routine. Consider which checks are needed and whether anything deserves clarification."
   },
   {
    "id": "C5-01",
@@ -320,8 +320,8 @@
    "id": "C5-13",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 37,
-   "text": "Most people who commit fraud show at least one behavioural warning sign – like never taking leave. Other things you might notice include a sudden change in lifestyle, round-dollar invoices, and manual journal entries near month-end."
+   "words": 58,
+   "text": "Most people who commit fraud show at least one behavioural warning sign – like never taking leave. Other things you might notice include a sudden change in lifestyle, round-dollar invoices, and manual journal entries near month-end. A warning sign is a reason to ask questions, not proof of fraud. Consider the circumstances, supporting evidence and any pattern of concerns."
   },
   {
    "id": "C6-01",
@@ -333,7 +333,7 @@
   {
    "id": "C6-02",
    "talent": "VO3",
-   "speaker": "Hafiz (D)",
+   "speaker": "Ryan (D)",
    "words": 14,
    "text": "In payroll, the risk isn’t always a big number. It’s a name nobody checks."
   },
@@ -348,8 +348,8 @@
    "id": "C6-04",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 15,
-   "text": "The person who sets up an employee should never be the person who pays them."
+   "words": 13,
+   "text": "Separate employee-record maintenance from payroll approval and payment release, with appropriate independent checks."
   },
   {
    "id": "C6-05",
@@ -362,13 +362,13 @@
    "id": "C6-06",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 11,
-   "text": "Competitive quotes and declared conflicts of interest are what stop this."
+   "words": 21,
+   "text": "Follow the sourcing requirements, disclose conflicts and independently review supplier selection. These checks help reduce the opportunity for favouritism and kickbacks."
   },
   {
    "id": "C6-07",
    "talent": "VO3",
-   "speaker": "Ravi (B)",
+   "speaker": "Alex (B)",
    "words": 18,
    "text": "We travel a lot in sales, and taxi receipts are small. That’s exactly why they’re easy to miss."
   },
@@ -383,15 +383,15 @@
    "id": "C6-09",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 11,
-   "text": "Fraud often starts very small – and grows when no one checks."
+   "words": 22,
+   "text": "Small claims still need proper review. Check the supporting evidence and question possible duplicates, even when you know and trust the claimant."
   },
   {
    "id": "C7-01",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 19,
-   "text": "Fraud isn’t only about big schemes. It starts with everyday choices. For each situation, decide: acceptable, or not acceptable?"
+   "words": 33,
+   "text": "Everyday choices can protect the company or expose it to misuse. Some actions involve deliberate deception. Others weaken the controls that help prevent fraud. For each situation, decide whether the action is acceptable."
   },
   {
    "id": "C7-02",
@@ -418,8 +418,8 @@
    "id": "C7-05",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 15,
-   "text": "Acceptable. Telling your manager and following the gift policy keeps things transparent – and protects you."
+   "words": 28,
+   "text": "Acceptable, provided the gift meets the policy requirements and any required approval has been obtained. Disclosure keeps the situation transparent, but does not automatically make every gift acceptable."
   },
   {
    "id": "C7-06",
@@ -481,8 +481,8 @@
    "id": "C8-07",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 27,
-   "text": "The investigation team reviewed the supplier records. Kestrel Supplies didn’t really exist. It was set up seven years ago, using the details of one of Erica’s relatives."
+   "words": 36,
+   "text": "The investigation found that Erica controlled the supplier record and used it to submit invoices for services that had not been provided. She also confirmed the services and arranged the payments without the required independent checks."
   },
   {
    "id": "C8-08",
@@ -517,14 +517,14 @@
    "talent": "VO1",
    "speaker": "Narrator",
    "words": 35,
-   "text": "Yes. Any one of these checks could have stopped it: a second person approving a new supplier, a declared conflict of interest, or making sure Erica took her leave, so someone else saw her work."
+   "text": "Independent supplier approval, verification that services were delivered, and separate payment authorisation could have prevented or exposed the scheme earlier. Proper handovers and review of unusual transactions would have provided further opportunities to question it."
   },
   {
    "id": "C9-01",
    "talent": "VO1",
    "speaker": "Narrator",
-   "words": 14,
-   "text": "Fraud isn’t committed only by bad people. It grows when small exceptions become normal."
+   "words": 29,
+   "text": "Fraud can grow when people justify dishonest actions and others stop questioning exceptions. Submit accurate information, complete your assigned checks and raise concerns when something does not seem right."
   },
   {
    "id": "C9-02",

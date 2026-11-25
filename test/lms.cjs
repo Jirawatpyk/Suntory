@@ -89,26 +89,27 @@ function fakeLMS(o) {
 
     // the assessment through the screens: fail, look again, retake, pass
     p = await open({}); await p.click('#gate-go');
-    const answer = async (right) => { for (let q = 0; q < 2; q++) { const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(right || q ? k : (k + 1) % 4).click(); await p.click('[data-act="next"]'); await p.click('[data-act="next"]'); } };
+    const N = await p.evaluate(() => COURSE.questions.length); assert.equal(N, 10);   /* a fail here is the first three wrong: 7 of 10 */
+    const answer = async (right) => { for (let q = 0; q < N; q++) { const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(right || q >= 3 ? k : (k + 1) % 4).click(); await p.click('[data-act="next"]'); await p.click('[data-act="next"]'); } };
     const raws = () => p.evaluate((k) => __calls.filter(c => c.indexOf('set ' + k + '=') === 0).map(c => c.split('=')[1]).join(), K.raw);
     await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'a-q1'); __course.state.data.m = i; __course.engine.go(i); });
     await answer(false); st = await p.evaluate(() => __store);
-    assert.ok((await p.locator('#main h1').textContent()).startsWith('Not this time.')); assert.equal(st[K.raw], '50');
-    if (ver === '1.2') assert.equal(st[K.status], 'failed'); else { assert.equal(st['cmi.success_status'], 'failed'); assert.equal(st[K.status], 'incomplete'); assert.equal(st['cmi.score.scaled'], '0.50'); }
-    assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '50,1,0'); ok('[LMS-08] 1 of 2 on the screens: score 50 and failed reach the LMS, not completed');
+    assert.ok((await p.locator('#main h1').textContent()).startsWith('Not this time.')); assert.equal(st[K.raw], '70');
+    if (ver === '1.2') assert.equal(st[K.status], 'failed'); else { assert.equal(st['cmi.success_status'], 'failed'); assert.equal(st[K.status], 'incomplete'); assert.equal(st['cmi.score.scaled'], '0.70'); }
+    assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '70,1,0'); ok('[LMS-08] 7 of 10 on the screens: score 70 and failed reach the LMS, not completed');
     { const lv = () => p.locator('#hdr [data-act="leave"]').count(); const onResult = await lv(); await p.click('[data-do="review"]'); const onReview = await lv(); await p.click('[data-do="result"]'); assert.deepEqual([onResult, onReview], [1, 1]); ok('[SH-24] the result and the review carry Leave course in the header'); }
     await p.click('[data-do="review"]'); await p.click('[data-do="result"]'); await p.evaluate(() => __course.engine.go(__course.engine.current));
-    assert.equal(await raws(), '50'); assert.equal(await p.evaluate(() => __course.state.data.s[1]), 1); ok('[LMS-11] looking at the result again sends nothing and counts no new attempt');
+    assert.equal(await raws(), '70'); assert.equal(await p.evaluate(() => __course.state.data.s[1]), 1); ok('[LMS-11] looking at the result again sends nothing and counts no new attempt');
     await p.click('[data-do="retake"]'); st = await p.evaluate(() => __store);
     assert.equal(JSON.parse(st['cmi.suspend_data']).m, 'a-q1'); assert.deepEqual(JSON.parse(st['cmi.suspend_data']).a, {}); ok('[LMS-12] Retake: answers cleared and progress back at question 1, saved to the LMS');
     await answer(true); st = await p.evaluate(() => __store);
-    assert.equal(await p.locator('#main h1').textContent(), 'You passed.'); assert.equal(await raws(), '50,100'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed');
+    assert.equal(await p.locator('#main h1').textContent(), 'You passed.'); assert.equal(await raws(), '70,100'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed');
     if (ver === '2004') { assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st['cmi.score.scaled'], '1.00'); }
-    assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '100,2,1'); assert.equal(JSON.parse(st['cmi.suspend_data']).m, 'z-stub'); ok('[LMS-09] 2 of 2 after the retake: score 100, passed and completed reach the LMS at the result; the next screen is open');
+    assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '100,2,1'); assert.equal(JSON.parse(st['cmi.suspend_data']).m, 'z-stub'); ok('[LMS-09] 10 of 10 after the retake: score 100, passed and completed reach the LMS at the result; the next screen is open');
     await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); d.a['a-q1'] = 'A'; delete d.a['a-result']; __course.engine.go(r); }); st = await p.evaluate(() => __store);
-    assert.equal(await raws(), '50,100'); assert.equal(st[K.raw], '100'); if (ver === '2004') assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); ok('[LMS-10] a recorded pass is never lowered in the LMS');
+    assert.equal(await raws(), '70,100'); assert.equal(st[K.raw], '100'); if (ver === '2004') assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); ok('[LMS-10] a recorded pass is never lowered in the LMS');
     await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); d.a['a-q1'] = COURSE.screens.find(s => s.id === 'a-q1').correct; delete d.a['a-result']; __course.engine.go(r); });
-    assert.equal(await raws(), '50,100'); assert.equal(await p.evaluate(() => __course.state.data.s.join()), '100,2,1'); ok('[LMS-10] scoring a passed assessment again (answer key changed, score no higher) sends nothing and counts no attempt');
+    assert.equal(await raws(), '70,100'); assert.equal(await p.evaluate(() => __course.state.data.s.join()), '100,2,1'); ok('[LMS-10] scoring a passed assessment again (answer key changed, score no higher) sends nothing and counts no attempt');
     await p.evaluate(() => __course.engine.leave()); st = await p.evaluate(() => __store);
     assert.equal(st[K.exit], 'suspend'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') assert.equal(st['adl.nav.request'], 'exitAll'); ok('[LMS-13] leaving after a pass, before the closing screen: still passed, exit=suspend so the learner comes back to the same place');
     await p.close();

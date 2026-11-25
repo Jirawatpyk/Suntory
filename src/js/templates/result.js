@@ -16,7 +16,7 @@
 (function () {
   'use strict';
   var h = SF.h;
-  function short(sc) { return sc.review || (sc.scenario.match(/^.*?[.!?](\s|$)/) || [sc.scenario])[0].trim(); }
+  function short(sc) { var t = sc.scenario || sc.question; return sc.review || (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim(); }
 
   SF.templates.result = {
     layout: 'page', footer: false, mainClass: 't-main--result',
@@ -62,7 +62,7 @@
             var ok = A.isRight(q), mine = 'ABCD'.indexOf(S.a[q.id]), good = 'ABCD'.indexOf(q.correct);
             return '<li><details class="sf-review__item"' + (ok ? '' : ' open') + '><summary><span class="sf-review__num">Question ' + (i + 1) + ' · ' + h(q.area) + '<span class="sf-visually-hidden">: </span></span><span class="sf-review__q">' + h(short(q)) + '<span class="sf-visually-hidden">, </span></span>' +
               '<span class="sf-badge sf-badge--' + (ok ? 'correct">Correct' : 'incorrect">Not quite') + '</span>' + SF.icon('chevron-right', 'sf-icon sf-review__chev') + '</summary><div class="sf-review__body">' +
-              '<p>' + h(q.scenario) + '</p>' + (q.message ? '<p>' + h(q.message.from) + ', ' + h(q.message.time) + ': “' + h(q.message.text) + '”</p>' : '') + '<p><b>' + h(q.question) + '</b></p>' +
+              (q.scenario ? '<p>' + h(q.scenario) + '</p>' : '') + (q.message ? '<p>' + h(q.message.from) + ', ' + h(q.message.time) + ': “' + h(q.message.text) + '”</p>' : '') + '<p><b>' + h(q.question) + '</b></p>' +
               '<p><b>Your answer:</b> ' + h(q.options[mine]) + '</p>' + (ok ? '' : '<p><b>Correct answer:</b> ' + h(q.options[good]) + '</p>') + A.feedbackHtml(q, ok) + '</div></details></li>';
           }).join('') + '</ol><div>' + back + '</div></div>';   // with more than three questions the button is also above the list, so it is in reach without scrolling
         focus(main.querySelector('h1'));

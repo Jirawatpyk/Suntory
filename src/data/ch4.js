@@ -1,4 +1,4 @@
-/* Chapter 4 · Meet Erica. Lines: VO script v1.1 (C4-01 to C4-05), word for word. Storyboard v5: "Erica at her desk. Colleagues around her."
+/* Chapter 4 · Meet Erica. Lines: VO script v1.2 (C4-01 to C4-05), word for word. Storyboard v5: "Erica at her desk. Colleagues around her."
    Pictures: the approved office (v3) and Erica holding a folder (asset E-01, the Chapter 4 pose in the Character Bible). The colleague in C4-03 is a voice only. */
 (function () {
   var OFFICE = 'media/img/bg-ap-desk.webp';
@@ -17,7 +17,7 @@
       vo: [
         { id: 'C4-04', speaker: 'Narrator', text: 'Trust is a good thing. But trust is never a control. An earlier approval – even Erica’s – never replaces your own checks.',
           lesson: { text: 'Trust is never a control.', left: 5, top: 16 }, keep: true },
-        { id: 'C4-05', speaker: 'Narrator', text: 'Over the next few scenes, watch closely. Nothing looks wrong. That’s the point.' }
+        { id: 'C4-05', speaker: 'Narrator', text: 'Watch the requests and decisions that follow. Some may seem routine. Consider which checks are needed and whether anything deserves clarification.' }
       ] }
   ];
 })();

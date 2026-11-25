@@ -114,6 +114,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-q__tags { display: flex; flex-wrap: wrap; gap: var(--sf-space-2); }
 /* With a picture (QU-08): the panel takes the height of the screen, the answer column stays at the top, the tags sit on the picture. */
 .t-main--q { display: flex; flex-direction: column; }
+/* A question with no scenario and no picture (it is one sentence): no empty panel; the question stands alone in one column of reading width. */
+.sf-root .sf-split--question.t-q--solo { grid-template-columns: minmax(0, 880px); justify-content: center; }
+.t-q--solo .t-q__tags { margin-bottom: calc(-1 * var(--sf-space-1)); }
+.t-q--solo .sf-options { gap: var(--sf-space-2); }   /* the tag row above the question takes the room the tighter list gives back */
 .t-q--pic { flex: 1; min-height: 0; align-items: stretch; }
 .t-q--pic .t-q__answer { align-self: start; }
 .t-q--pic .t-q__scenario { gap: 0; }
@@ -221,7 +225,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-concept [hidden] { display: none; }
 .t-concept .sf-eyebrow { margin: 0; color: var(--sf-fg-accent); }
 .t-concept .sf-statement { padding: var(--sf-space-5) var(--sf-space-6) var(--sf-space-6); gap: var(--sf-space-3); }
-.t-concept .sf-statement__text { font-size: 24px; }
+.t-concept .sf-statement__text { font-size: 22px; }
+/* The question has 12 words since VO script v1.2 and its feedback carries a source line: a smaller mark and heading keep the column inside the frame. */
+.t-concept .sf-statement__icon { width: 40px; height: 40px; } .t-concept .sf-statement__icon .sf-icon { width: 24px; height: 24px; }
+@media (min-width: 1151px) and (max-width: 1219px) { .t-concept .sf-statement__text { font-size: 20px; } }   /* the narrowest window of the roomy layout: the question would take three lines */
 .t-concept > .sf-subtitle { position: absolute; left: 50%; bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .t-concept .sf-statement.is-arriving, .t-concept__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
@@ -231,7 +238,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-main--concept { padding-block: var(--sf-space-3); }
   .t-concept { padding: var(--sf-space-4) var(--sf-space-10); }
   .t-concept__left { gap: var(--sf-space-2); } .t-concept__right { gap: var(--sf-space-3); }
-  .t-concept .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); } .t-concept .sf-statement__text { font-size: 22px; }
+  .t-concept .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-2); } .t-concept .sf-statement__text { font-size: 20px; }
   .t-concept .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
   .t-concept > .sf-subtitle { bottom: var(--sf-space-3); }
 }
@@ -289,12 +296,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-vote--summary .sf-recap { gap: 6px; } .t-vote--summary .sf-recap li { grid-template-columns: 64px minmax(0, 1fr); padding: 6px; } .t-vote--summary .sf-recap__pic { width: 64px; height: 52px; }
   .t-vote--summary .sf-recap__text { font-size: 14px; }
 }
+.t-vote .sf-statement__text.is-long { font-size: 22px; }   /* a statement of more than 120 characters (statement 4 since storyboard v5.2) takes the smaller heading, so its feedback still fits the frame */
 @media (min-width: 768px) and (max-height: 719px) {
   .t-main--vote { padding-block: var(--sf-space-3); }
   .t-vote { padding-block: var(--sf-space-4); } .t-vote__col { gap: var(--sf-space-3); }
   .t-vote .sf-statement { padding-block: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-3); } .t-vote .sf-statement__text { font-size: 22px; }   /* = .sf-h2 */
   .t-vote .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
-  .t-vote--summary .sf-recap { gap: 6px; } .t-vote--summary .sf-recap li { padding: 6px; } .t-vote--summary .sf-recap__pic { height: 56px; }
+  .t-vote--summary .sf-recap { gap: 4px; } .t-vote--summary .sf-recap li { padding: 5px 6px; } .t-vote--summary .sf-recap__pic { height: 56px; }
 }
 /* A very short window: nothing is laid over the statement; the subtitle is in the flow and docks at the bottom of the window. */
 @media (max-height: 430px) { .t-vote > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); grid-column: 1 / -1; } }

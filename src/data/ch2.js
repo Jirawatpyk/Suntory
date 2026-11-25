@@ -1,4 +1,5 @@
-/* Chapter 2 · Why Good People Commit Fraud. Lines: VO script v1.1 (C2-01 to C2-09), word for word.
+/* Chapter 2 · Why Good People Commit Fraud. Lines: VO script v1.2 (C2-01 to C2-09), word for word (v1.2 = Suntory's review of 24 Nov; DxT's draft, not signed off yet).
+   Suntory asked that research figures stay on screen with their source and out of the recording: `fact` is on-screen text only (ACFE 2026, wording from the storyboard's supporting data).
    On-screen words drafted by DxT from the storyboard, not yet reviewed by Suntory: the word in the triangle, the source line, the
    key words of each idea (words from its line) and its lead line (`lead`: words from C2-02 and C2-04; the one for Opportunity is DxT's own, as C2-03 has no such phrase). Pictures: Grok, FT-01 to FT-03 in the Character Bible (objects only, no people).
    C2-05 takes away Pressure, not Opportunity: taking away the answer to C2-06 would give it away. */
@@ -8,7 +9,7 @@
   COURSE.built[2] = [
     { id: 'c2-triangle', template: 'concept', title: 'The fraud triangle', unlockNext: 'answered',
       word: 'Fraud', source: 'Based on Donald R. Cressey (1953)',   // Cressey described the three conditions; the name and the drawing of a "fraud triangle" came later, so the line does not credit them to him
-      open: line('C2-01', 'In a study published in 1953, the criminologist Donald Cressey looked at people who had abused their employers’ trust. He found that fraud usually needs three things.'),
+      open: line('C2-01', 'The Fraud Triangle helps explain how pressure, opportunity and rationalisation can come together to increase the risk of fraud.'),
       sides: [
         { key: 'p', name: 'Pressure', lead: 'Something the person feels they can’t share', words: 'A debt · A target · A family emergency', pic: 'media/img/ft-pressure.webp', at: '50% 56%',
           vo: line('C2-02', 'First, pressure. A debt, a target, a family emergency – something the person feels they can’t share.') },
@@ -18,8 +19,9 @@
           vo: line('C2-04', 'Third, rationalisation. The story people tell themselves. “I’ll pay it back.” “Everyone does it.” “I deserve this.”') }
       ],
       all: { vo: line('C2-05', 'Usually, all three are there. Take one side away, and fraud becomes much harder.'), takeAway: 'p', from: 'Take one side away' },
-      ask: line('C2-06', 'Which side of the triangle can the company control?'),
+      ask: line('C2-06', 'Which part of the triangle do strong internal controls address most directly?'),
       answer: 'o', right: line('C2-07', 'That’s right.'), wrong: line('C2-08', 'Not quite.'),
-      why: line('C2-09', 'The side we can control is opportunity. We can’t see into people’s lives, but we can design our processes so that no one person can act alone. In more than half of fraud cases, controls were missing or someone overrode them.') }
+      why: line('C2-09', 'Strong internal controls address opportunity most directly. We can’t see into people’s lives, but we can design our processes so that no one person can act alone.'),
+      fact: { text: 'In more than half of cases, internal controls were lacking or overridden.', source: 'Occupational Fraud 2026: A Report to the Nations' } }
   ];
 })();

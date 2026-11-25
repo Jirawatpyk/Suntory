@@ -3,7 +3,7 @@
    no line is invented. The script lines not yet in the course are listed (their chapters are not built). */
 const { chromium } = require('./browser.cjs'); const path = require('path'); const fs = require('fs'); const assert = require('assert');
 (async () => {
-  const script = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/vo-script-v1.1.json'), 'utf8')).lines; const byId = Object.fromEntries(script.map(l => [l.id, l]));
+  const script = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/vo-script-v1.2.json'), 'utf8')).lines; const byId = Object.fromEntries(script.map(l => [l.id, l]));
   const b = await chromium.launch(); const p = await b.newPage(); const errors = []; p.on('pageerror', e => errors.push(String(e)));
   const ok = (n) => console.log('  ok  ' + n);
   await p.goto('file://' + path.resolve(__dirname, '../src/index.html?fast=1'));
@@ -21,7 +21,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     if (!s) bad.push(l.id + ' (' + l.where + '): not a line of the VO script'); else if (s.text !== l.text) bad.push(l.id + ' (' + l.where + '): differs from the script\n      course: ' + l.text + '\n      script: ' + s.text);
     else if (s.speaker.split(' ')[0] !== String(l.speaker).split(' ')[0]) bad.push(l.id + ' (' + l.where + '): speaker "' + l.speaker + '", script says "' + s.speaker + '"'); }
   for (const id of Object.keys(count)) if (count[id] > 1) bad.push(id + ' is used ' + count[id] + ' times');
-  assert.deepEqual(bad, [], '\n  ' + bad.join('\n  ')); ok('[AU-10] ' + real.length + ' spoken lines in the course: each is the VO script v1.1 line of the same ID, word for word, with its speaker, used once');
+  assert.deepEqual(bad, [], '\n  ' + bad.join('\n  ')); ok('[AU-10] ' + real.length + ' spoken lines in the course: each is the VO script v1.2 line of the same ID, word for word, with its speaker, used once');
   /* a chapter that is built must carry every line of its chapter */
   const builtCh = await p.evaluate(() => Object.keys(COURSE.built).map(Number)); const have = new Set(real.map(l => l.id)); const missing = [];
   for (const l of script) if (builtCh.includes(+l.id[1]) && !have.has(l.id)) missing.push(l.id);

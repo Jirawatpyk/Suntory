@@ -23,14 +23,14 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   const lines = await p.evaluate(() => { const s = COURSE.built[3]; return [].concat(s[0].intro, [s[0].prefix.right, s[0].prefix.wrong], s[0].requests.map(r => r.vo), s[1].vo).map(l => l.id + '|' + l.text); });
   assert.deepEqual(lines, [
-    'C3-01|Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Let’s see how you handle a busy morning.',
+    'C3-01|Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.',
     'C3-02|Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check.',
     'C3-03|Good call.', 'C3-04|Let’s look at that again.',
-    'C3-05|Confirming goods received is your check, not a formality. Until you’ve seen the delivery, the record would say something nobody has verified. Pause. Check the delivery. Ask the warehouse if anything doesn’t match. Then confirm.',
+    'C3-05|Confirming goods received is a responsibility, not a formality. Verify that the goods have arrived, using the required checks and supporting evidence. Record only what has actually been received.',
     'C3-06|A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing. Pause. Call the supplier on the number you already have – not the one in the email. Ask Finance before any change goes through.',
-    'C3-07|Your manager’s cousin owns this supplier. That’s a conflict of interest, and quarter-end pressure doesn’t change the rules. Pause. Check the policy. Ask Procurement or Compliance before anything moves forward.',
+    'C3-07|Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements.',
     'C3-08|An approval means you’ve done your checks. It’s never a routine click.',
-    'C3-09|Now, meet someone everyone trusted to do these checks.' ]); ok('[AU-10] Chapter 3 lines match VO script v1.1 (C3-01 to C3-09)');
+    'C3-09|Now, meet someone everyone trusted to do these checks.' ]); ok('[AU-10] Chapter 3 lines match VO script v1.2 (C3-01 to C3-09)');
   const pr = await p.evaluate(() => COURSE.built[3][0].requests.map(r => r.principles.join(' / ')));
   assert.deepEqual(pr, ['Understand your responsibilities / Follow controls and approval requirements / Maintain accurate records',
     'Keep incompatible duties separate / Exercise independent judgement / Verify important information', 'Declare conflicts of interest / Respond to pressure appropriately']); ok('[IB-09] principles match storyboard v5, requests A to C');
@@ -49,7 +49,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       cls: f.querySelector('.sf-feedback').className, steps: [...f.querySelectorAll('.sf-prompt > li')].map(l => l.textContent), principles: f.querySelectorAll('.sf-feedback__principles li').length, pane: m.querySelector('.sf-mail__subject').textContent,
       under: f.getBoundingClientRect().top >= m.getBoundingClientRect().bottom, playing: __course.audio.playing, sub: !sub || sub.hidden, status: document.getElementById('ftr-status').textContent, locked: [...document.querySelectorAll('.sf-mailrow')].map(r => r.disabled).join() }; });
   assert.deepEqual(a1, { done: true, badge: 'You approved · Let’s look at that again', rowBadge: 'You approved · Let’s look at that again', focus: true, head: 'Let’s look at that again.', choices: 0, cls: 'sf-feedback sf-feedback--guide sf-feedback--incorrect',
-    steps: ['Pause', 'CheckCheck the delivery.', 'AskAsk the warehouse if anything doesn’t match. Then confirm.'], principles: 3, pane: 'Please confirm goods received today', under: true, playing: true, sub: true, status: 'Listen to the feedback, then continue.', locked: 'true,true,true' });
+    steps: ['Pause', 'CheckCheck the delivery.', 'AskAsk the warehouse if anything doesn’t match.'], principles: 3, pane: 'Please confirm goods received today', under: true, playing: true, sub: true, status: 'Listen to the feedback, then continue.', locked: 'true,true,true' });
   assert.ok(await p.evaluate(() => __said[0].startsWith('Let’s look at that again. Confirming goods received') && __said[0].endsWith('Maintain accurate records.')));
   assert.equal(await saved(p), 'a--'); ok('[IB-02 AU-01] Approve on request A: marked on its row and in the pane, saved, cannot be changed; feedback under the heading with Pause, Check, Ask and 3 principles, read out with no subtitle bar; focus on the result; no other request can be opened meanwhile');
   await p.waitForFunction(() => document.activeElement.getAttribute('data-row') === '1');

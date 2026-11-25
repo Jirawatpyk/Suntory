@@ -33,7 +33,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     'C4-02|Leave it with me. I’ll sort it out.',
     'C4-03|If Erica approved it, it must be okay.',
     'C4-04|Trust is a good thing. But trust is never a control. An earlier approval – even Erica’s – never replaces your own checks.',
-    'C4-05|Over the next few scenes, watch closely. Nothing looks wrong. That’s the point.' ]); ok('[AU-10] Chapter 4 lines match VO script v1.1 (C4-01 to C4-05)');
+    'C4-05|Watch the requests and decisions that follow. Some may seem routine. Consider which checks are needed and whether anything deserves clarification.' ]); ok('[AU-10] Chapter 4 lines match VO script v1.2 (C4-01 to C4-05)');
 
   await nextOpen(p);
   assert.equal(await p.locator('.t-trait.is-on').count(), 3); assert.equal(await p.locator('.t-beat.is-on .sf-bubble').count(), 1);

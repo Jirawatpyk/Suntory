@@ -9,13 +9,14 @@
            sides: [{ key, name, words, pic, at, vo: line }],   // in the order they are spoken: left side, base, right side. words: key words from the line, joined with " · "
            all: { vo: line, takeAway: key, from },         // the triangle is complete; from the words `from` the side `takeAway` is dotted until the line ends
            ask: line,                                      // the question: shown on the card word for word
-           answer: key, right: line, wrong: line, why: line }   // the verdict line is the feedback's heading, `why` its body
+           answer: key, right: line, wrong: line, why: line,     // the verdict line is the feedback's heading, `why` its body
+           fact: { text, source } }                        // optional research figure under the body: on-screen text only, never spoken; source = the work's title (in italics after "Source: ACFE, ")
    Rules: one press answers and cannot be changed; nothing is scored; Next opens when the Narrator has finished the feedback (at once
    on a later visit). The answers are not on the screen until the question has been asked.
    The answer is saved as the side's key; 'i' means the question has been heard and no answer is in yet. */
 (function () {
   'use strict';
-  var h = SF.h, PROMPT = 'Choose a side.';
+  var h = SF.h, PROMPT = 'Choose a part of the triangle.';
   /* The drawing: where each side is (viewBox 560 x 380) and where its name sits. */
   var POS = [{ d: 'M112 330 L280 28', cls: 'pressure' }, { d: 'M448 330 L112 330', cls: 'opportunity' }, { d: 'M280 28 L448 330', cls: 'rationalisation' }];
   var has = SF.words.has, startOf = SF.words.startOf;   // share of the line (by words) at which a phrase begins
@@ -35,6 +36,7 @@
       if (keys.indexOf(sc.answer) < 0) stop('answer is not one of the sides');
       if (!all.vo || !all.vo.text || !sc.open || !sc.ask) { stop('a line is missing (open, all.vo or ask)'); lines = false; }
       ['right', 'wrong', 'why'].forEach(function (k) { if (!sc[k] || !sc[k].text) stop('the feedback needs its line "' + k + '"'); });
+      if (sc.fact && (!sc.fact.text || !sc.fact.source)) warn('the fact under the feedback needs its text and its source');
       if (keys.indexOf(all.takeAway) < 0 || all.takeAway === sc.answer) stop('the side taken away must be a side and must not be the answer');
       if (lines && (!all.from || startOf(all.from, all.vo.text) < 0)) stop('all.from must be words from line ' + all.vo.id);
       if (lines) sides.forEach(function (s) { s.words.split(' · ').forEach(function (w) { if (!has(w, s.vo.text)) warn('"' + w + '" is not words from line ' + s.vo.id); }); });
@@ -96,7 +98,8 @@
         });
         ctx.main.classList.add('sf-main--worded'); box.classList.add('t-concept--done');   // the panel carries the spoken words: no subtitle bar for them
         fb.hidden = false;
-        fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h((ok ? sc.right : sc.wrong).text) + '</div><p class="sf-feedback__body">' + h(sc.why.text) + '</p></div>';
+        fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h((ok ? sc.right : sc.wrong).text) + '</div><p class="sf-feedback__body">' + h(sc.why.text) + '</p>' +
+          (sc.fact ? '<p class="sf-feedback__fact">' + h(sc.fact.text) + ' <span>Source: ACFE, <cite>' + h(sc.fact.source) + '</cite></span></p>' : '') + '</div>';
       }
       /* A very short window (the header scrolls with the page): once per visit, as the screen opens, it is brought to the top of the window, so
          the drawing, the idea and the subtitle (or the question and its answers) fit under one another. Not again on Replay: the learner may have scrolled. */
@@ -118,7 +121,7 @@
       function feedback(announce) {
         var ok = answer === sc.answer, said = [ok ? sc.right : sc.wrong, sc.why];
         ask(false); mark();
-        if (announce) SF.chrome.announce(said[0].text + ' ' + said[1].text);
+        if (announce) SF.chrome.announce(said[0].text + ' ' + said[1].text + (sc.fact ? ' ' + sc.fact.text + ' Source: ACFE, ' + sc.fact.source + '.' : ''));   // the fact is not spoken by the Narrator, so a screen reader gets it here
         ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { ctx.done(quiet); });
         if (announce) SF.chrome.show(opts, fb);   // the learner's choice stays in view with its feedback
       }

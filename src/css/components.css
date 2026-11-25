@@ -195,6 +195,8 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-feedback__body { font-size: 15px; line-height: 1.55; }
 .sf-feedback__principle { font-size: 13px; color: var(--sf-fg-on-inverse-muted); }
 .sf-feedback__principle b { color: var(--sf-fg-on-inverse-label); }
+.sf-feedback__fact { margin: 0; font-size: 13px; line-height: 1.45; color: var(--sf-fg-on-inverse-muted); }   /* a research figure with its source: on-screen text, not spoken */
+.sf-feedback__fact span { white-space: normal; } .sf-feedback__fact cite { font-style: italic; }
 
 /* One feedback layout (12 Nov): the verdict at .sf-h3 with a 26px mark, and each principle as a tag, on every screen. The reason
    stays at 15px here (16px in the guide variant, which has the room). In a short window the verdict goes back to 16px. */

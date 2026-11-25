@@ -42,13 +42,13 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.click('[data-act="help"]'); assert.equal(await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= 8 && x.bottom <= innerHeight - 8; }), true); ok('[LY-10] 390 px Help: fits the screen'); await p.close();
 
   // screen readers: nothing stale in the live region; headings say where you are
-  p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]');
+  p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]');
   await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Not quite.'));
   const named = await p.evaluate(() => [...document.querySelectorAll('.sf-option')].map(o => o.querySelector('.sf-option__key').textContent).join(''));
   assert.equal(named, 'ABCD'); ok('[QU-03] after checking, every option still carries its letter for screen readers');
   await p.click('[data-act="next"]'); await p.waitForTimeout(120);
   const q2 = await p.evaluate(() => ({ live: document.getElementById('live').textContent, h1: document.querySelector('#main h1').textContent, desc: document.getElementById(document.querySelector('#main h1').getAttribute('aria-describedby')).textContent.slice(0, 20), bar: document.querySelector('.sf-steps').getAttribute('aria-valuetext') }));
-  assert.deepEqual(q2, { live: '', h1: 'Question 2 of 2: What should you do?', desc: 'It’s the last workin', bar: 'Question 2 of 2' }); ok('[SH-10 QU-01] a new screen clears the last announcement; the question heading says "Question 2 of 2" and points to the scenario');
+  assert.deepEqual(q2, { live: '', h1: 'Question 2 of 10: What should you do?', desc: 'A regular supplier e', bar: 'Question 2 of 10' }); ok('[SH-10 QU-01] a new screen clears the last announcement; the question heading says "Question 2 of 10" and points to the scenario');
   // keyboard at 200% zoom (640 x 360): the focused option is not under the header or the footer
   await p.setViewportSize({ width: 640, height: 360 }); await p.locator('.sf-option').first().focus();
   for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60);
