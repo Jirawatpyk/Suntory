@@ -1,6 +1,7 @@
 /* Chapter 3 · Review and Approval Carry Responsibility. Lines: VO script v1.2 (C3-01 to C3-09), word for word (v1.2 = Suntory's review of 24 Nov; DxT's draft, not signed off yet).
-   C3-05 and C3-07 are Suntory's wording and no longer end in the three steps, so for requests A and C the panel shows the whole line and
-   the Check and Ask steps are on-screen text only (DxT's, from VO script v1.1). C3-06 still says its steps.
+   C3-05 and C3-07 are Suntory's wording and no longer end in the three steps, so for requests A and C the panel shows the whole line.
+   Request A: its Check and Ask steps are on-screen text only (DxT's, from VO script v1.1). Request C: C3-07 says what to do itself
+   ("Pause the decision, follow the policy and seek guidance…"), so no steps are shown under it. C3-06 still says its steps.
    Principles: storyboard v5, Chapter 3, requests A to C (wording from its principle table).
    The three emails are on-screen text only and are DxT's draft from the storyboard's one-line description of each request:
    Suntory has not reviewed this wording yet. Senders are roles, not names, so no real employee or supplier can be matched. */
@@ -38,7 +39,6 @@
           correct: 'pause',
           vo: { id: 'C3-07', speaker: N, text: 'Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements.' },
           why: 'Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements.',
-          check: 'Check the policy.', ask: 'Ask Procurement or Compliance.',
           principles: ['Declare conflicts of interest', 'Respond to pressure appropriately'] }
       ] },
     { id: 'c3-key', template: 'scene', title: 'An approval means you’ve done your checks', bg: 'media/img/bg-ap-desk.webp',

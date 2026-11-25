@@ -75,6 +75,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(again, { head: 'Let’s look at that again.', pane: 'Please confirm goods received today', focus: 'ib-m', playing: true, next: true, status: 'Open the next request.', sub: true }); ok('[IB-05] a decided request opens its result and feedback again from the list and replays its line; focus on its heading; the next request stays ready');
   await p.waitForFunction(() => !__course.audio.playing);
   await p.click('[data-row="2"]'); await choose(p, 'p'); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
+  assert.deepEqual(await p.evaluate(() => { const f = document.querySelector('.sf-feedback'), r = COURSE.screens.find(s => s.id === 'c3-inbox').requests[2]; return [f.querySelectorAll('.sf-prompt').length, f.querySelector('.sf-feedback__body').textContent === r.vo.text, f.querySelectorAll('.sf-feedback__principles li').length, __said[__said.length - 1].includes(' Pause. ')]; }), [0, true, 2, false]);
+  ok('[IB-02] request C: the whole line is the reason and no Pause, Check, Ask steps are shown or read out, as its line says what to do itself');
   assert.equal(await saved(p), 'app'); assert.equal(await p.textContent('#ib-count'), 'All 3 answered'); assert.equal(await p.locator('[data-choice]').count(), 0); assert.equal(await p.locator('.sf-mailrow.is-next, .sf-mailrow.is-unread').count(), 0); ok('[IB-04 IB-02] after the third request Next opens; decisions cannot be changed');
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0); ok('[LY-01] 1280 x 720: no scrolling with everything answered');
 

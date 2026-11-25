@@ -31,7 +31,8 @@
       (sc.intro || []).forEach(function (l) { line(l, 'an intro line'); });
       R.forEach(function (r, k) { var at = 'request ' + (k + 1);
         if (r.correct !== 'approve' && r.correct !== 'pause') stop(at + ': correct must be approve or pause');
-        if (!r.from || !r.subject || !r.body || !r.why || !r.check || !r.ask) stop(at + ': a field is empty');
+        if (!r.from || !r.subject || !r.body || !r.why) stop(at + ': a field is empty');
+        if (!r.check !== !r.ask) stop(at + ': check and ask go together'); else if (!r.check && r.vo && r.why !== r.vo.text) stop(at + ': without its steps the reason must be the whole line');   // a line that says its steps itself (C3-07) has none on screen
         if (!r.vo || !r.vo.id || !r.vo.text) stop(at + ' needs its feedback line (vo)'); else if (r.why !== r.vo.text && r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text) warn('the parts of ' + r.vo.id + ' do not add up to the line'); });
     },
     render: function (sc, ctx) {
@@ -76,12 +77,12 @@
         if (!done) { fb.innerHTML = sc.hint && left() === n ? '<div class="t-inbox__hint">' + SF.icon('info') + '<p>' + h(sc.hint) + '</p></div>' : ''; }
         else {
           fb.innerHTML = '<div class="sf-feedback sf-feedback--guide sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h(sc.prefix[ok ? 'right' : 'wrong'].text) + '</div>' +
-            '<p class="sf-feedback__body">' + h(r.why) + '</p><ol class="sf-prompt" aria-label="What to do"><li><span class="sf-prompt__word">Pause</span></li>' +
-            '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' +
+            '<p class="sf-feedback__body">' + h(r.why) + '</p>' + (r.check ? '<ol class="sf-prompt" aria-label="What to do"><li><span class="sf-prompt__word">Pause</span></li>' +
+            '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' : '') +
             '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
           /* Read out through the course's one fixed live region: the pane moves in the page on a phone, and a moved live region is not reliably announced. */
           /* Where the line does not say the steps itself (why is the whole line), they are on-screen text only: a screen reader gets them here. */
-          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.why === r.vo.text ? ' Pause. ' + r.check + ' ' + r.ask : '') + ' Principles: ' + r.principles.join(', ') + '.');
+          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && r.why === r.vo.text ? ' Pause. ' + r.check + ' ' + r.ask : '') + ' Principles: ' + r.principles.join(', ') + '.');
         }
         place(); buttons();
       }
