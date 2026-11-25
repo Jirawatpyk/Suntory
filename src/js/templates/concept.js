@@ -1,6 +1,6 @@
 /* T08 Concept build (Style guide: FraudTriangle, IdeaRow, PictureOptions, StatementCard, FeedbackPanel). Chapter 2.
    The Narrator builds the fraud triangle: each line brings one side, its name and its idea (a picture and a few key words). Then the
-   triangle fills and reads its word, one side is taken away and comes back, and the Narrator asks which side the company can control.
+   triangle fills and reads its word, one side is taken away and comes back, and the Narrator asks which part of it strong internal controls address most directly.
    The three pictures come back as the answers. Design: proposal 2 on the Course Screens Board (approved 13 Nov 2026).
 
    Data: { id, template: 'concept', title, unlockNext: 'answered',
@@ -36,7 +36,7 @@
       if (keys.indexOf(sc.answer) < 0) stop('answer is not one of the sides');
       if (!all.vo || !all.vo.text || !sc.open || !sc.ask) { stop('a line is missing (open, all.vo or ask)'); lines = false; }
       ['right', 'wrong', 'why'].forEach(function (k) { if (!sc[k] || !sc[k].text) stop('the feedback needs its line "' + k + '"'); });
-      if (sc.fact && (!sc.fact.text || !sc.fact.source)) warn('the fact under the feedback needs its text and its source');
+      if (sc.fact && (!sc.fact.text || !sc.fact.source)) stop('the fact under the feedback needs its text and its source');
       if (keys.indexOf(all.takeAway) < 0 || all.takeAway === sc.answer) stop('the side taken away must be a side and must not be the answer');
       if (lines && (!all.from || startOf(all.from, all.vo.text) < 0)) stop('all.from must be words from line ' + all.vo.id);
       if (lines) sides.forEach(function (s) { s.words.split(' · ').forEach(function (w) { if (!has(w, s.vo.text)) warn('"' + w + '" is not words from line ' + s.vo.id); }); });
@@ -99,7 +99,7 @@
         ctx.main.classList.add('sf-main--worded'); box.classList.add('t-concept--done');   // the panel carries the spoken words: no subtitle bar for them
         fb.hidden = false;
         fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h((ok ? sc.right : sc.wrong).text) + '</div><p class="sf-feedback__body">' + h(sc.why.text) + '</p>' +
-          (sc.fact ? '<p class="sf-feedback__fact">' + h(sc.fact.text) + ' <span>Source: ACFE, <cite>' + h(sc.fact.source) + '</cite></span></p>' : '') + '</div>';
+          (sc.fact ? '<p class="sf-feedback__fact">' + h(sc.fact.text) + ' <span>Source:&nbsp;ACFE, <cite>' + h(sc.fact.source) + '</cite></span></p>' : '') + '</div>';
       }
       /* A very short window (the header scrolls with the page): once per visit, as the screen opens, it is brought to the top of the window, so
          the drawing, the idea and the subtitle (or the question and its answers) fit under one another. Not again on Replay: the learner may have scrolled. */

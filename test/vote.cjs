@@ -118,6 +118,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   ok('[VT-08 AU-01] summary: C7-07 in full with its first sentence as the heading and no subtitle bar; the five statements with their answers arrive when the Narrator has finished and are there at once on a return; nothing is counted; then Chapter 7 is done');
   await p.close();
 
+  { const q = await page({ width: 390, height: 664 }); const fs = []; for (const id of ['c7-vote-3', 'c7-vote-4']) { await go(q, id); await idle(q); fs.push(await q.evaluate(() => getComputedStyle(document.getElementById('vt-t')).fontSize)); } assert.deepEqual(fs, ['18px', '16px'], 'on a phone the long statement is not smaller than the others: ' + fs);
+    assert.ok(await q.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].pop().getBoundingClientRect().bottom <= document.getElementById('ftr').getBoundingClientRect().top), 'statement 4: a vote is under the footer at 390×664'); await q.close(); }
   // sizes: nothing scrolls after the longest feedback on a short window; on a phone the two votes stack and no label wraps
   for (const hh of [720, 620]) { p = await page({ width: 1280, height: hh }); await go(p, 'c7-vote-4'); await idle(p); await p.click('[data-v="a"]'); assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, 'statement 4 scrolls at 1280×' + hh); if (hh === 720) { assert.deepEqual(await p.evaluate(() => { const t = document.getElementById('vt-t'); return [t.classList.contains('is-long'), getComputedStyle(t).fontSize]; }), [true, '22px']); await p.close(); } }
   assert.equal(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);

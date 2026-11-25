@@ -53,7 +53,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.locator('.sf-option').nth(3).click(); await p.click('[data-act="next"]');
   const right = await p.evaluate(() => ({ badge: document.querySelector('.sf-option[data-state="correct"] .sf-badge').textContent, marked: document.querySelectorAll('.sf-option[data-state]').length, head: document.querySelector('.sf-feedback__head').textContent.trim(), score: SF.assessment.score(), steps: document.querySelectorAll('.sf-steps .is-done').length }));
   assert.deepEqual(right, { badge: 'Your answer', marked: 1, head: 'Correct.', score: { right: 1, answered: 2, total: 10 }, steps: 1 });
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('.sf-feedback__principle').textContent, [...document.querySelectorAll('.sf-feedback__principle span')].length]), ['Principles: Verify important information Exercise independent judgement', 2]);
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('.sf-feedback__principle').textContent, [...document.querySelectorAll('.sf-feedback__principle span')].length]), ['Principles: Verify important information; Exercise independent judgement', 2]);
   await p.waitForFunction((t) => document.getElementById('live').textContent === t, 'Correct. ' + Q2.feedback + ' Principles: Verify important information; Exercise independent judgement.', { timeout: 2000 });
   assert.deepEqual(await foot(p), { label: 'Next question', locked: false, status: '1 correct so far' }); assert.equal(await noScroll(p), 0); ok('[QU-04] right answer: Correct., score 1 of 10; two principles are shown as two and read out as "Principles: …; …"');
   // the last question
@@ -132,6 +132,20 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   ok('[QU-10] a question with no scenario and no picture has no scenario panel: its business area sits above the question in one centred column of 880 px, the heading points at no scenario, and nothing scrolls after checking');
   await p.close();
 
+  /* QU-08: a message from a colleague (no question of Suntory's has one, so one is added here) sits in the card over the picture; with no scenario the heading points at the message */
+  { const p = await page({ width: 1280, height: 720 }); const msg = { avatar: 'C', from: 'Colleague', time: '15:20', text: 'Can you approve it today?' };
+    const pic = await p.evaluate(() => COURSE.screens.find(s => s.template === 'question' && s.picture && s.scenario).id);
+    await p.evaluate(([id, m]) => { COURSE.screens.find(s => s.id === id).message = m; }, [pic, msg]); await p.evaluate(jump(pic)); await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(() => ({ inCard: !!document.querySelector('.sf-panel__card .sf-message__bubble'), text: document.querySelector('.sf-message__bubble').textContent, meta: document.querySelector('.sf-message__meta').textContent, by: document.getElementById('q-t').getAttribute('aria-describedby'), s: document.getElementById('q-s').tagName })),
+      { inCard: true, text: 'Can you approve it today?', meta: 'Colleague · 15:20', by: 'q-s', s: 'P' });
+    const bare = await p.evaluate(() => COURSE.screens.find(s => s.template === 'question' && !s.scenario).id);
+    await p.evaluate(([id, m]) => { COURSE.screens.find(s => s.id === id).message = m; }, [bare, msg]); await p.evaluate(jump(bare)); await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(() => ({ by: document.getElementById('q-t').getAttribute('aria-describedby'), s: document.getElementById('q-s').className, solo: !!document.querySelector('.t-q--solo') })), { by: 'q-s', s: 'sf-message', solo: false });
+    ok('[QU-08] a message sits in the white card over the picture with its sender and time; a question with a message and no scenario points its heading at the message'); await p.close(); }
+  /* two principles are separated for a screen reader */
+  { const p = await page({ width: 1280, height: 720 }); const two = await p.evaluate(() => COURSE.screens.find(s => s.template === 'question' && s.principles.length === 2).id); await p.evaluate(jump(two)); await p.waitForTimeout(200);
+    await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); await p.waitForTimeout(200);
+    assert.match(await p.evaluate(() => document.querySelector('.sf-feedback__principle').textContent), /^Principles: .+; .+$/); ok('[QU-06] two principles are read with a separator between them'); await p.close(); }
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All question tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

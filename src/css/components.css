@@ -102,6 +102,7 @@
 .sf-steps { display: flex; gap: 6px; }
 .sf-steps > span { width: 34px; height: 8px; border-radius: var(--sf-radius-pill); background: var(--sf-progress-track); }
 .sf-steps > .is-done { background: var(--sf-progress-fill); }
+@media (min-width: 768px) and (max-width: 899px) { .sf-steps > span { width: 26px; } }   /* ten steps beside "Question 10 of 10" on an upright tablet: the title stays on one line */
 .sf-steps > .is-current { background: var(--sf-progress-current); }
 
 /* ---------- Header and player bar (chrome) ---------- */
@@ -882,6 +883,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-scene-area > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; font-size: 15px; padding: 10px 14px; }
   .sf-header__title .sf-eyebrow { text-wrap: balance; }
   .sf-chapter--assessment { flex-wrap: wrap; padding-block: 10px; }
+  .sf-chapter.is-current { flex-wrap: wrap; } .sf-chapter.is-current .sf-badge { margin-left: 42px; }   /* a long chapter title (Chapter 7) keeps the row's width; its state badge goes under it when there is no room beside */
   /* Action rows (dialog, result, course-home hero): stacked full width on a phone, all the same width */
   .sf-dialog__actions, .sf-result__actions, .sf-hero__actions, .sf-inbox-item__actions { flex-direction: column; align-items: stretch; align-self: stretch; }
   .sf-dialog__actions .sf-btn, .sf-result__actions .sf-btn, .sf-hero__actions .sf-btn, .sf-inbox-item__actions .sf-btn { width: 100%; justify-content: center; }

@@ -80,7 +80,8 @@
             '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' +
             '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
           /* Read out through the course's one fixed live region: the pane moves in the page on a phone, and a moved live region is not reliably announced. */
-          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + ' Principles: ' + r.principles.join(', ') + '.');
+          /* Where the line does not say the steps itself (why is the whole line), they are on-screen text only: a screen reader gets them here. */
+          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.why === r.vo.text ? ' Pause. ' + r.check + ' ' + r.ask : '') + ' Principles: ' + r.principles.join(', ') + '.');
         }
         place(); buttons();
       }

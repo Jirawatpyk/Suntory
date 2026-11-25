@@ -228,7 +228,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-concept .sf-statement__text { font-size: 22px; }
 /* The question has 12 words since VO script v1.2 and its feedback carries a source line: a smaller mark and heading keep the column inside the frame. */
 .t-concept .sf-statement__icon { width: 40px; height: 40px; } .t-concept .sf-statement__icon .sf-icon { width: 24px; height: 24px; }
-@media (min-width: 1151px) and (max-width: 1219px) { .t-concept .sf-statement__text { font-size: 20px; } }   /* the narrowest window of the roomy layout: the question would take three lines */
+@media (min-width: 1150.02px) and (max-width: 1219px) { .t-concept .sf-statement__text { font-size: 20px; } }   /* the narrowest window of the roomy layout: the question would take three lines */
 .t-concept > .sf-subtitle { position: absolute; left: 50%; bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .t-concept .sf-statement.is-arriving, .t-concept__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
@@ -296,7 +296,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-vote--summary .sf-recap { gap: 6px; } .t-vote--summary .sf-recap li { grid-template-columns: 64px minmax(0, 1fr); padding: 6px; } .t-vote--summary .sf-recap__pic { width: 64px; height: 52px; }
   .t-vote--summary .sf-recap__text { font-size: 14px; }
 }
-.t-vote .sf-statement__text.is-long { font-size: 22px; }   /* a statement of more than 120 characters (statement 4 since storyboard v5.2) takes the smaller heading, so its feedback still fits the frame */
+@media (min-width: 768px) { .t-vote .sf-statement__text.is-long { font-size: 22px; } }   /* a statement of more than 120 characters (statement 4 since storyboard v5.2) takes the smaller heading, so its feedback still fits the frame; on a phone (18 px for the others) it takes 16 px, so both votes stay above the footer at 390 × 664 */
+@media (max-width: 767px) { .t-vote .sf-statement__text.is-long { font-size: 16px; } }
 @media (min-width: 768px) and (max-height: 719px) {
   .t-main--vote { padding-block: var(--sf-space-3); }
   .t-vote { padding-block: var(--sf-space-4); } .t-vote__col { gap: var(--sf-space-3); }

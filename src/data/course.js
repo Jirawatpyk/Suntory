@@ -28,7 +28,7 @@ window.COURSE = {
     { n: 7, title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-pantry.webp' },
     { n: 8, title: 'If You Notice Something', min: 5, intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }
   ],
-  assessment: { title: 'Final Assessment · 10 scenarios', min: 6 },
+  assessment: { title: 'Final Assessment · 10 questions', min: 6 },
   built: {},      // chapter number -> its screens, filled by ch4.js …
   screens: []
 };
