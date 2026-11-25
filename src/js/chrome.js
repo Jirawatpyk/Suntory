@@ -228,8 +228,8 @@ SF.chrome = (function () {
   }
   /* Bring what has just arrived into view (answers, a feedback, the request that was opened). `last` comes into view as far as it can without the top of
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
-     Used by every template, at every size where the page scrolls. Never called while a line is only playing: the page is moved for the
-     learner only when something arrives. */
+     Used by every template, at every size where the page scrolls. Not called while a line is only playing: the page is moved for the
+     learner only when something arrives (an item of the line that arrives under a scene's picture counts, T03). */
   function show(first, last) {
     if (!first || !first.isConnected) return;
     last = last && last.isConnected ? last : first;

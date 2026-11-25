@@ -34,13 +34,14 @@ SF.audio = (function () {
     function flush() { if (buf.length) { out.push(buf); buf = []; } }
     sentences.forEach(function (sn) {
       if (len(buf.concat(sn)) <= CUE_MAX) { buf = buf.concat(sn); return; }
-      flush();
+      flush(); var cut = false;
       while (len(sn) > CUE_MAX) {                 // one long sentence
         var n = 1, soft = 0;
         while (n < sn.length && len(sn.slice(0, n + 1)) <= CUE_MAX) { if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 3) soft = n; n++; }
         if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 3) soft = n;   // a third, not a half: a comma early in a long sentence is a better place than between two words near its end
-        out.push(sn.slice(0, soft || n)); sn = sn.slice(soft || n);
+        out.push(sn.slice(0, soft || n)); sn = sn.slice(soft || n); cut = true;
       }
+      if (cut) { out.push(sn); return; }   // the rest of a sentence that was cut is a cue of its own: the next sentence does not join it
       buf = sn;
     });
     flush();

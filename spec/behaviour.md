@@ -134,10 +134,10 @@ Rules: SH-06. The picture is decoration and hidden from screen readers.
 | Paused | As it was | Play resumes; Replay starts the screen's narration again (AU-04) | Stays | Stopped; the subtitle stays | Nothing |
 | A recording fails | As it was | Subtitles button shows on | Stays | Runs on its text timing | The warning (AU-12) |
 
-- **SC-01** `test` What belongs to a line (bubble, name tag, trait, lesson, fact) appears with that line, and words taken from the line appear when they are spoken. A long line may have more than one group of traits: a group gives its place to the next when the next one's first words are spoken.
+- **SC-01** `test` What belongs to a line (bubble, name tag, trait, lesson, fact) appears with that line, and words taken from the line appear when they are spoken. A long line may have more than one group of traits, stacked in one place.
 - **SC-02** `test` At the end of a screen the kept items stay and only the last bubble shows; a lesson card stays to the end.
 - **SC-03** `test` For screen readers the scene is one description of the picture followed by every line as "Speaker: text"; nothing in the moving scene can take focus.
-- **SC-04** `test` At 390 px the order is scene, subtitle, then the items (a lesson before the traits of the same line when it is spoken first); an item that arrives below the fold while its line plays is brought into view, and the subtitle then docks above the footer; bubbles are not shown (their words are the subtitle).
+- **SC-04** `test` At 390 px the order is scene, subtitle, then the items (a lesson before the traits of the same line when it is spoken first); where the header and footer stay on the window, an item that arrives below the fold while its line plays is brought into view (the subtitle docks above the footer if its own place has left the view); bubbles are not shown (their words are the subtitle).
 
 ### T04 Inbox decision (Chapter 3)
 
@@ -165,7 +165,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 - **IB-08** `test` At 390 px the pane sits under its request in the list; in a wider window it returns to the right-hand column.
 - **IB-09** `test` The principles shown are the storyboard's for each request.
 - **IB-10** `test` A request that is not open and not decided is marked as not opened (heavier subject, a dot); the one that can be opened next is also named "ready to open" for screen readers. The dot pulses only without reduced motion.
-- **IB-11** `test` The long bridge line C3-01 (80 words since VO script v1.2) plays on its own story scene before the inbox (board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026), so the learner is not kept in front of a locked inbox. The lesson "Everyone has a part in preventing fraud." appears on the picture when the Narrator says it, then four of the things the line asks for, each as it is said, under the lesson (two columns on a wide window, so they end above the subtitle); when the line turns to reviewing and approving, four more take their place ("If you review or approve a request", then what to do). Every word on the scene is from the line, and Next opens when the line ends. Under a phone's picture the lesson comes first, as it is spoken first. The inbox then opens with the instruction C3-02 only.
+- **IB-11** `test` The long bridge line C3-01 (80 words since VO script v1.2) plays on its own story scene before the inbox (board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026), so the learner is not kept in front of a locked inbox. The lesson "Everyone has a part in preventing fraud." appears on the picture when the Narrator says it, then four of the things the line asks for, each as it is said, under the lesson (two columns on a wide window, so they end above the subtitle); when the line turns to reviewing and approving, four more arrive under them ("If you review or approve a request", then what to do), and all eight stay. On an upright tablet the picture is a band three tenths of the window high and the lesson and the points sit under it, as on a phone. Every word on the scene is from the line, and Next opens when the line ends. Under a phone's picture the lesson comes first, as it is spoken first. The inbox then opens with the instruction C3-02 only.
 
 ### T05 Question (Final Assessment)
 

@@ -3,7 +3,7 @@
    Request A: its Check and Ask steps are on-screen text only (DxT's, from VO script v1.1). Request C: C3-07 says what to do itself
    ("Pause the decision, follow the policy and seek guidance…"), so no steps are shown under it. C3-06 still says its steps.
    C3-01 is 80 words since v1.2: it has its own story scene before the inbox (c3-bridge, board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026),
-   so the learner is not kept waiting in front of a locked inbox. The words on that scene are words from the line: its lesson, then four of the things the line asks for, then four more when the line turns to reviewing and approving.
+   so the learner is not kept waiting in front of a locked inbox. The words on that scene are words from the line: its lesson, then four of the things the line asks for, then four more under them when the line turns to reviewing and approving (all eight stay: requests B and C test them).
    bgAt keeps the laptop in view where the picture is cut (an upright tablet). The inbox opens with C3-02 only.
    Principles: storyboard v5, Chapter 3, requests A to C (wording from its principle table).
    The three emails are on-screen text only and are DxT's draft from the storyboard's one-line description of each request:
@@ -15,9 +15,9 @@
       alt: 'A desk with a laptop, a cup and a plant, against a plain wall.',
       vo: [
         { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.',
-          traits: [{ items: ['Follow the required approval process', 'Keep records accurate', 'Protect your access', 'Disclose conflicts of interest'], left: 5, top: 46, cols: 2 },
-                   { items: ['If you review or approve a request', 'Understand its purpose', 'Examine the supporting information', 'Resolve anything unclear'], left: 5, top: 46, cols: 2 }],
-          lesson: { text: 'Everyone has a part in preventing fraud.', left: 5, top: 8, width: 38 } }
+          traits: [{ items: ['Follow the required approval process', 'Keep records accurate', 'Protect your access', 'Disclose conflicts of interest'], left: 5, top: 38, cols: 2 },
+                   { items: ['If you review or approve a request', 'Understand its purpose', 'Examine the supporting information', 'Resolve anything unclear'], cols: 2 }],
+          lesson: { text: 'Everyone has a part in preventing fraud.', left: 5, top: 3, width: 38 } }
       ] },
     { id: 'c3-inbox', template: 'inbox', title: 'Your inbox', unlockNext: 'answered',
       hint: 'Your feedback will appear here after each decision.',
