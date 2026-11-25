@@ -37,8 +37,8 @@ SF.audio = (function () {
       flush();
       while (len(sn) > CUE_MAX) {                 // one long sentence
         var n = 1, soft = 0;
-        while (n < sn.length && len(sn.slice(0, n + 1)) <= CUE_MAX) { if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 2) soft = n; n++; }
-        if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 2) soft = n;
+        while (n < sn.length && len(sn.slice(0, n + 1)) <= CUE_MAX) { if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 3) soft = n; n++; }
+        if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 3) soft = n;   // a third, not a half: a comma early in a long sentence is a better place than between two words near its end
         out.push(sn.slice(0, soft || n)); sn = sn.slice(soft || n);
       }
       buf = sn;
