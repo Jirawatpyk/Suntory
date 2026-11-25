@@ -325,7 +325,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 
 /* Four points under a lesson (c3-bridge): two columns on a wide window, so they end above the subtitle on a short one. Narrower windows keep one column (upright tablet) or the phone's row. */
 .t-over .sf-traits + .sf-traits { margin-top: var(--sf-space-3); }   /* a second group of points for the second half of a long line */
-@media (min-width: 1024px), (min-width: 1000px) and (max-height: 800px) { .t-over .sf-traits--2 { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; } }
+@media (min-width: 1024px), (min-width: 1000px) and (max-height: 800px) { .t-over .sf-traits--2 { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; }
+  /* two groups of two columns share one grid, so the second column starts at the same place in both */
+  .t-over--cols2.is-on { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; gap: var(--sf-space-2); } .t-over--cols2 > .sf-traits--2 { display: contents; }
+  .t-over--cols2 > .sf-traits + .sf-traits { margin-top: 0; } .t-over--cols2 > .sf-traits + .sf-traits > li:nth-child(-n+2) { margin-top: calc(var(--sf-space-3) - var(--sf-space-2)); } }
 
 /* An upright tablet, a scene with more than one group of points: the picture is a band three tenths of the window high, so the lesson and all the points fit under it without scrolling. */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) { .t-scene.t-scene--long .sf-scene { aspect-ratio: auto; height: 30vh; } }

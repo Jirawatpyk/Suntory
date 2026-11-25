@@ -44,7 +44,7 @@
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
         if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
         var traits = '', lesson = '', first = Infinity, la = -1;
-        if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits', pos(groups(l)[0]), groups(l).map(function (g) {
+        if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), pos(groups(l)[0]), groups(l).map(function (g) {
           return '<ul class="sf-traits' + (g.cols === 2 ? ' sf-traits--2' : '') + '">' + g.items.map(function (t) {
             var at = startOf(t, l.text); if (at >= 0) first = Math.min(first, at);
             return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('') + '</ul>'; }).join(''));
