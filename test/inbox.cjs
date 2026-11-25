@@ -21,7 +21,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(first, { dis: 'true', vis: 'none', room: false, hintTop: true, tab: -1, saved: '', rows: 3, open: '0', locked: 'true,true,true', pane: 'Please confirm goods received today', h1: 'Your inbox', count: '3 of 3 waiting', status: 'Listen, then choose.', readable: true });
   ok('[IB-01] opens with 3 requests in the list and the first in the reading pane; while the Narrator speaks the decision buttons are not on the screen (the hint sits right under the text) and cannot be pressed, the other requests cannot be opened, and every row is a readable white row');
 
-  const lines = await p.evaluate(() => { const s = COURSE.built[3]; return [].concat(s[0].intro, [s[0].prefix.right, s[0].prefix.wrong], s[0].requests.map(r => r.vo), s[1].vo).map(l => l.id + '|' + l.text); });
+  const lines = await p.evaluate(() => { const s = COURSE.built[3]; return [].concat(s[0].vo, s[1].intro, [s[1].prefix.right, s[1].prefix.wrong], s[1].requests.map(r => r.vo), s[2].vo).map(l => l.id + '|' + l.text); });
   assert.deepEqual(lines, [
     'C3-01|Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.',
     'C3-02|Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check.',
@@ -31,7 +31,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     'C3-07|Your manager’s cousin owns this supplier. A family relationship creates a potential conflict of interest that must be disclosed and managed. Pause the decision, follow the policy and seek guidance from Procurement or Compliance. Quarter-end pressure does not remove these requirements.',
     'C3-08|An approval means you’ve done your checks. It’s never a routine click.',
     'C3-09|Now, meet someone everyone trusted to do these checks.' ]); ok('[AU-10] Chapter 3 lines match VO script v1.2 (C3-01 to C3-09)');
-  const pr = await p.evaluate(() => COURSE.built[3][0].requests.map(r => r.principles.join(' / ')));
+  const pr = await p.evaluate(() => COURSE.built[3][1].requests.map(r => r.principles.join(' / ')));
   assert.deepEqual(pr, ['Understand your responsibilities / Follow controls and approval requirements / Maintain accurate records',
     'Keep incompatible duties separate / Exercise independent judgement / Verify important information', 'Declare conflicts of interest / Respond to pressure appropriately']); ok('[IB-09] principles match storyboard v5, requests A to C');
 
@@ -133,6 +133,18 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   { const c = await b.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }); const q = await c.newPage(); await q.goto(base); await q.click('#gate-go'); await q.evaluate(jump); await choose(q, 'p'); await q.waitForFunction(() => document.querySelector('[data-row="1"]').classList.contains('is-next'));
     assert.equal(await q.evaluate(() => document.getAnimations().filter(a => a.animationName === 'sf-pulse').length), 0); ok('[IB-10 SH-29] with reduced motion the ready dot does not pulse'); await c.close(); }
 
+  /* IB-11: C3-01 has its own scene before the inbox */
+  { const q = await page({ width: 1280, height: 720 }); const order = await q.evaluate(() => COURSE.screens.map(s => s.id)); const at = order.indexOf('c3-bridge');
+    assert.equal(order[at + 1], 'c3-inbox'); assert.equal(order[at - 1].startsWith('c3-'), true, 'the bridge is not right after the chapter opening: ' + order[at - 1]);
+    const d = await q.evaluate(() => { const b = COURSE.screens.find(s => s.id === 'c3-bridge'), ib = COURSE.screens.find(s => s.id === 'c3-inbox'), l = b.vo[0], n = t => t.toLowerCase();
+      return { lines: b.vo.map(x => x.id).join(), intro: ib.intro.map(x => x.id).join(), from: l.traits.items.every(t => n(l.text).includes(n(t))) && l.text.includes(l.lesson.text), items: l.traits.items.length }; });
+    assert.deepEqual(d, { lines: 'C3-01', intro: 'C3-02', from: true, items: 4 });
+    await q.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-bridge'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }); await q.waitForFunction(() => !__course.audio.playing); await q.waitForTimeout(200);
+    const v = await q.evaluate(() => { const sc = document.querySelector('.sf-scene').getBoundingClientRect(), on = [...document.querySelectorAll('.t-trait.is-on')], les = document.querySelector('.sf-lesson'), lr = les.getBoundingClientRect(), tr = on.map(e => e.getBoundingClientRect());
+      return { traits: on.map(e => e.textContent.trim()).join(' | '), lesson: les.querySelector('.sf-lesson__text').textContent, inside: tr.concat([lr]).every(r => r.left >= sc.left && r.right <= sc.right && r.top >= sc.top && r.bottom <= sc.bottom), apart: tr.every(r => r.right < lr.left), next: document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), scroll: document.documentElement.scrollHeight - innerHeight, people: document.querySelectorAll('.sf-scene__character').length }; });
+    assert.deepEqual(v, { traits: 'Follow the required approval process | Keep records accurate | Protect your access | Disclose conflicts of interest', lesson: 'Everyone has a part in preventing fraud.', inside: true, apart: true, next: false, scroll: 0, people: 0 });
+    await q.click('[data-act="next"]'); await q.waitForFunction(() => COURSE.screens[__course.engine.current].id === 'c3-inbox');
+    ok('[IB-11] C3-01 plays on its own scene between the chapter opening and the inbox: four points and the lesson on the picture, all words from the line, no character, nothing scrolls, Next is open when the line ends and leads to the inbox, which opens with C3-02 only'); await q.close(); }
   assert.deepEqual(errors, []); ok('[SH-18] no console errors');
   await b.close(); console.log('All inbox tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

@@ -165,6 +165,7 @@ Design: the T04 proposal on the Course Screens Board (a mail client), approved b
 - **IB-08** `test` At 390 px the pane sits under its request in the list; in a wider window it returns to the right-hand column.
 - **IB-09** `test` The principles shown are the storyboard's for each request.
 - **IB-10** `test` A request that is not open and not decided is marked as not opened (heavier subject, a dot); the one that can be opened next is also named "ready to open" for screen readers. The dot pulses only without reduced motion.
+- **IB-11** `test` The long bridge line C3-01 (80 words since VO script v1.2) plays on its own story scene before the inbox (board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026), so the learner is not kept in front of a locked inbox. The four things the line asks for appear on the picture as the Narrator says them, with the lesson "Everyone has a part in preventing fraud."; every word on the scene is from the line, and Next opens when the line ends. The inbox then opens with the instruction C3-02 only.
 
 ### T05 Question (Final Assessment)
 

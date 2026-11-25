@@ -2,16 +2,24 @@
    C3-05 and C3-07 are Suntory's wording and no longer end in the three steps, so for requests A and C the panel shows the whole line.
    Request A: its Check and Ask steps are on-screen text only (DxT's, from VO script v1.1). Request C: C3-07 says what to do itself
    ("Pause the decision, follow the policy and seek guidance…"), so no steps are shown under it. C3-06 still says its steps.
+   C3-01 is 80 words since v1.2: it has its own story scene before the inbox (c3-bridge, board row "C3-01 on its own screen", approved by Tao on 25 Nov 2026),
+   so the learner is not kept waiting in front of a locked inbox. The words on that scene are words from the line. The inbox opens with C3-02 only.
    Principles: storyboard v5, Chapter 3, requests A to C (wording from its principle table).
    The three emails are on-screen text only and are DxT's draft from the storyboard's one-line description of each request:
    Suntory has not reviewed this wording yet. Senders are roles, not names, so no real employee or supplier can be matched. */
 (function () {
   var N = 'Narrator';
   COURSE.built[3] = [
+    { id: 'c3-bridge', template: 'scene', title: 'Everyone has a part', bg: 'media/img/bg-your-desk.webp',
+      alt: 'A desk in an open-plan office, with a laptop and a cup.',
+      vo: [
+        { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.',
+          traits: { items: ['Follow the required approval process', 'Keep records accurate', 'Protect your access', 'Disclose conflicts of interest'], left: 5, top: 14 },
+          lesson: { text: 'Everyone has a part in preventing fraud.', left: 56, top: 14, width: 38 }, keep: true }
+      ] },
     { id: 'c3-inbox', template: 'inbox', title: 'Your inbox', unlockNext: 'answered',
       hint: 'Your feedback will appear here after each decision.',
       intro: [
-        { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.' },
         { id: 'C3-02', speaker: N, text: 'Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check.' }
       ],
       prefix: {
