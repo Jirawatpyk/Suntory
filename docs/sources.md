@@ -1,0 +1,45 @@
+# Sources
+
+Where everything the course is built from lives. Paths starting `../` are in the parent folder (`Documents\Suntory`), outside this repository. When a source has several versions, the newest is current unless noted.
+
+## Content (fixed)
+
+| What | Current | Master | Read it in the repo |
+| --- | --- | --- | --- |
+| Storyboard: chapters, screens, on-screen text, interactions | v5.2 | `../E-learning_storyboard_v5.2_DxT.docx` | `docs/content/storyboard-v5.2.md` |
+| VO script: every spoken line, VO ID, speaker | v1.2 (DxT's draft of Suntory's review of 24 Nov 2026, not signed off yet) | `../Suntory_eLearning_VO_Script_v1.2_DxT.docx` | `docs/content/vo-script-v1.2.md`; for tests `test/fixtures/vo-script-v1.2.json` |
+| Assessment: questions 1 to 10 used, 11 to 15 in reserve | received 24 Nov 2026 | Suntory's file (not in this folder) | `docs/content/assessment.md`; for tests `test/fixtures/assessment-suntory.json` |
+
+The pages in `docs/content/` are generated: `node tools/content-docs.cjs` reads the masters (tracked changes accepted) and the assessment fixture. Run it whenever a master changes and commit the result with the change; never edit the pages by hand (a hook blocks it). When a new version arrives, update `SOURCES` in that tool.
+| Assessment question template | | `../Suntory_Assessment_Question_Template.docx` | |
+| Proposal | | `../DxT x Suntory - Fraud Prevention eLearning (Proposal).pdf` | |
+
+Older storyboards (`v2` to `v5.1`) and scripts (`v1`, `v1.1`) are history only. `../Backup/` and `../_to_delete/` are not sources.
+
+Both the storyboard and the VO script carry tracked changes. To read any other .docx as text: `unzip -p <file> word/document.xml | node tools/docx-text.cjs`, which accepts them. Stripping the tags by hand would mix deleted words back in.
+
+The fixtures are extracts too: regenerate them when a source changes, never edit them by hand.
+
+## Look
+
+| What | Where |
+| --- | --- |
+| Style guide (design system): colours, type, layout, every component and state, voice | https://claude.ai/code/artifact/b1038231-3322-40e5-94ff-39f7e5096b08 |
+| Its CSS, as the course ships it | `src/css/tokens.css`, `src/css/components.css` (update with `/sync-style-guide`) |
+| Local copy of its CSS, icons and fonts | `../Style-Guide/` (may be older than the design system: check the date) |
+| Style frames and screenshots | `../Style-Frames/`, `../Screens/` |
+
+## Media
+
+| What | Masters | In the course |
+| --- | --- | --- |
+| Characters (cut-outs and masters) | `../Characters/` | `src/media/img/*-home.webp`, `*-phone.webp` |
+| Backgrounds and scene pictures | `../Backgrounds/` | `src/media/img/bg-*.webp`, `ft-*`, `qp-*`, `vs-*` |
+| Music and ambience | `../Audio/` | `src/media/audio/` |
+| Voice-over | not recorded yet | `src/media/audio/<VO ID>.mp3` |
+
+## LMS
+
+| What | Where |
+| --- | --- |
+| MySU technical test packages and checklist (passed on SCORM Cloud, 14 Oct 2026) | `../MySU-Test/` |
