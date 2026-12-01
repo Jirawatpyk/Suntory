@@ -20,7 +20,9 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.deepEqual(stayed, [1, true]); ok('[SH-02] cannot jump past a locked screen');
   // chapter 1 is the character choice: the cards open when the introductions end; Next opens when the feedback ends
   await p.click('[data-act="subs"]'); assert.equal(await p.evaluate(() => SF.state.subtitles), false); ok('[AU-01] subtitles toggle');
-  await p.click('[data-act="mute"]'); assert.equal(await p.evaluate(() => SF.state.subtitles), true); await p.waitForSelector('.sf-subtitle', { state: 'visible' }); ok('[AU-02] mute turns subtitles on');
+  await p.click('[data-act="mute"]'); assert.equal(await p.evaluate(() => SF.state.subtitles), true);
+  await p.click('[data-act="replay"]');   // with ?fast=1 the introductions may already have ended (WebKit is there first); the replayed line must show its subtitle
+  await p.waitForSelector('.sf-subtitle', { state: 'visible' }); ok('[AU-02] mute turns subtitles on');
   await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-who__card').first().click();
   await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); ok('[SH-03] Next unlocks when the narration ends');
   { const q = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); q.on('pageerror', e => errors.push(String(e)));   // a screen with only narration (a chapter not built yet)
