@@ -1,0 +1,76 @@
+// Learner progress (src/js/state.js): what is saved, how it comes back, and how small it stays.
+import { describe, test, expect } from 'vitest';
+import { load } from './course.mjs';
+
+const withCourse = () => load({ data: true, scripts: ['js/state.js'] });
+const ids = w => w.COURSE.screens.map(s => s.id);
+
+describe('saving', () => {
+  test('[LMS-03] the saved form names screens by id, never by position', () => {
+    const w = withCourse(), l = ids(w);
+    w.SF.state.data.m = 5; w.SF.state.data.c = 3;
+    const saved = JSON.parse(w.SF.state.serialize());
+    expect(saved.m).toBe(l[5]);
+    expect(saved.c).toBe(l[3]);
+  });
+
+  test('[LMS-03] course home is saved as "" and the end of the course as "$"', () => {
+    const w = withCourse();
+    w.SF.state.data.c = -1; w.SF.state.data.m = ids(w).length;
+    const saved = JSON.parse(w.SF.state.serialize());
+    expect(saved.c).toBe('');
+    expect(saved.m).toBe('$');
+  });
+
+  test('[LMS-03] the worst case stays under the 4,096 characters of SCORM 1.2 suspend_data', () => {
+    const w = withCourse(), d = w.SF.state.data, l = ids(w);
+    d.m = l.length; d.c = l.length - 1; d.k = 0xffff; d.s = [100, 99, 1]; d.p = 7; d.f = 1;
+    l.forEach(id => { d.a[id] = 'ABCD'; });   // an answer on every screen, longer than any the course keeps
+    const size = w.SF.state.serialize().length;
+    expect(size).toBeLessThan(4096);
+    expect(size).toBeGreaterThan(l.length * 4);   // the answers are really in it
+  });
+});
+
+describe('coming back', () => {
+  test('[SH-07] progress comes back on the screen the learner left', () => {
+    const w = withCourse(), l = ids(w);
+    const raw = JSON.stringify({ v: 1, m: l[8], c: l[6], a: { [l[2]]: '1' }, k: 0, s: [0, 0, 0], p: 1, f: 0 });
+    expect(w.SF.state.load(raw)).toBe(true);
+    expect(w.SF.state.data.m).toBe(8);
+    expect(w.SF.state.data.c).toBe(6);
+    expect(w.SF.state.data.a[l[2]]).toBe('1');
+  });
+
+  test('[SH-08] a saved screen that no longer exists falls back to the first screen after its chapter opening', () => {
+    const w = withCourse(), l = ids(w), first = l.findIndex(id => /^c4-/.test(id));
+    expect(l[first]).toBe('c4-intro');
+    w.SF.state.load(JSON.stringify({ v: 1, m: 'c4-gone', c: 'c4-gone', a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0 }));
+    expect(w.SF.state.data.m).toBe(first + 1);
+    expect(w.SF.state.data.c).toBe(first + 1);
+  });
+
+  test('[SH-22] broken text starts fresh and raises no error', () => {
+    const w = withCourse();
+    expect(w.SF.state.load('{not json')).toBe(false);
+    expect(w.SF.state.data.m).toBe(0);
+    expect(w.SF.state.data.c).toBe(-1);
+  });
+
+  test('[SH-22] a field of the wrong kind starts fresh, what can be read is kept', () => {
+    const w = withCourse(), l = ids(w);
+    w.SF.state.load(JSON.stringify({ v: 1, m: l[4], c: '', a: { [l[2]]: '0', nowhere: '1', [l[3]]: { x: 1 } }, k: 'lots', s: [1, 'x', 2], p: 1, f: 0 }));
+    const d = w.SF.state.data;
+    expect(d.m).toBe(4);
+    expect(d.k).toBe(0);
+    expect([...d.s]).toEqual([0, 0, 0]);
+    expect(Object.keys(d.a)).toEqual([l[2]]);   // an unknown screen and a value of the wrong kind are dropped
+  });
+
+  test('[AU-02] a saved Mute always comes back with subtitles on', () => {
+    const w = withCourse();
+    w.SF.state.load(JSON.stringify({ v: 1, m: 'c1-who', c: '', a: {}, k: 0, s: [0, 0, 0], p: 2, f: 0 }));
+    expect(w.SF.state.muted).toBe(true);
+    expect(w.SF.state.subtitles).toBe(true);
+  });
+});

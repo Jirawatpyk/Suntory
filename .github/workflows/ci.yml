@@ -41,6 +41,20 @@ jobs:
       - name: Spec, content, behaviour, states and accessibility checks, group ${{ matrix.group }}
         run: node test/all.cjs --group ${{ matrix.group }}
 
+  # The unit tests (Vitest, unit/): the course's logic without a browser, in seconds.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the test packages
+        run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: npm run test:unit
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
