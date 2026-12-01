@@ -1,6 +1,6 @@
 /* Chapter 1 · Fraud Isn’t Always Obvious. Lines: VO script v1.2 (C1-01 to C1-09), word for word. Names and roles: storyboard v5.2 (names set by Suntory on 24 Nov 2026).
    One screen, template T07 (board row T07, option A, approved by Tao on 1 Dec 2026). Jamie has no voice of her own: the Narrator introduces her (C1-04).
-   Pictures: cut-outs of the whole figure on a clear ground (Erica: asset E-01); the card shows the top of the figure, head and shoulders, at every size. Alex, Jamie and Ryan wait for their Grok images (characters B to D): a grey stand-in until then. */
+   Pictures: cut-outs of the whole figure on a clear ground (Erica: asset E-01); the card shows the top of the figure, head and shoulders, at every size. Alex, Jamie and Ryan: their Grok masters (characters B to D, prompts G1-A, G1-J, G1-R, 1 Dec 2026), cut out. */
 (function () {
   var N = 'Narrator';
   COURSE.built[1] = [
@@ -8,9 +8,9 @@
       question: 'One of these four people is committing fraud. Who do you think it is?',
       people: [
         { name: 'Erica', role: 'Senior Accounts Officer · Finance', pic: 'media/img/erica-home.webp' },
-        { name: 'Alex', role: 'Key Account Manager · Sales' },
-        { name: 'Jamie', role: 'Procurement Executive · Procurement' },
-        { name: 'Ryan', role: 'Payroll Executive · People and Culture' }
+        { name: 'Alex', role: 'Key Account Manager · Sales', pic: 'media/img/alex-home.webp' },
+        { name: 'Jamie', role: 'Procurement Executive · Procurement', pic: 'media/img/jamie-home.webp' },
+        { name: 'Ryan', role: 'Payroll Executive · People and Culture', pic: 'media/img/ryan-home.webp' }
       ],
       intro: [
         { id: 'C1-01', speaker: N, text: 'Four colleagues. Four ordinary working days. Let’s meet them.' },

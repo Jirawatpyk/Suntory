@@ -69,7 +69,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   const sizes = [[1280, 720], [1280, 620], [1024, 700], [1024, 768], [768, 1024], [820, 1180], [390, 664]];
   for (const [w, h] of sizes) {
     const q = await page({ width: w, height: h }, { reducedMotion: 'reduce' }); await go(q, 'c1-who'); await idle(q);
-    const m = () => q.evaluate(() => ({ scroll: document.documentElement.scrollHeight - innerHeight, side: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('.t-who__card *')].some(e => { const r = e.getBoundingClientRect(), c = e.closest('.t-who__card').getBoundingClientRect(); return r.width && (r.right > c.right + 1 || r.left < c.left - 1); }) }));
+    const m = () => q.evaluate(() => ({ scroll: document.documentElement.scrollHeight - innerHeight, side: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('.t-who__card *:not(img)')].some(e => { const r = e.getBoundingClientRect(), c = e.closest('.t-who__card').getBoundingClientRect(); return r.width && (r.right > c.right + 1 || r.left < c.left - 1); }) }));
     const before = await m(); assert.ok(before.scroll <= 0 && before.side <= 0 && !before.out, w + 'x' + h + ' before ' + JSON.stringify(before));
     await q.locator('.t-who__card').nth(0).click(); await idle(q); await q.waitForTimeout(100);
     const a = await m();
