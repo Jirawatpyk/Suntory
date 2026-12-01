@@ -3,7 +3,9 @@
 'use strict';
 const { defineConfig, devices } = require('@playwright/test');
 
-const desktop = { viewport: { width: 1280, height: 720 } };   // the designed desktop size; tests set others themselves (tests/helpers.cjs SIZES)
+// The designed desktop size (tests set others themselves: tests/helpers.cjs SIZES), at a device pixel ratio of 1 in every engine, as
+// the older suite measured (Playwright's Desktop Safari profile would make it 2). browser.newContext() inside a test takes these too.
+const desktop = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 };
 
 module.exports = defineConfig({
   testDir: 'tests',
