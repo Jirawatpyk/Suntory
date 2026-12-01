@@ -142,6 +142,11 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-q .sf-options { gap: 6px; } .t-q .sf-option { min-height: 48px; padding-block: 6px; }
   .t-q__answer { gap: var(--sf-space-2); } .t-q__fb .sf-feedback { padding-block: 11px; }
 }
+/* 720 high (the designed desktop) with four two-line answers and the feedback: the default gaps leave no room, and a font that sets an
+   answer a little wider (Linux) makes the page scroll. The answer column takes the tighter gaps of the short window; rows keep their size. */
+@media (min-width: 768px) and (max-height: 720px) {
+  .t-q .sf-options { gap: 6px; } .t-q__answer { gap: var(--sf-space-2); }
+}
 @media (max-width: 767px) {
   /* Phone, assessment headers: the title and Help share the first row; the progress steps (when there are any) run under them. */
   .sf-header--page:not(:has(> .sf-logo-slot)) .sf-header__title { order: 0; flex: 1 1 0; }   /* every page header except course home, which has the logo */
