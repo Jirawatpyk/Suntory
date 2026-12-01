@@ -110,6 +110,14 @@ jobs:
           node-version: 22
       - name: Install the test packages
         run: npm install --no-audit --no-fund
+      # Firefox cannot play a recording without a sound device (NS_ERROR_DOM_MEDIA_MEDIASINK_ERR) and the container has none: a silent one.
+      - name: A silent sound device for Firefox
+        if: matrix.browser == 'firefox'
+        run: |
+          apt-get -o Acquire::Retries=5 update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y -qq --no-install-recommends pulseaudio
+          pulseaudio -D --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=silent
       - name: Group ${{ matrix.group }} in ${{ matrix.browser }}
         run: BROWSER=${{ matrix.browser }} node test/all.cjs --group ${{ matrix.group }}
       - name: The @playwright/test suite in ${{ matrix.browser }}

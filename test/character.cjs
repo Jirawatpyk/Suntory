@@ -16,11 +16,12 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   let p = await page({ width: 1280, height: 720 });
   /* the line being spoken is recorded, with the outlined card at that moment */
   await p.evaluate(() => { window.__cur = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i); window.__cur.push(l.id + ':' + ([...document.querySelectorAll('.t-who__card')].findIndex(c => c.classList.contains('is-current')))); }; return play.call(this, lines, o); }; });
-  const opened = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = i; __course.engine.go(i); const c = document.querySelector('.t-who__card'); c.click();
+  const opened = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = i; __course.engine.go(i); SF.audio.toggle(); const c = document.querySelector('.t-who__card'); c.click();
     return { saved: __course.state.data.a['c1-who'] || '', h1: document.querySelector('#main h1').textContent, names: [...document.querySelectorAll('.t-who__name')].map(e => e.textContent).join(), dis: c.getAttribute('aria-disabled'), status: document.getElementById('ftr-status').textContent, group: document.querySelector('.t-who__cards').getAttribute('role') + ' ' + document.querySelector('.t-who__cards').getAttribute('aria-labelledby') }; });
   assert.deepEqual(opened, { saved: '', h1: 'One of these four people is committing fraud. Who do you think it is?', names: 'Erica,Alex,Jamie,Ryan', dis: 'true', status: 'Listen, then choose.', group: 'group who-q' });
   await p.evaluate(() => document.querySelector('.t-who__card[data-k="1"]').focus()); await p.keyboard.press('Enter'); await p.keyboard.press('Space');
   assert.equal(await p.evaluate(() => __course.state.data.a['c1-who'] || ''), '');
+  await p.evaluate(() => SF.audio.toggle());   // paused from the start, so these keys always come while the introductions wait (Firefox in CI could reach their end first)
   await idle(p);
   assert.deepEqual(await p.evaluate(() => __cur), ['C1-01:-1', 'C1-02:0', 'C1-03:1', 'C1-04:2', 'C1-05:3', 'C1-06:-1']);
   ok('[CC-01 CC-05] the question and the four cards in order; during C1-01 to C1-06 the cards cannot be chosen (pointer, Enter or Space), Next says "Listen, then choose.", and the person being introduced is outlined');
