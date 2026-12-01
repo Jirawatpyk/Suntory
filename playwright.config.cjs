@@ -10,6 +10,7 @@ const desktop = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
 module.exports = defineConfig({
   testDir: 'tests',
   fullyParallel: true,
+  workers: process.env.CI ? 2 : undefined,                   // CI runners have 2 cores, so Playwright's default (half of them) would run one test at a time
   forbidOnly: !!process.env.CI,
   retries: 0,                                                 // a flaky check is a bug to fix, not to retry
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
