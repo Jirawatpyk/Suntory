@@ -51,7 +51,7 @@ Live documents people keep editing, so they are linked, not copied. Open them wi
 
 | Document | Use it for | Link |
 | --- | --- | --- |
-| Design canvas (new) | Approved design boards for each template and screen; `ui-reviewer` compares against them | [link to add when the canvas is made] |
+| Design canvas (new) | Approved design boards for each template and screen, one page each; `ui-reviewer` compares against them | https://claude.ai/artifact/RuHZNFAyKTpyGYWUyqEHBA |
 | Character Bible & Prompt Pack | Making new character and background images: Grok masters, Lock block v2, prompts G1–G9b, background prompts BG-02 to BG-09, the scene size route | https://claude.ai/artifact/TsfUAZGjkzpNQj1TWesSc3 |
 | Asset list (Sheet) | Every image, pose, background and audio file: name, size, where it is used, status; `/survey` checks what is missing against it | https://claude.ai/artifact/WX38kBhQSvrVCfBtWeW1ET |
 | QA Checklist | The QA team's rounds, devices, window-size levels, severity scale and bug log (its per-screen lists are rewritten after `/survey`) | https://claude.ai/artifact/AM91Tt3ZwvNjZcQnPvyEZZ |
