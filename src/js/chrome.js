@@ -50,7 +50,7 @@ SF.chrome = (function () {
   }
 
   /* ---------- dialogs (native <dialog>: the browser handles Esc, the focus trap and returning focus) ---------- */
-  var held = false;   // the narration was paused by a dialog, not by the learner
+  var held = false, musicHeld = false;   // the narration (or, with no narration playing, the music) was paused by a dialog, not by the learner
   function dialog(id, cls, body, actions) {
     var old = $(id); if (old) old.remove();
     var d = document.createElement('dialog');
@@ -59,8 +59,10 @@ SF.chrome = (function () {
     overlay.appendChild(d);
     /* The narration waits while a dialog is open, so nothing is spoken (and Next does not open) behind it. */
     if (SF.audio.playing && !SF.audio.paused) { SF.audio.toggle(); held = true; }
+    else if (SF.music && !SF.music.state.paused) { SF.music.pause(true); musicHeld = true; }   /* no narration to hold: the music waits too (AU-21) */
     d.addEventListener('close', function () {
       d.remove();
+      setTimeout(function () { if (musicHeld && !document.querySelector('dialog[open]')) { musicHeld = false; if (SF.music.state.paused && !SF.audio.paused) SF.music.pause(false); } }, 0);
       setTimeout(function () { if (held && !document.querySelector('dialog[open]')) { held = false; if (SF.audio.playing && SF.audio.paused) SF.audio.toggle(); } }, 0);   // a new screen has already started its own narration
       // a dialog opened from another dialog has lost its opener: send focus to the header instead of the page body
       if (d.hasAttribute('data-moved')) return;   // the action that closed it has already put focus on the new screen's heading
@@ -70,7 +72,7 @@ SF.chrome = (function () {
     /* A body too long for the window scrolls inside the dialog. If nothing in it can take focus (Help on a phone), a keyboard user
        could not scroll it: make the body itself a stop, named by the dialog's title. */
     var bd = d.querySelector('.sf-dialog__body');
-    if (bd.scrollHeight > bd.clientHeight + 1 && !bd.querySelector('a[href], button, [tabindex]')) { bd.tabIndex = 0; bd.setAttribute('role', 'group'); bd.setAttribute('aria-labelledby', id + '-t'); }
+    if (bd.scrollHeight > bd.clientHeight + 1 && !bd.querySelector('a[href], [tabindex]')) {   /* a list of links (Chapters) scrolls as the keyboard moves along it; a body of text with only a switch in it (Help) does not */ bd.tabIndex = 0; bd.setAttribute('role', 'group'); bd.setAttribute('aria-labelledby', id + '-t'); }
     return d;
   }
   function openChapters() {
@@ -85,16 +87,20 @@ SF.chrome = (function () {
   }
   function openHelp() {
     var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the narration again. Your answers stay as they are.'],
-      ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns subtitles on, and they stay on until you unmute.'],
+      ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns all sound off and subtitles on, and they stay on until you unmute.'],
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
       ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : 'Saves your place. Next time you start where you left off.']];
     dialog('dlg-help', '',
       '<h2 id="dlg-help-t" class="sf-h2">How this course works</h2><ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="sf-help__music"><span><b id="hm-l">Background music</b><span id="hm-d">The voice-over stays on. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-music aria-labelledby="hm-l" aria-describedby="hm-d" aria-pressed="' + !SF.state.musicOff + '">' + (SF.state.musicOff ? 'Off' : 'On') + '</button></div>' +
       '<h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span class="sf-kbd">Tab</span> moves to the next button or answer.</li><li><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</li>' +
       '<li><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</li><li><span class="sf-kbd">Esc</span> closes this window.</li></ul>' +
       '<p class="sf-small" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + ' If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
       '<button class="sf-btn sf-btn--primary" autofocus>Close</button>');
+    var mb = $('dlg-help').querySelector('[data-music]');   // Background music: on or off, kept with the other preferences (AU-25)
+    mb.addEventListener('click', function () { var off = !SF.state.musicOff; SF.state.musicOff = off; SF.state.save(); SF.music.setOff(off); mb.setAttribute('aria-pressed', String(!off)); mb.textContent = off ? 'Off' : 'On'; });
   }
+
   function openLeave() {
     var ch = SF.engine.currentChapterLabel();
     var d = dialog('dlg-leave', '',

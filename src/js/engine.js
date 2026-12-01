@@ -25,16 +25,17 @@ SF.engine = (function () {
 
   /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
   function gate() {
-    cur = -2; SF.audio.stop(); theme(false);
+    cur = -2; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home', { leave: false }); SF.chrome.setFooter('none');
     setMain('sf-main--center t-main--quiet',
       SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
       '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1><ul class="sf-start__list">' +
-      '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles.</li>' +
+      '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles. Background music can be switched off in Help.</li>' +
       '<li>' + ic('clock') + ' About ' + COURSE.minutes + ' minutes. ' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + '</li>' +
       '<li>' + ic('check') + ' Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.</li></ul>' +
       '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="gate-go">' + (restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section>');
     document.getElementById('gate-go').addEventListener('click', function () {
+      SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
       if (restored && S().c > -1) { go(Math.min(S().c, S().m, screens().length - 1)); SF.chrome.notice('resume', 'We’ve kept your place in ' + label(chapterOf(S().c)) + '.'); }
       else home();
     });
@@ -50,7 +51,7 @@ SF.engine = (function () {
       '<span>Erica and ' + who.length + ' colleagues</span></div>';
   }
   function home() {
-    cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.chrome.clearNotice('resume'); theme(false);
+    cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.music.screen(null); SF.chrome.clearNotice('resume'); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
     var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
@@ -77,7 +78,7 @@ SF.engine = (function () {
     if (i > S().m || i >= screens().length) return;
     SF.audio.stop(); SF.chrome.clearNotice('resume');
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
-    var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark');   // an unknown template: reported, and the screen is its title (below)
+    var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
     report(sc);
     var ch = COURSE.chapters[sc.chapter - 1];
     var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : sc.chapter === 'A' ? 'Final Assessment' : h(COURSE.title);
@@ -217,7 +218,7 @@ SF.engine = (function () {
     get current() { return cur; },
     startOver: function () { var p = S().p, s = S().s; SF.state.reset(); S().p = p; S().s = s; SF.state.save(); home(); },   // preferences stay; so does the record of attempts and best score, which the LMS also keeps
     leave: function () {
-      SF.audio.stop(); SF.state.save(); SF.scorm.finish(true); theme(false);
+      SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
       SF.chrome.hideChrome(); SF.chrome.clearNotice('resume'); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
       setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
       focusMain();

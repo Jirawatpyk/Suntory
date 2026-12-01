@@ -444,3 +444,5 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Course home: the colleagues' faces (head and shoulders of their cut-outs, as on the Chapter 1 cards) */
 .sf-hero__cast .sf-avatar--pic { position: relative; overflow: hidden; background: var(--sf-bg-surface); border-color: var(--sf-bg-surface); }
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
+.sf-help__music { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); padding: var(--sf-space-3) 0; border-top: 1px solid var(--sf-border-subtle, var(--sf-ink-200)); }
+.sf-help__music > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sf-fg-muted); } .sf-help__music b { color: var(--sf-fg-default); font-size: 15px; }

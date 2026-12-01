@@ -2,7 +2,8 @@
    Chapter minutes are DxT estimates until the voice-over is recorded (on-screen text only).
    `intro` is the one sentence on the chapter's opening screen: on-screen text only, drafted by DxT from the storyboard, not yet reviewed by Suntory.
    `img` is the picture of the chapter's place on that screen (21:9, no people); a chapter without one shows the text panel at full width.
-   `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4). */
+   `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4).
+   `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini; until they exist the course is quiet). */
 window.COURSE = {
   /* Recorded cue times, filled in after the voice-over is recorded: for a line, the second at which a phrase is spoken.
      { 'C2-05': [[6.4, 'Take one side away']] }. Only lines whose screen shows something at a phrase need one (a trait, a lesson, the side
@@ -19,16 +20,17 @@ window.COURSE = {
     intro: 'Meet Erica, everyone’s most trusted colleague. Spot the warning signs, decide what you would do, and learn when and how to speak up.'
   },
   chapters: [
-    { n: 1, title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.', img: 'media/img/bg-team-area.webp' },
-    { n: 2, title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.' },
-    { n: 3, title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.', img: 'media/img/bg-your-desk.webp' },
-    { n: 4, title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/bg-ap-desk.webp', who: 'media/img/erica-home.webp' },
-    { n: 5, title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.' },
-    { n: 6, title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.' },
-    { n: 7, title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-pantry.webp' },
-    { n: 8, title: 'If You Notice Something', min: 5, intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }
+    { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.', img: 'media/img/bg-team-area.webp' },
+    { n: 2, music: 'calm', title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.' },
+    { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.', img: 'media/img/bg-your-desk.webp' },
+    { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/bg-ap-desk.webp', who: 'media/img/erica-home.webp' },
+    { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.' },
+    { n: 6, music: 'calm', title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.' },
+    { n: 7, music: 'calm', title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-pantry.webp' },
+    { n: 8, music: 'tension', title: 'If You Notice Something', min: 5, intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }
   ],
   assessment: { title: 'Final Assessment · 10 questions', min: 6 },
+  takeawaysMusic: 'calm',   // the Final Takeaways and the closing screen (the assessment has none)
   built: {},      // chapter number -> its screens, filled by ch4.js …
   screens: []
 };

@@ -39,11 +39,12 @@ const ok = (n) => console.log('  ok  ' + n);
     assert.equal(await anim('reduce'), 0); assert.ok(await anim('no-preference') > 0);
     ok('[SH-29] with reduced motion the vote feedback appears without animation; without it, it fades in'); }
 
-  // SH-30 a dialog body that scrolls and holds nothing focusable is a Tab stop (Help on a phone)
+  // SH-30 a dialog body that scrolls is a Tab stop, also with a control in it (Help on a phone)
   { const p = await open('?fast=1', { ctx: { viewport: { width: 390, height: 640 } } }); await go(p, 'c5-stub'); await p.click('[data-act="help"]');
     const r = await p.evaluate(() => { const b = document.querySelector('dialog[open] .sf-dialog__body'); return { scrolls: b.scrollHeight > b.clientHeight, tab: b.tabIndex, role: b.getAttribute('role'), named: b.getAttribute('aria-labelledby') }; });
     assert.deepEqual(r, { scrolls: true, tab: 0, role: 'group', named: 'dlg-help-t' });
-    await p.keyboard.press('Shift+Tab'); assert.match(await p.evaluate(() => document.activeElement.className), /sf-dialog__body/);
+    for (let k = 0; k < 3 && !/sf-dialog__body/.test(await p.evaluate(() => document.activeElement.className)); k++) await p.keyboard.press('Shift+Tab');   // back past the Close button and the music switch
+    assert.match(await p.evaluate(() => document.activeElement.className), /sf-dialog__body/);
     await p.keyboard.press('PageDown'); await p.waitForTimeout(100); assert.ok(await p.evaluate(() => document.querySelector('dialog[open] .sf-dialog__body').scrollTop > 0), 'the body does not scroll by keyboard'); await p.keyboard.press('Escape');
     await p.click('[data-act="chapters"]'); assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('dialog[open] .sf-dialog__body'); return [b.scrollHeight > b.clientHeight, b.tabIndex]; }), [true, -1]);
     ok('[SH-30] Help on a phone: its scrolling body is a named Tab stop that scrolls with the keyboard; the Chapters list, which scrolls but holds links, is not'); await p.context().close(); }

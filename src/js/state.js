@@ -6,7 +6,7 @@
    that adds or removes screens. An id that no longer exists falls back to the first screen of its chapter (after the intro), or to the start of the course.
    k  = clues found (bitmask)
    s  = [best score %, attempts, passed 0/1]
-   p  = preferences bitmask: 1 subtitles on, 2 muted
+   p  = preferences bitmask: 1 subtitles on, 2 muted, 4 background music off
    f  = 1 when Finish has been pressed */
 window.SF = window.SF || {};
 SF.state = (function () {
@@ -59,6 +59,7 @@ SF.state = (function () {
       return SF.scorm.save(serialize(), String(d.c), d.f ? 1 : d.m / total);
     },
     get subtitles() { return !!(d.p & 1); }, set subtitles(v) { d.p = v ? d.p | 1 : d.p & ~1; },
-    get muted() { return !!(d.p & 2); }, set muted(v) { d.p = v ? d.p | 2 : d.p & ~2; }
+    get muted() { return !!(d.p & 2); }, set muted(v) { d.p = v ? d.p | 2 : d.p & ~2; },
+    get musicOff() { return !!(d.p & 4); }, set musicOff(v) { d.p = v ? d.p | 4 : d.p & ~4; }
   };
 })();

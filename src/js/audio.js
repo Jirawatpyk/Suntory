@@ -85,8 +85,8 @@ SF.audio = (function () {
   function nextLine() { idx++; playLine(); }
   function playLine() {
     clear();
-    if (idx >= queue.length) { playing = false; paused = false; SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
-    var line = queue[idx];
+    if (idx >= queue.length) { playing = false; paused = false; if (SF.music) SF.music.duck(false); SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
+    var line = queue[idx]; if (SF.music) SF.music.duck(true);   // the music is lowered under the voice (AU-20)
     cues = split(line.text); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
     var my = ++gen;
@@ -103,16 +103,16 @@ SF.audio = (function () {
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
     cues: split, warp: warp,
     /* lines: [{ id, speaker, text }]. o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
-    play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; playLine(); SF.chrome.syncPause(); },
-    replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; playLine(); SF.chrome.syncPause(); },
-    stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; SF.chrome.subtitle(null); SF.chrome.syncPause(); },
+    play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; if (SF.music) SF.music.pause(false); playLine(); SF.chrome.syncPause(); },
+    replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; if (SF.music) SF.music.pause(false); playLine(); SF.chrome.syncPause(); },
+    stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; if (SF.music) { SF.music.duck(false); SF.music.pause(false); } SF.chrome.subtitle(null); SF.chrome.syncPause(); },
     toggle: function () {
       if (!playing) return paused;
-      paused = !paused;
+      paused = !paused; if (SF.music) SF.music.pause(paused);   // Pause holds the music and the ambient sound too (AU-21)
       if (mode === 'audio') { if (paused) el.pause(); else sound(gen, false); } else last = Date.now();
       SF.chrome.syncPause();
       return paused;
     },
-    setMuted: function (m) { if (el) el.muted = m; }
+    setMuted: function (m) { if (el) el.muted = m; if (SF.music) SF.music.mute(m); }
   };
 })();

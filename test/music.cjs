@@ -1,0 +1,86 @@
+/* Music and ambient sound (AU-18 to AU-24). No music files exist yet, so the checks read SF.music.state: what is meant to play and at
+   what level. Usage: node test/music.cjs  (needs Playwright) */
+const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
+(async () => {
+  const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
+  const b = await chromium.launch(); const errors = []; const ok = (name) => console.log('  ok  ' + name);
+  const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+  p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
+  await p.goto(base);
+  const st = () => p.evaluate(() => SF.music.state);
+  const go = (id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); if (i < 0) throw new Error('no screen ' + id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  const idle = () => p.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 });
+
+  let s = await st(); assert.deepEqual([s.music, s.ambient, s.starts], [null, null, 0]);
+  await p.click('#gate-go'); s = await st(); assert.deepEqual([s.music, s.starts], [null, 0]);
+  ok('[AU-18 AU-14] nothing plays at the start gate or on course home');
+
+  // Chapter 1: its loop starts and is lowered while the Narrator speaks
+  const during = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-intro'); __course.state.data.m = Math.max(__course.state.data.m, i + 1); __course.engine.go(i + 1); return SF.music.state; });
+  assert.deepEqual([during.music, during.ducked, during.musicLevel], ['calm', true, 0.5]);
+  await idle(); s = await st(); assert.deepEqual([s.music, s.ducked, s.musicLevel], ['calm', false, 1]);
+  ok('[AU-18 AU-20] Chapter 1 plays its loop ("calm"); under the voice-over it is lowered by 6 dB (half the level) and comes back when the narration ends');
+
+  const starts = s.starts; await go('c2-intro'); await go('c2-triangle'); await go('c3-bridge'); s = await st();
+  assert.deepEqual([s.music, s.starts], ['calm', starts]);
+  await go('c5-stub'); s = await st(); assert.deepEqual([s.music, s.starts], ['tension', starts + 1]);
+  await go('c5-intro'); s = await st(); assert.deepEqual([s.music, s.starts], ['tension', starts + 1]);
+  ok('[AU-19] the loop runs on across screens and chapters with the same music without starting again; a chapter with other music changes it once');
+
+  // Pause holds the music; Play brings it back; Replay and a new screen start it again; Mute silences it
+  await go('c5-stub');
+  s = await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return SF.music.state; });   // the stub's line is still playing in the same step
+  assert.deepEqual([s.paused, s.musicLevel], [true, 0]);
+  s = await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return SF.music.state; }); assert.equal(s.paused, false); assert.ok(s.musicLevel > 0);
+  s = await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); const a = SF.music.state.paused; document.querySelector('[data-act="replay"]').click(); return [a, SF.music.state.paused]; });
+  assert.deepEqual(s, [true, false]);
+  s = await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); const a = SF.music.state.paused; const i = COURSE.screens.findIndex(x => x.id === 'c5-intro'); __course.engine.go(i); return [a, SF.music.state.paused, SF.music.state.musicLevel]; });
+  assert.deepEqual(s, [true, false, 1]);
+  ok('[AU-21 AU-15] Pause holds the music with the narration and Play starts it again; so do Replay and a new screen after a pause');
+  await idle(); await go('c4-meet');
+  s = await p.evaluate(() => { const a = SF.music.state; return [a.music, a.ducked]; }); assert.deepEqual(s, ['calm', true]);
+  await p.click('[data-act="mute"]'); s = await st(); assert.deepEqual([s.muted, s.musicLevel], [true, 0]);
+  await p.click('[data-act="mute"]'); s = await st(); assert.deepEqual([s.muted], [false]); assert.ok(s.musicLevel > 0);
+  ok('[AU-21 AU-02] Mute silences the music and ambient sound; Unmute brings them back');
+  await idle(); await go('c5-intro'); await idle();
+  await p.click('[data-act="help"]'); s = await st(); assert.deepEqual([s.paused, s.musicLevel], [true, 0]);
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog')); await p.waitForTimeout(50);
+  s = await st(); assert.deepEqual([s.paused, s.musicLevel], [false, 1]);
+  ok('[AU-21] a dialog holds the music on a screen whose narration has ended, and lets it go on when it closes');
+
+  // the learner's Background music switch (Help): off silences music and ambient sound, not the voice; it is remembered
+  await p.click('[data-act="help"]'); const mb = p.locator('dialog [data-music]');
+  assert.deepEqual([await mb.getAttribute('aria-pressed'), (await mb.textContent()).trim(), await p.evaluate(() => { const b = document.querySelector('dialog [data-music]'); return document.getElementById(b.getAttribute('aria-labelledby')).textContent + ' | ' + document.getElementById(b.getAttribute('aria-describedby')).textContent; })], ['true', 'On', 'Background music | The voice-over stays on. Your choice is remembered.']);
+  await mb.click(); s = await st(); assert.deepEqual([s.off, s.musicLevel, await mb.getAttribute('aria-pressed'), (await mb.textContent()).trim()], [true, 0, 'false', 'Off']);
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog'));
+  await go('c4-meet'); s = await st(); assert.deepEqual([s.music, s.off, s.musicLevel], ['calm', true, 0]);
+  assert.equal(await p.evaluate(() => __course.audio.playing), true);   // the voice goes on
+  await p.reload(); await p.click('#gate-go'); s = await st(); assert.equal(s.off, true);
+  await p.click('[data-act="help"]').catch(() => {}); if (!(await p.locator('dialog').count())) await p.evaluate(() => document.querySelector('#hdr [data-act="help"]').click());
+  await p.locator('dialog [data-music]').click(); s = await st(); assert.equal(s.off, false);
+  await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog'));
+  ok('[AU-25] Help has a Background music switch (On/Off, pressed state, labelled): Off silences music and ambient sound but not the voice, and is remembered after a reload');
+
+  // A, B, A: each change starts the loop once; nothing is left fading
+  s = await st(); const n0 = s.starts; await go('c4-meet'); await go('c5-intro'); await go('c4-meet'); await p.waitForTimeout(200); s = await st();
+  assert.deepEqual([s.music, s.starts - n0 <= 2, s.fading], ['calm', true, 0]);
+  ok('[AU-19] going calm, tension, calm starts each loop once and lets the old ones go (nothing left fading)');
+  // the assessment and course home are quiet; the Final Takeaways have music
+  await go('a-q1'); s = await st(); assert.equal(s.music, null);
+  await go('z-stub'); s = await st(); assert.equal(s.music, 'calm');
+  await p.evaluate(() => __course.engine.home()); s = await st(); assert.deepEqual([s.music, s.ambient], [null, null]);
+  ok('[AU-18] the Final Assessment and course home have no music; the Final Takeaways do');
+
+  // a screen can override the chapter's music, and carry an ambient loop that stops when the learner leaves it
+  await p.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c4-meet'); sc.ambient = 'office'; COURSE.screens.find(s => s.id === 'c4-trust').music = null; });
+  s = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.engine.go(i); const a = SF.music.state; return [a.music, a.ambient, a.ambientLevel, a.ducked, __course.audio.playing]; });
+  assert.deepEqual(s, ['calm', 'office', 1, true, true]);   // read while the voice speaks: the music is lowered, the ambient sound is not
+  await go('c4-trust'); s = await st(); assert.deepEqual([s.music, s.ambient], [null, null]);
+  ok('[AU-22] a screen may give its own music (or none) and an ambient loop, which is not lowered under the voice and stops when the learner leaves the screen');
+
+  // the data check: every chapter names a known loop
+  assert.deepEqual(await p.evaluate(() => COURSE.chapters.map(c => c.music).join()), 'calm,calm,calm,calm,tension,calm,calm,tension');
+  assert.deepEqual(errors, []);
+  ok('[AU-23 SH-18] chapters 1 to 4, 6 and 7 use "calm", 5 and 8 "tension"; with no music files the course plays nothing and reports no error');
+  await b.close(); console.log('All music tests passed.');
+})().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
