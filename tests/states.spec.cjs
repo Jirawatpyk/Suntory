@@ -1,20 +1,26 @@
-/* Pointer states of every control, on every kind of screen. Usage: node test/states.cjs  (needs Playwright)
-   Rule (Style guide: "States every control defines"): a control that can be used must look different under the pointer; a control that
-   cannot be used (disabled, aria-disabled) must not react. Screenshots and static reviews cannot see this, so it is tested here.
-   A usable control must also show a focus mark when it has keyboard focus.
-   A control may opt out of the hover rule with a reason in ALLOW below; nothing else is skipped. */
-const { chromium, name: engine } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
+// Pointer states of every control, on every kind of screen. Moved from test/states.cjs.
+// Rule (Style guide: "States every control defines"): a control that can be used must look different under the pointer; a control that
+// cannot be used (disabled, aria-disabled) must not react. Screenshots and static reviews cannot see this, so it is tested here.
+// A usable control must also show a focus mark when it has keyboard focus.
+// A control may opt out of the hover rule with a reason in ALLOW below; nothing else is skipped.
+// Four tests: the light screens in a learner's order, the dark register, and the two controls that wait at real speed.
+'use strict';
+const { test } = require('@playwright/test');
+const assert = require('assert');
+const { courseUrl, newPage, watch } = require('./helpers.cjs');
+
 const ALLOW = [
   // selector, why it need not change under the pointer
   ['.sf-option[aria-checked="true"]', 'the selected answer already carries the strongest state; the others react'],
 ];
-(async () => {
-  const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1');
-  const b = await chromium.launch(); const errors = []; const problems = []; let checked = 0, states = 0, focused = 0, unsure = 0;
-  const ok = (name) => console.log('  ok  ' + name);
-  let p; const open = async () => { p = await (await b.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' })).newPage();
-    p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e))); };
-  await open();
+const base = courseUrl();
+test.describe.configure({ timeout: 300000 });   // every control hovered and focused one by one
+const ok = n => test.info().annotations.push({ type: 'check', description: n });
+
+/* The page and the checks of the old file, for one test. c counts what was checked, so a test can show it checked enough. */
+async function setUp(browser, browserName, query) {
+  const errors = [], problems = [], c = { checked: 0, states: 0, focused: 0, unsure: 0 };
+  const p = watch(await newPage(browser, { reducedMotion: 'reduce' }), errors);
   const go = (id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
   const idle = () => p.waitForFunction(() => !__course.audio.playing);
   /* What is seen, not what is set: a fill that equals the surface behind the control is no change (a hover of the page colour on the page). */
@@ -41,7 +47,7 @@ const ALLOW = [
         allowed: allow.some(a => e.matches(a[0])), cursor: getComputedStyle(e).cursor === 'auto' && e.matches('a[href]') ? 'pointer' : getComputedStyle(e).cursor,   /* WebKit reports 'auto' for a link and draws the hand itself */ focusable: !e.disabled && e.tabIndex >= 0 }), ALLOW);
       await p.mouse.move(640, 3); await p.waitForTimeout(120); const rest = await look(h);
       try { await h.hover({ timeout: 2000, force: info.off }); } catch (e) { problems.push(state + ': cannot reach "' + info.name + '"'); continue; }
-      await p.waitForTimeout(60); await h.evaluate(e => Promise.all(e.getAnimations({ subtree: false }).map(a => a.finished.catch(() => {})))); const over = await look(h); n++; checked++;   // compared once the hover transition has finished, whatever the engine's speed
+      await p.waitForTimeout(60); await h.evaluate(e => Promise.all(e.getAnimations({ subtree: false }).map(a => a.finished.catch(() => {})))); const over = await look(h); n++; c.checked++;   // compared once the hover transition has finished, whatever the engine's speed
       if (info.off) { if (!tipOnly(rest, over)) problems.push(state + ': "' + info.name + '" cannot be used but reacts to the pointer'); if (info.cursor === 'pointer') problems.push(state + ': "' + info.name + '" cannot be used but shows the hand cursor'); }
       else if (!info.allowed && (rest === over || tipOnly(rest, over))) problems.push(state + ': "' + info.name + '" can be used but looks the same under the pointer');
       else if (!info.allowed && faint(rest, over)) problems.push(state + ': "' + info.name + '" changes under the pointer, but too little to see (ΔE ' + faint(rest, over).toFixed(1) + ', needs 5)');
@@ -49,15 +55,28 @@ const ALLOW = [
       if (!info.off || info.focusable) {   // keyboard focus must be marked: an outline, or a ring drawn as a shadow (also on a control that waits: it stays in the Tab order)
         await p.mouse.move(640, 3); await p.keyboard.press('Shift'); const shadow = await h.evaluate(e => getComputedStyle(e).boxShadow);
         const f = await h.evaluate((e) => { e.focus({ preventScroll: true }); const c = getComputedStyle(e); return { on: document.activeElement === e, vis: e.matches(':focus-visible'), outline: c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0, shadow: c.boxShadow }; });
-        focused++; if (!f.on) problems.push(state + ': "' + info.name + '" cannot take keyboard focus'); else if (!f.vis) unsure++; else if (!f.outline && f.shadow === shadow) problems.push(state + ': "' + info.name + '" shows no focus mark');
+        c.focused++; if (!f.on) problems.push(state + ': "' + info.name + '" cannot take keyboard focus'); else if (!f.vis) c.unsure++; else if (!f.outline && f.shadow === shadow) problems.push(state + ': "' + info.name + '" shows no focus mark');
         await h.evaluate(e => e.blur());
       }
     }
     await p.mouse.move(640, 3); return n;
   }
-  const run = async (state) => { states++; const n = await sweep(state); assert.ok(n > 0, state + ': no control was found, so nothing was checked ' + problems.slice(-2).join(' | ')); console.log('      ' + state + ': ' + n + ' controls'); };
+  const run = async (state) => { c.states++; const n = await sweep(state); assert.ok(n > 0, state + ': no control was found, so nothing was checked ' + problems.slice(-2).join(' | ')); test.info().annotations.push({ type: 'state', description: state + ': ' + n + ' controls' }); };
+  /* the end of every test: no problem, at least as many states, controls and focus checks as the course has here, no error */
+  const finish = (least) => {
+    assert.deepEqual(problems, [], '\n  ' + problems.join('\n  ')); ok('[CT-01] ' + c.checked + ' controls in ' + c.states + ' screen states and dialogs: every usable one reacts to the pointer with a hand cursor, no unusable one does');
+    assert.ok(c.states >= least.states && c.checked >= least.checked && c.focused >= least.focused, 'fewer states or controls than the course has: ' + c.states + ' states, ' + c.checked + ' controls, ' + c.focused + ' focus checks');
+    if (browserName === 'chromium') assert.equal(c.unsure, 0, c.unsure + ' controls did not report keyboard focus, so their focus mark could not be judged');   /* other engines decide :focus-visible after a script focus differently */
+    ok('[CT-02] ' + c.focused + ' usable controls: each takes keyboard focus and shows a focus mark');
+    assert.deepEqual(errors, []); ok('[SH-18] no console errors');
+  };
+  await p.goto(query === undefined ? base : courseUrl(query));
+  return { p, go, idle, run, finish };
+}
 
-  await p.goto(base); await run('start gate');
+test('every control on the light screens, in a learner\'s order', { tag: ['@CT-01', '@CT-02', '@SH-18'] }, async ({ browser, browserName }) => {
+  const { p, go, idle, run, finish } = await setUp(browser, browserName);
+  await run('start gate');
   await p.click('#gate-go'); await run('course home, first visit');
   await p.click('#home-go'); await run('chapter intro');
   await p.click('[data-act="chapters"]'); await run('Chapters menu');
@@ -75,7 +94,12 @@ const ALLOW = [
   await p.click('[data-do="review"]'); await run('review answers');
   await p.evaluate(() => { __course.state.data.m = COURSE.screens.length; __course.state.data.s = [100, 1, 1]; __course.engine.home(); }); await run('course home, everything done');
   await p.reload(); await run('start gate, return visit');
-  // the dark register (Chapter 8 from the reveal, the Final Takeaways): no dark screen is built yet, so built templates are switched to dark here
+  await p.close(); finish({ states: 22, checked: 145, focused: 135 });   // Chromium, 2 Dec 2026: 22 states, 161 controls, 150 focus checks
+});
+
+// the dark register (Chapter 8 from the reveal, the Final Takeaways): no dark screen is built yet, so built templates are switched to dark here
+test('every control in the dark register; the dark theme goes at course home, at Leave and on reload', { tag: ['@CT-01', '@CT-02', '@SH-18'] }, async ({ browser, browserName }) => {
+  const { p, go, idle, run, finish } = await setUp(browser, browserName);
   await p.click('#gate-go'); await p.evaluate(() => { ['c4-meet', 'c7-vote-3', 'a-q1'].forEach(id => { COURSE.screens.find(s => s.id === id).theme = 'dark'; }); });
   const darkOn = () => p.evaluate(() => document.body.getAttribute('data-theme') === 'dark' && getComputedStyle(document.querySelector('#hdr')).backgroundColor === getComputedStyle(document.querySelector('#ftr')).backgroundColor && getComputedStyle(document.querySelector('#hdr')).backgroundColor !== 'rgb(255, 255, 255)');
   await go('c4-meet'); await idle(); assert.ok(await darkOn(), 'dark: header and footer are not dark'); await run('dark: scene, narration finished');
@@ -84,13 +108,24 @@ const ALLOW = [
   await go('c7-vote-3'); await idle(); await run('dark: vote, ready'); await p.click('[data-v="a"]'); await idle(); await run('dark: vote, after a vote');
   await go('a-q1'); assert.ok(await darkOn()); await run('dark: question'); await p.evaluate(() => __course.engine.home()); assert.equal(await p.evaluate(() => document.body.hasAttribute('data-theme')), false);
   await go('c4-meet'); await p.evaluate(() => __course.engine.leave()); assert.equal(await p.evaluate(() => document.body.hasAttribute('data-theme')), false); await p.reload(); assert.equal(await p.evaluate(() => document.body.hasAttribute('data-theme')), false);
-  // at real speed: the controls that wait while the Narrator speaks (in fast mode the wait is over before the pointer gets there)
-  const slow = async (id) => { await p.close(); await open(); await p.goto(base.replace('?fast=1', '')); await p.click('#gate-go'); await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); }, id); };
-  await slow('c7-vote-1'); assert.equal(await p.evaluate(() => document.querySelector('.sf-vote').hidden), true); await run('vote, waiting for the Narrator'); assert.equal(await p.evaluate(() => document.querySelector('.sf-vote').hidden), true);
-  await slow('c3-inbox'); assert.equal(await p.getAttribute('[data-choice="a"]', 'aria-disabled'), 'true'); await run('inbox, waiting for the Narrator'); assert.equal(await p.getAttribute('[data-choice="p"]', 'aria-disabled'), 'true');
-  assert.deepEqual(problems, [], '\n  ' + problems.join('\n  ')); ok('[CT-01] ' + checked + ' controls in ' + states + ' screen states and dialogs: every usable one reacts to the pointer with a hand cursor, no unusable one does');
-  assert.ok(states >= 30 && checked >= 200 && focused >= 130, 'fewer states or controls than the course has: ' + states + ' states, ' + checked + ' controls, ' + focused + ' focus checks');
-  if (engine === 'chromium') assert.equal(unsure, 0, unsure + ' controls did not report keyboard focus, so their focus mark could not be judged');   /* other engines decide :focus-visible after a script focus differently */ ok('[CT-02] ' + focused + ' usable controls: each takes keyboard focus and shows a focus mark');
-  assert.deepEqual(errors, []); ok('[SH-18] no console errors');
-  await b.close(); console.log('All pointer-state tests passed.');
-})().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
+  await p.close(); finish({ states: 6, checked: 40, focused: 38 });   // Chromium, 2 Dec 2026: 6 states, 44 controls, 42 focus checks
+});
+
+// at real speed: the controls that wait while the Narrator speaks (in fast mode the wait is over before the pointer gets there)
+/* After every control has been hovered and focused, the controls still wait if the Narrator is still speaking. Hovering takes longer than
+   the line when many tests run side by side (WebKit, 2 Dec 2026): then the line has ended and they are open, as they should be. Both are
+   read at the same moment, so a control that opened while the Narrator still speaks fails. */
+const waited = (s, what) => { assert.ok(s.waiting || !s.playing, what + ' opened while the Narrator was still speaking'); if (!s.playing) test.info().annotations.push({ type: 'note', description: 'the line ended while the controls were checked: ' + what + ' open after it, as they should be' }); };
+const slow = async (browser, browserName, id) => { const s = await setUp(browser, browserName, ''); await s.p.click('#gate-go'); await s.p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); }, id); return s; };
+test('the vote waits for the Narrator at real speed', { tag: ['@CT-01', '@CT-02', '@SH-18'] }, async ({ browser, browserName }) => {
+  const { p, run, finish } = await slow(browser, browserName, 'c7-vote-1');   // Chromium, 2 Dec 2026: 8 controls, 8 focus checks
+  assert.equal(await p.evaluate(() => document.querySelector('.sf-vote').hidden), true); await run('vote, waiting for the Narrator');
+  waited(await p.evaluate(() => ({ playing: __course.audio.playing, waiting: document.querySelector('.sf-vote').hidden })), 'the vote');
+  await p.close(); finish({ states: 1, checked: 7, focused: 7 });
+});
+test('the inbox choices wait for the Narrator at real speed', { tag: ['@CT-01', '@CT-02', '@SH-18'] }, async ({ browser, browserName }) => {
+  const { p, run, finish } = await slow(browser, browserName, 'c3-inbox');   // Chromium, 2 Dec 2026: 11 controls, 8 focus checks
+  assert.equal(await p.getAttribute('[data-choice="a"]', 'aria-disabled'), 'true'); await run('inbox, waiting for the Narrator');
+  waited(await p.evaluate(() => ({ playing: __course.audio.playing, waiting: document.querySelector('[data-choice="p"]').getAttribute('aria-disabled') === 'true' })), 'the inbox choices');
+  await p.close(); finish({ states: 1, checked: 10, focused: 7 });
+});

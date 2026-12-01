@@ -8,9 +8,9 @@
 | The older runner | `test/*.cjs` | `npm test` | at the start of the name: `ok('[SH-01] …')` |
 | Unit tests (Vitest), logic only, no browser | `unit/*.test.mjs`, config `vitest.config.mjs` | `npm run test:unit`, or `npx vitest` to re-run on save | at the start of the test's own name: `test('[LMS-02] …')` |
 
-`node test/spec.cjs` (part of `npm test`) checks the rule IDs of both. Helpers for the new suite are in `tests/helpers.cjs` (`openCourse`, `goTo`, `SIZES`). A failing `@playwright/test` run keeps screenshots, a video and a trace in `test-results/`; open a trace with `npx playwright show-trace <file>`, or debug with `npx playwright test --ui`. The plan for moving: `.claude/rules/tests.md`.
+`node test/spec.cjs` (part of `npm test`) checks the rule IDs of both. Helpers for the new suite are in `tests/helpers.cjs` (`openCourse`, `goTo`, `SIZES`, and `newPage`, `watch` for a test that opens several pages, each in a context of its own). On CI, Chromium runs the whole suite in `playwright-test`; Firefox and WebKit run a quarter of it in each of their four group jobs (`--shard`). A failing `@playwright/test` run keeps screenshots, a video and a trace in `test-results/`; open a trace with `npx playwright show-trace <file>`, or debug with `npx playwright test --ui`. The plan for moving: `.claude/rules/tests.md`.
 
-For tests and for the reviewers' throwaway scripts. Everything here is how the code works today; `test/sweep.cjs` and `test/lms.cjs` are working examples.
+For tests and for the reviewers' throwaway scripts. Everything here is how the code works today; `tests/sweep.spec.cjs` and `tests/lms.spec.cjs` are working examples.
 
 ## A script outside the repository
 
@@ -50,8 +50,8 @@ Define the API before the course loads, with `page.addInitScript`:
 - SCORM 2004: `window.API_1484_11` with `Initialize`, `GetValue`, `SetValue`, `Commit`, `Terminate`, `GetLastError`, `GetErrorString`, `GetDiagnostic`.
 - Set `window.COURSE_CFG = { version: '1.2' | '2004', passMark: 0.8 }` in the same init script.
 
-Record every call in an array to check the order and values. `fakeLMS` in `test/lms.cjs` does exactly this and can refuse a value or fail commits. To test the course inside a frame, see `test/fixtures/frame.html`.
+Record every call in an array to check the order and values. `fakeLMS` in `tests/lms.spec.cjs` does exactly this (and `fakeLMS` in `unit/course.mjs` for a unit test) and can refuse a value or fail commits. To test the course inside a frame, see `test/fixtures/frame.html`.
 
 ## Sizes
 
-Reference sizes: 1280 × 720 (desktop), 768 × 1024 (tablet upright), 390 × 664 (phone upright). `test/sizes.cjs` holds the full list the tests use.
+Reference sizes: 1280 × 720 (desktop), 768 × 1024 (tablet upright), 390 × 664 (phone upright). `tests/sizes.spec.cjs` holds the full list the tests use.

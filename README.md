@@ -14,7 +14,6 @@ Needs only Node (no zip program, no packages), so it runs the same on Windows. E
 ## Test
 ```
 node test/run.cjs   # the shell with the mock LMS: locks, resume, menus, phone width
-node test/lms.cjs   # a fake LMS that records every SCORM call, for 1.2 and 2004
 node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
 node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
 node test/question.cjs # T05 Question with Suntory's 10 assessment questions: keyboard, checking, feedback, resume, window sizes
@@ -23,9 +22,6 @@ node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
 node test/concept.cjs # T08 Concept build with the Chapter 2 screen (the fraud triangle)
 node test/shell.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, dialogs, phone header, live region, zoom
 node test/edge.cjs   # locks at real speed, Back, kept preferences, failed recording, return visits
-node test/states.cjs # every control in every state: hover, cursor, focus mark
-node test/sweep.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe
-node test/sizes.cjs  # the size matrix (spec LY-14): every built screen at 13 window sizes, before and after its activity
 node test/structure.cjs # the data check at load, the word clock and recorded cue times, "listen, then act", the Mark
 node test/content.cjs # spoken lines against the VO script
 node test/spec.cjs   # every rule in spec/ has a test, every test cites a rule
@@ -33,6 +29,10 @@ node test/cross.cjs  # notices, live region, reduced motion, sound before the st
 npm test             # all of them, and proof that every named check ran
 node tools/cues.cjs  # after recording: the lines that need a cue time in COURSE.timing (src/data/course.js)
 BROWSER=webkit npm test   # the same in WebKit (Safari's engine) or firefox; CI runs both
+npx playwright test tests/lms.spec.cjs    # a fake LMS that records every SCORM call, for 1.2 and 2004
+npx playwright test tests/states.spec.cjs # every control in every state: hover, cursor, focus mark
+npx playwright test tests/sweep.spec.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe
+npx playwright test tests/sizes.spec.cjs  # the size matrix (spec LY-14): every built screen at 14 window sizes, before and after its activity
 ```
 Both need Playwright (Chromium).
 
