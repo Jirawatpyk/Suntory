@@ -1,0 +1,53 @@
+# MySU
+
+What is known about Suntory's LMS, MySU, and what the course must send it. Source: the MySU technical test (`../MySU-Test/`: `MySU-Test-Checklist.md`, the two test packages and their source). How the course talks to the LMS in code: `src/js/scorm.js`.
+
+## Status
+
+- **Standard**: not confirmed yet. The course ships both SCORM 1.2 and SCORM 2004 4th Edition, from one source.
+- **MySU's own limits** (screen sizes, mobile app, pop-up or frame, reporting): still to be confirmed with the test account. Re-check this page when it arrives.
+- **Pre-tested on SCORM Cloud** (Rustici SCORM Engine, the reference LMS), 14 Oct 2026, with the 3-minute test course. The course's `scorm.js` was ported from that test package.
+
+| Check | SCORM 1.2 | SCORM 2004 |
+| --- | --- | --- |
+| Upload / manifest | No warnings | No warnings |
+| Launch, API connection, learner name | Pass | Pass |
+| Resume after closing mid-course | Pass | Pass |
+| Fail recorded | `failed`, score 20 | `completed` + `failed`, score 20 |
+| Pass recorded | `passed`, score 100 | `completed` + `passed`, score 100 |
+| Time spent recorded | Pass | Pass |
+| Finish returns to LMS | Pass | Pass |
+| API errors | 0 | 0 |
+
+So a problem found on MySU is most likely a MySU setting, not the package.
+
+## What MySU should record
+
+| Item | SCORM 1.2 | SCORM 2004 |
+| --- | --- | --- |
+| Status after fail | `lesson_status = failed` | `completion = completed`, `success = failed` |
+| Status after pass | `lesson_status = passed` | `completion = completed`, `success = passed` |
+| Score | `score.raw` 0–100 | `score.raw` 0–100 and `score.scaled` 0–1 |
+| Per-question answers | `interactions` | `interactions` |
+| Time | `session_time` | `session_time` |
+| Resume | `suspend_data` + `lesson_location` | `suspend_data` + `location` |
+
+SCORM 1.2 has one status field, so it cannot report "completed" and "passed" separately. If MySU's reports need both, use SCORM 2004.
+
+## Limits the course must keep
+
+- `suspend_data` under 4,096 characters (the SCORM 1.2 limit), in the worst case.
+- No requests to the internet: fonts, icons, media all inside the package.
+- Pass mark 80% (8 of 10).
+
+## Test on MySU (a person, with the MySU admin and one test learner)
+
+1. Upload the zip as a new course: accepted, no manifest error.
+2. Launch as a test learner: the course connects to the LMS and shows the learner's name where it uses it.
+3. Go part-way, close the window, relaunch: the course resumes where the learner left, with earlier answers kept.
+4. Fail the assessment: "not passed" and the score recorded as in the table above.
+5. Retake and pass: "passed", the score and the time recorded.
+6. Finish: returns to MySU; the report shows the final status, score and time.
+7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays.
+
+Send back to DxT: which package worked, the result of each step, a screenshot of the learner report, and, if anything failed, the course's log of LMS calls (`__course.scorm.log` in the browser console; the test package had a Diagnostics button for this, the course has none yet).

@@ -1,0 +1,25 @@
+// @playwright/test setup for the course. The older suite (npm test → test/all.cjs) runs beside it until every file
+// has moved (.claude/rules/tests.md). Usage: npm run test:pw   (Chromium) · npx playwright test --project=webkit
+'use strict';
+const { defineConfig, devices } = require('@playwright/test');
+
+const desktop = { viewport: { width: 1280, height: 720 } };   // the designed desktop size; tests set others themselves (tests/helpers.cjs SIZES)
+
+module.exports = defineConfig({
+  testDir: 'tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: 0,                                                 // a flaky check is a bug to fix, not to retry
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  use: {
+    reducedMotion: 'reduce',
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
+    video: 'retain-on-failure'
+  },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...desktop } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], ...desktop } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], ...desktop } }
+  ]
+});

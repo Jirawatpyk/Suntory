@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npm test)",
+      "Bash(node build.cjs)",
+      "Bash(node test/*)",
+      "Bash(node tools/cues.cjs)",
+      "Bash(node tools/content-docs.cjs)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "PowerShell(npm run build)",
+      "PowerShell(npm test)",
+      "PowerShell(node build.cjs)",
+      "PowerShell(node test/*)",
+      "PowerShell(node tools/cues.cjs)",
+      "PowerShell(node tools/content-docs.cjs)",
+      "PowerShell(git status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)",
+      "PowerShell(git show *)"
+    ],
+    "ask": [
+      "Edit(src/css/tokens.css)",
+      "Edit(src/css/components.css)",
+      "Bash(git push:*)",
+      "PowerShell(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.cjs", "pre"] }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.cjs", "post"] }
+        ]
+      }
+    ]
+  }
+}
