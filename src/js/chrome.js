@@ -28,20 +28,31 @@ SF.chrome = (function () {
   var hdr, ftr, main, overlay, noticeBox, opener = null;
 
   /* ---------- chapter list (course home and Chapters menu) ---------- */
-  function chapterList() {
-    var E = SF.engine, out = '<ol class="sf-chapters" role="list">';
+  /* The chapters, then the rows after them (the Final Assessment and the Final Takeaways) in a list of their own under a hairline.
+     o.grid lays the chapters two to a row, read left to right (the Chapters menu); course home keeps one column (Style guide v2.4). */
+  function chapterList(o) {
+    o = o || {};
+    var E = SF.engine, out = '<ol class="sf-chapters' + (o.grid ? ' sf-chapters--grid' : '') + '" role="list">';
     COURSE.chapters.forEach(function (ch) {
       var st = E.chapterState(ch.n), name = '<span class="sf-chapter__name">' + h(ch.title) + '</span>';
       if (st === 'done') out += '<li><a href="#" class="sf-chapter is-done" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter ' + ch.n + ': </span><span class="sf-chapter__mark">' + ic('check') + '</span>' + name + '<span class="sf-chapter__meta">Done</span></a></li>';
-      else if (st === 'current') out += '<li><a href="#" class="sf-chapter is-current" aria-current="step" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span>' + name + (E.chapterStarted(ch.n) ? '<span class="sf-badge">In progress</span>' : '<span class="sf-chapter__meta">' + ch.min + ' min</span>') + '</a></li>';
-      else out += '<li><div class="sf-chapter is-locked"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span>' + name + '<span class="sf-chapter__meta">' + ch.min + ' min<span class="sf-visually-hidden">, not yet unlocked</span></span></div></li>';
+      else if (st === 'current') out += '<li><a href="#" class="sf-chapter is-current" aria-current="step" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span><span class="sf-visually-hidden">: </span>' + name + (E.chapterStarted(ch.n) ? '<span class="sf-badge">In progress</span>' : '<span class="sf-chapter__meta">' + ch.min + ' min</span>') + '</a></li>';
+      else out += '<li><div class="sf-chapter is-locked"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span><span class="sf-visually-hidden">: </span>' + name + '<span class="sf-chapter__meta">' + ch.min + ' min<span class="sf-visually-hidden">, not yet unlocked</span></span></div></li>';
     });
-    var a = E.section('assessment'), ast = E.chapterState('assessment');
-    var inner = '<span class="sf-chapter__mark">' + ic(ast === 'locked' ? 'lock' : 'check') + '</span><span class="sf-chapter__name">' + h(a.title) + '</span>';
-    out += '<li class="sf-chapters__final">' + (ast === 'locked'
-      ? '<div class="sf-chapter is-locked sf-chapter--assessment">' + inner + '<span class="sf-chapter__meta">Unlocks after Chapter ' + COURSE.chapters.length + '</span></div>'
-      : '<a href="#" class="sf-chapter sf-chapter--assessment ' + (ast === 'done' ? 'is-done' : 'is-current') + '" data-chapter="assessment">' + inner + '<span class="sf-chapter__meta">' + (ast === 'done' ? 'Done' : a.min + ' min') + '</span></a>') + '</li>';
-    return out + '</ol>';
+    out += '</ol><ul class="sf-chapters sf-chapters--after" role="list" aria-label="After the chapters">' +
+      afterRow('assessment', 'Unlocks after Chapter ' + COURSE.chapters.length, function () { return Math.round(SF.state.data.s[0] || 0) + '%'; }) +
+      afterRow('takeaways', 'Unlocks after a pass', function () { return 'Done'; }) + '</ul>';
+    return out;
+  }
+  /* A row after the chapters, in four states: locked (lock, why); open and not started (arrow, the minutes if the section has them);
+     started (arrow, "In progress"); done (tick, the best score for the assessment, "Done" for the takeaways). The tick only once it is done. */
+  function afterRow(key, whyLocked, doneMeta) {
+    var E = SF.engine, sec = E.section(key); if (!sec) return '';
+    var st = E.chapterState(key), name = '<span class="sf-chapter__name">' + h(sec.title || sec.name) + '</span>';
+    if (st === 'locked') return '<li><div class="sf-chapter is-locked sf-chapter--assessment"><span class="sf-chapter__mark">' + ic('lock') + '</span>' + name + '<span class="sf-chapter__meta">' + h(whyLocked) + '</span></div></li>';
+    if (st === 'done') return '<li><a href="#" class="sf-chapter is-done sf-chapter--assessment" data-chapter="' + key + '"><span class="sf-chapter__mark">' + ic('check') + '</span>' + name + '<span class="sf-chapter__meta">' + (key === 'assessment' ? '<span class="sf-visually-hidden">Best score </span>' : '') + h(doneMeta()) + '</span></a></li>';
+    return '<li><a href="#" class="sf-chapter is-current sf-chapter--assessment" aria-current="step" data-chapter="' + key + '"><span class="sf-chapter__mark">' + ic('arrow-right', 'sf-icon sf-icon--sm') + '</span>' + name +
+      (E.chapterStarted(key) ? '<span class="sf-badge">In progress</span>' : sec.min ? '<span class="sf-chapter__meta">' + sec.min + ' min</span>' : '') + '</a></li>';
   }
   function wireChapters(root, after) {
     root.querySelectorAll('[data-chapter]').forEach(function (a) {
@@ -51,11 +62,15 @@ SF.chrome = (function () {
 
   /* ---------- dialogs (native <dialog>: the browser handles Esc, the focus trap and returning focus) ---------- */
   var held = false, musicHeld = false;   // the narration (or, with no narration playing, the music) was paused by a dialog, not by the learner
-  function dialog(id, cls, body, actions) {
+  /* Two kinds (Style guide Dialog, v2.4): a question (Leave course, Start over) carries its title in the body and answers it with its buttons;
+     a panel (Help, Chapters) is given `title`: the title and a ✕ named "Close" share a head that stays put while the body scrolls, and the ✕
+     takes the focus. A panel may have no button row. */
+  function dialog(id, cls, body, actions, title) {
     var old = $(id); if (old) old.remove();
     var d = document.createElement('dialog');
     d.id = id; d.className = 'sf-dialog' + (cls ? ' ' + cls : ''); d.setAttribute('aria-labelledby', id + '-t');
-    d.innerHTML = '<form method="dialog"><div class="sf-dialog__body' + (id === 'dlg-help' ? ' sf-help' : '') + '">' + body + '</div><div class="sf-dialog__actions">' + actions + '</div></form>';
+    var head = title ? '<div class="sf-dialog__head"><h2 id="' + id + '-t" class="sf-h2">' + h(title) + '</h2><button class="sf-icon-btn" aria-label="Close" data-close autofocus>' + ic('x') + '</button></div>' : '';
+    d.innerHTML = '<form method="dialog">' + head + '<div class="sf-dialog__body sf-scroll' + (id === 'dlg-help' ? ' sf-help' : '') + '">' + body + '</div>' + (actions ? '<div class="sf-dialog__actions' + (title ? ' sf-dialog__actions--pair' : '') + '">' + actions + '</div>' : '') + '</form>';
     overlay.appendChild(d);
     /* The narration waits while a dialog is open, so nothing is spoken (and Next does not open) behind it. */
     if (SF.audio.playing && !SF.audio.paused) { SF.audio.toggle(); held = true; }
@@ -77,9 +92,9 @@ SF.chrome = (function () {
   }
   function openChapters() {
     var done = SF.engine.chaptersDone(), n = COURSE.chapters.length;
-    var d = dialog('dlg-chapters', 'sf-dialog--menu',
-      '<h2 id="dlg-chapters-t" class="sf-h2">Chapters</h2><p class="sf-small" style="color:var(--sf-fg-muted)">' + done + ' of ' + n + ' chapters done. You can go back to any chapter you’ve finished.</p>' + chapterList(),
-      '<button type="button" class="sf-btn sf-btn--secondary" data-leave>Leave course</button><button type="button" class="sf-btn sf-btn--secondary" data-home>Course home</button><button class="sf-btn sf-btn--primary" autofocus>Close</button>');
+    var d = dialog('dlg-chapters', 'sf-dialog--menu sf-dialog--wide',
+      '<p class="sf-small" style="color:var(--sf-fg-muted)">' + done + ' of ' + n + ' chapters done. You can go back to any chapter you’ve finished.</p>' + chapterList({ grid: true }),
+      '<button type="button" class="sf-btn sf-btn--secondary" data-leave>Leave course</button><button type="button" class="sf-btn sf-btn--secondary" data-home>Course home</button>', 'Chapters');
     wireChapters(d, function () { d.setAttribute('data-moved', ''); d.close(); });   // the chapter's screen takes focus on its heading
     /* Course home: the way back to the overview (progress, Resume, Start over) from any story screen. The place in the course is kept. */
     d.querySelector('[data-home]').addEventListener('click', function () { d.setAttribute('data-moved', ''); d.close(); SF.engine.home(); });
@@ -90,13 +105,15 @@ SF.chrome = (function () {
       ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns all sound off and subtitles on, and they stay on until you unmute.'],
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
       ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : 'Saves your place. Next time you start where you left off.']];
-    dialog('dlg-help', '',
-      '<h2 id="dlg-help-t" class="sf-h2">How this course works</h2><ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
-      '<div class="sf-help__music"><span><b id="hm-l">Background music</b><span id="hm-d">The voice-over stays on. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-music aria-labelledby="hm-l" aria-describedby="hm-d" aria-pressed="' + !SF.state.musicOff + '">' + (SF.state.musicOff ? 'Off' : 'On') + '</button></div>' +
-      '<h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span class="sf-kbd">Tab</span> moves to the next button or answer.</li><li><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</li>' +
-      '<li><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</li><li><span class="sf-kbd">Esc</span> closes this window.</li></ul>' +
+    /* Style guide HelpDialog v2.4: the controls three to a row (two on a tablet, one on a phone), then Background music beside Using a keyboard
+       (left out on a phone), then saving and support. It fits 1280 × 720 with no scroll (SH-32). */
+    dialog('dlg-help', 'sf-dialog--wide',
+      '<ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
+      '<div class="sf-help__extras"><div class="sf-help__music"><span><b id="hm-l">Background music</b><span id="hm-d">The voice-over stays on. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-music aria-labelledby="hm-l" aria-describedby="hm-d" aria-pressed="' + !SF.state.musicOff + '">' + (SF.state.musicOff ? 'Off' : 'On') + '</button></div>' +
+      '<div class="sf-help__kb"><h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span><span class="sf-kbd">Tab</span> moves to the next button or answer.</span></li><li><span><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</span></li>' +
+      '<li><span><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</span></li><li><span><span class="sf-kbd">Esc</span> closes this window.</span></li></ul></div></div>' +
       '<p class="sf-small" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + ' If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
-      '<button class="sf-btn sf-btn--primary" autofocus>Close</button>');
+      '', 'How this course works');
     var mb = $('dlg-help').querySelector('[data-music]');   // Background music: on or off, kept with the other preferences (AU-25)
     mb.addEventListener('click', function () { var off = !SF.state.musicOff; SF.state.musicOff = off; SF.state.save(); SF.music.setOff(off); mb.setAttribute('aria-pressed', String(!off)); mb.textContent = off ? 'Off' : 'On'; });
   }

@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796130959-a520) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796144129-9289) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # Button
 

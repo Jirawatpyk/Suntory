@@ -1023,3 +1023,31 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 /* The learner's vote says so in words ("Your vote"), as "Your answer" does on the question and the triangle (approved 23 Nov). */
 .sf-vote__btn .sf-vote__you { margin-left: 2px; flex: none; }
 .sf-vote__btn.has-you { padding-inline: var(--sf-space-3); gap: 6px; } .sf-vote__btn.has-you > span:not(.sf-mark):not(.sf-badge) { white-space: nowrap; }   /* the label stays on one line beside the badge */
+
+/* ---------- Help and Chapters dialogs, v2.4 (1 Dec 2026; course shell boards approved by Tao) ----------
+   No scroll bar in any dialog at 1280 × 720, and at most one on a phone (the dialog's body; the page behind never scrolls).
+   Help and Chapters are 760px wide and close with ✕ beside the title; Leave course and Start over keep their two answers. */
+.sf-dialog--wide { width: min(760px, calc(100vw - 32px)); }
+.sf-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
+.sf-dialog__head > .sf-h2 { margin: 0; }
+.sf-dialog--wide .sf-help__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sf-space-4) var(--sf-space-6); }
+.sf-help__extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sf-space-6); padding-top: var(--sf-space-4); border-top: 1px solid var(--sf-border-subtle); }
+.sf-help__extras .sf-help__keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sf-space-2) var(--sf-space-4); }
+.sf-help__music { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); }
+.sf-help__music > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sf-fg-muted); }
+.sf-help__music b { color: var(--sf-fg-default); font-size: 15px; }
+/* The chapter list two to a row, read left to right (1 and 2, 3 and 4 …), so the order holds when every number has become a tick.
+   The rows after the chapters (the Final Assessment and the Final Takeaways) sit side by side under a hairline. */
+.sf-chapters--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sf-space-4); }
+.sf-chapters--after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sf-space-4); margin-top: 6px; padding-top: var(--sf-space-2); border-top: 1px solid var(--sf-border-subtle); }
+@media (max-width: 1023px) { .sf-dialog--wide .sf-help__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) and (max-width: 1150px) {
+  /* in two columns a note fits beside its label more often than not: it goes under it only when it must */
+  .sf-chapters--after .sf-chapter--assessment .sf-chapter__meta { flex-basis: auto; padding-left: 0; margin-left: auto; }
+}
+@media (max-width: 767px) {
+  .sf-chapters--grid, .sf-chapters--after, .sf-help__extras, .sf-help__extras .sf-help__keys, .sf-dialog--wide .sf-help__list { grid-template-columns: minmax(0, 1fr); }
+  /* Chapters on a phone: Course home and Leave course share one row, so the list keeps the room */
+  .sf-root .sf-dialog__actions--pair { flex-direction: row; }
+  .sf-root .sf-dialog__actions--pair .sf-btn { flex: 1 1 0; width: auto; min-width: 0; }
+}

@@ -51,11 +51,36 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     return { row1: Math.abs(c.top - h.top) < 6 && h.right > 340, row2: t.top >= c.bottom - 1 && t.width > 300, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) }; });
   assert.ok(hd.row1 && hd.row2 && hd.lines <= 2, JSON.stringify(hd)); ok('[LY-10] 390 px story header: Chapters and Help on the first row, the chapter name on its own row');
   await p.click('[data-act="chapters"]');
-  d = await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-    return { fits: x.top >= 8 && x.bottom <= innerHeight - 8, first: bs[0].textContent.trim(), shown: bs.every(e => e.getBoundingClientRect().bottom <= x.bottom) }; });
-  assert.deepEqual(d, { fits: true, first: 'Close', shown: true }); ok('[LY-10] 390 px Chapters menu: fits the screen with its buttons in view, Close (the safe action) first');
+  d = await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')], cl = document.querySelector('dialog[open] .sf-dialog__head [aria-label="Close"]').getBoundingClientRect();
+    return { fits: x.top >= 8 && x.bottom <= innerHeight - 8, row: bs.map(e => e.textContent.trim()).join(' | ') + ' ' + bs.every(e => Math.abs(e.getBoundingClientRect().top - bs[0].getBoundingClientRect().top) < 2), shown: bs.every(e => e.getBoundingClientRect().bottom <= x.bottom), close: cl.top >= x.top && cl.bottom <= x.bottom }; });
+  assert.deepEqual(d, { fits: true, row: 'Leave course | Course home true', shown: true, close: true }); ok('[LY-10] 390 px Chapters menu: fits the screen, its ✕ in view and Leave course and Course home in one row under the list');
   await p.locator('dialog [data-leave]').click(); assert.equal(await p.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0].textContent.trim()), 'Stay'); ok('[LY-10 SH-15] 390 px Leave dialog: Stay first'); await p.keyboard.press('Escape');
   await p.click('[data-act="help"]'); assert.equal(await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= 8 && x.bottom <= innerHeight - 8; }), true); ok('[LY-10] 390 px Help: fits the screen'); await p.close();
+
+  // the panels (Help, Chapters) since 2 Dec 2026: no scroll bar at these sizes, the ✕ has the focus and closes them
+  for (const [w, h] of [[1280, 720], [1024, 700], [768, 1024]]) {
+    const q = await page({ width: w, height: h }); await go(q, 'c4-meet');
+    for (const act of ['help', 'chapters']) {
+      await q.click('[data-act="' + act + '"]'); await q.waitForTimeout(120);
+      const r = await q.evaluate(() => { const d = document.querySelector('dialog[open]'), bd = d.querySelector('.sf-dialog__body'); return { body: bd.scrollHeight <= bd.clientHeight + 1, page: document.documentElement.scrollHeight <= innerHeight, focus: document.activeElement.getAttribute('aria-label'), others: d.querySelectorAll('.sf-dialog__actions .sf-btn--primary').length }; });
+      assert.deepEqual(r, { body: true, page: true, focus: 'Close', others: 0 }, w + 'x' + h + ' ' + act + ' ' + JSON.stringify(r));
+      await q.click('dialog[open] [aria-label="Close"]'); await q.waitForFunction(() => !document.querySelector('dialog'), null, { timeout: 2000 });
+    }
+    await q.close();
+  }
+  ok('[SH-32 SH-14 SH-12] 1280 × 720, 1024 × 700 and 768 × 1024: Help and the Chapters menu open with no scroll bar, the focus on ✕, no Close button at the foot, and ✕ closes them');
+  { const q = await page({ width: 1280, height: 720 });
+    const rows = async (m, s) => { await q.evaluate(([m, s]) => { const d = __course.state.data, i = COURSE.screens.findIndex(x => x.id === 'c4-meet'); d.m = typeof m === 'number' ? m : COURSE.screens.findIndex(x => x.id === m); if (m === '$') d.m = COURSE.screens.length; d.s = s; __course.engine.go(i); }, [m, s]);
+      await q.click('[data-act="chapters"]');
+      const r = await q.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-chapters--after > li > *')].map(e => [e.classList.contains('is-locked') ? 'locked' : e.classList.contains('is-done') ? 'done' : 'open', e.querySelector('.sf-chapter__mark').innerHTML.includes('M20 6 9 17l-5-5') ? 'tick' : e.querySelector('.sf-chapter__mark').innerHTML.includes('M5 12h14') ? 'arrow' : 'lock', (e.querySelector('.sf-chapter__meta, .sf-badge') || { textContent: '' }).textContent.trim()].join(' ').trim()));
+      await q.keyboard.press('Escape'); await q.waitForTimeout(80); return r.join(' / '); };
+    assert.equal(await rows('c8-stub', [0, 0, 0]), 'locked lock Unlocks after Chapter 8 / locked lock Unlocks after a pass');
+    assert.equal(await rows('a-q1', [0, 0, 0]), 'open arrow 6 min / locked lock Unlocks after a pass');
+    assert.equal(await rows('a-q3', [0, 0, 0]), 'open arrow In progress / locked lock Unlocks after a pass');
+    assert.equal(await rows('t-takeaways', [90, 1, 1]), 'done tick Best score 90% / open arrow');
+    assert.equal(await rows('$', [90, 1, 1]), 'done tick Best score 90% / done tick Done');
+    ok('[SH-12] the rows after the chapters: locked, open, started and done for the Final Assessment and the Final Takeaways; the tick only once done, the assessment showing the best score');
+    await q.close(); }
 
   // screen readers: nothing stale in the live region; headings say where you are
   p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]');
@@ -132,8 +157,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   for (const [w, h] of [[1280, 720], [390, 780]]) { const q = await page({ width: w, height: h }); await go(q, 'c4-meet'); await q.waitForFunction(() => __course.audio.playing);
     await q.click('[data-act="chapters"]');
     const lay = await q.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(), bs = [...document.querySelectorAll('dialog[open] .sf-dialog__actions .sf-btn')].map(e => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }));
-      const by = (k) => bs.slice().sort((a, b) => a.r[k] - b.r[k]).map(e => e.t).join(' | '); return { row: bs.every(e => Math.abs(e.r.top - bs[0].r.top) < 2), x: by('left'), y: by('top'), inside: bs.every(e => e.r.left >= x.left && e.r.right <= x.right && e.r.bottom <= x.bottom), focus: document.activeElement.textContent.trim() }; });
-    if (w > 767) assert.deepEqual(lay, { row: true, x: 'Leave course | Course home | Close', y: lay.y, inside: true, focus: 'Close' }); else assert.deepEqual(lay, { row: false, x: lay.x, y: 'Close | Course home | Leave course', inside: true, focus: 'Close' });
+      const by = (k) => bs.slice().sort((a, b) => a.r[k] - b.r[k]).map(e => e.t).join(' | '); return { row: bs.every(e => Math.abs(e.r.top - bs[0].r.top) < 2), x: by('left'), inside: bs.every(e => e.r.left >= x.left && e.r.right <= x.right && e.r.bottom <= x.bottom), focus: document.activeElement.getAttribute('aria-label') }; });
+    assert.deepEqual(lay, { row: true, x: w > 767 ? 'Leave course | Course home' : 'Course home | Leave course', inside: true, focus: 'Close' });
     await q.click('dialog [data-home]'); await q.waitForTimeout(150);
     const hm = await q.evaluate(() => ({ dialogs: document.querySelectorAll('dialog').length, h1: document.querySelector('#main h1').id, focus: document.activeElement.id, go: document.getElementById('home-go').textContent.trim(), reset: !!document.getElementById('home-reset'), playing: __course.audio.playing, c: __course.state.data.c, footer: document.querySelector('.sf-footer').hidden }));
     assert.deepEqual(hm, { dialogs: 0, h1: 'home-t', focus: 'home-t', go: 'Resume Chapter 4', reset: true, playing: false, c: -1, footer: true });
