@@ -81,6 +81,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // the data check: every chapter names a known loop
   assert.deepEqual(await p.evaluate(() => COURSE.chapters.map(c => c.music).join()), 'calm,calm,calm,calm,tension,calm,calm,tension');
   assert.deepEqual(errors, []);
-  ok('[AU-23 SH-18] chapters 1 to 4, 6 and 7 use "calm", 5 and 8 "tension"; with no music files the course plays nothing and reports no error');
+  { const fs = require('fs'), dir = path.resolve(__dirname, '../src/media/audio'), list = await p.evaluate(() => window.COURSE_AUDIO);
+    for (const n of ['music-calm', 'music-tension']) { assert.ok(fs.existsSync(path.join(dir, n + '.mp3')), n + '.mp3 is missing'); assert.ok(list.includes(n), n + ' is not listed in config.js'); } }
+  ok('[AU-23 SH-18] chapters 1 to 4, 6 and 7 use "calm", 5 and 8 "tension"; both loops are in media/audio and listed; no error is reported');
   await b.close(); console.log('All music tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
