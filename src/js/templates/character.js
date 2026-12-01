@@ -53,10 +53,14 @@
         });
       }
       /* The panel holds the feedback lines word for word (no subtitle bar for them): the first sentence as its head, each line as it is spoken. */
+      /* The panel is drawn once, with the first line; each later line is added to it. Drawing it again would replay its fade-in (a flicker). */
       function panel(upTo) {
-        var paras = sc.vo.slice(0, upTo + 1).map(function (l, j) { return j === 0 ? (cut > 0 ? text.slice(cut + 1) : '') : l.text; }).filter(Boolean);
-        fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-who__panel"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div>' +
-          paras.map(function (t) { return '<p class="sf-feedback__body">' + h(t) + '</p>'; }).join('') + '</div>';
+        var box = fb.querySelector('.t-who__panel');
+        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-who__panel"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
+        for (var j = box.querySelectorAll('[data-line]').length; j <= upTo; j++) {
+          var t = j === 0 ? (cut > 0 ? text.slice(cut + 1) : '') : sc.vo[j].text;
+          box.insertAdjacentHTML('beforeend', '<p class="sf-feedback__body' + (j && box.isConnected && j === upTo ? ' is-arriving' : '') + '" data-line="' + j + '"' + (t ? '' : ' hidden') + '>' + h(t) + '</p>');
+        }
       }
       var shown = -1;
       /* A new line in the panel (and the reveal) is brought into view: on a phone the panel grows below the fold and there is no subtitle bar.

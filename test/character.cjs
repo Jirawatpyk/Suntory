@@ -47,14 +47,14 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   ok('[CC-04] the panel holds C1-07, C1-08 and C1-09 word for word with no subtitle; Erica is revealed; each line is announced; Next opens at the end');
   // the reveal waits for C1-08
   { const q = await page({ width: 1280, height: 720 });
-    await q.evaluate(() => { window.__rev = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i); __rev.push(l.id + ':' + document.querySelector('.t-who__card[data-k="0"]').classList.contains('is-revealed') + ':' + document.querySelectorAll('.t-who__panel .sf-feedback__body').length); }; return play.call(this, lines, o); }; });
+    await q.evaluate(() => { window.__rev = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i); const pn = document.querySelector('.t-who__panel'); if (pn && !window.__pn) window.__pn = pn; __rev.push(l.id + ':' + document.querySelector('.t-who__card[data-k="0"]').classList.contains('is-revealed') + ':' + document.querySelectorAll('.t-who__panel .sf-feedback__body').length + ':' + (pn === window.__pn)); }; return play.call(this, lines, o); }; });
     await go(q, 'c1-who'); await idle(q); await q.locator('.t-who__card').nth(3).click(); await idle(q);
-    assert.deepEqual(await q.evaluate(() => __rev.filter(x => /^C1-0[789]/.test(x))), ['C1-07:false:1', 'C1-08:true:2', 'C1-09:true:3']);
+    assert.deepEqual(await q.evaluate(() => __rev.filter(x => /^C1-0[789]/.test(x))), ['C1-07:false:1:true', 'C1-08:true:2:true', 'C1-09:true:3:true']);
     // a return after choosing: open at once, everything shown
     await q.evaluate(() => __course.engine.go(__course.engine.current));
     assert.ok(await nextOpen(q)); assert.equal(await q.evaluate(() => [document.querySelectorAll('.t-who__panel .sf-feedback__body').length, document.querySelector('.t-who__card[data-k="3"]').getAttribute('aria-pressed'), document.querySelector('.t-who__card[data-k="0"]').classList.contains('is-revealed')].join()), '3,true,true');
     await q.context().close(); }
-  ok('[CC-04] Erica is revealed when C1-08 starts, not before; on a return after choosing Next is open at once and everything is shown');
+  ok('[CC-04] Erica is revealed when C1-08 starts, not before; the panel is drawn once and each line is added to it (no redraw, no flicker); on a return after choosing Next is open at once and everything is shown');
   // Space chooses; the pictures are hidden from screen readers; a choice made while the intro is replayed leaves no outline behind
   { const q = await page({ width: 1280, height: 720 }); await go(q, 'c1-who'); await idle(q);
     assert.equal(await q.evaluate(() => [...document.querySelectorAll('.t-who__pic')].every(e => e.getAttribute('aria-hidden') === 'true')), true);

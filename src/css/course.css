@@ -389,7 +389,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-who__tags { position: absolute; inset: 10px 10px auto 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; pointer-events: none; }
 .t-who__tags:empty { display: none; }
 .t-who__fb:empty { display: none; }
-@media (prefers-reduced-motion: no-preference) { .t-who__panel { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+@media (prefers-reduced-motion: no-preference) { .t-who__panel, .t-who__panel .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }   /* the panel fades in once; each later line fades in on its own */
 /* after the choice the pictures are shorter, so the panel fits under the cards on a desktop with no scrolling */
 @media (min-width: 1024px) { .t-who.is-chosen .t-who__pic { height: 110px; } .t-who.is-chosen .t-who__pic img { height: 360%; top: 5%; } .t-who.is-chosen .t-who__q { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__top { display: none; } .t-who.is-chosen { gap: var(--sf-space-3); } }
 @media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: 72px; } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
@@ -417,7 +417,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sf-space-8); align-content: start; }
   .t-who__panel .sf-feedback__head { grid-column: 1 / -1; }
   .t-who__panel .sf-feedback__body { grid-column: 2; }
-  .t-who__panel .sf-feedback__body:first-of-type { grid-column: 1; grid-row: 2 / span 2; }
+  .t-who__panel .sf-feedback__body:first-of-type { grid-column: 1; grid-row: 2 / span 2; }   /* (a first line with no text after its heading is hidden, never removed, so this stays C1-07) */
 }
 /* After the choice, on a phone: the four cards become small chips (face, name, and the words "Your choice" / "It was Erica"), so the
    cards and the whole panel fit the window together and the learner sees both the reveal and the feedback */
