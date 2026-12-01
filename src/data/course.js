@@ -29,8 +29,15 @@ window.COURSE = {
     { n: 7, music: 'calm', title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-pantry.webp' },
     { n: 8, music: 'tension', title: 'If You Notice Something', min: 5, intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }
   ],
-  assessment: { title: 'Final Assessment · 10 questions', min: 6 },
-  takeawaysMusic: 'calm',   // the Final Takeaways and the closing screen (the assessment has none)
-  built: {},      // chapter number -> its screens, filled by ch4.js …
+  /* The sections after the chapters, in this order (survey change 1, 1 Dec 2026). A section's screens carry its `key` as their chapter, and the
+     course finds a section by its key, never by its place. `name` is what Resume says on course home, `label` ends "We’ve kept your place in …",
+     `eyebrow` heads its screens (none: the course title). `music` as for a chapter (spec AU-18): the assessment has none.
+     The closing section's name and label are DxT drafts, not yet reviewed by Suntory. */
+  sections: [
+    { key: 'assessment', name: 'Final Assessment', label: 'the Final Assessment', eyebrow: 'Final Assessment', title: 'Final Assessment · 10 questions', min: 6 },
+    { key: 'takeaways', name: 'Final Takeaways', label: 'the Final Takeaways', music: 'calm' },
+    { key: 'closing', name: 'Closing', label: 'the closing screen', music: 'calm' }
+  ],
+  built: {},      // chapter number (or section key) -> its screens, filled by ch4.js …
   screens: []
 };

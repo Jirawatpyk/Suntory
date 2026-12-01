@@ -36,11 +36,11 @@ SF.chrome = (function () {
       else if (st === 'current') out += '<li><a href="#" class="sf-chapter is-current" aria-current="step" data-chapter="' + ch.n + '"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span>' + name + (E.chapterStarted(ch.n) ? '<span class="sf-badge">In progress</span>' : '<span class="sf-chapter__meta">' + ch.min + ' min</span>') + '</a></li>';
       else out += '<li><div class="sf-chapter is-locked"><span class="sf-visually-hidden">Chapter </span><span class="sf-chapter__mark">' + ch.n + '</span>' + name + '<span class="sf-chapter__meta">' + ch.min + ' min<span class="sf-visually-hidden">, not yet unlocked</span></span></div></li>';
     });
-    var a = COURSE.assessment, ast = E.chapterState('A');
+    var a = E.section('assessment'), ast = E.chapterState('assessment');
     var inner = '<span class="sf-chapter__mark">' + ic(ast === 'locked' ? 'lock' : 'check') + '</span><span class="sf-chapter__name">' + h(a.title) + '</span>';
     out += '<li class="sf-chapters__final">' + (ast === 'locked'
       ? '<div class="sf-chapter is-locked sf-chapter--assessment">' + inner + '<span class="sf-chapter__meta">Unlocks after Chapter ' + COURSE.chapters.length + '</span></div>'
-      : '<a href="#" class="sf-chapter sf-chapter--assessment ' + (ast === 'done' ? 'is-done' : 'is-current') + '" data-chapter="A">' + inner + '<span class="sf-chapter__meta">' + (ast === 'done' ? 'Done' : a.min + ' min') + '</span></a>') + '</li>';
+      : '<a href="#" class="sf-chapter sf-chapter--assessment ' + (ast === 'done' ? 'is-done' : 'is-current') + '" data-chapter="assessment">' + inner + '<span class="sf-chapter__meta">' + (ast === 'done' ? 'Done' : a.min + ' min') + '</span></a>') + '</li>';
     return out + '</ol>';
   }
   function wireChapters(root, after) {

@@ -59,8 +59,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
 
   // not passed, but the saved progress says later screens were open (an older upload): they are closed again
   p = await page({ width: 1280, height: 720 });
-  const pulled = await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.questions.forEach((q, i) => { d.a[q.id] = i < 3 ? 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4] : q.correct; }); d.m = COURSE.screens.length; __course.engine.go(r); return [d.m === r, __course.engine.chapterState('Z')].join(); });
-  assert.equal(pulled, 'true,locked'); ok('[RS-02] not passed: screens after the result are closed even if saved progress had them open');
+  const pulled = await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.questions.forEach((q, i) => { d.a[q.id] = i < 3 ? 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4] : q.correct; }); d.m = COURSE.screens.length; __course.engine.go(r); return [d.m === r, __course.engine.chapterState('takeaways'), __course.engine.chapterState('closing')].join(); });
+  assert.equal(pulled, 'true,locked,locked'); ok('[RS-02] not passed: screens after the result are closed even if saved progress had them open');
   await p.close();
 
   // a question with no answer: no score; the learner is taken to it

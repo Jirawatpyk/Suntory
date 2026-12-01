@@ -2,7 +2,8 @@
    block the learner and never warn when a file is missing or the browser refuses to play it (the course simply stays quiet; the reason is
    written to the console as information for QA).
 
-   - Music is a chapter's: COURSE.chapters[n].music names a loop ('calm', 'tension'; file media/audio/music-<name>.mp3). A screen may
+   - Music is a chapter's: COURSE.chapters[n].music names a loop ('calm', 'tension'; file media/audio/music-<name>.mp3), and so does a
+     section's after the chapters (COURSE.sections: the takeaways and the closing screen; the assessment names none). A screen may
      override it with `music` (a name, or null for silence). It runs on across the screens of a chapter, and across chapters with the same
      loop, without starting again; a change fades the old loop out (1.5 s) while the new one fades in (1 s). Course home, the start gate,
      the goodbye screen and the Final Assessment have none.
@@ -71,8 +72,8 @@ SF.music = (function () {
     },
     /* The screen now on show (null = home, the gate, the goodbye screen). */
     screen: function (sc) {
-      var ch = sc && typeof sc.chapter === 'number' ? COURSE.chapters[sc.chapter - 1] : null;
-      var m = !sc ? null : 'music' in sc ? sc.music : sc.chapter === 'Z' ? (COURSE.takeawaysMusic || null) : ch ? ch.music || null : null;
+      var ch = !sc ? null : typeof sc.chapter === 'number' ? COURSE.chapters[sc.chapter - 1] : (COURSE.sections || []).filter(function (s) { return s.key === sc.chapter; })[0];   // a chapter, or a section after the chapters
+      var m = !sc ? null : 'music' in sc ? sc.music : ch ? ch.music || null : null;
       set('music', m || null, FADE_IN, FADE_OUT);
       set('ambient', (sc && sc.ambient) || null, FADE_IN, AMB_OUT);
       if (state.paused) api.pause(false);   // a pause does not carry over to the next screen (AU-15); after set(), so a loop that is going stays quiet
