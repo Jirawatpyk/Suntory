@@ -5,3 +5,5 @@ node_modules/
 Thumbs.db
 package-lock.json
 .claude/settings.local.json
+test-results/
+playwright-report/

@@ -1,5 +1,14 @@
 # Driving the course from a script
 
+## Two suites, one moving into the other
+
+| Suite | Where | Run | Rule IDs |
+| --- | --- | --- | --- |
+| `@playwright/test` (new screens, and old files as they move) | `tests/*.spec.cjs`, config `playwright.config.cjs` | `npm run test:pw` (Chromium), `npx playwright test --project=webkit` | a tag: `test('…', { tag: '@SH-01' }, …)` |
+| The older runner | `test/*.cjs` | `npm test` | at the start of the name: `ok('[SH-01] …')` |
+
+`node test/spec.cjs` (part of `npm test`) checks the rule IDs of both. Helpers for the new suite are in `tests/helpers.cjs` (`openCourse`, `goTo`, `SIZES`). A failing `@playwright/test` run keeps screenshots, a video and a trace in `test-results/`; open a trace with `npx playwright show-trace <file>`, or debug with `npx playwright test --ui`. The plan for moving: `.claude/rules/tests.md`.
+
 For tests and for the reviewers' throwaway scripts. Everything here is how the code works today; `test/sweep.cjs` and `test/lms.cjs` are working examples.
 
 ## A script outside the repository

@@ -4,10 +4,12 @@
   "description": "Suntory Fraud Prevention eLearning (DxT). SCORM 1.2 and 2004 from one source.",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node test/all.cjs"
+    "test": "node test/all.cjs",
+    "test:pw": "playwright test --project=chromium"
   },
   "devDependencies": {
-    "playwright": "1.63.0",
-    "axe-core": "4.10.2"
+    "@playwright/test": "1.63.0",
+    "axe-core": "4.10.2",
+    "playwright": "1.63.0"
   }
 }

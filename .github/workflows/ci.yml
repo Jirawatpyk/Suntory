@@ -59,6 +59,34 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # The @playwright/test suite (tests/), moving in beside the older runner (.claude/rules/tests.md).
+  playwright-test:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    env:
+      HOME: /root
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the test packages
+        run: npm install --no-audit --no-fund
+      - name: The @playwright/test suite, Chromium
+        run: npm run test:pw
+      - name: Keep the @playwright/test report when it fails (screenshots, videos, traces)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
   # The same tests in Firefox and in WebKit (the engine of Safari). Allowed to fail while the first runs are read: a failure here may be
   # the test assuming Chromium rather than the course. Make it required once both pass (spec/technical.md, SH-21).
   other-browsers:
@@ -83,3 +111,5 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: All tests in ${{ matrix.browser }}
         run: BROWSER=${{ matrix.browser }} npm test
+      - name: The @playwright/test suite in ${{ matrix.browser }}
+        run: npx playwright test --project=${{ matrix.browser }}
