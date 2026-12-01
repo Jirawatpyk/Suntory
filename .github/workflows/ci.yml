@@ -31,6 +31,17 @@ jobs:
         run: npm run build
       - name: Spec, content, behaviour, states and accessibility checks
         run: npm test
+      - name: The @playwright/test suite (tests/), moving in beside npm test
+        run: npm run test:pw
+      - name: Keep the @playwright/test report when it fails (screenshots, videos, traces)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
       - name: Keep the packages
         uses: actions/upload-artifact@v4
         with:
@@ -60,3 +71,5 @@ jobs:
           npx playwright install --with-deps ${{ matrix.browser }}
       - name: All tests in ${{ matrix.browser }}
         run: BROWSER=${{ matrix.browser }} npm test
+      - name: The @playwright/test suite in ${{ matrix.browser }}
+        run: npx playwright test --project=${{ matrix.browser }}

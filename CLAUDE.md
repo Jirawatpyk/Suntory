@@ -14,7 +14,8 @@ Suntory Fraud Prevention eLearning (DxT): a story-driven SCORM course for Suntor
 ```
 npm install && npx playwright install chromium   # once: tests need Playwright (node_modules is not committed)
 npm run build                                    # both SCORM zips in dist/
-npm test                                         # every test file, and proof each named check ran
+npm test                                         # the older suite (test/): every file, and proof each named check ran
+npm run test:pw                                  # the @playwright/test suite (tests/), Chromium
 node test/<name>.cjs                             # one test file while working
 ```
 

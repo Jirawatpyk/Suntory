@@ -1,6 +1,7 @@
 /* The specifications and the tests must agree. Usage: node test/spec.cjs  (no browser needed)
    Every rule marked `test` in spec/*.md is cited by at least one test name; every ID a test cites exists and is marked `test`;
-   IDs are unique. Rules marked gap, manual, eye and todo are printed, so what is NOT covered stays in view. */
+   IDs are unique. Rules marked gap, manual, eye and todo are printed, so what is NOT covered stays in view.
+   Covers both suites: ok(...) names in test/*.cjs, and the rule tags of the @playwright/test suite in tests/. */
 const fs = require('fs'); const path = require('path'); const assert = require('assert');
 const root = path.resolve(__dirname, '..'); const ok = (n) => console.log('  ok  ' + n);
 try {
@@ -22,6 +23,21 @@ try {
       for (const id of tag[1].trim().split(/\s+/)) { if (!rules[id]) unknown.push(id + ' (in ' + f + ')'); else rules[id].cited.push(f); }
     }
   }
+  // The @playwright/test suite (tests/): rule IDs are tags (`{ tag: '@SH-01' }` or `@SH-01` in the title), read from its own list.
+  let pwNames = 0;
+  const pwDir = path.join(root, 'tests');
+  if (fs.existsSync(pwDir) && fs.readdirSync(pwDir).some(x => /\.(spec|test)\.c?js$/.test(x))) {
+    const { spawnSync } = require('child_process');
+    const r = spawnSync(process.execPath, [path.join(root, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', '--list', '--reporter=json', '--project=chromium'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert.equal(r.status, 0, 'playwright test --list failed:\n' + (r.stderr || r.stdout).slice(0, 2000));
+    const specs = []; const walk = (s) => { (s.specs || []).forEach(sp => specs.push(sp)); (s.suites || []).forEach(walk); };
+    JSON.parse(r.stdout).suites.forEach(walk);
+    for (const sp of specs) {
+      pwNames++; const ids = (sp.tags || []).filter(t => /^(?:[A-Z]+-?\d+|T\d+)$/.test(t));
+      if (!ids.length) { untagged.push('tests/' + sp.file + ': ' + sp.title.slice(0, 60)); continue; }
+      for (const id of ids) { if (!rules[id]) unknown.push(id + ' (in tests/' + sp.file + ')'); else rules[id].cited.push('tests/' + sp.file); }
+    }
+  }
   assert.deepEqual(untagged, [], 'test names with no rule ID:\n  ' + untagged.join('\n  '));
   assert.deepEqual(unknown, [], 'tests cite rules that are not in the spec: ' + unknown.join(', '));
   const by = (mark) => Object.keys(rules).filter(id => rules[id].mark === mark);
@@ -30,6 +46,7 @@ try {
   const wrong = Object.keys(rules).filter(id => rules[id].mark !== 'test' && rules[id].cited.length);
   assert.deepEqual(wrong, [], 'rules a test cites but that are not marked `test` (update the mark): ' + wrong.join(', '));
   ok(by('test').length + ' rules marked test, each cited by a test; ' + names + ' test names, each citing a rule');
+  if (pwNames) ok('the @playwright/test suite: ' + pwNames + ' tests, each tagged with a rule ID that is in the spec');
   for (const mark of ['gap', 'manual', 'eye', 'todo']) { const ids = by(mark); console.log('      ' + mark + ' (' + ids.length + '): ' + (ids.length ? '' : 'none')); for (const id of ids) console.log('        ' + id + '  ' + rules[id].text.slice(0, 110)); }
   console.log('All spec tests passed.');
 } catch (e) { console.error('FAILED:', e.message); process.exit(1); }
