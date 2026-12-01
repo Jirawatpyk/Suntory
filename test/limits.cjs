@@ -39,7 +39,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
       m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role').forEach(e => {
-        if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden') return;
+        if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0]);
         if (r.right > box.right + 1 && getComputedStyle(e.parentElement).overflowX === 'visible' && !e.closest('.sf-scene__layer, .t-over')) out.push('out:' + (e.className || e.tagName).toString().split(' ')[0]);

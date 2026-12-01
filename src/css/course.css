@@ -411,3 +411,28 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who__words { padding: 8px 10px 10px; } .t-who__name { font-size: 16px; } .t-who__role { font-size: 13px; }
   .t-who__tags { inset: 6px 6px auto 6px; }
 }
+/* After the choice, on a desktop: the feedback in two columns (C1-07 on the left, C1-08 and C1-09 on the right), each at a reading width,
+   so the panel uses the whole row instead of leaving its right half empty */
+@media (min-width: 1024px) {
+  .t-who__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sf-space-8); align-content: start; }
+  .t-who__panel .sf-feedback__head { grid-column: 1 / -1; }
+  .t-who__panel .sf-feedback__body { grid-column: 2; }
+  .t-who__panel .sf-feedback__body:first-of-type { grid-column: 1; grid-row: 2 / span 2; }
+}
+/* After the choice, on a phone: the four cards become small chips (face, name, and the words "Your choice" / "It was Erica"), so the
+   cards and the whole panel fit the window together and the learner sees both the reveal and the feedback */
+@media (max-width: 767px) {
+  .t-who.is-chosen .t-who__q, .t-who.is-chosen .t-who__role { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }   /* out of sight, still read: the question stays the page's heading and focus target, the role stays in each card's name */
+  .t-who.is-chosen .t-who__cards { gap: var(--sf-space-2); }
+  .t-who.is-chosen .t-who__card { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 8px; min-height: 56px; }
+  .t-who.is-chosen .t-who__pic { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 50%; }
+  .t-who.is-chosen .t-who__pic img { height: 380%; top: 4%; }
+  .t-who.is-chosen .t-who__sil { width: 80%; }
+  .t-who.is-chosen .t-who__tbc { display: none; }
+  .t-who.is-chosen .t-who__words { padding: 0; align-self: end; } .t-who.is-chosen .t-who__name { font-size: 15px; line-height: 1.2; }
+  .t-who.is-chosen .t-who__tags { position: static; grid-column: 2; align-self: start; justify-content: flex-start; inset: auto; }
+  .t-who.is-chosen .t-who__tags { min-width: 0; } .t-who.is-chosen .t-who__tags .sf-badge { font-size: 11px; padding: 1px 7px; white-space: normal; max-width: 100%; }
+  .t-who.is-chosen .t-who__panel { padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-who.is-chosen .t-who__panel .sf-feedback__head { font-size: 16px; } .t-who.is-chosen .t-who__panel .sf-feedback__body { font-size: 15px; line-height: 1.45; }
+}
+@media (max-width: 379px) { .t-who.is-chosen .t-who__it .sf-icon { display: none; } }   /* a narrow phone: "It was Erica" stays on one line */

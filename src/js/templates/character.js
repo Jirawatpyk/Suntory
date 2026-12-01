@@ -61,7 +61,7 @@
       var shown = -1;
       /* A new line in the panel (and the reveal) is brought into view: on a phone the panel grows below the fold and there is no subtitle bar.
          It waits for the pictures to finish getting shorter, or the page would be moved by the old heights. */
-      function view() { setTimeout(function () { var ps = fb.querySelectorAll('.sf-feedback__body'); SF.chrome.show(fb.firstChild, ps[ps.length - 1] || fb); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); }
+      function view() { setTimeout(function () { var ps = fb.querySelectorAll('.sf-feedback__body'); SF.chrome.show(fb.firstChild, ps[ps.length - 1] || fb); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sf-dur-base')) || 240) + 80); }   // the pictures' transition (--sf-dur-base) and a little more
       function upTo(j) {
         if (j <= shown) return; shown = j; panel(j);
         if (j >= sc.revealAt && !revealed) { revealed = true; mark(); }

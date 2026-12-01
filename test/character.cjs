@@ -73,8 +73,10 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     const before = await m(); assert.ok(before.scroll <= 0 && before.side <= 0 && !before.out, w + 'x' + h + ' before ' + JSON.stringify(before));
     await q.locator('.t-who__card').nth(0).click(); await idle(q); await q.waitForTimeout(100);
     const a = await m();
-    if (w >= 768) assert.ok(a.scroll <= 0 && a.side <= 0 && !a.out, w + 'x' + h + ' after ' + JSON.stringify(a));
-    else assert.ok(a.side <= 0 && !a.out);
+    assert.ok(a.scroll <= 0 && a.side <= 0 && !a.out, w + 'x' + h + ' after ' + JSON.stringify(a));
+    if (w < 768) assert.deepEqual(await q.evaluate(() => [document.querySelector('.t-who__q').getBoundingClientRect().height <= 1, Math.round(document.querySelector('.t-who__pic').getBoundingClientRect().height), /It was Erica/.test(document.querySelector('.t-who__card[data-k="0"] .t-who__tags').textContent), [...document.querySelectorAll('.t-who__card')].every(c => { const r = c.getBoundingClientRect(); return r.top >= document.getElementById('hdr').getBoundingClientRect().bottom - 1; })]), [true, 40, true, true]);
+    if (w >= 1024) assert.equal(await q.evaluate(() => { const p = [...document.querySelectorAll('.t-who__panel .sf-feedback__body')].map(e => e.getBoundingClientRect()); return p[1].left > p[0].right && Math.abs(p[1].top - p[0].top) < 2 && p[2].left === p[1].left; }), true);
+    if (w < 768) { await q.evaluate(() => __course.engine.go(__course.engine.current)); assert.deepEqual(await q.evaluate(() => [document.activeElement.id, document.querySelector('.t-who__card[data-k="0"] .t-who__role').textContent.length > 5]), ['who-q', true]); }
     await q.context().close();
   }
   // a phone, choosing a person in the second row, with motion on: the chosen card and the last line of the panel are in view at the end
@@ -84,6 +86,6 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     assert.deepEqual(v, { panel: true, last: true, n: 3 }); await q.context().close(); }
   { const q = await page({ width: 768, height: 1024 }); await go(q, 'c1-who'); await idle(q); await q.locator('.t-who__card').nth(0).click(); await idle(q); await q.waitForTimeout(700);
     assert.ok(await q.evaluate(() => document.documentElement.scrollHeight - innerHeight <= 0 && scrollY === 0)); await q.context().close(); }
-  ok('[CC-06] no page scroll before or after the choice at 1280×720, 1280×620, 1024×700, 1024×768, 768×1024 and 820×1180; at 390×664 the four fit before it, and with motion on the whole panel, to its last line, is in view at the end; 768×1024 with motion on does not scroll; nothing sticks out');
+  ok('[CC-06] no page scroll before or after the choice at 1280×720, 1280×620, 1024×700, 1024×768, 768×1024, 820×1180 and 390×664 (on the phone the question is out of sight but stays the heading that takes focus on a return, and the cards become chips with their words, all in view; from 1024 px the panel has two columns), and with motion on the whole panel, to its last line, is in view at the end; 768×1024 with motion on does not scroll; nothing sticks out');
   assert.deepEqual(errors, []); await b.close(); console.log('All character choice tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
