@@ -20,10 +20,12 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-main:has(> .sf-subtitle) { display: flex; flex-direction: column; row-gap: var(--sf-space-5); }
 .sf-main > .sf-subtitle { margin: auto auto 0; }
 .sf-split--hero .sf-hero { container-type: inline-size; }   /* the hero's own width sizes the words and Erica (cqw) */
-.sf-split--hero .sf-hero__content { max-width: clamp(290px, calc(100cqw - 190px), 360px); }   /* keeps the intro text clear of Erica; move into the Style guide later */
-/* Erica's width follows her height: in a tall hero she would grow onto the text. Her height is capped and she stands on the same line
-   below the hero's edge (cut at the shins, as before), so the text keeps at least 24 px clear of her at every desktop size. */
-.sf-split--hero .sf-hero__character { top: auto; bottom: -76px; height: min(calc(100% + 40px), 628px, calc((100cqw - 16px - clamp(290px, calc(100cqw - 190px), 360px)) / 0.29)); }
+@media (min-width: 1000px) {
+  .sf-split--hero .sf-hero__content { max-width: clamp(290px, calc(100cqw - 190px), 360px); }   /* keeps the intro text clear of Erica; move into the Style guide later */
+  /* Erica's width follows her height: in a tall hero she would grow onto the text. Her height is capped and she stands on the same line
+     below the hero's edge (cut at the shins, as before), so the text keeps at least 24 px clear of her at every desktop size. */
+  .sf-split--hero .sf-hero__character { top: auto; bottom: -76px; height: min(calc(100% + 40px), 628px, calc((100cqw - 16px - clamp(290px, calc(100cqw - 190px), 360px)) / 0.29)); }
+}
 /* (100cqw = the hero's inner width; her picture is 0.29 as wide as it is tall and stands 16 px beyond the inner right edge, so this keeps 32 px between the words and her) */
 /* Window tiers (spec LY-14): phone under 768 px, tablet 768 to 1023 px, desktop from 1024 px.
    Under 1024 px the course fills the window's height: the header is at the top and the footer at the bottom, and neither moves as a
@@ -194,10 +196,33 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
 /* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
    components.css (the Style guide's bundle) on 12 Nov. What is left here is course layout. */
-/* Narrow desktop: Erica would stand on the hero text, so she is left out, as on a phone. */
-@media (min-width: 768px) and (max-width: 1099px) {
+/* Narrow desktop (two columns under 1100 px): Erica would stand on the hero text, so she is left out. */
+@media (min-width: 1000px) and (max-width: 1099px) {
   .sf-hero__character { display: none; }
   .sf-split--hero .sf-hero__content { max-width: none; }
+}
+/* Course home on a tablet held upright, and under 1000 px (Course shell board "Course home, all done", 2 Dec): the hero on top at full
+   width, as tall as its words, with Erica from the waist up at its right; the chapters two to a row under it. */
+@media (min-width: 768px) and (max-width: 999px), (min-width: 768px) and (max-width: 1023px) and (min-height: 800.02px) {
+  .sf-split--hero { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sf-space-7); }
+  .sf-split--hero .sf-hero { min-height: 0; }
+  .sf-split--hero .sf-hero__content { max-width: 380px; }
+  .sf-split--hero .sf-hero__character { top: 28px; bottom: auto; right: var(--sf-space-6); height: 600px; }   /* clear of "Resume Final Assessment" and "Start over" side by side */
+  .sf-split--hero .sf-hero__cast { margin-top: 0; }
+  .sf-home-list > .sf-chapters:not(.sf-chapters--after) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sf-space-4); justify-content: stretch; }
+}
+/* 1000 to 1150 px wide: "Unlocks after Chapter 8" goes under its label, one line more; the rows are 4 px lower so that course home
+   still fits the stage at 1024 × 700 (LY-01; 44 px targets kept). */
+@media (min-width: 1000px) and (max-width: 1150px) { .sf-home-list .sf-chapter { min-height: 46px; } }
+.sf-hero__content > .sf-badge { align-self: flex-start; }   /* "Course complete" is as wide as its words */
+/* Course home's rows after the chapters keep their note ("90%", "Done", "Unlocks after a pass") beside the label at every size; it goes
+   under it only when the two do not fit (the Chapters menu on a phone keeps the Style guide's note under the label). */
+.sf-home-list .sf-chapters--after .sf-chapter--assessment .sf-chapter__meta { flex-basis: auto; padding-left: 0; margin-left: auto; }
+/* Course home on a phone: Erica from the chest up in a band across the top of the hero; the picture is cut at the band's lower edge. */
+@media (max-width: 767px) {
+  .sf-split--hero .sf-hero { padding-top: calc(190px + var(--sf-space-5));
+    background-image: linear-gradient(var(--sf-border-subtle), var(--sf-border-subtle)); background-size: 100% 1px; background-position: 0 190px; background-repeat: no-repeat; }
+  .sf-split--hero .sf-hero__character { display: block; top: 14px; bottom: auto; right: auto; left: 50%; height: 560px; transform: translateX(-50%); clip-path: inset(0 0 384px 0); }
 }
 .sf-scene__layer > .sf-bubble { max-width: min(240px, 100%); }
 @media (max-width: 767px) {

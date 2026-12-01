@@ -17,7 +17,12 @@ window.COURSE = {
   clues: 6,
   home: {
     headline: 'Fraud rarely looks like a crime.',
-    intro: 'Meet Erica, everyone’s most trusted colleague. Spot the warning signs, decide what you would do, and learn when and how to speak up.'
+    intro: 'Meet Erica, everyone’s most trusted colleague. Spot the warning signs, decide what you would do, and learn when and how to speak up.',
+    /* Once the course is complete (every screen seen, the Final Assessment passed): the badge, the line in place of the intro ({score} is
+       the best score) and the one button, which opens Chapter 1. DxT drafts, not yet reviewed by Suntory (Course shell board, 2 Dec 2026). */
+    doneBadge: 'Course complete',
+    done: 'You’ve completed the course and passed the Final Assessment with {score}%. You can go back to any chapter, or to the takeaways, at any time.',
+    review: 'Review the course'
   },
   chapters: [
     { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.', img: 'media/img/bg-team-area.webp' },

@@ -56,19 +56,22 @@ SF.engine = (function () {
   function home() {
     cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.music.screen(null); SF.chrome.clearNotice('resume'); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
-    var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
-    var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
+    var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
+    var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
+    var actions = complete ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + h(hm.review) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' :
+      all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
       (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" id="home-reset">Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
-      '<div class="sf-hero__content"><span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span><h1 id="home-t" class="sf-h1">' + h(COURSE.home.headline) + '</h1><p class="sf-body">' + h(COURSE.home.intro) + '</p></div>' +
+      '<div class="sf-hero__content">' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
+      '<h1 id="home-t" class="sf-h1">' + h(hm.headline) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.intro) + '</p></div>' +
       cast() +
       '<div class="sf-hero__actions">' + actions + '</div></section>' +
       '<section aria-label="Chapters" class="sf-home-list"><div class="sf-progress"><div class="sf-progress__label"><b>Your progress</b><span>' + done + ' of ' + n + ' chapters</span></div>' +
       '<div class="sf-progress__track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><div class="sf-progress__fill" style="width:' + (done / n * 100) + '%"></div></div></div>' +
       SF.chrome.chapterList() + '</section></div>');
-    var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(Math.min(S().m, screens().length - 1)); });
+    var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(complete ? 0 : Math.min(S().m, screens().length - 1)); });
     var r = document.getElementById('home-reset'); if (r) r.addEventListener('click', function () { SF.chrome.openStartOver(); });
     SF.chrome.wireChapters(main);
     SF.state.save(); focusMain();

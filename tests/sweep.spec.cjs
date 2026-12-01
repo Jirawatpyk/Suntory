@@ -67,7 +67,8 @@ for (const [w, h] of SIZES) {
     await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.template === 'scene'); __course.engine.go(i); }); await p.waitForFunction(() => !__course.audio.playing);
     await p.click('[data-act="chapters"]'); await axe('Chapters menu'); await p.locator('dialog [data-leave]').click(); await axe('Leave dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     await p.click('[data-act="help"]'); await axe('Help dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
-    await p.evaluate(() => __course.engine.home()); await basics('course home, everything done', true); await axe('course home, everything done');
+    await p.evaluate(() => { const d = __course.state.data; d.m = COURSE.screens.length; d.s = [90, 9, 1]; __course.engine.home(); }); await basics('course home, complete', true); await axe('course home, complete');   // every screen seen and passed: the badge, the score and Review the course
+    await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); await p.click('[data-act="chapters"]'); await axe('Chapters menu, after a pass'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     await p.close();
     assert.deepEqual(problems, [], '\n  ' + problems.join('\n  '));
     assert.equal(seen, ids.length, 'screens visited'); assert.ok(acted >= 16, 'screens checked after their activity: ' + acted);   // 19 on 2 Dec 2026 assert.ok(why > 0, 'no locked screen was seen');

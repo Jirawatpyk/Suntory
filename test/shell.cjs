@@ -31,7 +31,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     const eh = await q.evaluate(() => document.querySelector('.sf-hero__character').getBoundingClientRect().height / document.querySelector('.sf-hero').getBoundingClientRect().height);
     assert.ok(g >= 16 && eh >= 0.8, w + 'x' + h + ': the hero text is ' + g + ' px from Erica, who is ' + eh.toFixed(2) + ' of the hero high'); await q.close();
   }
-  ok('[LY-07] course home from 1100 px: Erica is there, at least 0.8 of the hero high, and the hero text stays at least 16 px clear of her at 1100 × 700 to 2560 × 1440 (her height and the text width follow the hero width); under 1100 px she is left out');
+  ok('[LY-07] course home from 1100 px: Erica is there, at least 0.8 of the hero high, and the hero text stays at least 16 px clear of her at 1100 × 700 to 2560 × 1440 (her height and the text width follow the hero width); from 1000 to 1099 px she is left out');
   // the colleagues beside Erica on course home are the Chapter 1 people, with their faces
   { const q = await page({ width: 1280, height: 720 });
     await q.waitForFunction(() => [...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].every(i => i.complete), null, { timeout: 5000 }).catch(() => {});   // let the faces finish loading (slow on CI), then check they loaded
@@ -44,6 +44,59 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && !__course.audio.playing);
   const bub = await p.evaluate(() => { const s = document.querySelector('.sf-scene').getBoundingClientRect(); return [...document.querySelectorAll('.t-beat.is-on')].every(e => { const x = e.getBoundingClientRect(); return x.left >= s.left + 4 && x.right <= s.right - 4 && x.top >= s.top && x.bottom <= s.bottom; }); });
   assert.equal(bub, true); ok('[LY-07] 1024 x 700: no character over the hero text; everything on a scene stays inside the scene'); await p.close();
+
+  // course home in its states: nothing started, in progress (the longest Resume), complete
+  const homeAt = (q, st) => q.evaluate((st) => { const d = __course.state.data;
+    if (st === 'mid') d.m = COURSE.screens.findIndex(s => /^a-/.test(s.id));
+    if (st === 'passed') { d.m = COURSE.screens.findIndex(s => s.id === 't-takeaways'); d.s = [90, 9, 1]; }
+    if (st === 'done') { d.m = COURSE.screens.length; d.s = [90, 9, 1]; }
+    __course.engine.go(-1); }, st);
+  const clear = (q, withButtons) => q.evaluate((withButtons) => { const i = document.querySelector('.sf-hero__character').getBoundingClientRect(), edge = i.left + i.width * 0.0095; let right = 0;
+    document.querySelectorAll('.sf-hero__content > *, .sf-hero__cast > *' + (withButtons ? ', .sf-hero__actions .sf-btn' : '')).forEach(e => { const r = document.createRange(); r.selectNodeContents(e); for (const x of [...r.getClientRects(), e.getBoundingClientRect()]) if (x.bottom > i.top && x.width) right = Math.max(right, x.right); });
+    return Math.round(edge - right); }, withButtons);
+  // a tablet held upright: the hero on top, as tall as its words, Erica at its right clear of the words and buttons; chapters two to a row
+  for (const [w, h] of [[768, 1024], [820, 1180]]) {
+    for (const st of ['first', 'mid', 'done']) {
+      const q = await page({ width: w, height: h }); await homeAt(q, st);
+      const r = await q.evaluate(() => { const hero = document.querySelector('.sf-hero').getBoundingClientRect(), list = document.querySelector('.sf-home-list').getBoundingClientRect(), e = document.querySelector('.sf-hero__character'), er = e.getBoundingClientRect(),
+          rows = [...document.querySelectorAll('.sf-home-list > ol.sf-chapters > li')].map(x => Math.round(x.getBoundingClientRect().top));
+        return { erica: getComputedStyle(e).display !== 'none' && er.top >= hero.top && er.right <= hero.right, stacked: list.top >= hero.bottom && Math.abs(hero.width - list.width) < 2,
+          twoPerRow: rows[0] === rows[1] && rows[2] > rows[1], scroll: document.documentElement.scrollHeight - innerHeight, sideways: document.documentElement.scrollWidth - innerWidth }; });
+      const g = await clear(q, true);
+      assert.deepEqual(r, { erica: true, stacked: true, twoPerRow: true, scroll: w === 768 ? 0 : r.scroll, sideways: 0 }, w + 'x' + h + ' ' + st + ' ' + JSON.stringify(r));
+      assert.ok(g >= 16, w + 'x' + h + ' ' + st + ': the words or buttons are ' + g + ' px from Erica'); await q.close();
+    }
+  }
+  ok('[LY-07 LY-08] course home on a tablet held upright (768 × 1024, 820 × 1180), nothing started, in progress and complete: the hero on top, Erica at its right at least 16 px clear of its words and buttons, the chapters two to a row, no sideways scroll, and no scroll at 768 × 1024');
+  // a phone: Erica in a band across the top of the hero, above its words
+  for (const st of ['first', 'done']) {
+    const q = await page({ width: 390, height: 664 }); await homeAt(q, st);
+    const r = await q.evaluate(() => { const hero = document.querySelector('.sf-hero').getBoundingClientRect(), e = document.querySelector('.sf-hero__character'), er = e.getBoundingClientRect(), cut = parseFloat(getComputedStyle(e).clipPath.match(/inset\((?:[\d.]+px )?(?:[\d.]+px )?([\d.]+)px/)?.[1] || 0),
+        top = document.querySelector('.sf-hero__content').getBoundingClientRect().top;
+      return { erica: getComputedStyle(e).display !== 'none' && er.top >= hero.top, above: Math.round(top - (er.bottom - cut)) >= 16, sideways: document.documentElement.scrollWidth - innerWidth }; });
+    assert.deepEqual(r, { erica: true, above: true, sideways: 0 }, '390 ' + st + ' ' + JSON.stringify(r)); await q.close();
+  }
+  ok('[LY-07] course home on a phone: Erica in a band across the top of the hero, her picture cut at least 16 px above its words; no sideways scroll');
+  // the desktop sizes where the list is tightest: course home fits the stage in every state
+  for (const [w, h] of [[1280, 720], [1024, 700], [1000, 700]]) for (const st of ['first', 'mid', 'done']) {
+    const q = await page({ width: w, height: h }); await homeAt(q, st);
+    assert.equal(await q.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, w + 'x' + h + ' ' + st + ': course home scrolls'); await q.close();
+  }
+  ok('[LY-08 LY-01] course home fits the stage at 1280 × 720, 1024 × 700 and 1000 × 700, nothing started, in progress and complete');
+  // complete: the badge, the best score in the hero's line, Review the course, which opens Chapter 1; no Start over
+  { const q = await page({ width: 1280, height: 720 }); await homeAt(q, 'passed');
+    assert.equal((await q.textContent('#home-go')).trim(), 'Resume Final Takeaways'); ok('[SH-13] passed, the takeaways not yet seen: Resume names the Final Takeaways');
+    await homeAt(q, 'done');
+    const r = await q.evaluate(() => ({ badge: document.querySelector('.sf-hero__content > .sf-badge')?.textContent, eyebrow: !!document.querySelector('.sf-hero__content .sf-eyebrow'), line: document.querySelector('.sf-hero__content p').textContent,
+      buttons: [...document.querySelectorAll('.sf-hero__actions .sf-btn')].map(b => b.textContent.trim()), reset: !!document.getElementById('home-reset'), score: document.querySelector('.sf-chapters--after .is-done .sf-chapter__meta').textContent }));
+    assert.deepEqual(r, { badge: 'Course complete', eyebrow: false, line: 'You’ve completed the course and passed the Final Assessment with 90%. You can go back to any chapter, or to the takeaways, at any time.', buttons: ['Review the course'], reset: false, score: 'Best score 90%' });
+    await q.click('#home-go'); assert.equal(await q.evaluate(() => __course.engine.current), 0);
+    await q.close(); }
+  ok('[SH-17 SH-16] course home when complete: the badge "Course complete" in place of the eyebrow, the best score in its line (the same as the assessment row), one button, Review the course, which opens Chapter 1, and no Start over');
+  // on course home a row after the chapters keeps its note beside its label, also on a phone
+  { const q = await page({ width: 390, height: 664 }); await homeAt(q, 'done');
+    assert.equal(await q.evaluate(() => [...document.querySelectorAll('.sf-home-list .sf-chapters--after .sf-chapter')].every(r => { const n = r.querySelector('.sf-chapter__name').getBoundingClientRect(), m = r.querySelector('.sf-chapter__meta').getBoundingClientRect(); return m.top < n.bottom && m.left > n.right; })), true); await q.close(); }
+  ok('[LY-08] 390 px course home: "90%" and "Done" stay beside the Final Assessment and the Final Takeaways');
 
   // phone
   p = await page({ width: 390, height: 780 }); await go(p, 'c3-inbox');
