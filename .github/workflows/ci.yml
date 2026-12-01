@@ -87,21 +87,22 @@ jobs:
             test-results/
           retention-days: 14
 
-  # The same tests in Firefox and in WebKit (the engine of Safari). Allowed to fail while the first runs are read: a failure here may be
-  # the test assuming Chromium rather than the course. Make it required once both pass (spec/technical.md, SH-21).
+  # The same tests in Firefox and in WebKit (the engine of Safari), required like Chromium since 1 Dec 2026 (spec/behaviour.md, SH-21).
+  # In the same four groups as Chromium, so each browser takes about as long as its longest group.
   other-browsers:
+    name: ${{ matrix.browser }} (group ${{ matrix.group }})
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --ipc=host
     env:
       HOME: /root   # Firefox needs a home it owns when the job runs as root
-    timeout-minutes: 25
-    continue-on-error: true
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
+        group: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -109,7 +110,16 @@ jobs:
           node-version: 22
       - name: Install the test packages
         run: npm install --no-audit --no-fund
-      - name: All tests in ${{ matrix.browser }}
-        run: BROWSER=${{ matrix.browser }} npm test
+      # Firefox cannot play a recording without a sound device (NS_ERROR_DOM_MEDIA_MEDIASINK_ERR) and the container has none: a silent one.
+      - name: A silent sound device for Firefox
+        if: matrix.browser == 'firefox'
+        run: |
+          apt-get -o Acquire::Retries=5 update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y -qq --no-install-recommends pulseaudio
+          pulseaudio -D --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=silent
+      - name: Group ${{ matrix.group }} in ${{ matrix.browser }}
+        run: BROWSER=${{ matrix.browser }} node test/all.cjs --group ${{ matrix.group }}
       - name: The @playwright/test suite in ${{ matrix.browser }}
+        if: matrix.group == 1
         run: npx playwright test --project=${{ matrix.browser }}

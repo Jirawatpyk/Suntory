@@ -44,6 +44,6 @@ Open Claude Code in this folder (`Course/`), not the parent: settings, hooks and
 
 - Never commit to `main` directly. Every change starts on a branch from an up-to-date `main`: `feat/<short-name>` for new work (`feat/ch5-clue-hunt`), `fix/<short-name>` for fixes, `chore/<short-name>` for setup, tools and docs.
 - Open a pull request to `main` (`gh pr create`) with what changed, why, how it was checked (tests, `/review` findings) and any open question.
-- CI (`.github/workflows/ci.yml`) builds both packages and runs `npm test` on every pull request, and again on `main` after the merge. Firefox and WebKit run too but may still fail without blocking.
+- CI (`.github/workflows/ci.yml`) builds both packages and runs `npm test` on every pull request, and again on `main` after the merge. The same tests run in Firefox and WebKit (Safari's engine) and must pass too.
 - Claude merges its own PRs (decided 1 Dec 2026), once the required checks are green and no review comment or open question is left: squash merge, delete the branch (`gh pr merge <n> --squash --delete-branch`), then merge `main` into the other open PRs. A PR with a failing required check, an open comment or a question for the user is not merged; say why.
 - Source files (storyboards, VO scripts, character and background masters, audio) sit in the parent folder, outside the repo: see `docs/sources.md`.

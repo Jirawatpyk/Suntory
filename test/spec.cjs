@@ -6,7 +6,7 @@ const fs = require('fs'); const path = require('path'); const assert = require('
 const root = path.resolve(__dirname, '..'); const ok = (n) => console.log('  ok  ' + n);
 try {
   const rules = {}; const dup = [];
-  for (const f of ['behaviour.md', 'technical.md']) for (const line of fs.readFileSync(path.join(root, 'spec', f), 'utf8').split('\n')) {
+  for (const f of ['behaviour.md', 'technical.md']) for (const line of fs.readFileSync(path.join(root, 'spec', f), 'utf8').split(/\r?\n/)) {   // a Windows checkout has CRLF line ends
     const m = line.match(/^- \*\*([A-Z]+-?\d+|T\d+)\*\* `(test|eye|manual|gap|todo)` (.+)$/);
     if (!m) { assert.ok(!/\*\*(?:[A-Z]{2,3}-\d+|T\d\d)\*\*/.test(line), 'a rule line in spec/' + f + ' is not in the form "- **ID** `mark` text": ' + line.slice(0, 80)); continue; }
     if (rules[m[1]]) dup.push(m[1]); rules[m[1]] = { mark: m[2], text: m[3], file: f, cited: [] };

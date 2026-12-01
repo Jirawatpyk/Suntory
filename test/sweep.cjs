@@ -10,8 +10,10 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   for (const [w, h] of [[1280, 720], [390, 780]]) {
     const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })).newPage();
     let checking = false;   // axe reads the style sheets with a request that a page opened from a file may not make: those messages are axe's, not the course's
-    p.on('console', m => { if (m.type() === 'error' && !checking) errors.push(w + ': ' + m.text()); }); p.on('pageerror', e => errors.push(w + ': ' + String(e)));
-    const axe = async (where) => { checking = true; await p.addScriptTag({ content: axeSrc }); const r = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
+    const axeRead = (t) => /XMLHttpRequest cannot load file:.*\.css/.test(t);   // WebKit reports axe's style sheet reads late, as console or page errors
+    p.on('console', m => { if (m.type() === 'error' && !checking && !axeRead(m.text())) errors.push(w + ': ' + m.text()); }); p.on('pageerror', e => { if (!axeRead(String(e))) errors.push(w + ': ' + String(e)); });
+    const axe = async (where) => { await p.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));   // colour changes stay under reduced motion: measure once they have ended (WebKit was caught mid-way)
+      checking = true; await p.addScriptTag({ content: axeSrc }); const r = await p.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
       await p.waitForTimeout(20); checking = false; axed++; for (const v of r.violations) problems.push(w + ' px, ' + where + ': axe ' + v.id + ' at ' + v.nodes[0].target.join(' ')); };
     const basics = async (where, wantFocus) => { const r = await p.evaluate(() => ({ h1: document.querySelectorAll('#main h1').length, focus: document.activeElement && document.activeElement.tagName === 'H1' && !!document.activeElement.closest('#main'),
         side: document.documentElement.scrollWidth - innerWidth, down: document.documentElement.scrollHeight - innerHeight,

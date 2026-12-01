@@ -45,7 +45,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 - **SH-18** `test` No screen logs an error to the browser console.
 - **SH-19** `test` Every screen has exactly one main heading, and at opening it fits 1280 × 720 without page scrolling and 390 px without sideways scrolling.
 - **SH-20** `test` Every screen and dialog passes the automated accessibility check (axe, WCAG 2.1 AA) at 1280 and 390 px.
-- **SH-21** `manual` The course works with a keyboard alone and with a screen reader (NVDA, VoiceOver), in Chrome, Edge and Safari. `npm test` runs in Chromium; CI also runs every test in Firefox and in WebKit (the engine of Safari), allowed to fail until their first runs have been read (`BROWSER=firefox` or `BROWSER=webkit npm test` runs them locally). Real Safari, Edge and the screen readers stay manual.
+- **SH-21** `manual` The course works with a keyboard alone and with a screen reader (NVDA, VoiceOver), in Chrome, Edge and Safari. `npm test` runs in Chromium; CI also runs every test in Firefox and in WebKit (the engine of Safari), and they must pass as in Chromium (`BROWSER=firefox` or `BROWSER=webkit npm test` runs them locally). Real Safari, Edge and the screen readers stay manual.
 
 ## 2. Narration and the player bar
 
