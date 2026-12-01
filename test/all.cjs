@@ -1,12 +1,26 @@
 /* Runs every test file and proves that every named check really ran. Usage: node test/all.cjs  (this is `npm test`)
    A test name in the source that never appears in the output (a branch that was skipped, a loop that ran zero times, a file that
-   stopped early) fails the run. spec.cjs proves each rule has a test; this proves each test happened. */
+   stopped early) fails the run. spec.cjs proves each rule has a test; this proves each test happened.
+   node test/all.cjs --group N runs only group N of GROUPS (CI runs the groups side by side); every file is in exactly one group. */
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
 const order = ['spec', 'content', 'run', 'lms', 'scene', 'inbox', 'question', 'result', 'vote', 'concept', 'character', 'music', 'shell', 'edge', 'cross', 'states', 'sizes', 'limits', 'structure', 'sweep'];
+/* Groups of about the same length (seconds on a Windows laptop, 1 Dec 2026): sizes alone (273); edge, concept, vote, result (222);
+   states, cross, sweep, character, music, structure (196); the rest (150). Rebalance when a file grows. */
+const GROUPS = [
+  ['sizes'],
+  ['edge', 'concept', 'vote', 'result'],
+  ['states', 'cross', 'sweep', 'character', 'music', 'structure'],
+  ['spec', 'content', 'run', 'lms', 'scene', 'inbox', 'question', 'shell', 'limits']
+];
 const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.cjs') && f !== 'all.cjs' && f !== 'browser.cjs').map(f => f.slice(0, -4));
 const missing = files.filter(f => !order.includes(f)); if (missing.length) { console.error('FAILED: test files not in the run order: ' + missing.join(', ')); process.exit(1); }
+const grouped = GROUPS.flat(), twice = grouped.filter((f, i) => grouped.indexOf(f) !== i), ungrouped = order.filter(f => !grouped.includes(f)), stray = grouped.filter(f => !order.includes(f));
+if (twice.length || ungrouped.length || stray.length) { console.error('FAILED: GROUPS must hold every file of the run order once. Twice: ' + twice.join(', ') + '; in no group: ' + ungrouped.join(', ') + '; unknown: ' + stray.join(', ')); process.exit(1); }
+const g = process.argv.indexOf('--group'), only = g < 0 ? null : GROUPS[Number(process.argv[g + 1]) - 1];
+if (g > -1 && !only) { console.error('FAILED: --group takes 1 to ' + GROUPS.length); process.exit(1); }
+const run = only ? order.filter(f => only.includes(f)) : order;
 let checks = 0; const t0 = Date.now();
-for (const name of order) {
+for (const name of run) {
   const t = Date.now(); const r = spawnSync(process.execPath, [path.join(__dirname, name + '.cjs')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const out = (r.stdout || '') + (r.stderr || '');
   if (r.status !== 0) { console.log(out); console.error('FAILED: ' + name + '.cjs'); process.exit(1); }
@@ -17,4 +31,4 @@ for (const name of order) {
   if (!ran.length) { console.error('FAILED: ' + name + '.cjs reported no check'); process.exit(1); }
   checks += ran.length; console.log('  ok  ' + name + '.cjs  ' + ran.length + ' checks, ' + ((Date.now() - t) / 1000).toFixed(0) + ' s');
 }
-console.log('All ' + order.length + ' test files passed: ' + checks + ' checks in ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s.');
+console.log('All ' + run.length + ' test files' + (only ? ' of group ' + process.argv[g + 1] : '') + ' passed: ' + checks + ' checks in ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s.');

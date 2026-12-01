@@ -34,6 +34,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   ok('[LY-07] course home from 1100 px: Erica is there, at least 0.8 of the hero high, and the hero text stays at least 16 px clear of her at 1100 × 700 to 2560 × 1440 (her height and the text width follow the hero width); under 1100 px she is left out');
   // the colleagues beside Erica on course home are the Chapter 1 people, with their faces
   { const q = await page({ width: 1280, height: 720 });
+    await q.waitForFunction(() => [...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].every(i => i.complete), null, { timeout: 5000 }).catch(() => {});   // let the faces finish loading (slow on CI), then check they loaded
     assert.deepEqual(await q.evaluate(() => [[...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].map(i => i.getAttribute('src').split('?')[0].split('/').pop()).join(), document.querySelector('.sf-hero__cast').textContent.trim(), [...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].every(i => i.naturalWidth > 0)]),
       ['alex-home.webp,jamie-home.webp,ryan-home.webp', 'Erica and 3 colleagues', true]); await q.close(); }
   ok('[SH-17] course home shows the three colleagues of Chapter 1 by their faces beside "Erica and 3 colleagues"');
