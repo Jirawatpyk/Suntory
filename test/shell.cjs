@@ -23,14 +23,15 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.equal(d, true); ok('[LY-02] 1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
 
   // course home on a desktop: Erica stands clear of the hero's words at every size (her widest point, the folder, is 1% in from the left of her picture)
-  for (const [w, h] of [[1280, 620], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1511, 791], [1536, 864], [1920, 1080], [2560, 1440]]) {
+  for (const [w, h] of [[1100, 700], [1150, 700], [1234, 650], [1234, 780], [1280, 620], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1511, 791], [1536, 864], [1920, 1080], [2560, 1440]]) {
     const q = await page({ width: w, height: h });
     const g = await q.evaluate(() => { const i = document.querySelector('.sf-hero__character').getBoundingClientRect(), edge = i.left + i.width * 0.0095; let right = 0;
       document.querySelectorAll('.sf-hero__content > *, .sf-hero__cast > *').forEach(e => { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) if (q.bottom > i.top) right = Math.max(right, q.right); });
       return Math.round(edge - right); });
-    assert.ok(g >= 16, w + 'x' + h + ': the hero text is ' + g + ' px from Erica'); await q.close();
+    const eh = await q.evaluate(() => document.querySelector('.sf-hero__character').getBoundingClientRect().height / document.querySelector('.sf-hero').getBoundingClientRect().height);
+    assert.ok(g >= 16 && eh >= 0.8, w + 'x' + h + ': the hero text is ' + g + ' px from Erica, who is ' + eh.toFixed(2) + ' of the hero high'); await q.close();
   }
-  ok('[LY-07] course home from 1280 px: the hero text stays at least 16 px clear of Erica at 1280 × 620 to 2560 × 1440 (her height is capped so she never grows onto it); under 1280 px she is left out');
+  ok('[LY-07] course home from 1100 px: Erica is there, at least 0.8 of the hero high, and the hero text stays at least 16 px clear of her at 1100 × 700 to 2560 × 1440 (her height and the text width follow the hero width); under 1100 px she is left out');
   // the colleagues beside Erica on course home are the Chapter 1 people, with their faces
   { const q = await page({ width: 1280, height: 720 });
     assert.deepEqual(await q.evaluate(() => [[...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].map(i => i.getAttribute('src').split('?')[0].split('/').pop()).join(), document.querySelector('.sf-hero__cast').textContent.trim(), [...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].every(i => i.naturalWidth > 0)]),
