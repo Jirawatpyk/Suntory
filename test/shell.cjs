@@ -58,17 +58,19 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.click('[data-act="help"]'); assert.equal(await p.evaluate(() => { const x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= 8 && x.bottom <= innerHeight - 8; }), true); ok('[LY-10] 390 px Help: fits the screen'); await p.close();
 
   // the panels (Help, Chapters) since 2 Dec 2026: no scroll bar at these sizes, the ✕ has the focus and closes them
-  for (const [w, h] of [[1280, 720], [1024, 700], [768, 1024]]) {
+  for (const [w, h] of [[1280, 720], [1024, 700], [768, 1024], [390, 664]]) {
     const q = await page({ width: w, height: h }); await go(q, 'c4-meet');
     for (const act of ['help', 'chapters']) {
       await q.click('[data-act="' + act + '"]'); await q.waitForTimeout(120);
-      const r = await q.evaluate(() => { const d = document.querySelector('dialog[open]'), bd = d.querySelector('.sf-dialog__body'); return { body: bd.scrollHeight <= bd.clientHeight + 1, page: document.documentElement.scrollHeight <= innerHeight, focus: document.activeElement.getAttribute('aria-label'), others: d.querySelectorAll('.sf-dialog__actions .sf-btn--primary').length }; });
-      assert.deepEqual(r, { body: true, page: true, focus: 'Close', others: 0 }, w + 'x' + h + ' ' + act + ' ' + JSON.stringify(r));
+      const r = await q.evaluate(() => { const d = document.querySelector('dialog[open]'), bd = d.querySelector('.sf-dialog__body'); const t = d.querySelector('h2').getBoundingClientRect().left, ms = [...d.querySelectorAll('.sf-chapter__mark')].map(m => m.getBoundingClientRect().left), cols = [...new Set(ms.map(x => Math.round(x)))].sort((a, b) => a - b);
+        return { body: innerWidth < 768 || bd.scrollHeight <= bd.clientHeight + 1, page: document.documentElement.scrollHeight <= innerHeight, focus: document.activeElement.getAttribute('aria-label'), others: d.querySelectorAll('.sf-dialog__actions .sf-btn--primary').length,
+          sideways: bd.scrollWidth <= bd.clientWidth && d.scrollWidth <= d.clientWidth, marks: !ms.length || Math.abs(cols[0] - t) < 1 }; });
+      assert.deepEqual(r, { body: true, page: true, focus: 'Close', others: 0, sideways: true, marks: true }, w + 'x' + h + ' ' + act + ' ' + JSON.stringify(r));
       await q.click('dialog[open] [aria-label="Close"]'); await q.waitForFunction(() => !document.querySelector('dialog'), null, { timeout: 2000 });
     }
     await q.close();
   }
-  ok('[SH-32 SH-14 SH-12] 1280 × 720, 1024 × 700 and 768 × 1024: Help and the Chapters menu open with no scroll bar, the focus on ✕, no Close button at the foot, and ✕ closes them');
+  ok('[SH-32 SH-14 SH-12] 1280 × 720, 1024 × 700 and 768 × 1024: Help and the Chapters menu open with no scroll bar, the focus on ✕, no Close button at the foot, and ✕ closes them; at these and 390 × 664 nothing in them scrolls sideways and the chapter marks line up with the title');
   { const q = await page({ width: 1280, height: 720 });
     const rows = async (m, s) => { await q.evaluate(([m, s]) => { const d = __course.state.data, i = COURSE.screens.findIndex(x => x.id === 'c4-meet'); d.m = typeof m === 'number' ? m : COURSE.screens.findIndex(x => x.id === m); if (m === '$') d.m = COURSE.screens.length; d.s = s; __course.engine.go(i); }, [m, s]);
       await q.click('[data-act="chapters"]');
