@@ -19,6 +19,13 @@ jobs:
   test:
     name: test (group ${{ matrix.group }})
     runs-on: ubuntu-latest
+    # The browsers and their fonts come ready in Playwright's own image (no apt downloads: the Ubuntu mirrors kept timing out).
+    # Its version must be the one in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    env:
+      HOME: /root
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -29,11 +36,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright (test only; the course itself has no dependencies)
-        run: |
-          npm install --no-audit --no-fund
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null   # the Ubuntu mirrors time out now and then
-          n=0; until npx playwright install --with-deps chromium; do n=$((n+1)); [ $n -ge 3 ] && exit 1; echo "Browser install failed, trying again ($n)"; sleep 30; done
+      - name: Install the test packages (the course itself has no dependencies)
+        run: npm install --no-audit --no-fund
       - name: Spec, content, behaviour, states and accessibility checks, group ${{ matrix.group }}
         run: node test/all.cjs --group ${{ matrix.group }}
 
@@ -58,17 +62,19 @@ jobs:
   # The @playwright/test suite (tests/), moving in beside the older runner (.claude/rules/tests.md).
   playwright-test:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    env:
+      HOME: /root
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
-        run: |
-          npm install --no-audit --no-fund
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null   # the Ubuntu mirrors time out now and then
-          n=0; until npx playwright install --with-deps chromium; do n=$((n+1)); [ $n -ge 3 ] && exit 1; echo "Browser install failed, trying again ($n)"; sleep 30; done
+      - name: Install the test packages
+        run: npm install --no-audit --no-fund
       - name: The @playwright/test suite, Chromium
         run: npm run test:pw
       - name: Keep the @playwright/test report when it fails (screenshots, videos, traces)
@@ -85,6 +91,11 @@ jobs:
   # the test assuming Chromium rather than the course. Make it required once both pass (spec/technical.md, SH-21).
   other-browsers:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    env:
+      HOME: /root   # Firefox needs a home it owns when the job runs as root
     timeout-minutes: 25
     continue-on-error: true
     strategy:
@@ -96,11 +107,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright and ${{ matrix.browser }}
-        run: |
-          npm install --no-audit --no-fund
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null   # the Ubuntu mirrors time out now and then
-          n=0; until npx playwright install --with-deps ${{ matrix.browser }}; do n=$((n+1)); [ $n -ge 3 ] && exit 1; echo "Browser install failed, trying again ($n)"; sleep 30; done
+      - name: Install the test packages
+        run: npm install --no-audit --no-fund
       - name: All tests in ${{ matrix.browser }}
         run: BROWSER=${{ matrix.browser }} npm test
       - name: The @playwright/test suite in ${{ matrix.browser }}

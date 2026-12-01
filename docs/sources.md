@@ -60,7 +60,7 @@ Reference only (earlier way of working, kept for history):
 
 | Document | Holds | Link |
 | --- | --- | --- |
-| Design canvas (old) | October wireframes on AURA, style frames SF1–SF4 approved by Suntory, Erica style tests | https://claude.ai/artifact/MKyPuNQdfHwEuuSYkavhu1 |
+| Suntory Course Screens Board (earlier canvas) | About 170 boards of the screens and templates as built and reviewed in November, with the states and window sizes of each | https://claude.ai/artifact/WiMCqwY3pFjW7rU77kvYc3 |
 | Build Spec Index | Status of every document as of 25 Nov 2026 | https://claude.ai/artifact/86rE1LdnfjEwnqMAZBnVKo |
 | Work plan | The earlier plan and estimate | https://claude.ai/artifact/S7PECaXrwb3o57FTuBDWwW |
 | Course Shell & Screen Templates Plan | The earlier template plan | https://claude.ai/artifact/SSuNVvMEPy25ro3xwmVAGU |
