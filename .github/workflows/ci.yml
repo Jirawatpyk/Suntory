@@ -15,9 +15,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The test files in four groups side by side (test/all.cjs GROUPS), so the run takes about as long as its longest group.
   test:
+    name: test (group ${{ matrix.group }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,11 +32,21 @@ jobs:
       - name: Install Playwright (test only; the course itself has no dependencies)
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null   # the Ubuntu mirrors time out now and then
+          n=0; until npx playwright install --with-deps chromium; do n=$((n+1)); [ $n -ge 3 ] && exit 1; echo "Browser install failed, trying again ($n)"; sleep 30; done
+      - name: Spec, content, behaviour, states and accessibility checks, group ${{ matrix.group }}
+        run: node test/all.cjs --group ${{ matrix.group }}
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Build both SCORM packages
         run: npm run build
-      - name: Spec, content, behaviour, states and accessibility checks
-        run: npm test
       - name: Keep the packages
         uses: actions/upload-artifact@v4
         with:
@@ -57,6 +73,7 @@ jobs:
       - name: Install Playwright and ${{ matrix.browser }}
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps ${{ matrix.browser }}
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null   # the Ubuntu mirrors time out now and then
+          n=0; until npx playwright install --with-deps ${{ matrix.browser }}; do n=$((n+1)); [ $n -ge 3 ] && exit 1; echo "Browser install failed, trying again ($n)"; sleep 30; done
       - name: All tests in ${{ matrix.browser }}
         run: BROWSER=${{ matrix.browser }} npm test
