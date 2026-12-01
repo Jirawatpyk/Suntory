@@ -212,7 +212,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-main:has(> .sf-split--hero) { display: grid; }
 .sf-split--hero { align-items: stretch; }
 .sf-home-list { min-height: 0; }
-.sf-home-list > .sf-chapters { flex: 1; justify-content: space-between; }
+.sf-home-list > .sf-chapters:not(.sf-chapters--after) { flex: 1; justify-content: space-between; }
 .t-review__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); flex-wrap: wrap; }
 
 /* Start gate and "Your progress is saved.": one card on an otherwise empty stage. The hero's wave runs along the bottom edge, so the
@@ -449,5 +449,31 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Course home: the colleagues' faces (head and shoulders of their cut-outs, as on the Chapter 1 cards) */
 .sf-hero__cast .sf-avatar--pic { position: relative; overflow: hidden; background: var(--sf-bg-surface); border-color: var(--sf-bg-surface); }
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
-.sf-help__music { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); padding: var(--sf-space-3) 0; border-top: 1px solid var(--sf-border-subtle, var(--sf-ink-200)); }
-.sf-help__music > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sf-fg-muted); } .sf-help__music b { color: var(--sf-fg-default); font-size: 15px; }
+.sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
+.sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
+
+/* ---------- PROTOTYPE, to move into the Style guide (v2.5.1) and then delete here ---------- */
+@media (max-width: 767px) { .sf-help__extras > .sf-help__kb { display: none; } }   /* Help on a phone: no "Using a keyboard" (board approved 2 Dec) */
+.sf-help__kb { display: flex; flex-direction: column; gap: var(--sf-space-2); } .sf-help__kb > .sf-h3 { margin: 0; font-size: 15px; }
+.sf-root .sf-dialog .sf-dialog__head { flex-shrink: 0; padding-bottom: var(--sf-space-3); }   /* the head stays put above the body that scrolls */
+/* a scrolling body cuts what touches its sides: room for the whole focus ring (3px outline and 7px halo) on rows and switches at its edges */
+.sf-root .sf-dialog .sf-dialog__body { padding: var(--sf-space-2) 10px; margin-inline: -10px; }
+.sf-root .sf-dialog .sf-dialog__actions--pair { margin-top: var(--sf-space-4); }   /* the foot buttons as far from the last row as the rows' own gaps feel */
+/* A row after the chapters keeps its label on one line; its note goes under it, to the right, only when the two do not fit side by side. */
+.sf-chapters--after .sf-chapter--assessment { flex-wrap: wrap; row-gap: 0; }
+.sf-chapters--after .sf-chapter--assessment .sf-chapter__name { flex: 1 0 auto; max-width: calc(100% - 42px); }
+.sf-chapters--after .sf-chapter--assessment .sf-chapter__meta, .sf-chapters--after .sf-chapter--assessment .sf-badge { margin-left: auto; }
+/* Chapters board, 2 Dec: the chapters 4px apart; the Final Assessment and the Final Takeaways one under the other at full width, everywhere */
+.sf-root .sf-chapters--grid { row-gap: var(--sf-space-1); }
+.sf-root .sf-chapters--after { display: flex; flex-direction: column; gap: var(--sf-space-1); margin-top: var(--sf-space-1); padding-top: var(--sf-space-2); }
+/* A body that scrolls inside its box: a thin bar in the system colours, no arrows (Chromium uses the -webkit- parts, Firefox the standard ones;
+   Mac, iOS and Android keep their own overlay bars). Board approved 2 Dec. */
+.sf-scroll::-webkit-scrollbar { width: 10px; } .sf-scroll::-webkit-scrollbar-button { display: none; height: 0; } .sf-scroll::-webkit-scrollbar-track { background: transparent; }
+.sf-scroll::-webkit-scrollbar-thumb { background: var(--sf-border-control); border-radius: var(--sf-radius-pill); border: 3px solid transparent; background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) { .sf-scroll { scrollbar-width: thin; scrollbar-color: var(--sf-border-control) transparent; } }
+/* Chapters board, 2 Dec: the marks line up with the title, the text and the rules above them; a row's fill and hover reach 12px past them.
+   The body keeps 10px beyond that for the focus ring, so it is 22px wider than the text on each side, inside the dialog's 28px padding.
+   The two columns are 40px apart so that two rows' fills stay 16px apart. */
+.sf-root .sf-dialog--menu .sf-dialog__body { padding-inline: 22px; margin-inline: -22px; overflow-x: hidden; }
+.sf-root .sf-dialog--menu .sf-chapters > li > .sf-chapter { margin-inline: calc(-1 * var(--sf-space-3)); }
+.sf-root .sf-dialog--menu .sf-chapters--grid { column-gap: var(--sf-space-10); }

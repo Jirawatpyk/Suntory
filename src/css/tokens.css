@@ -1,106 +1,106 @@
 /* Suntory Fraud eLearning Style Guide — generated from tokens.json */
 :root, [data-theme="light"] {
-  --sf-ink-900: #0b3f52;
-  --sf-ink-600: #47616b;
-  --sf-ink-500: #678691;
-  --sf-ink-300: #c9dbe1;
-  --sf-ink-200: #d5e6ec;
-  --sf-water-700: #0a5770;
-  --sf-water-600: #0b6e8c;
-  --sf-water-400: #5bc2dc;
-  --sf-water-300: #a6deed;
-  --sf-water-200: #bfe7f2;
-  --sf-water-100: #d8f1f8;
-  --sf-water-50: #eef7fa;
-  --sf-sun-400: #ffd84a;
-  --sf-sun-100: #fff4c2;
-  --sf-green-700: #1d6b45;
-  --sf-green-100: #dcf2e4;
-  --sf-amber-700: #9a4a06;
-  --sf-amber-100: #fdecd9;
-  --sf-red-700: #b42318;
-  --sf-white: #ffffff;
-  --sf-night-900: #0a2633;
-  --sf-night-800: #0d3242;
-  --sf-night-700: #10394a;
-  --sf-night-600: #12404f;
-  --sf-night-500: #1d4c5e;
-  --sf-night-400: #5a8ea1;
-  --sf-night-fg: #eaf6fa;
-  --sf-night-fg2: #cfe6ee;
-  --sf-night-accent: #7fd3e8;
-  --sf-night-green: #8fd9b0;
-  --sf-night-amber: #ffb877;
-  --sf-bg-canvas: var(--sf-water-50);
-  --sf-bg-surface: var(--sf-white);
-  --sf-bg-soft: var(--sf-water-100);
-  --sf-bg-hover: var(--sf-water-100);   /* the fill under the pointer, on a white or page-coloured ground */
-  --sf-bg-hover-on-soft: var(--sf-water-200);   /* the same, on a soft ground (the current chapter row) */
-  --sf-bg-chrome: var(--sf-white);
-  --sf-bg-inverse: var(--sf-ink-900);
-  --sf-bg-highlight: var(--sf-sun-400);
-  --sf-bg-highlight-soft: var(--sf-sun-100);
-  --sf-bg-disabled: var(--sf-ink-300);
-  --sf-bg-subtitle: rgba(11, 63, 82, 0.92);
-  --sf-bg-subtitle-solid: rgb(11, 63, 82);   /* a docked subtitle lies over text, not over a picture: nothing shows through */
-  --sf-fg-default: var(--sf-ink-900);
-  --sf-fg-muted: var(--sf-ink-600);
-  --sf-fg-accent: var(--sf-water-600);
-  --sf-fg-accent-hover: var(--sf-water-700);
-  --sf-fg-on-inverse: var(--sf-white);
-  --sf-fg-on-inverse-muted: var(--sf-water-200);
-  --sf-bg-inverse-raised: #235263;   /* = white 10% over ink-900: a tile on the inverse ground (steps in the feedback panel) */
-  --sf-border-on-inverse: #60828f;   /* = white 35% over ink-900: an outline on the inverse ground (principle tags) */
-  --sf-fg-on-highlight: var(--sf-ink-900);
-  --sf-fg-disabled: #3d5560;
-  --sf-fg-speaker: var(--sf-sun-400);
-  --sf-border-subtle: var(--sf-ink-200);
-  --sf-border-control: var(--sf-ink-500);
-  --sf-border-strong: var(--sf-ink-900);
-  --sf-progress-track: var(--sf-water-100);
-  --sf-progress-fill: var(--sf-water-600);
-  --sf-progress-current: var(--sf-ink-900);
-  --sf-correct-fg: var(--sf-green-700);
-  --sf-correct-bg: var(--sf-green-100);
-  --sf-incorrect-fg: var(--sf-amber-700);
-  --sf-incorrect-bg: var(--sf-amber-100);
-  --sf-focus-outline: var(--sf-ink-900);
-  --sf-focus-halo: var(--sf-sun-400);
-  --sf-wave-back: var(--sf-water-300);
-  --sf-wave-front: var(--sf-water-200);
-  --sf-story-urgent: var(--sf-red-700);
-  --sf-feedback-correct-bg: var(--sf-green-100);
-  --sf-feedback-correct-fg: var(--sf-green-700);
-  --sf-feedback-incorrect-bg: var(--sf-amber-100);
-  --sf-feedback-incorrect-fg: var(--sf-amber-700);
-  --sf-feedback-neutral-bg: var(--sf-water-100);
-  --sf-feedback-neutral-fg: var(--sf-ink-900);
-  --sf-on-status: var(--sf-white);
-  --sf-btn-primary-hover: var(--sf-water-700);
-  --sf-signal: var(--sf-sun-400);
-  --sf-signal-edge: var(--sf-ink-900);
-  --sf-fg-signal: var(--sf-ink-900);
-  --sf-fg-on-inverse-label: var(--sf-sun-400);
-  --sf-marker-bg: var(--sf-ink-900);
-  --sf-marker-fg: var(--sf-sun-400);
-  --sf-marker-ring: var(--sf-white);
-  --sf-fg-subtitle: var(--sf-white);
-  --sf-timeline-line: var(--sf-water-400);
-  --sf-bg-backdrop: rgba(11, 63, 82, 0.55);
-  --sf-tint-light: rgba(150, 215, 235, 0.55);
-  --sf-tint-mid: rgba(91, 194, 220, 0.25);
-  --sf-tint-deep: rgba(11, 63, 82, 0.25);
-  --sf-shadow-sm: 0 6px 16px rgba(11, 63, 82, 0.08);
-  --sf-shadow-md: 0 8px 20px rgba(11, 63, 82, 0.18);
-  --sf-shadow-lg: 0 10px 28px rgba(11, 63, 82, 0.16);
-  --sf-shadow-marker: 0 6px 16px rgba(11, 63, 82, 0.3);
-  --sf-shadow-character: 0 6px 14px rgba(11, 63, 82, 0.18);
+  --sf-ink-900: #0b3f52; /* Primitive. Deep water ink. In the light theme: text, primary button, focus outline. In the dark register it appears only on yellow (badge text, found-clue marks) and as the hotspot disc, never on dark grounds. Use it through the semantic tokens. */
+  --sf-ink-600: #47616b; /* Primitive. Secondary text. */
+  --sf-ink-500: #678691; /* Primitive. Outlines that carry state (radio rings, unfound clue dots), not a text colour: 3.3:1+ on white, mist and water-100, above the 3:1 needed for non-text marks. */
+  --sf-ink-300: #c9dbe1; /* Primitive. Disabled button fill, not a text colour. Text on it: sf-fg-disabled (5.5:1). */
+  --sf-ink-200: #d5e6ec; /* Primitive. Hairlines and card borders, not a text colour (decorative, 1.3:1 by design). */
+  --sf-water-700: #0a5770; /* Primitive. Hover state of water-600. */
+  --sf-water-600: #0b6e8c; /* Primitive. Accent text, progress fill, links. */
+  --sf-water-400: #5bc2dc; /* Primitive. Brand water blue. Decoration only (waves, timeline line, dark-theme progress), never text on light grounds (2.1:1). */
+  --sf-water-300: #a6deed; /* Primitive. Wave, back layer. */
+  --sf-water-200: #bfe7f2; /* Primitive. Wave, front layer; muted text on ink (8.6:1). */
+  --sf-water-100: #d8f1f8; /* Primitive. Soft panels, progress track, current chapter row. */
+  --sf-water-50: #eef7fa; /* Primitive. Page canvas ("mist"). */
+  --sf-sun-400: #ffd84a; /* Primitive. Signal yellow. A fill under ink text (8.2:1), or text only on ink and dark grounds; never text on light grounds. Use it through sf-bg-highlight, sf-signal, sf-fg-speaker, sf-focus-halo. */
+  --sf-sun-100: #fff4c2; /* Primitive. Hint button and soft highlight. */
+  --sf-green-700: #1d6b45; /* Primitive. Correct answer. */
+  --sf-green-100: #dcf2e4; /* Primitive. Correct answer background. */
+  --sf-amber-700: #9a4a06; /* Primitive. Incorrect answer or caution. Amber, not red: a wrong answer is part of learning, not an alarm. */
+  --sf-amber-100: #fdecd9; /* Primitive. Incorrect answer background. */
+  --sf-red-700: #b42318; /* Primitive. Only inside story props (an "URGENT" email subject). Never a UI state. */
+  --sf-white: #ffffff; /* Primitive. White. */
+  --sf-night-900: #0a2633; /* Primitive. Dark register page background. */
+  --sf-night-800: #0d3242; /* Primitive. Dark register header and footer. */
+  --sf-night-700: #10394a; /* Primitive. Dark register panels. */
+  --sf-night-600: #12404f; /* Primitive. Dark register chips. */
+  --sf-night-500: #1d4c5e; /* Primitive. Dark register hairlines (decorative). */
+  --sf-night-400: #5a8ea1; /* Primitive. Dark register control outlines (3.4:1+). */
+  --sf-night-fg: #eaf6fa; /* Primitive. Dark register main text. */
+  --sf-night-fg2: #cfe6ee; /* Primitive. Dark register secondary text. */
+  --sf-night-accent: #7fd3e8; /* Primitive. Dark register accent text and eyebrows. */
+  --sf-night-green: #8fd9b0; /* Primitive. Correct on dark grounds (9.5:1). */
+  --sf-night-amber: #ffb877; /* Primitive. Incorrect on dark grounds (9.3:1). */
+  --sf-bg-canvas: var(--sf-water-50); /* Page background behind every screen. */
+  --sf-bg-surface: var(--sf-white); /* Cards, answer options, chapter list, chat bubbles. */
+  --sf-bg-soft: var(--sf-water-100); /* Hero and scenario panels, current chapter row, secondary button fill on soft panels. */
+  --sf-bg-hover: var(--sf-water-100); /* The fill under the pointer on a white or page-coloured ground (secondary and icon buttons, toggles, vote buttons, chapter and review rows). Dark: night-600 on a night-700 surface was too faint to see (ΔE 3.6); night-500 is ΔE 8. */
+  --sf-bg-hover-on-soft: var(--sf-water-200); /* The same, on a soft ground (the current chapter row). */
+  --sf-bg-chrome: var(--sf-white); /* Header and footer bars. */
+  --sf-bg-inverse: var(--sf-ink-900); /* Primary button, feedback panel, active toggle, current step marker. */
+  --sf-bg-highlight: var(--sf-sun-400); /* Badges, found clues, "In progress" pill. Text on it: sf-fg-on-highlight. */
+  --sf-bg-highlight-soft: var(--sf-sun-100); /* Hint button. */
+  --sf-bg-disabled: var(--sf-ink-300); /* Disabled button fill. */
+  --sf-bg-subtitle: rgba(11, 63, 82, 0.92); /* Subtitle bar over scenes (white text 9:1 over the lightest scene pixel). */
+  --sf-bg-subtitle-solid: rgb(11, 63, 82); /* A docked subtitle: it lies over text, not over a picture, so nothing shows through. */
+  --sf-fg-default: var(--sf-ink-900); /* Main text on canvas, surface, soft and highlight grounds (9.7:1+). */
+  --sf-fg-muted: var(--sf-ink-600); /* Secondary text on canvas, surface, soft, highlight-soft and feedback backgrounds (5.6:1+). Dark: on night-900/800/700 (7.8:1+). */
+  --sf-fg-accent: var(--sf-water-600); /* Eyebrows, links and accent text on canvas, surface and soft (4.9:1+). Dark: 8:1+. */
+  --sf-fg-accent-hover: var(--sf-water-700); /* Link hover. */
+  --sf-fg-on-inverse: var(--sf-white); /* Text on sf-bg-inverse (11.4:1). */
+  --sf-fg-on-inverse-muted: var(--sf-water-200); /* Secondary text on sf-bg-inverse (8.6:1), e.g. the principle line in the feedback panel. */
+  --sf-bg-inverse-raised: #235263; /* A tile on sf-bg-inverse: the numbered steps in the feedback panel (guide variant). White at 10% over the inverse ground. */
+  --sf-border-on-inverse: #60828f; /* An outline on sf-bg-inverse: the principle tags in the feedback panel (guide variant). White at 35% over the inverse ground. */
+  --sf-fg-on-highlight: var(--sf-ink-900); /* Text on sun yellow, in both themes (8.2:1). */
+  --sf-fg-disabled: #3d5560; /* Disabled button label on sf-bg-disabled (5.5:1, so it stays readable). */
+  --sf-fg-speaker: var(--sf-sun-400); /* Speaker name in subtitles (6.5:1 on the subtitle bar). */
+  --sf-border-subtle: var(--sf-ink-200); /* Card and bar hairlines, unselected option border. Decorative: never the only sign of state. */
+  --sf-border-control: var(--sf-ink-500); /* Outlines that carry meaning: radio rings, unfound clue dots, locked chapter numbers (3:1+). */
+  --sf-border-strong: var(--sf-ink-900); /* Secondary button border, selected toggle. */
+  --sf-progress-track: var(--sf-water-100); /* Progress bar track. */
+  --sf-progress-fill: var(--sf-water-600); /* Progress bar fill and completed assessment steps (4.9:1 on the track). */
+  --sf-progress-current: var(--sf-ink-900); /* The current step in a segmented progress bar. */
+  --sf-correct-fg: var(--sf-green-700); /* Correct state: text, border, check icon. On surface and sf-correct-bg (5.5:1+). */
+  --sf-correct-bg: var(--sf-green-100); /* Correct state background. */
+  --sf-incorrect-fg: var(--sf-amber-700); /* Incorrect state: text, border, icon. On surface and sf-incorrect-bg (5.4:1+). */
+  --sf-incorrect-bg: var(--sf-amber-100); /* Incorrect state background. */
+  --sf-focus-outline: var(--sf-ink-900); /* Keyboard focus outline, 3px solid (11:1 on white, 9.7:1 on soft). */
+  --sf-focus-halo: var(--sf-sun-400); /* Extra 7px halo outside the focus outline, so focus also shows on photos and dark scenes. Not the contrast carrier. */
+  --sf-wave-back: var(--sf-water-300); /* Back wave in hero and scenario panels (decorative). */
+  --sf-wave-front: var(--sf-water-200); /* Front wave (decorative). */
+  --sf-story-urgent: var(--sf-red-700); /* Story props only: the word URGENT on an email inside a scene. */
+  --sf-feedback-correct-bg: var(--sf-green-100); /* Correct mark inside the feedback panel (which sits on sf-bg-inverse): the disc. */
+  --sf-feedback-correct-fg: var(--sf-green-700); /* Correct mark inside the feedback panel: the tick (5.4:1+ on its disc). */
+  --sf-feedback-incorrect-bg: var(--sf-amber-100); /* Not-quite mark inside the feedback panel: the disc. */
+  --sf-feedback-incorrect-fg: var(--sf-amber-700); /* Not-quite mark inside the feedback panel: the cross (5.4:1+ on its disc). */
+  --sf-feedback-neutral-bg: var(--sf-water-100); /* Neutral mark inside the feedback panel (no right or wrong, as in the Chapter 1 reveal): the disc. */
+  --sf-feedback-neutral-fg: var(--sf-ink-900); /* Neutral mark inside the feedback panel: the info icon (9.7:1+ on its disc). */
+  --sf-on-status: var(--sf-white); /* Text and icons on a solid correct or incorrect fill (status badges, the filled option mark): 5.5:1+ light, 7.5:1+ dark. */
+  --sf-btn-primary-hover: var(--sf-water-700); /* Primary button hover fill (white text 8:1; dark: ink text on water-300, 11:1; white on the night-fg button was too faint, ΔE 6). */
+  --sf-signal: var(--sf-sun-400); /* Yellow signal FILL: found-clue dots, hotspot pulse ring, the first-warning dot on the timeline. Not a text colour. */
+  --sf-signal-edge: var(--sf-ink-900); /* Ink edge or mark on a sf-signal fill (8.2:1). */
+  --sf-fg-signal: var(--sf-ink-900); /* Emphasised label that is yellow in the dark register (timeline "first warning" year; 11:1 on night-900) and ink on light grounds. */
+  --sf-fg-on-inverse-label: var(--sf-sun-400); /* Bold label on sf-bg-inverse, e.g. "Principle:" in the feedback panel (8.2:1 on ink; dark: night-900 on the light panel, 14:1). */
+  --sf-marker-bg: var(--sf-ink-900); /* Hotspot disc on a scene image (both themes). */
+  --sf-marker-fg: var(--sf-sun-400); /* Hotspot icon (8.2:1 on sf-marker-bg). */
+  --sf-marker-ring: var(--sf-white); /* White ring around a hotspot so it stands out on any scene. */
+  --sf-fg-subtitle: var(--sf-white); /* Subtitle text on sf-bg-subtitle (9:1+). */
+  --sf-timeline-line: var(--sf-water-400); /* Timeline line and its ordinary dots (decorative; the text carries the content). Dark register only. */
+  --sf-bg-backdrop: rgba(11, 63, 82, 0.55); /* Dialog backdrop. */
+  --sf-tint-light: rgba(150, 215, 235, 0.55); /* Character tint gradient, first stop (soft-light over the cut-out; from SF2). */
+  --sf-tint-mid: rgba(91, 194, 220, 0.25); /* Character tint gradient, middle stop at 55%. */
+  --sf-tint-deep: rgba(11, 63, 82, 0.25); /* Character tint gradient, last stop. */
+  --sf-shadow-sm: 0 6px 16px rgba(11, 63, 82, 0.08); /* Chat bubble in a scenario panel. */
+  --sf-shadow-md: 0 8px 20px rgba(11, 63, 82, 0.18); /* Speech bubble on a scene. */
+  --sf-shadow-lg: 0 10px 28px rgba(11, 63, 82, 0.16); /* Clue card and dialog. */
+  --sf-shadow-marker: 0 6px 16px rgba(11, 63, 82, 0.3); /* Hotspot over an image. */
+  --sf-shadow-character: 0 6px 14px rgba(11, 63, 82, 0.18); /* Character cut-out on a scene, used as filter: drop-shadow(var(--sf-shadow-character)). */
 }
 [data-theme="dark"] {
   --sf-bg-canvas: var(--sf-night-900);
   --sf-bg-surface: var(--sf-night-700);
   --sf-bg-soft: var(--sf-night-600);
-  --sf-bg-hover: var(--sf-night-500);   /* night-600 on a night-700 surface is too faint to see (ΔE 3.6) */
+  --sf-bg-hover: var(--sf-night-500);
   --sf-bg-hover-on-soft: var(--sf-night-500);
   --sf-bg-chrome: var(--sf-night-800);
   --sf-bg-inverse: var(--sf-night-fg);
@@ -158,79 +158,193 @@
   --sf-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 :root {
-  --sf-space-1: 4px;
-  --sf-space-2: 8px;
-  --sf-space-3: 12px;
-  --sf-space-4: 16px;
-  --sf-space-5: 20px;
-  --sf-space-6: 24px;
-  --sf-space-7: 28px;
-  --sf-space-8: 32px;
-  --sf-space-10: 40px;
-  --sf-space-12: 48px;
-  --sf-space-14: 56px;
-  --sf-radius-xs: 4px;
-  --sf-radius-sm: 8px;
-  --sf-radius-md: 14px;
-  --sf-radius-option: 16px;
-  --sf-radius-lg: 18px;
-  --sf-radius-xl: 24px;
-  --sf-radius-2xl: 28px;
-  --sf-radius-pill: 9999px;
-  --sf-target-min: 44px;
-  --sf-btn-sm: 44px;
-  --sf-btn-md: 48px;
-  --sf-btn-lg: 52px;
-  --sf-option-min: 56px;
-  --sf-indicator: 30px;
-  --sf-hotspot: 44px;
-  --sf-stroke: 2px;
-  --sf-focus-width: 3px;
-  --sf-focus-offset: 3px;
-  --sf-focus-halo-width: 7px;
-  --sf-stage-w: 1280px;
-  --sf-stage-h: 720px;
-  --sf-header-h: 72px;
-  --sf-footer-h: 76px;
-  --sf-subtitle-max: 820px;
-  --sf-text-max: 640px;
-  --sf-bp-mobile: 767px;
-  --sf-character-home: 620px;
-  --sf-character-scene: 500px;
-  --sf-scene-w: 1232px;
-  --sf-scene-h: 554px;
-  --sf-scene-ratio: 1232 / 554;
-  --sf-character-reveal: 640px;
-  --sf-dur-instant: 100ms;
-  --sf-dur-fast: 160ms;
-  --sf-dur-base: 240ms;
-  --sf-dur-slow: 400ms;
-  --sf-dur-story: 700ms;
-  --sf-dur-pulse: 1800ms;
-  --sf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --sf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --sf-opacity-faded: 0.72;
-  --sf-z-scene: 0;
-  --sf-z-character: 10;
-  --sf-z-overlay: 20;
-  --sf-z-subtitle: 30;
-  --sf-z-chrome: 40;
+  --sf-space-1: 4px; /* Between stacked label lines. */
+  --sf-space-2: 8px; /* Icon to label; dots in a counter; tight stacks. */
+  --sf-space-3: 12px; /* Between buttons in a row; inside chips. */
+  --sf-space-4: 16px; /* Card padding (mobile); between answer options (mobile 8px). */
+  --sf-space-5: 20px; /* Feedback panel padding. */
+  --sf-space-6: 24px; /* Panel padding; scene inset. */
+  --sf-space-7: 28px; /* Gap between the two main columns; scene screen gutter. */
+  --sf-space-8: 32px; /* Gap between columns on question screens. */
+  --sf-space-10: 40px; /* Page gutter on desktop (course home, assessment). */
+  --sf-space-12: 48px; /* Large separations; cover pattern pitch. */
+  --sf-space-14: 56px; /* Dark register page gutter. */
+  --sf-radius-xs: 4px; /* Speech-bubble tail corner, screen inside a scene. */
+  --sf-radius-sm: 8px; /* Logo slot, small tags. */
+  --sf-radius-md: 14px; /* Chapter rows, subtitle bar, mobile answer options. */
+  --sf-radius-option: 16px; /* Answer options and inbox items on desktop. */
+  --sf-radius-lg: 18px; /* Cards, clue card, feedback panel, speech bubbles. */
+  --sf-radius-xl: 24px; /* Content panels and the scene frame. */
+  --sf-radius-2xl: 28px; /* Course home hero panel only. */
+  --sf-radius-pill: 9999px; /* Buttons, badges, progress bars, hotspots. */
+  --sf-target-min: 44px; /* Minimum hit area, both axes. */
+  --sf-btn-sm: 44px; /* Icon buttons and footer toggles. */
+  --sf-btn-md: 48px; /* Back and Next. */
+  --sf-btn-lg: 52px; /* The one primary call to action on a screen. */
+  --sf-option-min: 56px; /* Answer option row (52px on mobile). */
+  --sf-indicator: 30px; /* A–D letter and check circle (28px on mobile). */
+  --sf-hotspot: 44px; /* Clue hotspot on a scene. */
+  --sf-stroke: 2px; /* Borders that carry state. */
+  --sf-focus-width: 3px; /* Focus outline. */
+  --sf-focus-offset: 3px; /* Gap between control and focus outline. */
+  --sf-focus-halo-width: 7px; /* Yellow halo outside the outline. */
+  --sf-stage-w: 1280px; /* Desktop design width. */
+  --sf-stage-h: 720px; /* Desktop design height. */
+  --sf-header-h: 72px; /* Top bar. */
+  --sf-footer-h: 76px; /* Player bar. */
+  --sf-subtitle-max: 820px; /* Maximum subtitle width. */
+  --sf-text-max: 640px; /* Maximum width of running text (about 70 characters). */
+  --sf-bp-mobile: 767px; /* Mobile layout at this width and below (media queries cannot read custom properties: write max-width: 767px). */
+  --sf-character-home: 620px; /* Erica cut-out height in the course-home hero (1280 stage). */
+  --sf-character-scene: 500px; /* Standing character height in an office scene with the camera at partition height (SF2). */
+  --sf-scene-w: 1232px; /* Scene frame width on the 1280 stage (story screens). */
+  --sf-scene-h: 554px; /* Scene frame height on the 1280 stage. Background images are exported at 2× (2464 × 1108). */
+  --sf-scene-ratio: 1232 / 554; /* Scene frame aspect ratio: use as aspect-ratio: var(--sf-scene-ratio). Scenes keep it at every width. */
+  --sf-character-reveal: 640px; /* Erica in the dark-register reveal (SF4), faded out below the chest. */
+  --sf-dur-instant: 100ms; /* Press feedback. */
+  --sf-dur-fast: 160ms; /* Hover and colour changes. */
+  --sf-dur-base: 240ms; /* Option state, feedback panel in. */
+  --sf-dur-slow: 400ms; /* Screen transition. */
+  --sf-dur-story: 700ms; /* Character or scene entrance. */
+  --sf-dur-pulse: 1800ms; /* Hotspot pulse: three cycles, then it stops. */
+  --sf-ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* Things arriving: panels, options, characters. */
+  --sf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* Screen transitions. */
+  --sf-opacity-faded: 0.72; /* Character cards not chosen after the Chapter 1 reveal: still readable (names 5:1+), clearly secondary. */
+  --sf-z-scene: 0; /* Scene background image and contact shadow. */
+  --sf-z-character: 10; /* Characters over the scene background. */
+  --sf-z-overlay: 20; /* Speech bubbles, hotspots, clue card. */
+  --sf-z-subtitle: 30; /* Subtitle bar. */
+  --sf-z-chrome: 40; /* Header and footer. */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-sf-display: 800 52px/1.06 var(--font-sans); /* Dark register headline only (Chapter 8 reveal). */
+  --text-sf-h1: 800 44px/1.08 var(--font-sans); /* Course home headline. */
+  --text-sf-title: 800 26px/1.3 var(--font-sans); /* Question or screen title. */
+  --text-sf-h2: 800 22px/1.3 var(--font-sans); /* Panel title, dark register prompt. */
+  --text-sf-h3: 800 18px/1.3 var(--font-sans); /* Card and section titles; chapter title in the header (17px there). */
+  --text-sf-lead: 400 17px/1.5 var(--font-sans); /* Scenario text and subtitles. */
+  --text-sf-body: 400 16px/1.55 var(--font-sans); /* Default running text, hero intro, chat messages. */
+  --text-sf-text-option: 400 15px/1.45 var(--font-sans); /* Answer options, chapter rows, feedback text (the type of the sf-option component). */
+  --text-sf-small: 400 14px/1.45 var(--font-sans); /* Footer status, clue card text, timeline text. */
+  --text-sf-caption: 400 13px/1.45 var(--font-sans); /* Metadata: times, chapter durations, principle lines, sender names. */
+  --text-sf-eyebrow: 700 12px/1.3 var(--font-sans); /* Uppercase context line above a title, in sf-fg-accent. */
+  --text-sf-text-badge: 800 12px/1.3 var(--font-sans); /* Pill labels (the type of the sf-badge component). */
 }
-@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
-.sf-display { font-family: var(--font-sans); font-size: 52px; line-height: 1.06; font-weight: 800; letter-spacing: -0.015em; }
-.sf-h1 { font-family: var(--font-sans); font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -0.01em; }
-.sf-title { font-family: var(--font-sans); font-size: 26px; line-height: 1.3; font-weight: 800; }
-.sf-h2 { font-family: var(--font-sans); font-size: 22px; line-height: 1.3; font-weight: 800; }
-.sf-h3 { font-family: var(--font-sans); font-size: 18px; line-height: 1.3; font-weight: 800; }
-.sf-lead { font-family: var(--font-sans); font-size: 17px; line-height: 1.5; font-weight: 400; }
-.sf-body { font-family: var(--font-sans); font-size: 16px; line-height: 1.55; font-weight: 400; }
-.sf-text-option { font-family: var(--font-sans); font-size: 15px; line-height: 1.45; font-weight: 400; }
-.sf-small { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; font-weight: 400; }
-.sf-caption { font-family: var(--font-sans); font-size: 13px; line-height: 1.45; font-weight: 400; }
-.sf-eyebrow { font-family: var(--font-sans); font-size: 12px; line-height: 1.3; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.sf-text-badge { font-family: var(--font-sans); font-size: 12px; line-height: 1.3; font-weight: 800; }
+.sf-display {
+  font-family: var(--font-sans);
+  font-size: 52px;
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.sf-h1 {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.sf-title {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.sf-h2 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.sf-h3 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.sf-lead {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sf-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sf-text-option {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sf-small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sf-caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sf-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.sf-text-badge {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}

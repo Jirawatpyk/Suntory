@@ -10,7 +10,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.goto(url);
   assert.equal(await p.textContent('#gate-go'), 'Start course ' ); ok('[SH-01] start gate, first visit');
   await p.click('#gate-go');
-  assert.equal(await p.locator('.sf-chapter.is-locked').count(), 8); ok('[SH-02] home: chapters 2-8 and the assessment are locked');
+  assert.equal(await p.locator('.sf-chapter.is-locked').count(), 9); ok('[SH-02] home: chapters 2-8, the assessment and the takeaways are locked');
   assert.ok((await p.textContent('#home-go')).startsWith('Start course'));
   await p.click('#home-go');
   assert.ok((await p.textContent('#main')).includes('Fraud Isn’t Always Obvious')); ok('[SH-06] chapter 1 intro opens');
@@ -63,7 +63,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
     await p.click('[data-act="next"]');
   }
-  assert.equal(await p.locator('.sf-chapter.is-done').count(), 9); ok('[SH-05 SH-03] all chapters and the assessment done; back at home');
+  assert.equal(await p.locator('.sf-chapter.is-done').count(), 10); ok('[SH-05 SH-03] all chapters, the assessment and the takeaways done; back at home');
   // worst-case suspend_data size (SCORM 1.2 limit: 4,096 characters)
   const size = await p.evaluate(() => { const d = __course.state.data; d.m = 1e6; d.c = 0; for (let i = 0; i < 40; i++) d.a['c8-speak-up-screen-' + i] = 'abcd'; d.k = 63; d.s = [100, 9, 1]; const n = __course.state.serialize().length; __course.state.reset(); return n; });
   assert.ok(size < 2500, 'suspend_data ' + size); ok('[LMS-03] worst-case suspend_data = ' + size + ' characters (limit 4,096)');
