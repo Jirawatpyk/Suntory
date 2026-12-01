@@ -17,7 +17,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 
 ### Saving and coming back
 - **SH-07** `test` Reopening the course resumes on the screen the learner left, with the notice "Welcome back. We’ve kept your place in Chapter N."
-- **SH-08** `test` Saved progress that names a screen which no longer exists never loses the learner's place in the chapter: it falls back to the first screen after that chapter's opening screen, or to the start.
+- **SH-08** `test` Saved progress that names a screen which no longer exists never loses the learner's place in the chapter: it falls back to the first screen after that chapter's opening screen, or to the start. Progress saved on `z-stub` (the one placeholder after the assessment until 1 Dec 2026) resumes on the closing screen `z-closing`.
 - **SH-22** `test` Saved progress that cannot be read (broken text, a field of the wrong kind) never stops the course: what can be read is kept, the rest starts fresh, and no error is shown to the learner.
 - **SH-09** `test` Subtitles and mute choices are remembered across screens and visits.
 

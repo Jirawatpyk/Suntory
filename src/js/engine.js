@@ -13,7 +13,10 @@ SF.engine = (function () {
   function last(ch) { for (var i = screens().length - 1; i >= 0; i--) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
   function chapterState(ch) { var f = first(ch); if (f < 0 || S().m < f) return 'locked'; return S().m > last(ch) ? 'done' : 'current'; }
   function chapterOf(i) { var s = screens()[Math.max(0, Math.min(i, screens().length - 1))]; return s ? s.chapter : 1; }
-  function label(ch) { return ch === 'A' ? 'the Final Assessment' : ch === 'Z' ? 'the Final Takeaways' : 'Chapter ' + ch; }
+  /* A screen's chapter is a chapter number or the key of a section after the chapters (COURSE.sections: the assessment, the takeaways, the closing screen). */
+  function section(key) { return (COURSE.sections || []).filter(function (s) { return s.key === key; })[0] || null; }
+  function label(ch) { return typeof ch === 'number' ? 'Chapter ' + ch : (section(ch) || {}).label || h(COURSE.title); }
+  function resumeName(ch) { return typeof ch === 'number' ? 'Chapter ' + ch : (section(ch) || {}).name || h(COURSE.title); }
   function focusMain() {
     var t = main.querySelector('h1, h2') || main;
     t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); window.scrollTo(0, 0);
@@ -54,7 +57,7 @@ SF.engine = (function () {
     cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.music.screen(null); SF.chrome.clearNotice('resume'); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length;
-    var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + (typeof chapterOf(m) === 'number' ? 'Chapter ' + chapterOf(m) : chapterOf(m) === 'A' ? 'Final Assessment' : 'Final Takeaways') : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
+    var actions = all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
       (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" id="home-reset">Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
@@ -80,8 +83,8 @@ SF.engine = (function () {
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
     report(sc);
-    var ch = COURSE.chapters[sc.chapter - 1];
-    var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : sc.chapter === 'A' ? 'Final Assessment' : h(COURSE.title);
+    var ch = typeof sc.chapter === 'number' ? COURSE.chapters[sc.chapter - 1] : null, sec = section(sc.chapter);
+    var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : h((sec && sec.eyebrow) || COURSE.title);
     var title = sc.headerTitle || (ch ? ch.title : sc.title);
     var layout = tpl.layout || 'story';
     SF.chrome.setHeader(layout === 'page' ? 'page' : 'story', { eyebrow: eyebrow, title: title });
@@ -176,7 +179,7 @@ SF.engine = (function () {
     function line(l, where) { if (!l || typeof l.text !== 'string' || !l.text.trim() || !l.id) stop(where + ' needs an id and a text'); }
     if (!sc.id) stop('no id');
     if (!tpl) { stop('no template "' + sc.template + '"'); return out; }
-    if (sc.chapter !== 'A' && sc.chapter !== 'Z' && !COURSE.chapters[sc.chapter - 1]) stop('chapter ' + sc.chapter + ' is not in the chapter list');
+    if (typeof sc.chapter === 'number' ? !COURSE.chapters[sc.chapter - 1] : !section(sc.chapter)) stop('chapter ' + sc.chapter + ' is not in the chapter list or the sections');
     if (Array.isArray(sc.vo)) sc.vo.forEach(function (l, k) { line(l, 'line ' + (k + 1)); });
     if (out.some(function (p) { return p.stop; })) return out;   // the lines themselves are wrong: the template's own check would only trip over them
     /* a check reads data that may have any shape: whatever it trips over is itself the finding, never an error that stops the course */
@@ -212,7 +215,7 @@ SF.engine = (function () {
     next: function () { if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
     back: function () { if (Date.now() < moved) return; go(cur - 1); },
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
-    chapterState: chapterState, chaptersDone: chaptersDone,
+    chapterState: chapterState, chaptersDone: chaptersDone, section: section,
     chapterStarted: function (ch) { return S().m > first(ch); },
     currentChapterLabel: function () { return label(chapterOf(cur < 0 ? S().m : cur)); },
     get current() { return cur; },

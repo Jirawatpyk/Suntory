@@ -67,7 +67,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   ok('[AU-19] going calm, tension, calm starts each loop once and lets the old ones go (nothing left fading)');
   // the assessment and course home are quiet; the Final Takeaways have music
   await go('a-q1'); s = await st(); assert.equal(s.music, null);
-  await go('z-stub'); s = await st(); assert.equal(s.music, 'calm');
+  await go('t-takeaways'); s = await st(); assert.equal(s.music, 'calm');
   await p.evaluate(() => __course.engine.home()); s = await st(); assert.deepEqual([s.music, s.ambient], [null, null]);
   ok('[AU-18] the Final Assessment and course home have no music; the Final Takeaways do');
 
