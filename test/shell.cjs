@@ -71,7 +71,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // a phone: Erica in a band across the top of the hero, above its words
   for (const st of ['first', 'done']) {
     const q = await page({ width: 390, height: 664 }); await homeAt(q, st);
-    const r = await q.evaluate(() => { const hero = document.querySelector('.sf-hero').getBoundingClientRect(), e = document.querySelector('.sf-hero__character'), er = e.getBoundingClientRect(), cut = parseFloat(getComputedStyle(e).clipPath.match(/inset\((?:[\d.]+px )?(?:[\d.]+px )?([\d.]+)px/)?.[1] || 0),
+    const r = await q.evaluate(() => { const hero = document.querySelector('.sf-hero').getBoundingClientRect(), e = document.querySelector('.sf-hero__character'), er = e.getBoundingClientRect(), cp = getComputedStyle(e).clipPath, keep = cp.match(/calc\(100% - ([\d.]+)px\)/),   // the bottom inset, "384px" or "calc(100% - 176px)"
+        cut = keep ? er.height - parseFloat(keep[1]) : parseFloat(cp.match(/inset\((?:[\d.]+px )?(?:[\d.]+px )?([\d.]+)px/)?.[1] || 0),
         top = document.querySelector('.sf-hero__content').getBoundingClientRect().top;
       return { erica: getComputedStyle(e).display !== 'none' && er.top >= hero.top, above: Math.round(top - (er.bottom - cut)) >= 16, sideways: document.documentElement.scrollWidth - innerWidth }; });
     assert.deepEqual(r, { erica: true, above: true, sideways: 0 }, '390 ' + st + ' ' + JSON.stringify(r)); await q.close();
