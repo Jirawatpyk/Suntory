@@ -12,7 +12,7 @@ The caller names the screens (screen ids from `src/data/`) or the template to re
 
 ## Sources
 
-- **The Style guide** decides how things look. Its CSS is in `src/css/tokens.css` and `src/css/components.css` (copies the course ships), its icons and fonts in `../Style-Guide/`. Its written rules live in the Style guide design-system artifact; if the caller passes you that text, use it. `docs/sources.md` says where everything is.
+- **The Style guide** decides how things look. Its written rules are in `docs/style-guide/`: start with `README.md`, then `tokens.md` and the page of every component on the screen (`components/<Name>.md`). Its CSS is in `src/css/tokens.css` and `src/css/components.css` (the copies the course ships). Where a Style guide page and `spec/behaviour.md` disagree about behaviour, the spec describes what the code does today; report the difference.
 - **An approved design board**, when the caller names one: at the reference sizes the screen must look as approved.
 
 ## How to look

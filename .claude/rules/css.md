@@ -6,6 +6,7 @@ paths:
 # CSS
 
 - `src/css/tokens.css` and `src/css/components.css` are copies of the Style guide (design system: `tokens.css` and `components/bundle.css`). Never edit them here; a hook blocks it. To take a newer Style guide, run `/sync-style-guide`.
+- The Style guide's written rules are in `docs/style-guide/` (`README.md`, `tokens.md`, `components/<Name>.md`): read the page of a component before styling it.
 - Course-only CSS goes in `src/css/course.css`. Before adding a rule there, check whether a Style guide class already does it.
 - Use the semantic `sf-*` tokens (`var(--sf-bg-surface)`, `var(--sf-fg-muted)`, `var(--sf-space-4)`…), never raw hex, rgb or primitive tokens (`sf-ink-*`, `sf-water-*`). A hook warns on raw hex.
 - Lay out siblings with flex or grid `gap` from the `sf-space-*` steps, not margins.

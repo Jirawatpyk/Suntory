@@ -25,6 +25,7 @@ The fixtures are extracts too: regenerate them when a source changes, never edit
 | What | Where |
 | --- | --- |
 | Style guide (design system): colours, type, layout, every component and state, voice | https://claude.ai/code/artifact/b1038231-3322-40e5-94ff-39f7e5096b08 |
+| Its written rules: README, tokens, icons, characters, every component | `docs/style-guide/` (update with `/sync-style-guide`) |
 | Its CSS, as the course ships it | `src/css/tokens.css`, `src/css/components.css` (update with `/sync-style-guide`) |
 | Local copy of its CSS, icons and fonts | `../Style-Guide/` (may be older than the design system: check the date) |
 | Style frames and screenshots | `../Style-Frames/`, `../Screens/` |
@@ -42,4 +43,4 @@ The fixtures are extracts too: regenerate them when a source changes, never edit
 
 | What | Where |
 | --- | --- |
-| MySU technical test packages and checklist (passed on SCORM Cloud, 14 Oct 2026) | `../MySU-Test/` |
+| MySU technical test packages and checklist (passed on SCORM Cloud, 14 Oct 2026) | `../MySU-Test/`; summary in `docs/mysu.md` |

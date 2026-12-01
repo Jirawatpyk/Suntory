@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Claude Code hook for this repository. Usage (from .claude/settings.json): node guard.cjs pre|post, tool call JSON on stdin.
    pre  (PreToolUse, Edit|Write|MultiEdit): blocks edits to files that are copies of a source owned elsewhere (Style guide CSS,
-        content fixtures, the generated pages in docs/content/).
+        content fixtures, the generated pages in docs/content/, the Style guide pages in docs/style-guide/).
    post (PostToolUse, Edit|Write|MultiEdit): warns when new code in src/ writes a raw hex colour instead of an sf-* token.
    Exit 0 = fine, exit 2 = message on stderr goes to Claude (pre: the edit is blocked; post: the edit stands, Claude is told). */
 'use strict';
@@ -45,6 +45,10 @@ process.stdin.on('end', () => {
   }
   if (mode === 'pre' && file.startsWith('docs/content/')) {
     process.stderr.write(file + ' is generated from the storyboard, VO script and assessment: change the source, then run node tools/content-docs.cjs.\n');
+    process.exit(2);
+  }
+  if (mode === 'pre' && file.startsWith('docs/style-guide/')) {
+    process.stderr.write(file + ' is a copy of the Style guide: change the Style guide, then run /sync-style-guide.\n');
     process.exit(2);
   }
 

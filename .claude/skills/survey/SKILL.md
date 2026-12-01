@@ -37,7 +37,7 @@ Sections, each item with the file or source it comes from:
 3. **Missing assets**: images, audio, recordings still to come and who supplies them.
 4. **Templates**: which exist, which screens still need a template, and which existing ones should be reworked.
 4a. **Scope check**: interactive moments counted against the limit in `docs/scope.md`, and what would make Thai and Vietnamese versions hard (text in code or images, layouts that break with longer text).
-5. **Tests**: gaps and anything slow or brittle.
+5. **Tests**: gaps and anything slow or brittle. Include a recommendation on `spec/` and `test/spec.cjs` (the rule-ID system every test name depends on): keep it and extend it for the new screens, replace it, or move what is still true into `docs/` and retire it. The user decides.
 6. **Open questions** for the client or the team.
 7. **Suggested order of work**.
 
