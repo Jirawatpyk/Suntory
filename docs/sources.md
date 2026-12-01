@@ -12,7 +12,7 @@ Where everything the course is built from lives. Paths starting `../` are in the
 
 The pages in `docs/content/` are generated: `node tools/content-docs.cjs` reads the masters (tracked changes accepted) and the assessment fixture. Run it whenever a master changes and commit the result with the change; never edit the pages by hand (a hook blocks it). When a new version arrives, update `SOURCES` in that tool.
 | Assessment question template | | `../Suntory_Assessment_Question_Template.docx` | |
-| Proposal | | `../DxT x Suntory - Fraud Prevention eLearning (Proposal).pdf` | |
+| Proposal: scope, limits, learning objectives (contains prices: keep it out of git) | Oct 2026, Option 1 | `../DxT x Suntory - Fraud Prevention eLearning (Proposal).pdf` | `docs/scope.md` (summary, no prices) |
 
 Older storyboards (`v2` to `v5.1`) and scripts (`v1`, `v1.1`) are history only. `../Backup/` and `../_to_delete/` are not sources.
 

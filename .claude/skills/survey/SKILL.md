@@ -16,6 +16,8 @@ Read the content in `docs/content/` (generated from the masters listed in `docs/
 - `vo-script-v1.2.md`: every VO ID per chapter.
 - `assessment.md`: the 10 questions used and the 5 in reserve.
 
+And `docs/scope.md`: the contract's limits (interactive moments, seat time, devices) and the learning objectives. Every change you propose must stay inside it; say so when one would not.
+
 ## 2. What the code has
 
 - `src/data/course.js` and each `src/data/chN.js`: the screens built, their template and VO IDs. `src/data/scaffold.js`: placeholders.
@@ -34,6 +36,7 @@ Sections, each item with the file or source it comes from:
 2. **Structure changes** worth making before building more, each with the problem, the change, the files it touches, and the risk. Proposals only.
 3. **Missing assets**: images, audio, recordings still to come and who supplies them.
 4. **Templates**: which exist, which screens still need a template, and which existing ones should be reworked.
+4a. **Scope check**: interactive moments counted against the limit in `docs/scope.md`, and what would make Thai and Vietnamese versions hard (text in code or images, layouts that break with longer text).
 5. **Tests**: gaps and anything slow or brittle.
 6. **Open questions** for the client or the team.
 7. **Suggested order of work**.
