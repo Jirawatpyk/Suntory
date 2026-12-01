@@ -44,3 +44,23 @@ The fixtures are extracts too: regenerate them when a source changes, never edit
 | What | Where |
 | --- | --- |
 | MySU technical test packages and checklist (passed on SCORM Cloud, 14 Oct 2026) | `../MySU-Test/`; summary in `docs/mysu.md` |
+
+## Working documents (claude.ai)
+
+Live documents people keep editing, so they are linked, not copied. Open them with the Artifact tool or the Claude Docs connector (a subagent may not be able to: the main session reads and passes on what it needs).
+
+| Document | Use it for | Link |
+| --- | --- | --- |
+| Design canvas (new) | Approved design boards for each template and screen; `ui-reviewer` compares against them | [link to add when the canvas is made] |
+| Character Bible & Prompt Pack | Making new character and background images: Grok masters, Lock block v2, prompts G1–G9b, background prompts BG-02 to BG-09, the scene size route | https://claude.ai/artifact/TsfUAZGjkzpNQj1TWesSc3 |
+| Asset list (Sheet) | Every image, pose, background and audio file: name, size, where it is used, status; `/survey` checks what is missing against it | https://claude.ai/artifact/WX38kBhQSvrVCfBtWeW1ET |
+| QA Checklist | The QA team's rounds, devices, window-size levels, severity scale and bug log (its per-screen lists are rewritten after `/survey`) | https://claude.ai/artifact/AM91Tt3ZwvNjZcQnPvyEZZ |
+
+Reference only (earlier way of working, kept for history):
+
+| Document | Holds | Link |
+| --- | --- | --- |
+| Design canvas (old) | October wireframes on AURA, style frames SF1–SF4 approved by Suntory, Erica style tests | https://claude.ai/artifact/MKyPuNQdfHwEuuSYkavhu1 |
+| Build Spec Index | Status of every document as of 25 Nov 2026 | https://claude.ai/artifact/86rE1LdnfjEwnqMAZBnVKo |
+| Work plan | The earlier plan and estimate | https://claude.ai/artifact/S7PECaXrwb3o57FTuBDWwW |
+| Course Shell & Screen Templates Plan | The earlier template plan | https://claude.ai/artifact/SSuNVvMEPy25ro3xwmVAGU |
