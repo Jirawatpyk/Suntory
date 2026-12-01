@@ -7,7 +7,7 @@ const ok = (n) => console.log('  ok  ' + n);
   const b = await chromium.launch(); const errors = [];
   const open = async (q, o = {}) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }, o.ctx || {}));
-    const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !(o.noAudioFiles && /media\/audio\//.test((m.location() || {}).url || ''))) errors.push(m.text()); });   // noAudioFiles: the recordings named in the test do not exist yet
+    const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !(o.noAudioFiles && /media\/audio\//.test(((m.location() || {}).url || '') + ' ' + m.text()))) errors.push(m.text()); });   // WebKit names the missing file in the text, not the location   // noAudioFiles: the recordings named in the test do not exist yet
     if (o.init) await p.addInitScript(o.init, o.arg); await p.goto(file + q); if (o.gate !== false) await p.click('#gate-go'); return p;
   };
   const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); if (i < 0) throw new Error('no screen ' + id + ' (a chapter placeholder goes when its chapter is built: use another)'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);

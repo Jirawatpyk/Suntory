@@ -163,6 +163,8 @@ SF.chrome = (function () {
   function onAction(e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act'), S = SF.state, A = SF.audio;
+    /* Safari does not focus a button that is clicked, so a dialog it opens would give focus back to whatever had it before (SH-26). */
+    if ((act === 'chapters' || act === 'help' || act === 'leave') && document.activeElement !== b) b.focus();
     if (act === 'chapters') openChapters();
     else if (act === 'help') openHelp();
     else if (act === 'leave') openLeave();

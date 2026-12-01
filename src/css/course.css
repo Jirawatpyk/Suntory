@@ -252,7 +252,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
   .t-concept > .sf-subtitle { bottom: var(--sf-space-3); }
 }
-@media (min-width: 1150.02px) and (max-width: 1219px) { .t-concept .sf-idea .sf-concept__text { display: none; } }   /* the legend is under the drawing, so the column is shorter: the lead line only, as below 1151 px */
+@media (min-width: 1150.02px) and (max-width: 1219px) { .t-concept .sf-idea .sf-concept__text { display: none; } .t-concept .sf-picopt__name { gap: 4px; padding: 0 2px; } }   /* just above 1150 px "Rationalisation" is back at 14 px with 2 px to spare in Chromium and none in Firefox: the tighter name box of the narrow window gives it room */   /* the legend is under the drawing, so the column is shorter: the lead line only, as below 1151 px */
 @media (min-width: 1024px) and (max-width: 1150px), (min-width: 1000px) and (max-width: 1023px) and (max-height: 800px) {   /* a narrow window: slimmer margins and smaller answer names, so "Rationalisation" stays inside its button */
   .t-concept { column-gap: var(--sf-space-6); padding-inline: var(--sf-space-6); }
   .t-concept .sf-picopts { gap: var(--sf-space-2); }

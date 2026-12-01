@@ -209,7 +209,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     for (const i of [0, 1, 2, 3]) { await step(q, i); await q.evaluate((i) => SF.chrome.subtitle(__n.lines[i]), i); await q.waitForTimeout(350);
       const v = await q.evaluate((i) => { const s = document.querySelector('.t-concept > .sf-subtitle').getBoundingClientRect(), a = document.querySelector('.sf-triangle__art').getBoundingClientRect(), id = [...document.querySelectorAll('.sf-idea')].filter(e => e.getBoundingClientRect().height > 0)[0], r = id ? id.getBoundingClientRect() : a;
         const hit = (q) => Math.min(q.bottom, s.bottom) - Math.max(q.top, s.top) > 4; return { y: Math.round(scrollY), seen: a.top >= -1 && r.top >= -1 && r.bottom <= innerHeight + 1 && s.top >= 0 && s.bottom <= innerHeight + 1, covers: hit(a) || (id ? hit(r) : false) }; }, i);
-      if (i === 0) { y0 = v.y; assert.ok(y0 > 0, at + ': the screen was not brought to the top of the window'); } else assert.equal(v.y, y0, at + ': the page was moved during line ' + i);
+      if (i === 0) { y0 = v.y; assert.ok(y0 > 0, at + ': the screen was not brought to the top of the window'); } else assert.equal(v.y, y0, at + ': the page was moved during line ' + i + ' (scrollY ' + v.y + ', was ' + y0 + ')');
       assert.deepEqual([v.seen, v.covers], [true, false], at + ': drawing, idea and subtitle are not all in view and clear of each other during line ' + i); }
     await q.context().close(); }
   /* a very short window, back before answering: the question and all three answers are in view */
