@@ -1,0 +1,92 @@
+/* T07 Character choice (Style guide: CharacterChoice, StatementCard, FeedbackPanel). Chapter 1, "Who do you think it is?".
+   Design: option A of the board row T07 (approved by Tao on 1 Dec 2026): the question card above four person cards; four in a row
+   from 1024 px, two by two below that; on a phone the pictures are short (head and shoulders) so the question and the four cards fit.
+
+   Data: { id, template: 'character', unlockNext: 'answered',
+           question,                                   // on-screen, the words of the last intro line
+           people: [{ name, role, pic }, …],           // four; pic = a cut-out of the whole figure (the card shows its head and shoulders); none yet = a grey stand-in
+           intro: [line, …],                           // spoken before the choice; a line with `who: k` marks person k as the one being introduced
+           vo: [line, …],                              // spoken after the choice, the same for every choice; shown in the panel word for word
+           reveal: k, revealAt: lineIndex }            // the person revealed, and the vo line that reveals them
+   Rules: one press chooses and the choice cannot be changed; no choice is wrong and nothing is scored; the answer is saved as the
+   person's index ('0' to '3'); 'i' means the intro has been heard and no choice is in yet. */
+(function () {
+  'use strict';
+  var h = SF.h, PROMPT = 'Choose one person.';
+  var SIL = '<svg class="t-who__sil" viewBox="0 0 120 160" aria-hidden="true"><circle cx="60" cy="54" r="30" fill="currentColor"/><path d="M8 160c4-44 26-62 52-62s48 18 52 62z" fill="currentColor"/></svg>';
+  SF.templates.character = {
+    layout: 'story', ownAudio: true, mainClass: 't-main--who',
+    check: function (sc, stop, warn, line) {
+      if (!sc.question) stop('no question');
+      if (!Array.isArray(sc.people) || sc.people.length < 2) stop('people: at least two');
+      sc.people.forEach(function (p, k) { if (!p || !p.name || !p.role) stop('person ' + (k + 1) + ' needs a name and a role'); });
+      if (!Array.isArray(sc.intro) || !sc.intro.length) stop('no intro lines'); else sc.intro.forEach(function (l) { line(l, 'an intro line'); if (l && 'who' in l && !(l.who >= 0 && l.who < sc.people.length)) stop(l.id + ': who must be the index of a person'); });
+      if (sc.intro && sc.intro.length && sc.intro[sc.intro.length - 1].text !== sc.question) warn('the question is not the words of the last intro line');
+      if (!Array.isArray(sc.vo) || !sc.vo.length) stop('no feedback lines');
+      if (!(sc.reveal >= 0 && sc.reveal < sc.people.length)) stop('reveal must be the index of a person');
+      if (!(sc.revealAt >= 0 && sc.revealAt < sc.vo.length)) stop('revealAt must be the index of a feedback line');
+    },
+    render: function (sc, ctx) {
+      var saved = ctx.answer, pick = /^\d$/.test(saved || '') && +saved < sc.people.length ? +saved : null, heard = saved === 'i', revealed = false;
+      var text = sc.vo[0].text, cut = text.indexOf('. ') + 1;
+      ctx.main.innerHTML = '<div class="t-who">' +
+        '<section class="sf-statement t-who__q"><div class="sf-statement__top"><span class="sf-statement__icon" aria-hidden="true">' + SF.icon('circle-help') + '</span><span class="sf-eyebrow" aria-hidden="true">Question</span></div>' +
+        '<h1 id="who-q" class="sf-statement__text">' + h(sc.question) + '</h1></section>' +
+        '<div class="t-who__cards" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
+          return '<button type="button" class="t-who__card" data-k="' + k + '" aria-pressed="false"><span class="t-who__pic" aria-hidden="true">' +
+            (p.pic ? SF.img(p.pic) : SIL + '<span class="t-who__tbc">Picture to come</span>') + '</span>' +
+            '<span class="t-who__words"><span class="t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span></span>' +
+            '<span class="t-who__tags" aria-hidden="true"></span></button>'; }).join('') + '</div>' +
+        '<div class="t-who__fb"></div></div>';
+      var cards = [].slice.call(ctx.main.querySelectorAll('.t-who__card')), group = ctx.main.querySelector('.t-who__cards'), fb = ctx.main.querySelector('.t-who__fb');
+
+      function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); }
+      function mark() {
+        cards.forEach(function (c, k) {
+          var mine = k === pick, rev = revealed && k === sc.reveal, words = [];
+          c.setAttribute('aria-pressed', String(mine)); c.disabled = pick !== null;
+          if (ctx.listening && pick === null) c.setAttribute('aria-disabled', 'true'); else c.removeAttribute('aria-disabled');
+          c.classList.toggle('is-picked', mine); c.classList.toggle('is-revealed', rev);
+          if (mine) words.push('your choice'); if (rev) words.push('it was ' + sc.people[k].name);
+          c.querySelector('.t-who__sr').textContent = words.length ? ', ' + words.join(', ') : '';
+          c.querySelector('.t-who__tags').innerHTML = (mine ? '<span class="sf-badge t-who__you">Your choice</span>' : '') + (rev ? '<span class="sf-badge t-who__it">' + SF.icon('search', 'sf-icon sf-icon--sm') + ' It was ' + h(sc.people[k].name) + '</span>' : '');
+        });
+      }
+      /* The panel holds the feedback lines word for word (no subtitle bar for them): the first sentence as its head, each line as it is spoken. */
+      function panel(upTo) {
+        var paras = sc.vo.slice(0, upTo + 1).map(function (l, j) { return j === 0 ? (cut > 0 ? text.slice(cut + 1) : '') : l.text; }).filter(Boolean);
+        fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-who__panel"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div>' +
+          paras.map(function (t) { return '<p class="sf-feedback__body">' + h(t) + '</p>'; }).join('') + '</div>';
+      }
+      var shown = -1;
+      /* A new line in the panel (and the reveal) is brought into view: on a phone the panel grows below the fold and there is no subtitle bar.
+         It waits for the pictures to finish getting shorter, or the page would be moved by the old heights. */
+      function view() { setTimeout(function () { var ps = fb.querySelectorAll('.sf-feedback__body'); SF.chrome.show(fb.firstChild, ps[ps.length - 1] || fb); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); }
+      function upTo(j) {
+        if (j <= shown) return; shown = j; panel(j);
+        if (j >= sc.revealAt && !revealed) { revealed = true; mark(); }
+        view();
+      }
+      function ask() { mark(); if (!ctx.seen) ctx.status(PROMPT); }
+      function open() { if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1); SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
+      function feedback(announce) {
+        current(-1);   // a choice made while the intro was replayed: the outline of the person introduced goes
+        ctx.main.classList.add('sf-main--worded'); ctx.main.querySelector('.t-who').classList.add('is-chosen');   // shorter pictures make room for the panel
+        upTo(0);
+        if (announce) SF.chrome.announce(sc.vo[0].text);
+        ctx.listen(sc.vo, 'Listen, then continue.', function () { sc.vo.forEach(function (l, j) { upTo(j); }); mark(); ctx.done(arguments[0]); },
+          { before: mark, onLine: function (l, j) { if (j > 0 && announce !== null) SF.chrome.announce(sc.vo[j].text); upTo(j); } });
+      }
+      group.addEventListener('click', function (e) {
+        var c = e.target.closest('.t-who__card'); if (!c || ctx.listening || pick !== null || c.getAttribute('aria-disabled') === 'true') return;
+        pick = +c.getAttribute('data-k'); ctx.answer = String(pick);
+        feedback(true);
+        var next = document.querySelector('#ftr [data-act="next"]'); if (next) next.focus({ preventScroll: true });   // the pressed card is now disabled: keep keyboard focus on something
+      });
+
+      if (pick !== null) feedback(null);                       // chose on an earlier visit (or left during the feedback: it plays again before Next opens)
+      else if (!ctx.seen && !heard) ctx.listen(sc.intro, 'Listen, then choose.', open, { before: mark, onLine: function (l, j) { var w = sc.intro[j] && sc.intro[j].who; current(w >= 0 ? w : -1); } });
+      else ask();
+    }
+  };
+})();

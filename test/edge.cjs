@@ -15,12 +15,13 @@ const ok = (n) => console.log('  ok  ' + n);
   { const g = await ctx.newPage(); await g.goto(file + '?fast=1'); assert.equal(await g.locator('#hdr [data-act="leave"]').count(), 0); await g.close(); }
   let p; const nav = async (act) => { await p.waitForTimeout(450); await p.click('[data-act="' + act + '"]'); };   // real speed: a press within 0.4 s of a screen change is ignored (SH-25)
   p = await open(''); await p.click('#home-go'); await nav('next');
-  assert.equal(await at(p), 'c1-stub'); assert.equal(await nextLocked(p), true); assert.equal(await p.evaluate(() => __course.audio.playing), true);
-  await p.evaluate(() => document.querySelector('[data-act="next"]').click()); assert.equal(await at(p), 'c1-stub');
-  await p.evaluate(() => __course.engine.go(__course.engine.current + 1)); assert.equal(await at(p), 'c1-stub');
+  assert.equal(await at(p), 'c1-who'); assert.equal(await nextLocked(p), true); assert.equal(await p.evaluate(() => __course.audio.playing), true);
+  await p.evaluate(() => document.querySelector('[data-act="next"]').click()); assert.equal(await at(p), 'c1-who');
+  await p.evaluate(() => __course.engine.go(__course.engine.current + 1)); assert.equal(await at(p), 'c1-who');
   ok('[SH-03 SH-02] at real speed: Next is locked while the first line plays; pressing it or jumping ahead does nothing');
-  await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 60000 }); await nav('next'); assert.equal(await at(p), 'c2-intro');
-  await nav('back'); assert.equal(await at(p), 'c1-stub'); assert.equal(await nextLocked(p), false);
+  await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 90000 }); await p.locator('.t-who__card').first().click();   // the Chapter 1 choice: then the feedback plays
+  await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 90000 }); await nav('next'); assert.equal(await at(p), 'c2-intro');
+  await nav('back'); assert.equal(await at(p), 'c1-who'); assert.equal(await nextLocked(p), false);
   ok('[SH-03 SH-23] Back crosses the chapter boundary to the screen before; a screen that was done has Next open at once');
   assert.equal(await p.evaluate(() => __course.audio.playing), true); await nav('next');
   assert.deepEqual(await p.evaluate(() => ({ playing: __course.audio.playing, sub: !!document.querySelector('.sf-subtitle') && !document.querySelector('.sf-subtitle').hidden && document.querySelector('.sf-subtitle').textContent.trim() !== '' })), { playing: false, sub: false });
@@ -28,7 +29,7 @@ const ok = (n) => console.log('  ok  ' + n);
   await nav('back'); await nav('back'); assert.equal(await at(p), 'c1-intro'); assert.equal(await p.evaluate(() => __course.audio.playing), false);
   await nav('back'); assert.ok(await p.locator('#home-go').count()); ok('[SH-23 SH-11] Back from the first screen opens course home; Back stops the sound');
   { await p.click('#home-go'); await p.waitForTimeout(450); await p.evaluate(() => __course.engine.go(0)); await p.waitForTimeout(450);
-    await p.dblclick('[data-act="next"]'); assert.equal(await at(p), 'c1-stub'); await p.waitForTimeout(450); await p.dblclick('[data-act="back"]'); assert.equal(await at(p), 'c1-intro');
+    await p.dblclick('[data-act="next"]'); assert.equal(await at(p), 'c1-who'); await p.waitForTimeout(450); await p.dblclick('[data-act="back"]'); assert.equal(await at(p), 'c1-intro');
     ok('[SH-25] a double click on Next or Back moves one screen only'); }
   { await p.evaluate(() => __course.engine.go(1)); await p.waitForFunction(() => __course.audio.playing); await p.click('[data-act="help"]');
     assert.deepEqual(await p.evaluate(() => [__course.audio.playing, __course.audio.paused]), [true, true]); const sub = await p.textContent('.sf-subtitle'); await p.waitForTimeout(700); assert.equal(await p.textContent('.sf-subtitle'), sub);
@@ -41,7 +42,7 @@ const ok = (n) => console.log('  ok  ' + n);
     assert.deepEqual(await p.evaluate(() => [COURSE.screens[__course.engine.current].id, document.activeElement.tagName, !!document.activeElement.closest('#main')]), ['c1-intro', 'H1', true]);
     ok('[SH-12 SH-10] choosing a done chapter in the Chapters menu opens its opening screen with focus on the heading'); }
   { await p.evaluate(() => __course.engine.home()); await p.click('#home-reset'); await p.click('dialog [data-go]'); await p.waitForTimeout(100);
-    assert.deepEqual(await p.evaluate(() => [document.activeElement.id, __course.state.data.m]), ['home-t', 0]); await p.click('#home-go'); await nav('next'); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 60000 }); await nav('next');
+    assert.deepEqual(await p.evaluate(() => [document.activeElement.id, __course.state.data.m]), ['home-t', 0]); await p.click('#home-go'); await nav('next'); await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 90000 }); await p.locator('.t-who__card').first().click(); await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 90000 }); await nav('next');
     ok('[SH-16 SH-10] Start over: focus goes to the course home heading, not to a header button'); }
   { await p.evaluate((i) => { __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, await idx(p, 'a-q1')); assert.equal(await p.locator('[data-act="back"]').count(), 0); }
   ok('[SH-23] a question has no Back');
@@ -51,7 +52,7 @@ const ok = (n) => console.log('  ok  ' + n);
     assert.deepEqual(seen, { question: true, home: true, story: false }); await p.click('[data-act="chapters"]'); assert.equal(await p.locator('dialog[open] [data-leave]').count(), 1); await p.keyboard.press('Escape');
     ok('[SH-24] Leave course: a header button on a question and on course home; in the Chapters menu on a story screen'); }
 
-  { const r = await p.evaluate(() => { const st = __course.state; const keep = st.serialize(); st.load(JSON.stringify({ v: 1, m: 'c1-stub', c: 'c1-stub', a: {}, k: 0, s: ['x'], p: 2, f: 0 })); const out = [st.muted, st.subtitles, st.data.s.join()]; st.load(keep); return out; });
+  { const r = await p.evaluate(() => { const st = __course.state; const keep = st.serialize(); st.load(JSON.stringify({ v: 1, m: 'c1-who', c: 'c1-who', a: {}, k: 0, s: ['x'], p: 2, f: 0 })); const out = [st.muted, st.subtitles, st.data.s.join()]; st.load(keep); return out; });
     assert.deepEqual(r, [true, true, '0,0,0']); ok('[AU-13 SH-22] a save that says muted with subtitles off loads as subtitles on; a broken score record starts fresh'); }
   // preferences: both are kept for the next visit
   await p.evaluate(() => __course.engine.go(1)); await p.click('[data-act="subs"]'); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'false'); await p.close();

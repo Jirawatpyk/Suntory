@@ -7,7 +7,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   const ok = (name) => console.log('  ok  ' + name);
   const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 664, false]];
   /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
-  const CASES = [['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
+  const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
     ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review']];
   const seen = new Set(); let runs = 0;
   for (const [w, h, desk] of SIZES) {
@@ -31,13 +31,14 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
         if (sc.options) sc.options = sc.options.map(o => pad(o, L.option)); if (typeof sc.feedback === 'string') fix(sc, 'feedback', 'feedback');
         (sc.sides || []).forEach(x => { fix(x, 'name', 'side name'); fix(x, 'lead', 'lead line'); x.words = x.words.split(' · ').map(t => pad(t, L['key words'])).join(' · '); });
         if (sc.fact) fix(sc.fact, 'text', 'fact');
+        (sc.people || []).forEach(x => { fix(x, 'name', 'person name'); fix(x, 'role', 'person role'); });
       });
       return [...used].concat(['chapter title', 'chapter sentence']);
     });
     kinds.forEach(k => seen.add(k));
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden') return;
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0]);
@@ -51,6 +52,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       await go(id); const before = await measure(id); assert.equal(before.id, id, 'did not reach ' + id);
       if (act === 'concept') { await p.waitForSelector('.sf-picopt:not([disabled])'); await p.locator('.sf-picopt[data-side="p"]').click(); }
       if (act === 'inbox') for (let k = 0; k < 3; k++) { await p.waitForSelector('[data-choice="a"]:not([aria-disabled])'); await p.locator('[data-choice="a"]').click(); await p.waitForFunction(() => !__course.audio.playing); if (k < 2) await p.click('[data-row="' + (k + 1) + '"]'); }
+      if (act === 'who') { await p.waitForSelector('.t-who__card:not([aria-disabled])'); await p.locator('.t-who__card').nth(3).click(); }
       if (act === 'vote') await p.locator('.sf-vote__btn[data-v="n"]').click();
       if (act === 'question' || act === 'message') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
       if (act === 'review') { await p.click('[data-do="review"]'); await p.waitForTimeout(150); }

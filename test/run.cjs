@@ -18,12 +18,19 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // screen with narration: Next is locked until the line ends (opened and tried in one step, so the line cannot have ended in between)
   const stayed = await p.evaluate(() => { document.querySelector('[data-act="next"]').click(); const locked = document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'); __course.engine.go(2); return [__course.engine.current, locked]; });
   assert.deepEqual(stayed, [1, true]); ok('[SH-02] cannot jump past a locked screen');
+  // chapter 1 is the character choice: the cards open when the introductions end; Next opens when the feedback ends
+  await p.click('[data-act="subs"]'); assert.equal(await p.evaluate(() => SF.state.subtitles), false); ok('[AU-01] subtitles toggle');
+  await p.click('[data-act="mute"]'); assert.equal(await p.evaluate(() => SF.state.subtitles), true); await p.waitForSelector('.sf-subtitle', { state: 'visible' }); ok('[AU-02] mute turns subtitles on');
+  await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-who__card').first().click();
   await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); ok('[SH-03] Next unlocks when the narration ends');
-  assert.ok(await p.locator('.sf-subtitle').isVisible()); ok('[AU-01] subtitle shown');
-  const sub = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const s = r('.sf-subtitle'), f = r('#ftr'), m = r('#main'); return { gap: Math.round(f.top - s.bottom), centred: Math.abs((s.left + s.right) / 2 - (m.left + m.right) / 2) < 2 }; });
-  assert.ok(sub.gap >= 16 && sub.gap <= 40 && sub.centred, JSON.stringify(sub)); ok('[LY-04] on a screen without a scene the subtitle sits at the bottom, just above the footer');
-  await p.click('[data-act="subs"]'); assert.ok(await p.locator('.sf-subtitle').isHidden()); ok('[AU-01] subtitles toggle');
-  await p.click('[data-act="mute"]'); assert.ok(await p.locator('.sf-subtitle').isVisible()); ok('[AU-02] mute turns subtitles on');
+  { const q = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); q.on('pageerror', e => errors.push(String(e)));   // a screen with only narration (a chapter not built yet)
+    await q.goto(url); await q.click('#gate-go'); await q.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-stub'); if (i < 0) throw new Error('no screen c5-stub: use another placeholder'); __course.state.data.m = i; __course.engine.go(i); });
+    await q.waitForFunction(() => !__course.audio.playing);
+    assert.ok(await q.locator('.sf-subtitle').isVisible()); ok('[AU-01] subtitle shown');
+    const sub = await q.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const s = r('.sf-subtitle'), f = r('#ftr'), m = r('#main'); return { gap: Math.round(f.top - s.bottom), centred: Math.abs((s.left + s.right) / 2 - (m.left + m.right) / 2) < 2 }; });
+    assert.ok(sub.gap >= 16 && sub.gap <= 40 && sub.centred, JSON.stringify(sub)); ok('[LY-04] on a screen without a scene the subtitle sits at the bottom, just above the footer');
+    await q.click('[data-act="subs"]'); assert.ok(await q.locator('.sf-subtitle').isHidden()); ok('[AU-01] subtitles toggle off and the bar goes');
+    await q.context().close(); }
   await p.click('[data-act="next"]');   // chapter 2 intro
   await p.click('[data-act="chapters"]');
   assert.equal(await p.locator('dialog .sf-chapter.is-done').count(), 1); assert.equal(await p.locator('dialog .sf-chapter.is-current').count(), 1); ok('[SH-12] Chapters menu: 1 done, 1 current');
@@ -46,6 +53,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     if (await p.evaluate(() => __course.engine.current) < 0) break;
     while (await p.locator('#ib-count').count() && !(await p.textContent('#ib-count')).startsWith('All')) { await p.waitForSelector('[data-choice="p"]:not([aria-disabled]), .sf-mailrow.is-next', { timeout: 60000 }); if (await p.locator('[data-choice="p"]:not([aria-disabled])').count()) await p.locator('[data-choice="p"]:not([aria-disabled])').click(); else await p.locator('.sf-mailrow.is-next').click(); }   // the Chapter 3 inbox: decide, then open the next request
     if (await p.locator('.sf-vote__btn:not([disabled])').count()) await p.locator('.sf-vote__btn:not([disabled]):not([aria-disabled])').first().click();   // a Chapter 7 vote
+    if (await p.locator('.t-who__card').count()) { await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); if (await p.locator('.t-who__card:not([disabled])').count()) await p.locator('.t-who__card').nth(1).click(); }   // the Chapter 1 choice
     if (await p.locator('.sf-picopt:not([disabled])').count()) await p.locator('.sf-picopt:not([disabled])').nth(1).click();   // the Chapter 2 question (the answers arrive when it has been asked)
     if (await p.locator('.sf-option:not([disabled])').count()) {   // an assessment question: choose the right answer, then Check answer
       const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(k).click(); await p.click('[data-act="next"]'); }

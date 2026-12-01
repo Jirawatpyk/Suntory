@@ -10,7 +10,7 @@ const ok = (n) => console.log('  ok  ' + n);
     const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !(o.noAudioFiles && /media\/audio\//.test((m.location() || {}).url || ''))) errors.push(m.text()); });   // noAudioFiles: the recordings named in the test do not exist yet
     if (o.init) await p.addInitScript(o.init, o.arg); await p.goto(file + q); if (o.gate !== false) await p.click('#gate-go'); return p;
   };
-  const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); if (i < 0) throw new Error('no screen ' + id + ' (a chapter placeholder goes when its chapter is built: use another)'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
   const idle = (p) => p.waitForFunction(() => !__course.audio.playing);
   const notice = (p) => p.evaluate(() => { const n = document.querySelector('#notice [role]'); return n ? n.getAttribute('role') + ': ' + n.textContent.slice(0, 40) : ''; });
 
@@ -26,7 +26,7 @@ const ok = (n) => console.log('  ok  ' + n);
 
   // SH-28 one fixed live region; subtitles and the reason under Next are not announced
   { const p = await open('?fast=1'); const live = [];
-    for (const id of ['c1-stub', 'c3-inbox', 'c4-meet', 'c7-vote-1', 'a-q1']) { await go(p, id); await p.waitForTimeout(60);
+    for (const id of ['c5-stub', 'c3-inbox', 'c4-meet', 'c7-vote-1', 'a-q1']) { await go(p, id); await p.waitForTimeout(60);
       live.push(await p.evaluate(() => [...document.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]')].filter(e => e.id !== 'live' && !e.closest('#notice')).map(e => e.className || e.tagName))); }
     assert.deepEqual(live.flat(), []);
     await go(p, 'c4-meet'); await p.waitForSelector('.sf-subtitle');
@@ -40,7 +40,7 @@ const ok = (n) => console.log('  ok  ' + n);
     ok('[SH-29] with reduced motion the vote feedback appears without animation; without it, it fades in'); }
 
   // SH-30 a dialog body that scrolls and holds nothing focusable is a Tab stop (Help on a phone)
-  { const p = await open('?fast=1', { ctx: { viewport: { width: 390, height: 640 } } }); await go(p, 'c1-stub'); await p.click('[data-act="help"]');
+  { const p = await open('?fast=1', { ctx: { viewport: { width: 390, height: 640 } } }); await go(p, 'c5-stub'); await p.click('[data-act="help"]');
     const r = await p.evaluate(() => { const b = document.querySelector('dialog[open] .sf-dialog__body'); return { scrolls: b.scrollHeight > b.clientHeight, tab: b.tabIndex, role: b.getAttribute('role'), named: b.getAttribute('aria-labelledby') }; });
     assert.deepEqual(r, { scrolls: true, tab: 0, role: 'group', named: 'dlg-help-t' });
     await p.keyboard.press('Shift+Tab'); assert.match(await p.evaluate(() => document.activeElement.className), /sf-dialog__body/);

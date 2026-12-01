@@ -8,17 +8,17 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   const page = async (vp) => { const c = await b.newContext({ viewport: vp, reducedMotion: 'reduce' }); const p = await c.newPage();
     p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
     await p.goto(base); await p.click('#gate-go'); return p; };
-  const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); if (i < 0) throw new Error('no screen ' + id + ' (a chapter placeholder goes when its chapter is built: use another)'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
   const R = `const r = e => (typeof e === 'string' ? document.querySelector(e) : e).getBoundingClientRect();`;
 
   // large window: the stage is centred, on every kind of screen
   let p = await page({ width: 1920, height: 1080 });
-  for (const id of [null, 'c1-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
+  for (const id of [null, 'c5-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
     const g = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(); return { v: Math.round(s.top - (innerHeight - s.bottom)), h: Math.round(s.left - (innerWidth - s.right)), top: Math.round(s.top) }; });
     assert.ok(Math.abs(g.v) <= 2 && Math.abs(g.h) <= 2 && g.top >= 100, (id || 'home') + ' ' + JSON.stringify(g)); }
   ok('[LY-02] 1920 x 1080: the stage is centred top to bottom and left to right (home, placeholder, scene, inbox, question)');
   // dialogs stay inside the stage
-  await go(p, 'c1-stub'); await p.click('[data-act="chapters"]');
+  await go(p, 'c5-stub'); await p.click('[data-act="chapters"]');
   let d = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= s.top && x.bottom <= s.bottom && x.left >= s.left && x.right <= s.right; });
   assert.equal(d, true); ok('[LY-02] 1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
 
@@ -71,7 +71,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       hidden: document.querySelector('.t-intro__pic').getAttribute('aria-hidden'), wave: !!document.querySelector('.t-intro .sf-wave'), ground: getComputedStyle(document.querySelector('.t-intro')).backgroundColor }; });
   assert.deepEqual(ci, { fills: true, onPlain: true, people: 1, clear: true, cut: true, hidden: 'true', wave: false, ground: 'rgb(216, 241, 248)' });
   ok('[SH-06] chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, the picture fills the card, the words stay on the plain left side and clear of the character, who is cut by the card at the hips (no full figure standing on the picture), and the picture is decorative');
-  await go(p, 'c1-stub'); await p.waitForFunction(() => !__course.audio.playing);
+  await go(p, 'c5-stub'); await p.waitForFunction(() => !__course.audio.playing);
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
   assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); ok('[LY-06] the footer status sits right beside the buttons on story and assessment screens alike');
@@ -81,7 +81,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await p.close();
 
   // return visit
-  p = await page({ width: 1280, height: 720 }); await go(p, 'c1-stub'); await p.reload();
+  p = await page({ width: 1280, height: 720 }); await go(p, 'c5-stub'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); ok('[SH-01] return visit: the gate says Welcome back');
   { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); ok('[LY-08] the gate has the wave along its bottom edge, decorative, and does not scroll'); }
   { await p.click('#gate-go'); await p.evaluate(() => __course.engine.go(1)); const bg = (s) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, s);
@@ -110,7 +110,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     ok('[CT-03] icon buttons show a tooltip with their own name on hover (Replay narration, Unmute/Mute, Help); it adds no scroll'); }
   { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.sf-mailpane').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 && r.bottom <= side.bottom }; });
     const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 48, 'inbox subtitle ' + JSON.stringify(a)); ok('[LY-04] inbox: the subtitle sits at the bottom of the reading pane, ' + a.gap + 'px above the footer'); }
-  { const q = await page({ width: 1280, height: 720 }); await go(q, 'c1-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
+  { const q = await page({ width: 1280, height: 720 }); await go(q, 'c5-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
     await q.evaluate(() => __course.engine.leave()); assert.equal(await q.locator('#main h1').textContent(), 'Your progress is saved.'); assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
     ok('[SH-15] Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
   for (const [w, h] of [[1280, 720], [390, 780]]) { const q = await page({ width: w, height: h }); await go(q, 'c4-meet'); await q.waitForFunction(() => __course.audio.playing);

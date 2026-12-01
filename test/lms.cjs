@@ -27,7 +27,7 @@ function fakeLMS(o) {
     let p = await open({ [ver === '1.2' ? 'cmi.core.student_name' : 'cmi.learner_name']: 'Tan, Mei Ling' });
     assert.equal(await p.evaluate(() => __course.scorm.isMock), false); ok('[LMS-01] finds the LMS API, no mock');
     let st = await p.evaluate(() => __store); assert.equal(st[K.status], 'incomplete'); ok('[LMS-02] status is incomplete on first launch');
-    await p.click('#gate-go'); await p.click('#home-go'); await next(p); await next(p);   // now on the chapter 2 intro
+    await p.click('#gate-go'); await p.click('#home-go'); await next(p); await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-who__card').first().click(); await next(p);   // the Chapter 1 choice, then the chapter 2 intro
     st = await p.evaluate(() => __store);
     const saved = JSON.parse(st['cmi.suspend_data']); assert.equal(saved.c, 'c2-intro'); assert.equal(saved.m, 'c2-triangle'); ok('[LMS-03 LMS-05] suspend_data stores screen ids: ' + st['cmi.suspend_data']);
     if (ver === '2004') { assert.ok(Number(st['cmi.progress_measure']) > 0 && Number(st['cmi.progress_measure']) < 1); ok('[LMS-04] progress_measure ' + st['cmi.progress_measure']); }
@@ -118,11 +118,11 @@ function fakeLMS(o) {
     p = await open({}); await p.click('#gate-go'); await p.click('#home-go'); await next(p);
     await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); st = await p.evaluate(() => __store);
     assert.equal(st[K.exit], 'suspend'); assert.match(st[K.time], ver === '1.2' ? /^\d{4}:[0-5]\d:[0-5]\d\.\d\d$/ : /^PT\d+H\d+M\d+(\.\d{1,2})?S$/); assert.equal(st['adl.nav.request'], undefined);
-    await p.evaluate(() => { window.dispatchEvent(new Event('beforeunload')); window.dispatchEvent(new Event('pagehide')); __course.state.save(); }); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1); assert.equal(await p.evaluate(() => __calls[__calls.length - 1]), 'terminate'); assert.equal(JSON.parse(st['cmi.suspend_data']).c, 'c1-stub');
+    await p.evaluate(() => { window.dispatchEvent(new Event('beforeunload')); window.dispatchEvent(new Event('pagehide')); __course.state.save(); }); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1); assert.equal(await p.evaluate(() => __calls[__calls.length - 1]), 'terminate'); assert.equal(JSON.parse(st['cmi.suspend_data']).c, 'c1-who');
     ok('[LMS-13] closing the window: exit=suspend, session time in the standard format, no suspendAll, the session ended once and nothing is sent after it, the screen kept'); await p.close();
     // the LMS says this is a first entry but holds progress: the progress wins
     p = await open({ [ver === '1.2' ? 'cmi.core.entry' : 'cmi.entry']: 'ab-initio', 'cmi.suspend_data': st['cmi.suspend_data'] }); await p.click('#gate-go');
-    assert.equal(await p.evaluate(() => COURSE.screens[__course.engine.current].id), 'c1-stub'); ok('[LMS-05] progress is read from suspend_data whatever cmi.entry says'); await p.close();
+    assert.equal(await p.evaluate(() => COURSE.screens[__course.engine.current].id), 'c1-who'); ok('[LMS-05] progress is read from suspend_data whatever cmi.entry says'); await p.close();
     // the LMS is there but will not start the session (already open in another tab): the learner is told
     p = await open({ __init: 'false' }); assert.ok((await p.textContent('#notice')).includes('isn’t connected to the learning platform')); await p.click('#gate-go'); assert.ok((await p.textContent('#notice')).includes('won’t be recorded'));
     ok('[LMS-21] Initialize refused: the course runs and the warning that nothing will be recorded stays'); await p.close();

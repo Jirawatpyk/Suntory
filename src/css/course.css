@@ -360,3 +360,54 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept .sf-idea { grid-template-columns: 190px minmax(0, 1fr); min-height: 132px; }
   .t-concept .sf-picopt__pic { height: 96px; }
 }
+
+/* ===== T07 Character choice (Chapter 1). Board row T07, option A (approved 1 Dec 2026): four in a row from 1024 px, two by two under it;
+   on a phone the pictures are short (head and shoulders) so the question and the four cards fit 390 × 664. ===== */
+.t-main--who { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
+.t-who { display: flex; flex-direction: column; gap: var(--sf-space-4); width: 100%; max-width: 1120px; margin: 0 auto; }
+.t-who__q { padding: var(--sf-space-4) var(--sf-space-5); }
+.t-who__q .sf-statement__text { font-size: 22px; }
+.t-who__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sf-space-4); }
+.t-who__card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; border: 2px solid var(--sf-border-control); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); overflow: hidden; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: border-color var(--sf-dur-fast) var(--sf-ease-out), box-shadow var(--sf-dur-fast) var(--sf-ease-out); }
+.t-who__card:not(:disabled):not([aria-disabled="true"]):hover { border-color: var(--sf-ink-900); }
+.t-who__card[aria-disabled="true"], .t-who__card:disabled { cursor: default; }
+.t-who__card:focus-visible { outline: 3px solid var(--sf-focus, var(--sf-ink-900)); outline-offset: 3px; }
+.t-who__card.is-current { border-color: var(--sf-ink-900); box-shadow: 0 0 0 2px var(--sf-ink-900); }
+.t-who__card.is-picked { border-color: var(--sf-ink-900); box-shadow: 0 0 0 2px var(--sf-ink-900); }
+.t-who__card.is-revealed { border-color: var(--sf-water-600); box-shadow: 0 0 0 2px var(--sf-water-600); }   /* teal, not amber: no choice is wrong (amber is the course's "not correct") */
+.t-who__it { background: var(--sf-water-600); color: var(--sf-white); }
+/* while the people are introduced the cards wait: dimmed, except the one being introduced */
+.t-who__card[aria-disabled="true"]:not(.is-current) { opacity: 0.72; }
+.t-who__pic { position: relative; display: block; height: 230px; background: var(--sf-water-100); overflow: hidden; }
+.t-who__pic img { position: absolute; left: 50%; top: 6%; height: 300%; width: auto; max-width: none; transform: translateX(-50%); }   /* a cut-out of the whole figure: its top third (head and shoulders) fills the card's height, whatever that height is */
+.t-who__pic:has(.t-who__sil) { display: flex; align-items: flex-end; justify-content: center; color: var(--sf-ink-300); }
+.t-who__sil { width: 62%; height: auto; max-height: 92%; }
+.t-who__tbc { position: absolute; top: 10px; left: 10px; font-size: 12px; font-weight: 700; color: var(--sf-ink-600); background: var(--sf-bg-surface); padding: 2px 8px; border-radius: var(--sf-radius-pill); }
+.t-who__words { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 12px; }
+.t-who__name { font-weight: 800; font-size: 18px; }
+.t-who__role { font-size: 14px; color: var(--sf-fg-muted); line-height: 1.35; }
+.t-who__tags { position: absolute; inset: 10px 10px auto 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; pointer-events: none; }
+.t-who__tags:empty { display: none; }
+.t-who__fb:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) { .t-who__panel { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
+/* after the choice the pictures are shorter, so the panel fits under the cards on a desktop with no scrolling */
+@media (min-width: 1024px) { .t-who.is-chosen .t-who__pic { height: 110px; } .t-who.is-chosen .t-who__pic img { height: 360%; top: 5%; } .t-who.is-chosen .t-who__q { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__top { display: none; } .t-who.is-chosen { gap: var(--sf-space-3); } }
+@media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: 72px; } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
+@media (prefers-reduced-motion: no-preference) { .t-who__pic { transition: height var(--sf-dur-base) var(--sf-ease-out); } }
+/* tablet: two by two with tall pictures */
+@media (max-width: 1023px) { .t-main--who { padding-inline: var(--sf-space-6); } .t-who__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-who__pic { height: 215px; } }
+/* a short desktop or landscape window: shorter pictures so the four and the question fit */
+@media (min-width: 1024px) and (max-height: 719px) { .t-main--who { padding-block: var(--sf-space-3); } .t-who { gap: var(--sf-space-3); } .t-who__pic { height: 170px; } .t-who__q { padding-block: var(--sf-space-3); } }
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 900px) { .t-who__pic { height: 130px; } }
+@media (min-width: 768px) and (max-width: 1023px) { .t-who.is-chosen .t-who__pic { height: 110px; } }
+/* phone: two by two, head and shoulders, the question without its "Question" row */
+@media (max-width: 767px) {
+  .t-main--who { display: block; padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-who { gap: var(--sf-space-3); }
+  .t-who__q { padding: 10px 14px; } .t-who__q .sf-statement__top { display: none; } .t-who__q .sf-statement__text { font-size: 16px; }
+  .t-who__cards { gap: var(--sf-space-3); }
+  .t-who__pic { height: 72px; } .t-who__pic img { height: 380%; top: 5%; }
+  .t-who__tbc { font-size: 11px; top: 6px; left: 6px; }
+  .t-who__words { padding: 8px 10px 10px; } .t-who__name { font-size: 16px; } .t-who__role { font-size: 13px; }
+  .t-who__tags { inset: 6px 6px auto 6px; }
+}

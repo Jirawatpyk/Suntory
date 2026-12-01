@@ -136,7 +136,7 @@ SF.engine = (function () {
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, statement: 142,
-    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28 };
+    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'person name': 15, 'person role': 40 };
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
@@ -148,6 +148,7 @@ SF.engine = (function () {
     if (sc.feedback) typeof sc.feedback === 'string' ? add('feedback', sc.feedback) : (add('feedback', sc.feedback.correct), add('feedback', sc.feedback.incorrect));
     arr(sc.sides).forEach(function (x) { if (!x) return; add('side name', x.name); add('lead line', x.lead); (typeof x.words === 'string' ? x.words.split(' · ') : []).forEach(function (w) { add('key words', w); }); });
     if (sc.fact) add('fact', sc.fact.text);
+    arr(sc.people).forEach(function (x) { if (!x) return; add('person name', x.name); add('person role', x.role); });
     return out;
   }
   /* LY-22: a picture's crop is 'x% y%'; the older names (`at`, `bgAt`) are reported, so a screen written the old way is not cut in the middle unnoticed */
