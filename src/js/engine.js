@@ -42,6 +42,13 @@ SF.engine = (function () {
   }
 
   /* ---------- course home ---------- */
+  /* The colleagues beside Erica on course home: the other people of the Chapter 1 choice (their pictures and names), so home and Chapter 1 always show the same people. */
+  function cast() {
+    var who = (((COURSE.built || {})[1] || []).filter(function (sc) { return sc.people; })[0] || { people: [] }).people.slice(1);
+    if (!who.length) return '';
+    return '<div class="sf-hero__cast"><span aria-hidden="true">' + who.map(function (p) { return '<span class="sf-avatar sf-avatar--pic">' + (p.pic ? SF.img(p.pic) : h(p.name.charAt(0))) + '</span>'; }).join('') + '</span>' +
+      '<span>Erica and ' + who.length + ' colleagues</span></div>';
+  }
   function home() {
     cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.chrome.clearNotice('resume'); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
@@ -52,7 +59,7 @@ SF.engine = (function () {
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
       '<div class="sf-hero__content"><span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span><h1 id="home-t" class="sf-h1">' + h(COURSE.home.headline) + '</h1><p class="sf-body">' + h(COURSE.home.intro) + '</p></div>' +
-      '<div class="sf-hero__cast"><span aria-hidden="true"><span class="sf-avatar">R</span><span class="sf-avatar">M</span><span class="sf-avatar">H</span></span><span>Erica and 3 colleagues</span></div>' +
+      cast() +
       '<div class="sf-hero__actions">' + actions + '</div></section>' +
       '<section aria-label="Chapters" class="sf-home-list"><div class="sf-progress"><div class="sf-progress__label"><b>Your progress</b><span>' + done + ' of ' + n + ' chapters</span></div>' +
       '<div class="sf-progress__track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><div class="sf-progress__fill" style="width:' + (done / n * 100) + '%"></div></div></div>' +

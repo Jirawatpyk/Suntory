@@ -39,7 +39,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 - **SH-29** `test` With reduced motion: no fades or draws, and scrolling to feedback is instant.
 - **SH-30** `test` If a dialog's body scrolls and holds nothing that takes focus (Help on a phone), the body itself is a Tab stop so it can be scrolled by keyboard.
 - **SH-31** `test` The course data is checked when the course loads, not when a screen is reached. Each template says what it needs from its screens; every problem is written to the console once, with the screen's id. A check never stops the course: data of the wrong shape is itself reported. A screen that cannot be shown from its data (a missing line, an answer that is not one of the choices, an unknown template) is replaced by its title with Next open; a screen that can be shown with a fault in it (a phrase that is not in its line) is shown. The shipped data has no problem.
-- **SH-17** `test` Hub screens (start gate, course home, result, review answers) have no footer and carry their buttons in the content. Every screen in the sequence has the footer.
+- **SH-17** `test` Hub screens (start gate, course home, result, review answers) have no footer and carry their buttons in the content. Every screen in the sequence has the footer. Beside "Erica and 3 colleagues" the hero shows the faces of the other three people of the Chapter 1 choice, taken from its data, so home and Chapter 1 always show the same people.
 
 ### Whole course
 - **SH-18** `test` No screen logs an error to the browser console.
@@ -77,7 +77,7 @@ How things look is the Style guide's. These are the positions a test can hold.
 - **LY-04** `test` The subtitle has one place per kind of screen: the bottom edge of a scene (under the scene below 1024 px); the bottom of the screen where there is no scene; the bottom of the reading pane in the inbox. Where that place is out of view, LY-18 applies.
 - **LY-05** `test` A notice sits in its own row between the header and the screen, inside the stage; a scene still fits with a notice showing. On a screen that fills the stage, a notice may make the page scroll by the height of its row; the header and the footer stay in place. "Welcome back" leaves at the learner's first action on the screen; the warnings stay until their cause is gone.
 - **LY-06** `test` The footer status sits right beside Back and Next on every screen that has a footer.
-- **LY-07** `test` A scene keeps its shape and stays above the footer; nothing covers a character's face or leaves the scene; a lesson card is as wide as its words.
+- **LY-07** `test` A scene keeps its shape and stays above the footer; nothing covers a character's face or leaves the scene; a lesson card is as wide as its words. On course home, from 1280 px, the hero's words stay at least 16 px clear of Erica at every window size (her height is capped, so a tall window does not make her wider); under 1280 px she is left out (changed 1 Dec 2026: at 1150 to 1279 px and in tall windows she stood on the text).
 - **LY-08** `test` Course home fills the stage with no footer; the start gate has the wave along its bottom edge and does not scroll.
 - **LY-09** `test` At 200% zoom the focused answer stays visible between the header and the footer.
 - **LY-10** `test` At 390 px: the story header has two rows; the Chapters menu, Leave and Help dialogs fit the screen with the safe action first.

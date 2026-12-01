@@ -22,6 +22,20 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   let d = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= s.top && x.bottom <= s.bottom && x.left >= s.left && x.right <= s.right; });
   assert.equal(d, true); ok('[LY-02] 1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
 
+  // course home on a desktop: Erica stands clear of the hero's words at every size (her widest point, the folder, is 1% in from the left of her picture)
+  for (const [w, h] of [[1280, 620], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1511, 791], [1536, 864], [1920, 1080], [2560, 1440]]) {
+    const q = await page({ width: w, height: h });
+    const g = await q.evaluate(() => { const i = document.querySelector('.sf-hero__character').getBoundingClientRect(), edge = i.left + i.width * 0.0095; let right = 0;
+      document.querySelectorAll('.sf-hero__content > *, .sf-hero__cast > *').forEach(e => { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) if (q.bottom > i.top) right = Math.max(right, q.right); });
+      return Math.round(edge - right); });
+    assert.ok(g >= 16, w + 'x' + h + ': the hero text is ' + g + ' px from Erica'); await q.close();
+  }
+  ok('[LY-07] course home from 1280 px: the hero text stays at least 16 px clear of Erica at 1280 × 620 to 2560 × 1440 (her height is capped so she never grows onto it); under 1280 px she is left out');
+  // the colleagues beside Erica on course home are the Chapter 1 people, with their faces
+  { const q = await page({ width: 1280, height: 720 });
+    assert.deepEqual(await q.evaluate(() => [[...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].map(i => i.getAttribute('src').split('?')[0].split('/').pop()).join(), document.querySelector('.sf-hero__cast').textContent.trim(), [...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].every(i => i.naturalWidth > 0)]),
+      ['alex-home.webp,jamie-home.webp,ryan-home.webp', 'Erica and 3 colleagues', true]); await q.close(); }
+  ok('[SH-17] course home shows the three colleagues of Chapter 1 by their faces beside "Erica and 3 colleagues"');
   // narrow desktop: Erica is left out of the hero, nothing covers the text
   p = await page({ width: 1024, height: 700 });
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-hero__character')).display), 'none');

@@ -19,7 +19,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    footer, so it is always in the same spot whatever the content above it (in a scene it sits on the picture's bottom edge). */
 .sf-main:has(> .sf-subtitle) { display: flex; flex-direction: column; row-gap: var(--sf-space-5); }
 .sf-main > .sf-subtitle { margin: auto auto 0; }
-.sf-split--hero .sf-hero__content { max-width: 390px; }   /* keeps the intro text clear of Erica at 1280; move into the Style guide later */
+.sf-split--hero .sf-hero__content { max-width: 360px; }   /* keeps the intro text clear of Erica; move into the Style guide later */
+/* Erica's width follows her height: in a tall hero she would grow onto the text. Her height is capped and she stands on the same line
+   below the hero's edge (cut at the shins, as before), so the text keeps at least 24 px clear of her at every desktop size. */
+.sf-split--hero .sf-hero__character { top: auto; bottom: -76px; height: min(calc(100% + 40px), 628px); }
 /* Window tiers (spec LY-14): phone under 768 px, tablet 768 to 1023 px, desktop from 1024 px.
    Under 1024 px the course fills the window's height: the header is at the top and the footer at the bottom, and neither moves as a
    screen fills or from one screen to the next. From 1024 px the stage is a player of fixed size, centred. */
@@ -185,7 +188,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
    components.css (the Style guide's bundle) on 12 Nov. What is left here is course layout. */
 /* Narrow desktop: Erica would stand on the hero text, so she is left out, as on a phone. */
-@media (min-width: 768px) and (max-width: 1150px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .sf-hero__character { display: none; }
   .sf-split--hero .sf-hero__content { max-width: none; }
 }
@@ -436,3 +439,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who.is-chosen .t-who__panel .sf-feedback__head { font-size: 16px; } .t-who.is-chosen .t-who__panel .sf-feedback__body { font-size: 15px; line-height: 1.45; }
 }
 @media (max-width: 379px) { .t-who.is-chosen .t-who__it .sf-icon { display: none; } }   /* a narrow phone: "It was Erica" stays on one line */
+/* Course home: the colleagues' faces (head and shoulders of their cut-outs, as on the Chapter 1 cards) */
+.sf-hero__cast .sf-avatar--pic { position: relative; overflow: hidden; background: var(--sf-bg-surface); border-color: var(--sf-bg-surface); }
+.sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
