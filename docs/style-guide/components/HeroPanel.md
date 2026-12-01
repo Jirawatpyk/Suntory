@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796144129-9289) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796152223-7780) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # HeroPanel
 
@@ -9,9 +9,12 @@ The large soft panel on course home: headline, intro, the cast, the main actions
 - Erica: `<img class="sf-hero__character">` (approved home cut-out, 620px tall on the 1280 stage), `alt="Erica, Senior Accounts Officer"`. Keep text clear of her (content max 390px on the 1280 stage; at 440px the intro runs into her arm).
 - Actions: first visit → "Start course" (primary). Returning → "Resume Chapter N" (primary) + "Start over" (secondary, both `sf-btn--lg`).
 - The duration in the eyebrow is on-screen text only; keep it in step with the real course length.
-- Mobile: the character is hidden; the panel becomes a plain soft card above the chapter list.
+- Mobile (v2.5): Erica from the chest up in a 190px band across the top of the hero (the same `sf-hero__character`, cropped), the words and actions under her; the panel sits above the chapter list.
 
 ## Layout notes (v1.3.1)
 - The panel is as tall as the chapter list beside it; the actions sit at its bottom edge.
-- Under 1150px wide, Erica's cut-out is not shown: there is no room for her beside the headline, and she must never cover text.
+- Between 1000 and 1099px (two columns) Erica's cut-out is not shown: there is no room for her beside the headline. On a tablet (under 1000px, or under 1024px and over 800px high; v2.5.1) the hero runs full width above the chapters, as tall as its words, and Erica stands at its right from the waist up, 600px high and 24px from the edge, the words kept to 380px, so she never covers text or the two buttons. Before v2.5 she was hidden under 1150px.
 - When the learner has started: "Resume Chapter N" (primary) and "Start over" (secondary, asks first). After the assessment is passed, Start over is not offered.
+
+## Course home, all done (v2.5)
+- After the course is passed: a yellow badge "Course complete" (`sf-badge`, as wide as its words) in place of the eyebrow, the same headline, one line with the pass and the best score, and one action, **Review the course** (primary), which opens Chapter 1. No Start over.

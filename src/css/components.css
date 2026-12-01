@@ -905,7 +905,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-root .sf-dialog { max-height: min(calc(100dvh - 32px), calc(var(--sf-stage-h) - 32px)); }
 .sf-root .sf-dialog[open] { display: flex; flex-direction: column; }
 .sf-root .sf-dialog > form { display: flex; flex-direction: column; min-height: 0; }
-.sf-root .sf-dialog .sf-dialog__body { overflow-y: auto; min-height: 0; }
+.sf-root .sf-dialog .sf-dialog__body { overflow-y: auto; min-height: 0; padding: var(--sf-space-2) 10px; margin-inline: -10px; }   /* v2.5.1: a body that scrolls cuts what touches its sides, so it keeps room for the whole focus ring (3px outline, 7px halo) */
 .sf-root .sf-dialog .sf-dialog__actions { flex-shrink: 0; }
 .sf-root .sf-prompt > li:first-child { justify-content: center; }   /* "Pause" has no text under it: centre the word in its box */
 @media (max-width: 767px) {
@@ -1028,7 +1028,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
    No scroll bar in any dialog at 1280 × 720, and at most one on a phone (the dialog's body; the page behind never scrolls).
    Help and Chapters are 760px wide and close with ✕ beside the title; Leave course and Start over keep their two answers. */
 .sf-dialog--wide { width: min(760px, calc(100vw - 32px)); }
-.sf-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
+.sf-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); flex-shrink: 0; padding-bottom: var(--sf-space-3); }   /* v2.5.1: the head stays put above the body that scrolls */
 .sf-dialog__head > .sf-h2 { margin: 0; }
 .sf-dialog--wide .sf-help__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sf-space-4) var(--sf-space-6); }
 .sf-help__extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sf-space-6); padding-top: var(--sf-space-4); border-top: 1px solid var(--sf-border-subtle); }
@@ -1036,18 +1036,56 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-help__music { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); }
 .sf-help__music > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sf-fg-muted); }
 .sf-help__music b { color: var(--sf-fg-default); font-size: 15px; }
+.sf-help__kb { display: flex; flex-direction: column; gap: var(--sf-space-2); } .sf-help__kb > .sf-h3 { margin: 0; font-size: 15px; }   /* v2.5.1: Using a keyboard, beside Background music */
+.sf-root .sf-dialog .sf-dialog__actions--pair { margin-top: var(--sf-space-4); }   /* v2.5.1: the foot buttons as far from the last row as the rows' own gaps feel */
+/* v2.5.1: a body that scrolls inside its box (a dialog body, `sf-scroll`) has a thin bar in the system colours and no arrows. Chromium uses
+   the -webkit- parts, Firefox the standard ones; Mac, iOS and Android keep their own overlay bars. */
+.sf-scroll::-webkit-scrollbar { width: 10px; } .sf-scroll::-webkit-scrollbar-button { display: none; height: 0; } .sf-scroll::-webkit-scrollbar-track { background: transparent; }
+.sf-scroll::-webkit-scrollbar-thumb { background: var(--sf-border-control); border-radius: var(--sf-radius-pill); border: 3px solid transparent; background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) { .sf-scroll { scrollbar-width: thin; scrollbar-color: var(--sf-border-control) transparent; } }
 /* The chapter list two to a row, read left to right (1 and 2, 3 and 4 …), so the order holds when every number has become a tick.
-   The rows after the chapters (the Final Assessment and the Final Takeaways) sit side by side under a hairline. */
-.sf-chapters--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sf-space-4); }
-.sf-chapters--after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sf-space-4); margin-top: 6px; padding-top: var(--sf-space-2); border-top: 1px solid var(--sf-border-subtle); }
+   The rows after the chapters (the Final Assessment and the Final Takeaways) sit one under the other at full width, under a hairline
+   (v2.5.1, Chapters board of 2 Dec: before, side by side). A row's label stays on one line; its note goes under it, to the right, only
+   when the two do not fit side by side. */
+.sf-chapters--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sf-space-1) var(--sf-space-4); }
+.sf-chapters--after { display: flex; flex-direction: column; gap: var(--sf-space-1); margin-top: var(--sf-space-1); padding-top: var(--sf-space-2); border-top: 1px solid var(--sf-border-subtle); }
+.sf-chapters--after .sf-chapter--assessment { flex-wrap: wrap; row-gap: 0; }
+.sf-chapters--after .sf-chapter--assessment .sf-chapter__name { flex: 1 0 auto; max-width: calc(100% - 42px); }
+.sf-chapters--after .sf-chapter--assessment .sf-chapter__meta, .sf-chapters--after .sf-chapter--assessment .sf-badge { margin-left: auto; }
+/* v2.5.1, Chapters board of 2 Dec: in the Chapters menu the marks line up with the title, the text and the rules above them; a row's
+   fill and hover reach 12px past them. The body keeps 10px beyond that for the focus ring, so it is 22px wider than the text on each
+   side, inside the dialog's 28px padding. The two columns are 40px apart, so two rows' fills stay 16px apart. */
+.sf-root .sf-dialog--menu .sf-dialog__body { padding-inline: 22px; margin-inline: -22px; overflow-x: hidden; }
+.sf-root .sf-dialog--menu .sf-chapters > li > .sf-chapter { margin-inline: calc(-1 * var(--sf-space-3)); }
+.sf-root .sf-dialog--menu .sf-chapters--grid { column-gap: var(--sf-space-10); }
 @media (max-width: 1023px) { .sf-dialog--wide .sf-help__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) and (max-width: 1150px) {
   /* in two columns a note fits beside its label more often than not: it goes under it only when it must */
   .sf-chapters--after .sf-chapter--assessment .sf-chapter__meta { flex-basis: auto; padding-left: 0; margin-left: auto; }
 }
 @media (max-width: 767px) {
-  .sf-chapters--grid, .sf-chapters--after, .sf-help__extras, .sf-help__extras .sf-help__keys, .sf-dialog--wide .sf-help__list { grid-template-columns: minmax(0, 1fr); }
+  .sf-help__extras > .sf-help__kb { display: none; }   /* v2.5.1: Help on a phone leaves out Using a keyboard (there is rarely a keyboard) */
+  .sf-chapters--grid, .sf-help__extras, .sf-help__extras .sf-help__keys, .sf-dialog--wide .sf-help__list { grid-template-columns: minmax(0, 1fr); }
   /* Chapters on a phone: Course home and Leave course share one row, so the list keeps the room */
   .sf-root .sf-dialog__actions--pair { flex-direction: row; }
   .sf-root .sf-dialog__actions--pair .sf-btn { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+/* ---------- HeroPanel, v2.5 (2 Dec 2026; course home boards approved by Tao): Erica at every size ----------
+   The same approved cut-out, only cropped. Tablet (under 1000px, or under 1024px and over 800px high; v2.5.1: before, all of 768–1023px):
+   the hero at full width above the chapters, as tall as its words, Erica from the waist up at its right, the words kept to 380px; she is
+   600px high and 24px from the edge (v2.5.1: before, 640px and 40px), so "Resume Final Assessment" and "Start over" side by side stay
+   16px clear of her. Phone: from the chest up, in a 190px band across the top of the hero, the words under it. She never covers text. */
+.sf-hero__content > .sf-badge { align-self: flex-start; }   /* v2.5.1: "Course complete" in place of the eyebrow, as wide as its words */
+@media (min-width: 768px) and (max-width: 999px), (min-width: 768px) and (max-width: 1023px) and (min-height: 800.02px) {
+  .sf-root .sf-split--hero { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sf-space-7); }
+  .sf-root .sf-hero { min-height: 0; }
+  .sf-root .sf-hero__cast { margin-top: 0; }
+  .sf-root .sf-hero__character { display: block; top: 28px; bottom: auto; right: var(--sf-space-6); height: 600px; }
+  .sf-root .sf-hero__content { max-width: 380px; }
+}
+@media (max-width: 767px) {
+  .sf-root .sf-hero { padding-top: 206px; }
+  .sf-root .sf-hero__character { display: block; top: 14px; right: auto; left: 50%; height: 560px; transform: translateX(-50%); clip-path: inset(0 0 calc(100% - 176px) 0); }
+  .sf-root .sf-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 190px; border-top: 1px solid var(--sf-border-subtle); }
 }

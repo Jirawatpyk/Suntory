@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796144129-9289) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796152223-7780) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # Dialog
 
@@ -21,3 +21,4 @@ Native `<dialog class="sf-dialog" aria-labelledby="…">` opened with `showModal
 - **A question** (Leave course, Start over): the title asks it, the two buttons answer it, safe action first. No ✕: the learner answers.
 - **A panel** (Help, Chapters): `sf-dialog--wide` (760px; the window less 32px below that). The title and a ✕ `IconButton` named "Close" share `sf-dialog__head`; the ✕ has `autofocus`; there is no Close button at the foot. Esc closes either kind.
 - No scroll bar in any dialog at 1280 × 720 (or on a tablet held upright). On a phone at most one: the dialog body scrolls, the title, the ✕ and the buttons stay, and the page behind never scrolls.
+- The body (v2.5.1): `sf-dialog__body sf-scroll`. It keeps 10px at its sides so a focused row or switch at its edge shows its whole focus ring; when it scrolls, its bar is thin, in the system colours, with no arrows (Mac, iOS and Android keep their own overlay bars). The head stays put above it. In Chapters the foot buttons sit 16px under the list.
