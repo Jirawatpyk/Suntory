@@ -78,17 +78,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     assert.equal(await state(), 'play:Play narration:true replay:Replay narration:true');
     await p.click('[data-act="pause"]', { force: true }); await p.click('[data-act="replay"]', { force: true }); assert.equal(await p.evaluate(() => __course.audio.playing), false); ok('[AU-07] a screen with no narration: Replay and Play are marked unavailable and do nothing');
     await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); assert.equal(await state(), 'pause:Pause narration:false replay:Replay narration:false'); await p.waitForFunction(() => !__course.audio.playing); }
-  const long = 'The truth is, you can’t tell by looking. Any of them could be the one. Fraud at work is committed by people inside the organisation – often people everyone trusts. It rarely looks like a crime. It usually looks like business as usual.';
-  const cues = await p.evaluate(t => __course.audio.cues(t), long);
-  assert.equal(cues.length, 3); assert.equal(cues.map(c => c.text).join(' '), long); assert.ok(cues.every(c => c.text.length <= 140)); assert.equal(cues[2].end, 1); ok('[AU-08] a 42-word line (C1-07) splits into 3 cues at sentence ends, nothing lost');
-
-  const odd = await p.evaluate(() => { const c = __course.audio.cues, j = r => r.map(x => x.text);
-    const money = 'A new supplier asked us to pay the first invoice today and the amount on it was S$ 9,850.50 and nobody in the team had checked it against the order. Mr. Tan approved it anyway. Then it was paid.';
-    const one = 'You only need a reasonable concern and investigations are handled professionally and in confidence by a trained team, one that reports to the audit committee and never to the manager of the person you are worried about whatever their seniority';
-    const a = c(money), b = c(one);
-    return { money: j(a).join(' ') === money && j(a).some(t => t.includes('S$ 9,850.50')) && j(a).some(t => t.includes('Mr. Tan')) && a[a.length - 1].end === 1,
-             one: j(b).join(' ') === one && b.length > 1 && b.every(x => x.text.length <= 140) && /,$/.test(b[0].text), short: c('Short line.').length }; });
-  assert.deepEqual(odd, { money: true, one: true, short: 1 }); ok('[AU-08] cues never break inside a number or after "Mr."; one long sentence breaks at a comma');
+  /* AU-08, how a line is cut into cues, is tested without a browser: unit/audio.test.mjs */
 
   // a notice (resume, sound problem) takes a row: the scene gets smaller, the page still does not scroll
   const withNotice = await p.evaluate(() => { SF.chrome.notice('resume', 'We’ve kept your place in Chapter 4.'); const r = e => document.querySelector(e).getBoundingClientRect();

@@ -71,15 +71,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   const all = Object.keys(await (async () => { const p = await b.newPage(); await p.goto(base); const l = await p.evaluate(() => SF.engine.limits); await p.close(); return l; })());
   assert.deepEqual(all.filter(k => !seen.has(k)), [], 'kinds of text not on any built screen, so not checked at their limit');
   ok('[LY-21] every kind of on-screen text (' + all.length + ' kinds) at its longest allowed length, on ' + CASES.length + ' built screens at 1280×720, 1024×700, 768×1024 and 390×664, before and after the learner acts: no sideways scroll, nothing cut or sticking out of its box, and no page scroll on a desktop');
-  /* the data check warns for a longer text, and for a crop written the old way or in the wrong form (LY-22) */
-  { const p = await b.newPage(); await p.goto(base);
-    const w = await p.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c7-vote-1'); sc.statement = 'x'.repeat(SF.engine.limits.statement + 1); sc.crop = 'centre';
-      const q = COURSE.screens.find(s => s.id === 'a-q4'); q.picture = { src: q.picture.src, at: '50% 50%' }; COURSE.chapters[0].intro = 'y'.repeat(SF.engine.limits['chapter sentence'] + 5);
-      return __course.engine.check().map(x => x.id + ': ' + x.text); });
-    assert.ok(w.some(x => x.startsWith('c7-vote-1: statement is ' + 143)), w.join('\n')); assert.ok(w.some(x => /c7-vote-1: screen\.crop must be/.test(x)), w.join('\n'));
-    assert.ok(w.some(x => /a-q4: screen\.picture: "at" is now called "crop"/.test(x)), w.join('\n')); assert.ok(w.some(x => x.startsWith('chapter 1: chapter sentence is')), w.join('\n'));
-    assert.ok(w.every(x => !/stop/.test(x)));
-    ok('[LY-21 LY-22] the course data check warns for a text over its limit (screens and chapters), for a crop not written "x% y%", and for a crop still called "at" or "bgAt"'); await p.close(); }
+  /* the data check's warning for a longer text or a wrong crop (LY-21, LY-22) is tested without a browser: unit/data.test.mjs */
   assert.deepEqual(errors, []); ok('[SH-18] no page errors');
   await b.close(); console.log('All limits tests passed.');
 })().catch(e => { console.error('FAILED:', e.message); process.exit(1); });

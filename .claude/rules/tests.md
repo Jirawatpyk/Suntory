@@ -9,7 +9,7 @@ paths:
 
 # Tests
 
-- **Logic without a screen goes in a unit test** (Vitest, `unit/*.test.mjs`, `npm run test:unit`, seconds; `npx vitest` re-runs on save): saving and resume (`state.js`), what is sent to the LMS (`scorm.js`), text rules, data checks. `unit/course.mjs` loads course scripts into a jsdom window (`load({ scripts, data, before })`) and has a recording fake LMS (`fakeLMS`). jsdom draws nothing: anything about layout, focus, sound or timing stays in a browser test.
+- **Logic without a screen goes in a unit test** (Vitest, `unit/*.test.mjs`, `npm run test:unit`, seconds; `npx vitest` re-runs on save): saving and resume (`state.js`), what is sent to the LMS (`scorm.js`), subtitle cues (`audio.js`), the course data check (`engine.js`). `unit/course.mjs` loads course scripts into a jsdom window (`load({ scripts, data, before })`, or `load({ course: true })` for the whole course, not booted) and has a recording fake LMS (`fakeLMS`). jsdom draws nothing: anything about layout, focus, sound or timing stays in a browser test.
 
 - **Moving to `@playwright/test`** (decided 1 Dec 2026), step by step, never all at once:
   1. Set it up beside the current runner (config with the browsers and window sizes, screenshots and traces on failure); CI runs both.
