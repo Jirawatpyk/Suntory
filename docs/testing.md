@@ -1,0 +1,47 @@
+# Driving the course from a script
+
+For tests and for the reviewers' throwaway scripts. Everything here is how the code works today; `test/sweep.cjs` and `test/lms.cjs` are working examples.
+
+## A script outside the repository
+
+Reviewers write throwaway scripts in a temp folder. A bare `require('playwright')` there finds nothing; load the packages from the repository instead:
+
+```js
+const { createRequire } = require('module');
+const repo = 'C:/Users/…/Suntory/Course';                       // the repository root
+const req = createRequire(repo + '/package.json');
+const { chromium } = req('playwright');
+const axePath = req.resolve('axe-core/axe.min.js');
+```
+
+## Open the course
+
+- Playwright is a dev dependency: `npm install`, then `npx playwright install chromium` once. `require('./browser.cjs')` in `test/` picks the browser from `BROWSER` (chromium, firefox, webkit).
+- Open `file://<repo>/src/index.html?fast=1`. `?fast=1` skips narration timing so screens unlock at once.
+- Use `reducedMotion: 'reduce'` in the browser context for stable screenshots.
+- With no LMS around, the course uses its mock API and keeps progress in `localStorage`: use a fresh context for a fresh learner.
+
+## Reach a screen
+
+```js
+await page.click('#gate-go');                                   // the start gate: nothing plays before it
+const i = await page.evaluate(id => COURSE.screens.findIndex(s => s.id === id), 'c4-meet');
+await page.evaluate(i => { __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, i);
+```
+
+- `COURSE.screens` is the ordered list of every screen (id, template, data). `__course` exposes `state`, `scorm`, `engine` and `audio` for scripts.
+- `__course.state.data.m` is the furthest screen reached; raising it unlocks the screens up to it.
+- `__course.engine.home()` returns to course home; `__course.engine.current` is the index on screen.
+
+## Pretend to be an LMS
+
+Define the API before the course loads, with `page.addInitScript`:
+- SCORM 1.2: `window.API` with `LMSInitialize`, `LMSGetValue`, `LMSSetValue`, `LMSCommit`, `LMSFinish`, `LMSGetLastError`, `LMSGetErrorString`, `LMSGetDiagnostic`.
+- SCORM 2004: `window.API_1484_11` with `Initialize`, `GetValue`, `SetValue`, `Commit`, `Terminate`, `GetLastError`, `GetErrorString`, `GetDiagnostic`.
+- Set `window.COURSE_CFG = { version: '1.2' | '2004', passMark: 0.8 }` in the same init script.
+
+Record every call in an array to check the order and values. `fakeLMS` in `test/lms.cjs` does exactly this and can refuse a value or fail commits. To test the course inside a frame, see `test/fixtures/frame.html`.
+
+## Sizes
+
+Reference sizes: 1280 × 720 (desktop), 768 × 1024 (tablet upright), 390 × 664 (phone upright). `test/sizes.cjs` holds the full list the tests use.
