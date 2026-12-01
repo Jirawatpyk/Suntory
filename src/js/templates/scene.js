@@ -3,7 +3,7 @@
 
    Data:
      { id, template: 'scene', title, alt,                      // alt: one sentence describing the picture
-       bg: 'media/img/….webp',
+       bg: 'media/img/….webp', crop: 'x% y%',               // crop: the part of the picture kept in view where it is cut, e.g. an upright tablet's 4:3 (LY-22)
        cast: [{ img, left, bottom, height, shadow: { left, width } }],            // all positions in % of the scene
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
               bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
@@ -64,7 +64,7 @@
           return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>' +
             (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
             (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : ''); }).join('') + '</div>' +
-        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + '" aria-hidden="true"><div class="sf-scene"><img class="sf-scene__bg" src="' + SF.asset(sc.bg) + '" alt=""' + (sc.bgAt ? ' style="object-position: ' + h(sc.bgAt) + '"' : '') + '>' + inScene + '</div>' +
+        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }

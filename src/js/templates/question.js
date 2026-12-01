@@ -7,7 +7,7 @@
        area,                                  // business area, e.g. 'Procurement'
        scenario,                              // the situation; optional: a question that is one sentence has none, and is then shown without the scenario panel (unless it has a picture)
        message: { from, time, avatar, text }, // optional chat message under the scenario
-       picture: { src, at },                  // optional picture of the situation (decorative: it must not hold the answer); at = the part to keep in view, e.g. '60% 40%'
+       picture: { src, crop },                // optional picture of the situation (decorative: it must not hold the answer); crop = the part to keep in view, e.g. '60% 40%' (LY-22)
        question,
        options: [A, B, C, D],
        correct: 'A' | 'B' | 'C' | 'D',
@@ -67,7 +67,7 @@
             (sc.message ? '<div class="sf-message"' + (sc.scenario ? '' : ' id="q-s"') + '><span class="sf-avatar" aria-hidden="true">' + h(sc.message.avatar) + '</span><div class="t-q__msg"><span class="sf-message__meta">' + h(sc.message.from) + ' · ' + h(sc.message.time) + '</span><div class="sf-message__bubble">' + h(sc.message.text) + '</div></div></div>' : '');
       /* With a picture (QU-08): the panel is the picture, the tags sit on it and the words sit in a white card over its foot. */
       ctx.main.innerHTML = '<div class="sf-split sf-split--question t-q' + (pic ? ' t-q--pic' : '') + (solo ? ' t-q--solo' : '') + '">' + (solo ? '' : '<section class="sf-panel sf-panel--soft' + (pic ? ' sf-panel--picture' : '') + ' t-q__scenario" aria-label="Scenario">' +
-        (pic ? '<div class="sf-panel__pic"><img src="' + SF.asset(sc.picture.src) + '" alt=""' + (sc.picture.at ? ' style="object-position: ' + h(sc.picture.at) + '"' : '') + '></div>' + tags + (words ? '<div class="sf-panel__card">' + words + '</div>' : '') : tags + words) +
+        (pic ? '<div class="sf-panel__pic">' + SF.img(sc.picture.src, sc.picture.crop) + '</div>' + tags + (words ? '<div class="sf-panel__card">' + words + '</div>' : '') : tags + words) +
         '</section>') + '<section class="t-q__answer">' + (solo ? tags : '') + '<h1 id="q-t" class="sf-h2"' + (sc.scenario || sc.message ? ' aria-describedby="q-s"' : '') + '><span class="sf-visually-hidden">Question ' + (n + 1) + ' of ' + Q.length + ': </span>' + h(sc.question) + '</h1><div class="sf-options" role="radiogroup" aria-labelledby="q-t">' +
         sc.options.map(function (o, i) { return '<button type="button" role="radio" aria-checked="false" tabindex="' + (i ? -1 : 0) + '" class="sf-option" data-i="' + i + '"><span class="sf-option__key">' + KEYS[i] + '</span><span class="sf-option__text">' + h(o) + '</span></button>'; }).join('') +
         '</div><div class="t-q__fb"></div></section></div>';

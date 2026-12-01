@@ -131,6 +131,36 @@ SF.engine = (function () {
      is wrong (a word that is not in its line). Every problem is written to the console with the screen's id, once, at load: a mistake in
      a late chapter is seen at once, not when someone reaches that screen. A screen that cannot be shown is replaced by its title (go()). */
   var told = {};
+  /* The longest on-screen text each kind of item may have, in characters (spec LY-21). Every built template is checked by test/limits.cjs with its
+     texts made this long, at the designed sizes and the smallest desktop: nothing sticks out, nothing is cut, no sideways scroll, no page scroll on a
+     desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
+  var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
+    'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, statement: 142,
+    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28 };
+  /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
+  function texts(sc) {
+    var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
+    arr(sc.vo).forEach(function (l) { if (!l) return; if (l.lesson) add('lesson', l.lesson.text); if (l.bubble) add('speech bubble', l.text); if (l.tag) { add('name tag', l.tag.name); add('name tag role', l.tag.role); } if (l.fact) add('fact', l.fact.text);
+      (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { arr(g && g.items).forEach(function (t) { add('trait', t); }); }); });
+    arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('check step', r.check); add('ask step', r.ask); });
+    add('statement', sc.statement); add('scenario', sc.scenario); add(sc.scenario ? 'question' : 'question alone', sc.question);   // a question under a scenario is short ("What should you do?"); one with no scenario carries the situation itself
+    arr(sc.options).forEach(function (o) { add('option', o); }); add('review title', sc.review); if (sc.message) add('chat message', sc.message.text);
+    if (sc.feedback) typeof sc.feedback === 'string' ? add('feedback', sc.feedback) : (add('feedback', sc.feedback.correct), add('feedback', sc.feedback.incorrect));
+    arr(sc.sides).forEach(function (x) { if (!x) return; add('side name', x.name); add('lead line', x.lead); (typeof x.words === 'string' ? x.words.split(' · ') : []).forEach(function (w) { add('key words', w); }); });
+    if (sc.fact) add('fact', sc.fact.text);
+    return out;
+  }
+  /* LY-22: a picture's crop is 'x% y%'; the older names (`at`, `bgAt`) are reported, so a screen written the old way is not cut in the middle unnoticed */
+  function crops(o, warn) {
+    (function walk(v, where) {
+      if (!v || typeof v !== 'object') return;
+      if (Array.isArray(v)) { v.forEach(function (x, k) { walk(x, where + '[' + k + ']'); }); return; }
+      if ('crop' in v && !SF.isCrop(v.crop)) warn(where + '.crop must be "x% y%" (LY-22): ' + JSON.stringify(v.crop));
+      if ('bgAt' in v || ('at' in v && ('src' in v || 'pic' in v))) warn(where + ': "' + ('bgAt' in v ? 'bgAt' : 'at') + '" is now called "crop" (LY-22)');
+      Object.keys(v).forEach(function (k) { if (v[k] && typeof v[k] === 'object') walk(v[k], where + '.' + k); });
+    })(o, 'screen');
+  }
+  function tooLong(kind, t) { return t.length > LIMITS[kind] ? kind + ' is ' + t.length + ' characters, over the limit of ' + LIMITS[kind] + ' (LY-21): "' + t.slice(0, 40) + '…"' : ''; }
   function problems(sc) {
     var out = [], tpl = SF.templates[sc.template];
     function stop(t) { out.push({ stop: true, text: t }); } function warn(t) { out.push({ stop: false, text: t }); }
@@ -142,6 +172,8 @@ SF.engine = (function () {
     if (out.some(function (p) { return p.stop; })) return out;   // the lines themselves are wrong: the template's own check would only trip over them
     /* a check reads data that may have any shape: whatever it trips over is itself the finding, never an error that stops the course */
     if (tpl.check) { try { tpl.check(sc, stop, warn, line); } catch (e) { stop('the data has the wrong shape (' + (e && e.message) + ')'); } }
+    texts(sc).forEach(function (x) { var m = tooLong(x[0], x[1]); if (m) warn(m); });
+    crops(sc, warn);
     return out;
   }
   function report(sc) {
@@ -157,13 +189,16 @@ SF.engine = (function () {
       var t = COURSE.timing[id], shape = 'each entry is [seconds, words from the line], in the order they are spoken', msg;
       try { msg = !l ? 'no line with this id' : !Array.isArray(t) || t.some(function (p, k) { return !Array.isArray(p) || !(p[0] > 0) || SF.words.startOf(p[1], l.text) <= 0 || (k && p[0] <= t[k - 1][0]) || (k && SF.words.startOf(p[1], l.text) <= SF.words.startOf(t[k - 1][1], l.text)); }) ? shape : ''; } catch (e) { msg = shape; }
       if (msg) { bad.push({ id: id, stop: false, text: 'timing: ' + msg }); if (!told['t' + id]) { told['t' + id] = 1; console.error('Timing ' + id + ': ' + msg); } } });
+    COURSE.chapters.forEach(function (c) { crops(c, function (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); });
+      [['chapter title', c.title], ['chapter sentence', c.intro]].forEach(function (x) { var m = typeof x[1] === 'string' && tooLong(x[0], x[1]);
+      if (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); if (!told['c' + c.n + x[0]]) { told['c' + c.n + x[0]] = 1; console.error('Chapter ' + c.n + ': ' + m); } } }); });
     return bad;
   }
   function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }
 
   return {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
-    problems: [], check: checkAll,
+    problems: [], check: checkAll, limits: LIMITS, texts: texts,
     go: go, home: home,
     next: function () { if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
     back: function () { if (Date.now() < moved) return; go(cur - 1); },

@@ -6,7 +6,7 @@
    Data: { id, template: 'concept', title, unlockNext: 'answered',
            word, source,                                   // the word inside the complete triangle; the line under it
            open: line,                                     // spoken before the first side
-           sides: [{ key, name, words, pic, at, vo: line }],   // in the order they are spoken: left side, base, right side. words: key words from the line, joined with " · "
+           sides: [{ key, name, words, pic, crop, vo: line }],   // in the order they are spoken: left side, base, right side. words: key words from the line, joined with " · "
            all: { vo: line, takeAway: key, from },         // the triangle is complete; from the words `from` the side `takeAway` is dotted until the line ends
            ask: line,                                      // the question: shown on the card word for word
            answer: key, right: line, wrong: line, why: line,     // the verdict line is the feedback's heading, `why` its body
@@ -20,7 +20,7 @@
   /* The drawing: where each side is (viewBox 560 x 380) and where its name sits. */
   var POS = [{ d: 'M112 330 L280 28', cls: 'pressure' }, { d: 'M448 330 L112 330', cls: 'opportunity' }, { d: 'M280 28 L448 330', cls: 'rationalisation' }];
   var has = SF.words.has, startOf = SF.words.startOf;   // share of the line (by words) at which a phrase begins
-  function img(s) { return '<img src="' + h(SF.asset(s.pic)) + '" alt=""' + (s.at ? ' style="object-position: ' + h(s.at) + '"' : '') + '>'; }
+  function img(s) { return SF.img(s.pic, s.crop); }
   /* Key words: an item goes to the next line whole, with its separator, and breaks inside only when it alone is wider than the row. */
   function words(w) { var a = w.split(' · '); return a.map(function (x, k) { return '<span class="sf-idea__word">' + h(x) + (k < a.length - 1 ? ' ·' : '') + '</span>'; }).join(' '); }
   function num(i) { return '<span class="sf-concept__num" aria-hidden="true">' + (i + 1) + '</span>'; }

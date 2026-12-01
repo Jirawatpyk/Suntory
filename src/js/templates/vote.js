@@ -18,7 +18,7 @@
   'use strict';
   var h = SF.h, LABEL = { a: 'Acceptable', n: 'Not acceptable' }, PROMPT = 'Choose Acceptable or Not acceptable.';
   function votesOf(sc) { return COURSE.screens.filter(function (s) { return s.template === 'vote' && s.chapter === sc.chapter; }); }
-  function pic(src, cls) { return src ? '<span class="' + cls + '" aria-hidden="true"><img src="' + SF.asset(src) + '" alt=""></span>' : ''; }
+  function pic(src, cls, crop) { return src ? '<span class="' + cls + '" aria-hidden="true">' + SF.img(src, crop) + '</span>' : ''; }
   /* StatementCard: an icon, a label, optional progress steps, then the words. */
   function card(o) {
     var steps = ''; for (var k = 1; o.of && k <= o.of; k++) steps += '<span' + (k < o.n ? ' class="is-done"' : k === o.n ? ' class="is-current"' : '') + '></span>';
@@ -37,7 +37,7 @@
           vote = ctx.answer === 'a' || ctx.answer === 'n' ? ctx.answer : null, heard = ctx.answer === 'i';
 
       /* The instruction's subtitle sits on the bottom edge of the frame (data-subtitles), as it does on a scene. */
-      ctx.main.innerHTML = '<div class="t-vote' + (sc.pic ? '' : ' t-vote--plain') + '" data-subtitles>' + pic(sc.pic, 't-vote__pic') + '<div class="t-vote__col">' +
+      ctx.main.innerHTML = '<div class="t-vote' + (sc.pic ? '' : ' t-vote--plain') + '" data-subtitles>' + pic(sc.pic, 't-vote__pic', sc.crop) + '<div class="t-vote__col">' +
         card({ icon: sc.icon, n: n, of: set.length, label: '<span class="sf-eyebrow" aria-hidden="true">Statement ' + n + ' of ' + set.length + '</span>',
           body: '<h1 id="vt-t" class="sf-statement__text' + (sc.statement.length > 120 ? ' is-long' : '') + '"><span class="sf-visually-hidden">Statement ' + n + ' of ' + set.length + ': </span>' + h(sc.statement) + '</h1>' }) +
         '<div class="sf-vote" role="group" aria-labelledby="vt-t">' + ['a', 'n'].map(function (v) {
@@ -103,7 +103,7 @@
         card({ icon: 'list-checks', labelId: 'sm-t', label: '<h1 id="sm-t" class="sf-eyebrow">' + h(sc.eyebrow || 'Summary') + '</h1>',
           body: '<p class="sf-statement__text">' + h(first) + '</p>' + (rest ? '<p class="sf-statement__rest">' + h(rest) + '</p>' : '') }) + '</div>' +
         (set.length ? '<ol class="sf-recap">' + set.map(function (v) {
-          return '<li>' + (pic(v.pic, 'sf-recap__pic') || '<span class="sf-recap__pic" aria-hidden="true">' + SF.icon(v.icon || 'info') + '</span>') + '<span class="sf-recap__text">' + h(v.statement) + '</span>' +
+          return '<li>' + (pic(v.pic, 'sf-recap__pic', v.crop) || '<span class="sf-recap__pic" aria-hidden="true">' + SF.icon(v.icon || 'info') + '</span>') + '<span class="sf-recap__text">' + h(v.statement) + '</span>' +
             '<span class="sf-recap__answer is-' + v.expected + '">' + SF.icon(v.expected === 'a' ? 'check' : 'x') + ' ' + LABEL[v.expected] + '</span></li>'; }).join('') + '</ol>' : '') + '</div>';
       var list = ctx.main.querySelector('.sf-recap');
       if (list && !ctx.seen) list.hidden = true;

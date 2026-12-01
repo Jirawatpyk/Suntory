@@ -135,7 +135,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-main--q { padding-block: var(--sf-space-3); } .t-q__scenario { padding: var(--sf-space-5); }
   .t-q--pic .t-q__scenario { padding: 0; } .t-q--pic .sf-panel__pic { min-height: 96px; } .t-q--pic .sf-panel__card { padding: var(--sf-space-4); gap: var(--sf-space-3); }
   .t-q .sf-options { gap: 6px; } .t-q .sf-option { min-height: 48px; padding-block: 6px; }
-  .t-q__answer { gap: var(--sf-space-2); } .t-q__fb .sf-feedback { padding-block: 12px; }
+  .t-q__answer { gap: var(--sf-space-2); } .t-q__fb .sf-feedback { padding-block: 11px; }
 }
 @media (max-width: 767px) {
   /* Phone, assessment headers: the title and Help share the first row; the progress steps (when there are any) run under them. */

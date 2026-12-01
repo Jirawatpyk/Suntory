@@ -11,11 +11,11 @@
       word: 'Fraud', source: 'Based on Donald R. Cressey (1953)',   // Cressey described the three conditions; the name and the drawing of a "fraud triangle" came later, so the line does not credit them to him
       open: line('C2-01', 'The Fraud Triangle helps explain how pressure, opportunity and rationalisation can come together to increase the risk of fraud.'),
       sides: [
-        { key: 'p', name: 'Pressure', lead: 'Something the person feels they can’t share', words: 'A debt · A target · A family emergency', pic: 'media/img/ft-pressure.webp', at: '50% 56%',
+        { key: 'p', name: 'Pressure', lead: 'Something the person feels they can’t share', words: 'A debt · A target · A family emergency', pic: 'media/img/ft-pressure.webp', crop: '50% 56%',
           vo: line('C2-02', 'First, pressure. A debt, a target, a family emergency – something the person feels they can’t share.') },
-        { key: 'o', name: 'Opportunity', lead: 'A chance to act without being checked', words: 'A gap in a process · A check nobody does · A system one person controls', pic: 'media/img/ft-opportunity.webp', at: '45% 62%',
+        { key: 'o', name: 'Opportunity', lead: 'A chance to act without being checked', words: 'A gap in a process · A check nobody does · A system one person controls', pic: 'media/img/ft-opportunity.webp', crop: '45% 62%',
           vo: line('C2-03', 'Second, opportunity. A gap in a process. A check nobody does. A system one person controls.') },
-        { key: 'r', name: 'Rationalisation', lead: 'The story people tell themselves', words: '“I’ll pay it back.” · “Everyone does it.” · “I deserve this.”', pic: 'media/img/ft-rationalisation.webp', at: '50% 68%',
+        { key: 'r', name: 'Rationalisation', lead: 'The story people tell themselves', words: '“I’ll pay it back.” · “Everyone does it.” · “I deserve this.”', pic: 'media/img/ft-rationalisation.webp', crop: '50% 68%',
           vo: line('C2-04', 'Third, rationalisation. The story people tell themselves. “I’ll pay it back.” “Everyone does it.” “I deserve this.”') }
       ],
       all: { vo: line('C2-05', 'Usually, all three are there. Take one side away, and fraud becomes much harder.'), takeAway: 'p', from: 'Take one side away' },

@@ -2,7 +2,7 @@
    A test name in the source that never appears in the output (a branch that was skipped, a loop that ran zero times, a file that
    stopped early) fails the run. spec.cjs proves each rule has a test; this proves each test happened. */
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
-const order = ['spec', 'content', 'run', 'lms', 'scene', 'inbox', 'question', 'result', 'vote', 'concept', 'shell', 'edge', 'cross', 'states', 'sizes', 'structure', 'sweep'];
+const order = ['spec', 'content', 'run', 'lms', 'scene', 'inbox', 'question', 'result', 'vote', 'concept', 'shell', 'edge', 'cross', 'states', 'sizes', 'limits', 'structure', 'sweep'];
 const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.cjs') && f !== 'all.cjs' && f !== 'browser.cjs').map(f => f.slice(0, -4));
 const missing = files.filter(f => !order.includes(f)); if (missing.length) { console.error('FAILED: test files not in the run order: ' + missing.join(', ')); process.exit(1); }
 let checks = 0; const t0 = Date.now();

@@ -15,6 +15,10 @@ SF.icon = function (name, cls) {
 };
 /* Media paths get the build id, so a re-uploaded image or sound is never served from the browser cache. */
 SF.asset = function (path) { return path + (window.COURSE_BUILD && COURSE_BUILD !== 'dev' ? '?v=' + COURSE_BUILD : ''); };
+/* One way to show a picture that a frame may cut (LY-22): `crop` is the part to keep in view, as 'x% y%' (CSS object-position), given in the data
+   beside the picture it belongs to. Every template draws its cut pictures with this, so the rule is the same everywhere. */
+SF.img = function (src, crop, cls) { return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + SF.h(SF.asset(src)) + '" alt=""' + (crop ? ' style="object-position: ' + SF.h(crop) + '"' : '') + '>'; };
+SF.isCrop = function (c) { return typeof c === 'string' && /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(c) && c.split(' ').every(function (x) { return parseFloat(x) <= 100; }); };
 SF.WAVE = '<svg class="sf-wave" viewBox="0 0 760 160" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="M0 70 C 120 30, 220 110, 360 70 S 600 30, 760 70 L 760 160 L 0 160 Z"/><path class="front" d="M0 100 C 140 70, 260 140, 400 100 S 620 70, 760 100 L 760 160 L 0 160 Z"/></svg>';
 
 SF.chrome = (function () {
