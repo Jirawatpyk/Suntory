@@ -1,6 +1,8 @@
 name: Build and test
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -15,7 +17,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25   # npm test alone takes about 13 minutes here
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
