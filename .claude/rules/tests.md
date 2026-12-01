@@ -1,11 +1,19 @@
 ---
 paths:
   - "test/**"
+  - "tests/**"
+  - "playwright.config.*"
 ---
 
 # Tests
 
-- Tests run in Playwright (Chromium by default; `BROWSER=webkit` or `firefox`). `npm test` runs `test/all.cjs`, which runs every file in its `order` list and fails if a named check never ran. A new test file must be added to that list.
-- Current mechanics, until the project survey decides otherwise: `test/spec.cjs` ties tests to the rule IDs in `spec/`; a test name starts with the IDs it checks, such as `ok('[VT-03] …')`.
+- **Moving to `@playwright/test`** (decided 1 Dec 2026), step by step, never all at once:
+  1. Set it up beside the current runner (config with the browsers and window sizes, screenshots and traces on failure); CI runs both.
+  2. A screen or template that is rebuilt gets its tests in `@playwright/test`.
+  3. The screen-independent tests (LMS, sizes, control states, accessibility) move one file at a time, each timed against the old run (842 s for the whole suite on 1 Dec).
+  4. When every file has moved, `test/all.cjs` and the old runner go.
+- **Until a file has moved**, it stays in the current runner: `npm test` runs `test/all.cjs`, which runs every file in its `order` list and fails if a named check never ran. A new file there must be added to that list.
+- **Rule IDs stay.** `spec/` keeps the behaviour rules (the Style guide points to it), and every test names the rules it checks: `ok('[VT-03] …')` in the old runner, a tag in the title in the new one (`test('wrong vote … @VT-03')`). `test/spec.cjs` checks both directions; it must learn to read the new tests' titles (`npx playwright test --list`) before the first one lands. A rebuilt template gets its rules in `spec/behaviour.md` and its tests rewritten together.
+- A loop that makes tests must not be able to make none: check the count.
 - Write a check so it can fail: break the code once and see it fail before trusting it.
 - Never weaken or delete a failing check to make the suite pass; report it.

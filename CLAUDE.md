@@ -6,7 +6,8 @@ Suntory Fraud Prevention eLearning (DxT): a story-driven SCORM course for Suntor
 
 - The content is fixed: storyboard v5.2, VO script v1.2 and Suntory's assessment. Read them in `docs/content/`. The contract's limits (for example at most 8 interactive moments) are in `docs/scope.md`. The code and screens are being redone, building on the code that is here.
 - Before new screens are built, the project is surveyed (`/survey`): what structure to change, which chapters are missing, what to add. Its result is `docs/survey.md`; read it before planning work.
-- The older documents in this repository (`README.md`, `spec/`) describe how the code works today. Use them as reference for existing behaviour, not as the way of working.
+- `spec/behaviour.md` and `spec/technical.md` stay the home of the behaviour and LMS rules (rule IDs such as `VT-03`; the Style guide points to them), and every test names the rules it checks. A rebuilt template gets its rules and tests rewritten together. The rest of the older documents (`README.md`, the "Order of work" in `spec/README.md`) describe the earlier way of working: reference only.
+- Tests are moving to `@playwright/test`, one step at a time, beside the current runner: see `.claude/rules/tests.md`.
 
 ## Commands
 
