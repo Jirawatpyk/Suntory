@@ -8,17 +8,21 @@ import path from 'node:path';
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
 /* The course data files, in the order index.html loads them, so a new chapter file is picked up without changing the tests. */
-export const DATA = [...readFileSync(path.join(SRC, 'index.html'), 'utf8').matchAll(/<script src="(data\/[^"?]+)/g)].map(m => m[1]);
+const PAGE = [...readFileSync(path.join(SRC, 'index.html'), 'utf8').matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
+export const DATA = PAGE.filter(f => f.startsWith('data/'));
+/* Every script of the page in its order except app.js (which boots the course): the engine, the templates and the data, nothing started. */
+export const COURSE_SCRIPTS = PAGE.filter(f => f !== 'js/app.js');
 
 /* load({ scripts, data, before }) → the jsdom window.
    scripts: course files under src/ (for example ['js/state.js']), run after the data.
    data: true loads the real course data (COURSE with every screen); false leaves window.COURSE to `before`.
+   course: true loads COURSE_SCRIPTS instead (the whole course, not booted); scripts and data are then ignored.
    before(window): runs first, to set COURSE_CFG, a fake LMS API, or a small COURSE. */
-export function load({ scripts = [], data = false, before } = {}) {
+export function load({ scripts = [], data = false, course = false, before } = {}) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' });
   const w = dom.window;
   if (before) before(w);
-  for (const f of [...(data ? DATA : []), ...scripts]) w.eval(readFileSync(path.join(SRC, f), 'utf8') + '\n//# sourceURL=' + f);
+  for (const f of course ? COURSE_SCRIPTS : [...(data ? DATA : []), ...scripts]) w.eval(readFileSync(path.join(SRC, f), 'utf8') + '\n//# sourceURL=' + f);
   return w;
 }
 
