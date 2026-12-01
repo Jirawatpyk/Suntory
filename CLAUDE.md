@@ -16,6 +16,7 @@ npm install && npx playwright install chromium   # once: tests need Playwright (
 npm run build                                    # both SCORM zips in dist/
 npm test                                         # the older suite (test/): every file, and proof each named check ran
 npm run test:pw                                  # the @playwright/test suite (tests/), Chromium
+npm run test:unit                                # unit tests (Vitest, unit/): logic without a browser, in seconds; npx vitest watches
 node test/<name>.cjs                             # one test file while working
 ```
 

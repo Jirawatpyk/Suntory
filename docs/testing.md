@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | `@playwright/test` (new screens, and old files as they move) | `tests/*.spec.cjs`, config `playwright.config.cjs` | `npm run test:pw` (Chromium), `npx playwright test --project=webkit` | a tag: `test('…', { tag: '@SH-01' }, …)` |
 | The older runner | `test/*.cjs` | `npm test` | at the start of the name: `ok('[SH-01] …')` |
+| Unit tests (Vitest), logic only, no browser | `unit/*.test.mjs`, config `vitest.config.mjs` | `npm run test:unit`, or `npx vitest` to re-run on save | at the start of the test's own name: `test('[LMS-02] …')` |
 
 `node test/spec.cjs` (part of `npm test`) checks the rule IDs of both. Helpers for the new suite are in `tests/helpers.cjs` (`openCourse`, `goTo`, `SIZES`). A failing `@playwright/test` run keeps screenshots, a video and a trace in `test-results/`; open a trace with `npx playwright show-trace <file>`, or debug with `npx playwright test --ui`. The plan for moving: `.claude/rules/tests.md`.
 
