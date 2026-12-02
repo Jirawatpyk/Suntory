@@ -85,7 +85,7 @@
         var c = e.target.closest('.t-who__card'); if (!c || ctx.listening || pick !== null || c.getAttribute('aria-disabled') === 'true') return;
         pick = +c.getAttribute('data-k'); ctx.answer = String(pick);
         feedback(true);
-        var next = document.querySelector('#ftr [data-act="next"]'); if (next) next.focus({ preventScroll: true });   // the pressed card is now disabled: keep keyboard focus on something
+        ctx.focusNext();   // the pressed card is now disabled: keep keyboard focus on something
       });
 
       if (pick !== null) feedback(null);                       // chose on an earlier visit (or left during the feedback: it plays again before Next opens)

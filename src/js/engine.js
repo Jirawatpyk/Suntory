@@ -119,6 +119,32 @@ SF.engine = (function () {
         o = o || {}; var must = !seen; ctx.listening = must; if (o.before) o.before(); if (must) ctx.status(wait);
         ctx.say(lines, must ? function () { ctx.listening = false; after(false); } : null, o);
         if (!must) after(true);
+      },
+      /* The shell, for a template: a template never reaches into the header, the footer, the saved progress or the engine itself
+         (spec/technical.md, ST-01). header(kind, o) as SF.chrome.setHeader; next(open, text) opens or locks Next with the footer's words. */
+      header: function (kind, o) { SF.chrome.setHeader(kind, o); },
+      next: function (open, text) { SF.chrome.setNext(open, text); },
+      focusNext: function () { var b = document.querySelector('#ftr [data-act="next"]'); if (b) b.focus({ preventScroll: true }); },   // a pressed control is now disabled: keep keyboard focus on the way on
+      stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
+      isCurrent: function () { return cur === i; },
+      forward: function () { SF.engine.next(); },   // as Next
+      save: function () { SF.state.save(); },
+      /* The Final Assessment's progress (T06). result: [best score %, attempts, passed 1 or 0], read only. */
+      get result() { return S().s.slice(); },
+      /* record(pct, passed): the attempt's score goes to the LMS and is kept with the best so far; if the LMS does not take it, nothing is kept,
+         the learner is told, and opening the screen again sends it. Returns whether it was taken. */
+      record: function (pct, passed) {
+        var before = S().s.slice();
+        S().s = [Math.max(before[0] || 0, pct), (before[1] || 0) + 1, passed ? 1 : 0];
+        if (SF.scorm.setResult(pct, passed)) { S().a[sc.id] = String(pct); return true; }
+        S().s = before; SF.chrome.notice('save'); return false;
+      },
+      lockAfter: function () { S().m = Math.min(S().m, i); },   // nothing after this screen is open
+      reopen: function (at) { delete S().a[sc.id]; S().m = Math.min(S().m, at); setTimeout(function () { go(at); }, 0); },   // a question is not answered yet: go and answer it
+      retake: function (qs) {   // every answer cleared and progress back at the first question, so the assessment cannot be skipped from home
+        var at = COURSE.screens.indexOf(qs[0]);
+        qs.forEach(function (q) { delete S().a[q.id]; }); delete S().a[sc.id];
+        S().m = at; SF.state.save(); go(at);
       }
     };
     /* Before render: a template may finish the screen or set the status text while it draws. */

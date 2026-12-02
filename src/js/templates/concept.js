@@ -104,7 +104,7 @@
       /* A very short window (the header scrolls with the page): once per visit, as the screen opens, it is brought to the top of the window, so
          the drawing, the idea and the subtitle (or the question and its answers) fit under one another. Not again on Replay: the learner may have scrolled. */
       var topped = false;
-      function toTop() { if (topped) return; topped = true; requestAnimationFrame(function () { if (box.isConnected && getComputedStyle(document.getElementById('hdr')).position !== 'sticky') window.scrollBy({ top: box.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); }
+      function toTop() { if (topped) return; topped = true; requestAnimationFrame(function () { if (box.isConnected && !ctx.stickyHeader()) window.scrollBy({ top: box.getBoundingClientRect().top - 12, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }); }
       /* The question is on the screen with its answers. `arrive`: they have just come in with the end of the question. */
       function ask(arrive) {
         ready = true; view(ASK, 0);
@@ -129,14 +129,14 @@
         var b = e.target.closest('.sf-picopt'); if (!b || !ready || answer || b.disabled) return;
         answer = b.getAttribute('data-side'); ctx.answer = answer;
         feedback(true);
-        var next = document.querySelector('#ftr [data-act="next"]'); if (next) next.focus({ preventScroll: true });   // the pressed button is now disabled: keep keyboard focus on something
+        ctx.focusNext();   // the pressed button is now disabled: keep keyboard focus on something
       });
 
       if (answer) feedback(false);                 // answered on an earlier visit (or left during the feedback: it plays again before Next opens)
       else if (heard || ctx.seen) {      // the question has been heard: it is not replayed
         ask(false); topped = true;
         /* a very short window: the question and its answers are below the header, so they are brought into view as on the first visit */
-        requestAnimationFrame(function () { if (box.isConnected && getComputedStyle(document.getElementById('hdr')).position !== 'sticky') SF.chrome.show(card, opts); });
+        requestAnimationFrame(function () { if (box.isConnected && !ctx.stickyHeader()) SF.chrome.show(card, opts); });
       }
       else {
         ctx.listen(lines, 'Listen, then answer.', open, { before: function () { view(0, 0); }, onLine: function (l, i) { if (ready) return; view(i, 0);

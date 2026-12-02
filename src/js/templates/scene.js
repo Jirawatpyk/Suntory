@@ -78,7 +78,7 @@
          fold while its line plays is brought into view, once, after the subtitle has taken its new height. Not where the bars scroll with the page
          (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */
       function arrived(el) {
-        if (!SF.audio.playing || getComputedStyle(el.closest('.t-beat')).position !== 'static' || getComputedStyle(document.getElementById('hdr')).position !== 'sticky') return;
+        if (!SF.audio.playing || getComputedStyle(el.closest('.t-beat')).position !== 'static' || !ctx.stickyHeader()) return;
         setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length) SF.chrome.show(el); }, 180);
       }
       function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }
