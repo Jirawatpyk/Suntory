@@ -14,10 +14,12 @@ const BANNED = [
   [/SF\.engine\b/, 'the engine (ctx.forward, ctx.isCurrent, ctx.reopen, ctx.retake)'],
   [/SF\.state\b/, 'the saved progress (ctx.answer, ctx.result, ctx.record, ctx.lockAfter, ctx.save; answers through SF.assessment)'],
   [/\bsetHeader\(|\bsetNext\(/, 'the chrome directly (ctx.header, ctx.next)'],
+  [/SF\.scorm\.(?!passMark\b)/, 'the LMS (ctx.record; reading SF.scorm.passMark is the one use allowed)'],
 ];
 
-/* comments may name what is banned; code may not */
-const code = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+/* comments may name what is banned; code may not. A line comment starts the line or follows a space ("// …"), so a "//" inside a
+   string such as 'media//x.png' does not hide the code after it. */
+const code = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/\s.*$/gm, '$1');
 
 export function offences(src) {
   return BANNED.filter(([re]) => re.test(code(src))).map(([, what]) => what);
@@ -35,5 +37,8 @@ test('[ST-01] the check finds each way of reaching past ctx', () => {
   expect(offences('SF.engine.go(3);')).toHaveLength(1);
   expect(offences('SF.state.data.m = 0;')).toHaveLength(1);
   expect(offences("SF.chrome.setHeader('page', {});")).toHaveLength(1);
+  expect(offences('SF.scorm.setResult(90, true);')).toHaveLength(1);
+  expect(offences('var mark = SF.scorm.passMark;')).toEqual([]);
+  expect(offences("var u = 'media//x.png'; SF.engine.go(0);")).toHaveLength(1);
   expect(offences('/* SF.engine and #hdr in a comment */ ctx.forward(); // SF.state too')).toEqual([]);
 });
