@@ -10,7 +10,7 @@
 
 `node test/spec.cjs` (part of `npm test`) checks the rule IDs of both. Helpers for the new suite are in `tests/helpers.cjs` (`openCourse`, `goTo`, `SIZES`, and `newPage`, `watch` for a test that opens several pages, each in a context of its own). On CI, Chromium runs the whole suite in `playwright-test`; Firefox and WebKit run a quarter of it in each of their four group jobs (`--shard`). A failing `@playwright/test` run keeps screenshots, a video and a trace in `test-results/`; open a trace with `npx playwright show-trace <file>`, or debug with `npx playwright test --ui`. The plan for moving: `.claude/rules/tests.md`.
 
-For tests and for the reviewers' throwaway scripts. Everything here is how the code works today; `tests/sweep.spec.cjs` and `tests/lms.spec.cjs` are working examples.
+For tests and for the reviewers' throwaway scripts. To see a change working in the running course (`/verify`), follow `.claude/skills/verify/SKILL.md`, which builds on what is here. Everything here is how the code works today; `tests/sweep.spec.cjs` and `tests/lms.spec.cjs` are working examples.
 
 ## A script outside the repository
 
