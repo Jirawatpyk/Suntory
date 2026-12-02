@@ -39,8 +39,7 @@
         '<div class="sf-characters t-who__cards" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
           return '<button type="button" class="sf-character t-who__card" data-k="' + k + '" aria-pressed="false"><span class="sf-character__portrait t-who__pic" aria-hidden="true">' +
             (p.pic ? SF.img(p.pic) : '<span class="sf-avatar">' + h(p.name.charAt(0)) + '</span>') + '</span>' +
-            '<span class="sf-character__text t-who__words"><span class="sf-character__name t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="sf-character__role t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span></span>' +
-            '<span class="t-who__tags" aria-hidden="true"></span></button>'; }).join('') + '</div>' +
+            '<span class="sf-character__text t-who__words"><span class="sf-character__name t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="sf-character__role t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span><span class="t-who__tags" aria-hidden="true"></span></span></button>'; }).join('') + '</div>' +
         '<div class="t-who__fb"></div></div>';
       if (strip) ctx.main.classList.add('t-main--strip');   // the subtitle's slot on a desktop (CC-07)
       var cards = [].slice.call(ctx.main.querySelectorAll('.t-who__card')), group = ctx.main.querySelector('.t-who__cards'), fb = ctx.main.querySelector('.t-who__fb');
@@ -50,7 +49,7 @@
         cards.forEach(function (c, k) {
           var mine = k === pick, rev = revealed && k === sc.reveal, words = [];
           c.setAttribute('aria-pressed', String(mine)); c.disabled = pick !== null;
-          if (ctx.listening && pick === null) c.setAttribute('aria-disabled', 'true'); else c.removeAttribute('aria-disabled');
+          if (ctx.listening && pick === null) { c.setAttribute('aria-disabled', 'true'); c.setAttribute('aria-describedby', 'ftr-status'); } else { c.removeAttribute('aria-disabled'); c.removeAttribute('aria-describedby'); }   // the reason, "Listen, then choose."
           /* the reveal (CharacterChoice): the person revealed gets the signal ring, the others fade; at the bridge (the last line) all four come back */
           if (rev) c.setAttribute('data-state', 'revealed'); else if (revealed && !bridge) c.setAttribute('data-state', 'faded'); else c.removeAttribute('data-state');
           if (mine) words.push('your choice'); if (rev) words.push('it was ' + sc.people[k].name);
@@ -77,7 +76,7 @@
         if (j >= sc.revealAt && !revealed) { revealed = true; mark(); }
         if (j === sc.vo.length - 1 && !bridge) {   // the bridge: all four at full strength again, and the research figure under the feedback (CC-06)
           bridge = true; ctx.main.querySelector('.t-who').classList.add('is-bridge'); mark();
-          var f = sc.fact; if (f) fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact">' + h(f.text) + ' <span>Source: ' + h(f.source) + (f.cite ? ', <cite>' + h(f.cite) + '</cite>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
+          var f = sc.fact; if (f) fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact">' + h(f.text) + ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-who__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
         }
         view();
       }

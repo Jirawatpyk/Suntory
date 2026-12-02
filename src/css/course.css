@@ -393,27 +393,28 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-who__card { position: relative; min-width: 0; cursor: pointer; font: inherit; }   /* the card is the Style guide's CharacterChoice (sf-character); the course adds a place for its tags */
 .t-who__card[aria-disabled="true"], .t-who__card:disabled { cursor: default; }
 /* while the people are introduced the cards wait, faded, except the one being introduced */
-.t-who__card[aria-disabled="true"]:not(.is-current) { opacity: var(--sf-opacity-faded); }
+.t-who__card[aria-disabled="true"]:not(.is-current) .t-who__pic { opacity: var(--sf-opacity-faded); }   /* the picture fades; the words keep their contrast (1.4.3) */
 .t-who__pic { position: relative; display: block; aspect-ratio: auto; height: 230px; overflow: hidden; }
 .t-who__pic img { position: absolute; left: 50%; top: 6%; height: 300%; width: auto; max-width: none; transform: translateX(-50%); }   /* a cut-out of the whole figure: its top third (head and shoulders) fills the card's height, whatever that height is */
 .t-who__pic .sf-avatar { position: absolute; left: 50%; bottom: 24%; margin: 0; transform: translateX(-50%); }   /* no picture yet: the person's initial */
 .t-who__words { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 12px; }
 .t-who__name { font-weight: 800; font-size: 18px; }
 .t-who__role { font-size: 14px; color: var(--sf-fg-muted); line-height: 1.35; }
-.t-who__tags { position: absolute; inset: 10px 10px auto 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; pointer-events: none; }
+.t-who__words { position: relative; }
+.t-who__tags { position: absolute; left: 10px; right: 10px; bottom: calc(100% + 8px); display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }   /* on the foot of the picture, below the face, adding no height (review of the Chapter 1 build, 2 Dec 2026) */
 .t-who__tags:empty { display: none; }
 .t-who__fb:empty { display: none; }
 @media (prefers-reduced-motion: no-preference) { .t-who__panel, .t-who__panel .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }   /* the panel fades in once; each later line fades in on its own */
 /* after the choice the pictures are shorter, so the panel fits under the cards on a desktop with no scrolling */
-@media (min-width: 1024px) { .t-who.is-chosen .t-who__pic { height: 134px; } .t-who.is-chosen .t-who__pic img { height: 310%; top: 6%; } .t-who.is-chosen .t-who__q { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__top { display: none; } .t-who.is-chosen { gap: var(--sf-space-3); } }
-@media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: 72px; } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
+@media (min-width: 1024px) { .t-who.is-chosen .t-who__pic { height: 118px; } .t-who.is-chosen .t-who__pic img { height: 345%; top: 4%; } .t-who.is-chosen .t-who__q { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__top { display: none; } .t-who.is-chosen { gap: var(--sf-space-3); } }
+@media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: 64px; } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
 @media (prefers-reduced-motion: no-preference) { .t-who__pic { transition: height var(--sf-dur-base) var(--sf-ease-out); } }
 /* tablet: two by two with tall pictures */
 @media (max-width: 1023px) { .t-main--who { padding-inline: var(--sf-space-6); } .t-who__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-who__pic { height: 215px; } }
 /* a short desktop or landscape window: shorter pictures so the four and the question fit */
 @media (min-width: 1024px) and (max-height: 719px) { .t-main--who { padding-block: var(--sf-space-3); } .t-who { gap: var(--sf-space-3); } .t-who__pic { height: 170px; } .t-who__q { padding-block: var(--sf-space-3); } }
 @media (min-width: 768px) and (max-width: 1023px) and (max-height: 900px) { .t-who__pic { height: 130px; } }
-@media (min-width: 768px) and (max-width: 1023px) { .t-who.is-chosen .t-who__pic { height: 84px; } .t-who.is-chosen .t-who__pic img { height: 380%; top: 5%; } }   /* the panel with the ACFE line still fits 768 × 1024 (board "Chapter 1", 2 Dec 2026) */
+@media (min-width: 768px) and (max-width: 1023px) { .t-who.is-chosen .t-who__pic { height: 70px; } .t-who.is-chosen .t-who__pic img { height: 420%; top: 5%; } }   /* the panel with the ACFE line still fits 768 × 1024 (board "Chapter 1", 2 Dec 2026) */
 /* phone: two by two, head and shoulders, the question without its "Question" row */
 @media (max-width: 767px) {
   .t-main--who { display: block; padding: var(--sf-space-3) var(--sf-space-4); }
@@ -422,7 +423,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who__cards { gap: var(--sf-space-3); }
   .t-who__pic { height: 72px; } .t-who__pic img { height: 380%; top: 5%; }
   .t-who__words { padding: 8px 10px 10px; } .t-who__name { font-size: 16px; } .t-who__role { font-size: 13px; }
-  .t-who__tags { inset: 6px 6px auto 6px; }
 }
 /* Board "Chapter 1" (approved 2 Dec 2026). On a desktop the subtitle sits in the slot of the concept and the vote: its bottom edge 44px above
    the main area's (CC-07), while the question is still a strip, marked by t-main--strip on the main area (a replay later keeps the bar in the flow, under the full card). While the four are introduced the question card is a strip with the screen's lead; it becomes the full card when the
@@ -440,7 +440,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who__panel .sf-feedback__body { grid-column: 2; }
   .t-who__panel .sf-feedback__body:first-of-type { grid-column: 1; grid-row: 2 / span 2; }
   .t-who__panel:has(.sf-feedback__fact) .sf-feedback__body:first-of-type { grid-row: 2; }
-  .t-who__panel .sf-feedback__fact { grid-column: 1; grid-row: 3; align-self: end; }   /* the ACFE line under C1-07, beside C1-09 (CC-06) */   /* (a first line with no text after its heading is hidden, never removed, so this stays C1-07) */
+  .t-who__panel .sf-feedback__fact { grid-column: 1; grid-row: 3; align-self: end; }   /* the ACFE line under C1-07, beside C1-09: the panel keeps its height (CC-06) */   /* (a first line with no text after its heading is hidden, never removed, so this stays C1-07) */
 }
 /* After the choice, on a phone: the four cards become small chips (face, name, and the words "Your choice" / "It was Erica"), so the
    cards and the whole panel fit the window together and the learner sees both the reveal and the feedback */
@@ -450,8 +450,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who.is-chosen .t-who__card { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 8px; min-height: 56px; }
   .t-who.is-chosen .t-who__pic { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 50%; }
   .t-who.is-chosen .t-who__pic img { height: 380%; top: 4%; }
+  .t-who.is-chosen .t-who__tags { position: static; }
   .t-who.is-chosen .t-who__words { padding: 0; align-self: end; } .t-who.is-chosen .t-who__name { font-size: 15px; line-height: 1.2; }
-  .t-who.is-chosen .t-who__tags { position: static; grid-column: 2; align-self: start; justify-content: flex-start; inset: auto; }
+  .t-who__panel .t-who__cite { display: none; }   /* a phone: the source keeps its name and its numbers; the report's title waits for a wider screen */
   .t-who.is-chosen .t-who__tags { min-width: 0; } .t-who.is-chosen .t-who__tags .sf-badge { font-size: 11px; padding: 1px 7px; white-space: normal; max-width: 100%; }
   .t-who.is-chosen .t-who__panel { padding: var(--sf-space-3) var(--sf-space-4); }
   .t-who.is-chosen .t-who__panel .sf-feedback__head { font-size: 16px; } .t-who.is-chosen .t-who__panel .sf-feedback__body { font-size: 15px; line-height: 1.45; }
@@ -461,3 +462,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
+/* ---------- PROTOTYPE, to move into the Style guide (v2.5.6) and then delete here ---------- */
+/* CharacterChoice, faded: only the picture fades, so the name and the role keep their contrast (4.5:1; the a11y review of the Chapter 1 build, 2 Dec 2026). */
+.sf-character[data-state="faded"] { opacity: 1; }
+.sf-character[data-state="faded"] .sf-character__portrait { opacity: var(--sf-opacity-faded); }

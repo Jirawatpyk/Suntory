@@ -15,12 +15,12 @@ test('the four are introduced under a strip; the cards wait; the person introduc
   const errors = await start(page);
   await page.evaluate(() => { window.__cur = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i);
     const q = document.querySelector('.t-who__q'); window.__cur.push(l.id + ':' + [...document.querySelectorAll('.t-who__card')].findIndex(c => c.classList.contains('is-current')) + ':' + q.classList.contains('sf-statement--strip')); }; return play.call(this, lines, o); }; });
-  const opened = await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = i; __course.engine.go(i); SF.audio.toggle(); const c = document.querySelector('.t-who__card'); c.click();
+  const opened = await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = i; __course.engine.go(i); SF.audio.toggle(); const c = document.querySelector('.t-who__card'); c.click(); window.__why = c.getAttribute('aria-describedby');
     const q = document.querySelector('.t-who__q'), h1 = document.querySelector('#main h1');
     return { saved: __course.state.data.a['c1-who'] || '', h1: h1.textContent, h1Seen: h1.getBoundingClientRect().width > 2, focus: document.activeElement === h1, strip: q.classList.contains('sf-statement--strip'), lead: q.querySelector('.sf-statement__lead').textContent,
       leadSeen: q.querySelector('.sf-statement__lead').getBoundingClientRect().width > 2, names: [...document.querySelectorAll('.sf-character__name')].map(e => e.textContent).join(), dis: c.getAttribute('aria-disabled'), status: document.getElementById('ftr-status').textContent,
-      group: document.querySelector('.sf-characters').getAttribute('role') + ' ' + document.querySelector('.sf-characters').getAttribute('aria-labelledby'), kind: c.matches('button.sf-character') }; });
-  expect(opened).toEqual({ saved: '', h1: Q, h1Seen: false, focus: true, strip: true, lead: 'Meet four colleagues', leadSeen: true, names: 'Erica,Alex,Jamie,Ryan', dis: 'true', status: 'Listen, then choose.', group: 'group who-q', kind: true });
+      group: document.querySelector('.sf-characters').getAttribute('role') + ' ' + document.querySelector('.sf-characters').getAttribute('aria-labelledby'), kind: c.matches('button.sf-character'), why: window.__why }; });
+  expect(opened).toEqual({ saved: '', h1: Q, h1Seen: false, focus: true, strip: true, lead: 'Meet four colleagues', leadSeen: true, names: 'Erica,Alex,Jamie,Ryan', dis: 'true', status: 'Listen, then choose.', group: 'group who-q', kind: true, why: 'ftr-status' });
   await page.evaluate((s) => document.querySelector(s).focus(), card(1)); await page.keyboard.press('Enter'); await page.keyboard.press('Space');
   expect(await page.evaluate(() => __course.state.data.a['c1-who'] || '')).toBe('');
   await page.evaluate(() => SF.audio.toggle()); await idle(page);
@@ -63,7 +63,7 @@ test('the reveal: Erica gets the signal ring and "Her story is next", the others
     return { head: f.querySelector('.sf-feedback__head').textContent, body: [...f.querySelectorAll('.sf-feedback__body')].map(x => x.textContent), badge: e.querySelector('.t-who__it').textContent,
       sr: e.querySelector('.t-who__sr').textContent, fact: fact.textContent, cite: !!fact.querySelector('cite'), sub: !!document.querySelector('.sf-subtitle:not([hidden])') }; });
   expect(end).toMatchObject({ head: lines[0].slice(0, cut), body: [lines[0].slice(cut + 1), lines[1], lines[2]], badge: 'Her story is next', sr: ', it was Erica', cite: true, sub: false });
-  expect(end.fact).toMatch(/^Half went unnoticed for 12 months or more\. Median loss: US\$104,000\. Source: ACFE, Occupational Fraud 2026: A Report to the Nations \(2,402 cases, 143 countries\)\.$/);
+  expect(end.fact).toBe('Half ran 12 months or more before being found. Median loss: US$104,000. Source: ACFE, Occupational Fraud 2026: A Report to the Nations (2,402 cases in 143 countries and territories).');
   expect(await nextOpen(page)).toBe(true);
   // a return after choosing: open at once, everything shown, at the bridge
   await page.evaluate(() => __course.engine.go(__course.engine.current));
@@ -80,8 +80,9 @@ test('the revealed card uses the Style guide signal; a faded card uses the faded
   await page.waitForTimeout(400);   // the border colour's own transition
   const look = await page.evaluate(() => { const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), probe = document.createElement('i'); probe.style.color = css('--sf-signal'); document.body.appendChild(probe); const signal = getComputedStyle(probe).color; probe.remove();
     const e = document.querySelector('.t-who__card[data-k="0"]'), j = document.querySelector('.t-who__card[data-k="2"]');
-    return { ring: getComputedStyle(e).borderTopColor === signal, faded: getComputedStyle(j).opacity === css('--sf-opacity-faded') }; });
-  expect(look).toEqual({ ring: true, faded: true });
+    return { ring: getComputedStyle(e).borderTopColor === signal, faded: getComputedStyle(j.querySelector('.t-who__pic')).opacity === css('--sf-opacity-faded'), words: getComputedStyle(j).opacity === '1' && getComputedStyle(j.querySelector('.t-who__role')).opacity === '1',
+      tagsUnderFace: [...document.querySelectorAll('.t-who__tags .sf-badge')].every(b => { const r = b.getBoundingClientRect(), pic = b.closest('.t-who__card').querySelector('.t-who__pic').getBoundingClientRect(); return r.top >= pic.top + pic.height * 0.55 && r.bottom <= pic.bottom; }) }; });
+  expect(look, 'the picture fades, the words keep their contrast; the tags sit on the foot of the picture, below the face').toEqual({ ring: true, faded: true, words: true, tagsUnderFace: true });
   expect(errors).toEqual([]);
 });
 

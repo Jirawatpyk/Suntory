@@ -229,7 +229,7 @@ SF.chrome = (function () {
     return el;
   }
   function showSubs(fresh) {
-    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } return; }   // the room under the content stays until the screen changes (AU-01)
+    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } if (!SF.state.subtitles || main.classList.contains('sf-main--worded')) dockRoom(0, true); return; }   // the room stays until the screen changes, or until there is no bar (AU-01)
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
