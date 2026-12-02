@@ -93,8 +93,11 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   await idle(p);
 
   // left during the feedback (vote saved, screen not finished): the feedback plays again before Next opens
-  await p.evaluate(() => { const i = COURSE.screens.findIndex(x => x.id === 'c7-vote-4'); __course.state.data.a['c7-vote-4'] = 'a'; __course.state.data.m = i; __course.engine.go(i); });
-  s = await state(p); assert.equal(s.head, 'That’s right.'); assert.equal(s.btns[0], 'Acceptable, your vote, the expected answerYour vote|true|true|correct|'); assert.equal(await nextOpen(p), false); await idle(p); assert.equal(await nextOpen(p), true);
+  // read everything in the same step as opening the screen: in fast mode the feedback lasts 30 ms, less than a round trip on a loaded runner
+  { const r = await p.evaluate(() => { const i = COURSE.screens.findIndex(x => x.id === 'c7-vote-4'); __course.state.data.a['c7-vote-4'] = 'a'; __course.state.data.m = i; __course.engine.go(i);
+      return { head: document.querySelector('.sf-feedback__head').textContent.trim(), btn: document.querySelector('.sf-vote__btn').textContent.trim() + '|' + document.querySelector('.sf-vote__btn').getAttribute('data-state'), playing: __course.audio.playing, next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled') }; });
+    assert.deepEqual(r, { head: 'That’s right.', btn: 'Acceptable, your vote, the expected answerYour vote|correct', playing: true, next: false }); }
+  await idle(p); assert.equal(await nextOpen(p), true);
   ok('[VT-05] statement 4 (Acceptable is expected): a vote saved before the feedback ended is shown, and Next waits for the feedback again');
 
   // unexpected saved data counts as no vote
