@@ -407,7 +407,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (prefers-reduced-motion: no-preference) { .t-who__panel, .t-who__panel .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }   /* the panel fades in once; each later line fades in on its own */
 /* after the choice the pictures are shorter, so the panel fits under the cards on a desktop with no scrolling */
 @media (min-width: 1024px) { .t-who.is-chosen .t-who__pic { height: 118px; } .t-who.is-chosen .t-who__pic img { height: 345%; top: 4%; } .t-who.is-chosen .t-who__q { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__top { display: none; } .t-who.is-chosen { gap: var(--sf-space-3); } }
-@media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: 64px; } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
+@media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: clamp(64px, calc(100vh - 546px), 118px); } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
 @media (prefers-reduced-motion: no-preference) { .t-who__pic { transition: height var(--sf-dur-base) var(--sf-ease-out); } }
 /* tablet: two by two with tall pictures */
 @media (max-width: 1023px) { .t-main--who { padding-inline: var(--sf-space-6); } .t-who__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-who__pic { height: 215px; } }
