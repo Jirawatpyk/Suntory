@@ -295,6 +295,29 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept .sf-statement { padding: var(--sf-space-3) var(--sf-space-4); }
   .t-concept .sf-statement__top { display: none; }   /* the heading itself is the question; the room goes to the answers */
 }
+/* Board "Chapter 2" (approved 2 Dec 2026). The bridge to Chapter 3 is the frame's third child: under the drawing in two columns (the right
+   column spans both rows), last in one column, so it is read after the feedback. */
+.t-concept { grid-template-rows: auto 1fr; }
+.t-concept__left { grid-column: 1; grid-row: 1; } .t-concept__right { grid-column: 2; grid-row: 1 / span 2; }
+.t-concept__bridge { grid-column: 1; grid-row: 2; justify-self: center; align-self: start; margin: 0; padding: var(--sf-space-2) var(--sf-space-3); border-radius: var(--sf-radius-md); background: var(--sf-bg-highlight-soft); color: var(--sf-fg-default); font-size: 15px; font-weight: 700; text-align: center; }
+/* While the question is spoken its card waits, unseen but read (its heading names the answers' group); the ideas stay where all three show. */
+.t-concept .sf-statement.is-held { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Once answered, the card is the question alone: no "Question" row (as on Chapter 1), so the feedback fits under it. */
+.t-concept--done .sf-statement__top { display: none; }
+.t-concept--done .sf-statement { padding-block: var(--sf-space-4); }
+@media (max-width: 999px), (max-width: 1023px) and (min-height: 800.02px) {
+  .t-concept--hear .sf-ideas { display: none; }   /* one idea alone would point at one answer; the drawing keeps all three names */
+  .t-concept__bridge { align-self: stretch; font-size: 14px; }
+}
+@media (max-width: 599px), (max-width: 999px) and (max-height: 430px) {   /* a phone, once answered: the choice, the drawing and the feedback close together */
+  .t-concept--done .sf-statement { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* still read: it names the answers' group */
+  .t-concept--done .sf-picopt__pic { display: none; }
+}
+@media (max-width: 379px) {   /* with no picture there is room for the longest name and "Your answer" on one line, down to 320 px */
+  .t-concept--done .sf-picopt { flex-wrap: nowrap; }
+  .t-concept--done .sf-picopt__name { flex: 1 1 auto; min-width: 0; }
+  .t-concept--done .sf-picopt__you { margin: 0; }
+}
 
 /* ---------- T11 Vote and chapter summary ---------- */
 /* One soft frame fills the screen. Left: the statement card, the two votes, then the feedback, always from the top so nothing jumps

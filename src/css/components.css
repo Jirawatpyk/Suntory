@@ -654,15 +654,18 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-triangle__dots { fill: none; stroke: var(--sf-fg-muted); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.1 16; opacity: 0; }   /* small separate dots on the pale track: a side that is not there, not a chain */
 .sf-triangle__side.is-waiting, .sf-triangle__side.is-removed { opacity: 0; }
 .sf-triangle__side.is-removed + .sf-triangle__dots { opacity: 1; }
+.sf-triangle__side.is-paid { opacity: 0; }   /* the payoff: the answer's side is the one the controls take away */
+.sf-triangle__side.is-paid + .sf-triangle__dots { opacity: 1; stroke: var(--sf-correct-fg); }
 .sf-triangle__side[data-state="correct"] { stroke: var(--sf-correct-fg); }
 .sf-triangle__side[data-state="incorrect"] { stroke: var(--sf-incorrect-fg); }
 .sf-triangle__pin { position: absolute; transform: translate(-50%, -50%); display: none; border-radius: var(--sf-radius-pill); box-shadow: 0 0 0 3px var(--sf-bg-soft); }   /* the number of a side, on the side: only where the names are not beside the sides */
 .sf-triangle__pin--pressure { left: 35%; top: 47.1%; } .sf-triangle__pin--opportunity { left: 50%; top: 86.8%; } .sf-triangle__pin--rationalisation { left: 65%; top: 47.1%; }
-.sf-triangle__pin.is-waiting { visibility: hidden; } .sf-triangle__pin.is-removed { opacity: .45; }
+.sf-triangle__pin.is-waiting { visibility: hidden; }   /* a side taken away keeps its number at full strength: only the line goes */
 .sf-triangle__pin .sf-concept__num, .sf-triangle__pin .sf-mark { width: 24px; height: 24px; font-size: 12px; }
 .sf-triangle.is-full .sf-triangle__pin { box-shadow: 0 0 0 3px var(--sf-bg-surface); }
 .sf-triangle__word { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 800; color: var(--sf-fg-default); opacity: 0; }
 .sf-triangle.is-full .sf-triangle__fill, .sf-triangle.is-full .sf-triangle__word { opacity: 1; }
+.sf-triangle.is-weak .sf-triangle__word { opacity: 1; color: var(--sf-fg-muted); }   /* a side gone (or paid off): the word stays, in grey: harder, not impossible */
 @media (prefers-reduced-motion: no-preference) {
   /* A side is one unit long (pathLength="1"), so the draw uses the whole of its time. It eases in and out: with ease-out most of the line is there in the first fifth and it reads as a jump. */
   .sf-triangle__side { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset var(--sf-dur-story) var(--sf-ease-in-out), opacity var(--sf-dur-slow) var(--sf-ease-out), stroke var(--sf-dur-base) var(--sf-ease-out); }
@@ -691,7 +694,6 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-triangle__label--opportunity { order: 2; }
   .sf-triangle__label--rationalisation { order: 3; }
   .sf-triangle__name { font-size: 15px; padding: 0 4px; }
-  .sf-triangle__label.is-removed .sf-triangle__name { opacity: .6; }
 }
 
 /* A narrow phone: the five player buttons and Next still share one row (a footer of two rows, not three). Targets stay 44 px down to
@@ -761,7 +763,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-triangle__side, .sf-triangle__track { stroke-width: 22; }
   .sf-triangle__dots { stroke-width: 9; }
   .sf-triangle__word { font-size: 13px; top: 66%; }
-  .sf-triangle__pin .sf-concept__num, .sf-triangle__pin .sf-mark { width: 18px; height: 18px; font-size: 10px; }
+  .sf-triangle__pin .sf-concept__num, .sf-triangle__pin .sf-mark { width: 18px; height: 18px; font-size: 12px; }
   .sf-triangle__pin { box-shadow: 0 0 0 2px var(--sf-bg-soft); }
   .sf-triangle__name { font-size: 15px; }
   .sf-idea { grid-template-columns: 96px minmax(0, 1fr); min-height: 76px; column-gap: var(--sf-space-3); }
@@ -1010,6 +1012,13 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 @media (hover: none) {
   .sf-root .sf-toggle:not([aria-pressed="true"]):hover { background: transparent; }
   .sf-root[data-theme="dark"] .sf-icon-btn:not([aria-pressed="true"]):hover, .sf-root[data-theme="dark"] .sf-btn--secondary:hover { background: transparent; }
+}
+/* The fraud triangle on a phone from 390 px: a larger drawing; the legend beside it still has room for "Rationalisation" (about 150 px). */
+@media (min-width: 390px) and (max-width: 599px) {
+  .sf-triangle { grid-template-columns: 160px minmax(0, 1fr); }
+  .sf-triangle__art { width: 160px; height: 109px; }
+  .sf-triangle__word { font-size: 15px; }
+  .sf-triangle__pin .sf-concept__num, .sf-triangle__pin .sf-mark { width: 20px; height: 20px; }
 }
 /* The fraud triangle on a very narrow phone (under 340 px): a smaller drawing and legend, so "Rationalisation" stays inside the box. */
 @media (max-width: 339px) {

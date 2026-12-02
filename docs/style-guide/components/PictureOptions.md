@@ -1,8 +1,8 @@
-> Copied from the Style guide design system (version 1796202285-ad6b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796212372-9b7a) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # PictureOptions
 
-A one-press question answered by choosing one of a few pictures. Chapter 2: "Which side of the triangle can the company control?"
+A one-press question answered by choosing one of a few pictures. Chapter 2: "Which part of the triangle do strong internal controls address most directly?" (C2-06, VO script v1.2).
 
 ## Use
 - `<div class="sf-picopts" role="group" aria-labelledby="…">` with one `<button class="sf-picopt">` per answer: `sf-picopt__pic` (decoration, `aria-hidden`) over `sf-picopt__name` (a `sf-concept__num` and the name).
