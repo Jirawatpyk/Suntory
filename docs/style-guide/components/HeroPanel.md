@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796176545-2167) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796184693-87ff) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # HeroPanel
 
@@ -6,6 +6,7 @@ The large soft panel on course home: headline, intro, the cast, the main actions
 
 ## Use
 - `sf-panel sf-panel--hero sf-hero`, with `sf-wave` first inside it, then `sf-hero__content` (eyebrow `sf-eyebrow sf-eyebrow--lg`, `sf-h1`, one `sf-body` paragraph ≤ 30 words), `sf-hero__cast` and `sf-hero__actions`.
+- The line under the headline is the welcome (C0-01), word for word (v2.5.3; before, a DxT draft “Meet Erica…”). The screen shows the spoken words in full, so it has no subtitle bar. Under the line, `sf-hero__player`: the PlayerBar’s own Replay, Pause or Play and Mute (no Subtitles button) on a white pill. The welcome plays once, the first time course home opens after the start gate; after that it waits for Play. Not on course home when all is done.
 - Erica: `<img class="sf-hero__character">` (approved home cut-out, 620px tall on the 1280 stage), `alt="Erica, Senior Accounts Officer"`. Keep text clear of her (content max 390px on the 1280 stage; at 440px the intro runs into her arm).
 - Actions: first visit → "Start course" (primary). Returning → "Resume Chapter N" (primary, `sf-btn--lg`) and under it "Start over" (`sf-btn--text`, v2.5.2; before, a secondary button beside Resume, which a long Resume pushed onto Erica).
 - The duration in the eyebrow is on-screen text only; keep it in step with the real course length.

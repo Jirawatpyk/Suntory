@@ -228,7 +228,7 @@ SF.chrome = (function () {
     return el;
   }
   function showSubs(fresh) {
-    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) old.hidden = true; return; }
+    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } dockRoom(0); return; }
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
@@ -245,10 +245,11 @@ SF.chrome = (function () {
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
-  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
+  /* A hidden bar (Subtitles off, or the screen now shows the words) needs no room under the content. */
+  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0); return; } requestAnimationFrame(function () { place(el); }); }
   /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
      (board "Subtitles", P3, 3 Dec 2026). */
-  function dockRoom(h) { if (!main) return; main.classList.toggle('has-docked', h > 0); if (h > 0) main.style.setProperty('--sf-dock-room', Math.ceil(h) + 'px'); else main.style.removeProperty('--sf-dock-room'); }
+  function dockRoom(h) { if (!main) return; main.classList.toggle('has-docked', h > 0); [main, document.documentElement].forEach(function (x) { if (h > 0) x.style.setProperty('--sf-dock-room', Math.ceil(h) + 'px'); else x.style.removeProperty('--sf-dock-room'); }); }   // on the page too: its scroll padding keeps a focused control clear of the bar
   function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); dockRoom(0); }
   function place(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); dockRoom(0); return; }
@@ -307,6 +308,10 @@ SF.chrome = (function () {
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
+      /* A control reached with Tab is not left under a docked subtitle (AU-01). The page's scroll padding does this where the browser honours it when
+         it brings a focused control into view; Firefox does not, so the course checks once that browser has scrolled. */
+      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t) return;
+        var over = t.getBoundingClientRect().bottom - (s.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, Math.ceil(over)); }); });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },

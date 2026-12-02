@@ -33,6 +33,7 @@ for (const id of ['c1-who', 'c3-inbox']) {
   test(`390 px, ${id}: while the subtitle is docked, the end of the content can be scrolled out from under it @AU-01`, async ({ page }) => {
     const errors = await open(page, id);
     expect((await sub(page)).docked, 'the subtitle docks on this screen').toBe(true);
+    expect(await page.evaluate(() => document.getElementById('main').classList.contains('has-docked')), 'the page keeps room for the docked bar').toBe(true);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(100);
     const r = await page.evaluate(() => { const s = document.querySelector('.sf-subtitle').getBoundingClientRect(), m = document.getElementById('main');
@@ -43,3 +44,38 @@ for (const id of ['c1-who', 'c3-inbox']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('390 px, c1-who: the room for a docked subtitle goes with it, when Subtitles is turned off or the narration stops @AU-01', async ({ page }) => {
+  const errors = await open(page, 'c1-who');
+  const room = () => page.evaluate(() => document.getElementById('main').classList.contains('has-docked'));
+  expect(await room(), 'docked, with room').toBe(true);
+  await page.locator('footer [data-act="subs"]').click();
+  expect(await room(), 'Subtitles off: no bar, no room').toBe(false);
+  await page.locator('footer [data-act="subs"]').click();
+  await page.evaluate(() => __course.audio.replay());   // a new line docks again
+  await page.waitForTimeout(150);
+  await page.evaluate(() => __course.audio.stop());
+  expect(await room(), 'the narration stopped: no room').toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('390 px, c1-who: a control reached with Tab is not left under the docked subtitle @AU-01', async ({ page }) => {
+  const errors = await open(page, 'c1-who');
+  expect((await sub(page)).docked, 'the subtitle docks on this screen').toBe(true);
+  const cards = await page.locator('#main button').count();
+  expect(cards, 'the character cards').toBeGreaterThanOrEqual(4);
+  await page.locator('#main h1').focus();
+  let checked = 0;
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // the course checks the place a frame after the browser's own scroll
+    const r = await page.evaluate(() => { const a = document.activeElement, s = document.querySelector('.sf-subtitle');
+      if (!a || !document.getElementById('main').contains(a) || !s.classList.contains('is-docked')) return null;
+      return { bottom: Math.round(a.getBoundingClientRect().bottom), barTop: Math.round(s.getBoundingClientRect().top), name: a.textContent.trim().slice(0, 30) }; });
+    if (!r) continue;
+    checked++;
+    expect(r.bottom, `${r.name} ends above the bar`).toBeLessThanOrEqual(r.barTop);
+  }
+  expect(checked, 'controls checked while docked').toBeGreaterThanOrEqual(4);
+  expect(errors).toEqual([]);
+});
