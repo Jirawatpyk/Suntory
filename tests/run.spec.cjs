@@ -38,14 +38,16 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
   await p.click('[data-act="help"]'); assert.ok(await p.locator('dialog h2').textContent() === 'How this course works'); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog')); check('[SH-14] Help opens and closes');
   // resume
   await p.reload();
-  assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); await p.click('#gate-go');
-  assert.ok((await p.textContent('#main')).includes('Why Good People Commit Fraud')); assert.ok((await p.textContent('#notice')).includes('Chapter 2')); check('[SH-07] resume at the same screen, with the notice');
+  assert.ok((await p.textContent('#gate-go')).startsWith('Resume Chapter 2')); assert.equal(await p.textContent('.t-gate__place'), 'We’ve kept your place in Chapter 2.'); await p.click('#gate-go');
+  assert.ok((await p.textContent('#main')).includes('Why Good People Commit Fraud')); assert.equal(await p.evaluate(() => document.getElementById('notice').hidden), true); check('[SH-07] resume at the same screen; the gate says where (Chapter 2) and the screen has no notice row');
+  await p.evaluate(() => SF.chrome.notice('review'));   // a notice to place (since 2 Dec 2026 a return visit has none: SH-07)
   for (const vp of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 780 }]) {
     await p.setViewportSize(vp);
     const g = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const n = r('#notice .sf-notice'), h = r('#hdr'), m = r('#main'), s = r('#stage'); return { gap: n.top - h.bottom, clear: m.top - n.bottom, in: n.left >= s.left && n.right <= s.right }; });
     assert.ok(g.gap >= 8 && g.gap <= 24 && g.clear >= 0 && g.in, 'notice position at ' + vp.width + ': ' + JSON.stringify(g));
   }
   await p.setViewportSize({ width: 1280, height: 720 }); check('[LY-05] notice sits between the header and the screen, inside the stage, at 1920, 1280 and 390');
+  await p.evaluate(() => SF.chrome.clearNotice('review'));
   assert.equal(await p.getAttribute('[data-act="mute"]', 'aria-pressed'), 'true'); check('[SH-09] preferences remembered');
   // run to the end
   for (let i = 0; i < 60; i++) {

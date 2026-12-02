@@ -188,7 +188,7 @@ for (const ver of ['1.2', '2004']) {
       assert.ok((await p.textContent('#notice')).includes('couldn’t be saved')); ok('[LMS-06] failed save shows the warning');
       await p.evaluate(() => { window.__fail = 0; __course.state.save(); }); assert.ok(await p.locator('#notice').isHidden()); ok('[LMS-06] warning clears when saving works again');
       await p.evaluate(() => { window.__refuse = 'cmi.suspend_data'; __course.state.save(); }); assert.ok((await p.textContent('#notice')).includes('couldn’t be saved')); ok('[LMS-06] the LMS refuses the progress data: the warning shows although the commit succeeded');
-      await p.evaluate(() => { SF.chrome.notice('resume', 'x'); SF.chrome.notice('sound'); }); assert.ok((await p.textContent('#notice')).includes('couldn’t be saved')); assert.equal(await p.locator('#notice [role]').count(), 1); ok('[LMS-06] no other notice replaces the save warning');
+      await p.evaluate(() => { SF.chrome.notice('review'); SF.chrome.notice('sound'); }); assert.ok((await p.textContent('#notice')).includes('couldn’t be saved')); assert.equal(await p.locator('#notice [role]').count(), 1); ok('[LMS-06] no other notice replaces the save warning');
       await p.evaluate(() => { window.__refuse = null; __course.state.save(); }); assert.ok(await p.locator('#notice').isHidden()); ok('[LMS-06] the warning clears when the LMS accepts the data again');
       // start over
       await p.click('#home-go'); await next(p); await p.evaluate(() => __course.engine.home());
@@ -211,7 +211,7 @@ test('framed with no LMS API: a warning that nothing will be recorded; none in t
   const inFrame = async (init) => { const p = await newPage(browser, { viewport: { width: 1300, height: 760 }, reducedMotion: 'no-preference' }); p.on('pageerror', e => errors.push(String(e))); if (init) await p.addInitScript(init); await p.goto(frameUrl); const f = p.frames()[1]; await f.waitForSelector('#gate-go'); return [p, f]; };
   let [p, f] = await inFrame();
   assert.equal(await f.evaluate(() => __course.scorm.isMock), true); assert.ok((await f.textContent('#notice')).includes('isn’t connected to the learning platform')); assert.equal(await f.getAttribute('#notice [role]', 'role'), 'alert');
-  await f.click('#gate-go'); await f.click('#home-go'); await f.evaluate(() => { SF.chrome.notice('resume', 'x'); SF.chrome.notice('save'); SF.chrome.clearNotice('save'); SF.chrome.clearNotice('resume'); });
+  await f.click('#gate-go'); await f.click('#home-go'); await f.evaluate(() => { SF.chrome.notice('review'); SF.chrome.notice('save'); SF.chrome.clearNotice('save'); SF.chrome.clearNotice('review'); });
   assert.ok((await f.textContent('#notice')).includes('won’t be recorded')); assert.equal(await f.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
   ok('[LMS-19] framed with no LMS API: the course runs, and a warning that nothing will be recorded stays on every screen'); await p.close();
   [p, f] = await inFrame(() => { window.COURSE_PREVIEW = true; }); assert.ok(await f.locator('#notice').isHidden()); await p.close();

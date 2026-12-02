@@ -239,6 +239,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-main--quiet { position: relative; overflow: hidden; }
 .t-main--quiet > .sf-wave { left: 0; bottom: 0; width: 100%; height: clamp(110px, 26%, 190px); z-index: 0; }
 .t-main--quiet > .sf-panel { position: relative; z-index: 1; }
+.t-gate__place { margin: calc(-1 * var(--sf-space-2)) 0 0; color: var(--sf-fg-default); }   /* a return visit: where the place is, close under "Welcome back" (board "Welcome back on a phone", 2 Dec 2026) */
 
 
 /* ---------- T08 Concept build (Chapter 2) ---------- */
