@@ -29,13 +29,20 @@ SF.engine = (function () {
      Quick (240 ms, 4px from above) within a section; slow (400 ms, opacity only) where a chapter, course home or another section begins.
      Nothing waits for it: focus, narration and the buttons are live at once. A block that holds a subtitle's place only fades: a move on it
      would carry a docked subtitle (fixed to the window) with it. The class goes after the fade, so blocks that arrive later keep their own
-     entrance. CSS turns it off under reduced motion. */
+     entrance; it goes when the first block's fade ends (all start together), or after 1 s where nothing fades (reduced motion). No block placed
+     straight in the main area carries an entrance of its own (checked on every screen, 2 Dec 2026): it would play again when the class goes.
+     CSS turns the fade off under reduced motion. */
   function enter(slow) {
     if (CALM) return;
     var my = ++entering;
     Array.prototype.forEach.call(main.children, function (c) { if (c.matches('.sf-scene-area, [data-subtitles]') || c.querySelector('.sf-scene-area, [data-subtitles]')) c.classList.add('sf-enter--still'); });
     main.classList.add(slow ? 'sf-main--enter-slow' : 'sf-main--enter');
-    setTimeout(function () { if (my !== entering) return; main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still'), function (c) { c.classList.remove('sf-enter--still'); }); }, 450);
+    function done(e) {
+      if (e && e.target.parentNode !== main) return;   // a fade inside a block is the block's own
+      main.removeEventListener('animationend', done); if (my !== entering) return;
+      main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still'), function (c) { c.classList.remove('sf-enter--still'); });
+    }
+    main.addEventListener('animationend', done); setTimeout(done, 1000);
   }
   function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.innerHTML = html; }
 
@@ -175,7 +182,7 @@ SF.engine = (function () {
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
     var stop = problems(sc).filter(function (p) { return p.stop; });
     if (stop.length) {   /* the screen cannot be shown from this data: its title and an open Next; a half-built or a locked screen would be worse */
-      report(sc); main.innerHTML = '<h1 class="sf-h2">' + h(sc.title || title) + '</h1>'; complete(i, true); SF.chrome.syncPause(); SF.state.save(); focusMain(); return;
+      part = sc.chapter; report(sc); main.innerHTML = '<h1 class="sf-h2">' + h(sc.title || title) + '</h1>'; complete(i, true); SF.chrome.syncPause(); SF.state.save(); focusMain(); return;
     }
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
