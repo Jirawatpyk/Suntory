@@ -13,7 +13,6 @@ Needs only Node (no zip program, no packages), so it runs the same on Windows. E
 
 ## Test
 ```
-node test/run.cjs   # the shell with the mock LMS: locks, resume, menus, phone width
 node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
 node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
 node test/question.cjs # T05 Question with Suntory's 10 assessment questions: keyboard, checking, feedback, resume, window sizes
@@ -31,6 +30,7 @@ npx playwright test tests/sweep.spec.cjs  # every screen at two sizes, before an
 npx playwright test tests/sizes.spec.cjs  # the size matrix (spec LY-14): every built screen at 14 window sizes, before and after its activity
 npx playwright test tests/limits.spec.cjs # every kind of text at its longest allowed length (LY-21), at four sizes
 npx playwright test tests/music.spec.cjs  # music and ambient sound: what plays, how loud, what holds it
+npx playwright test tests/run.spec.cjs    # the shell with the mock LMS: locks, resume, menus, the whole course to the end, phone width
 npx playwright test tests/edge.spec.cjs   # locks at real speed (on Playwright's clock), Back, kept preferences, failed recording, return visits
 npx playwright test tests/cross.spec.cjs  # notices, live region, reduced motion, sound before the start, pause/mute between screens, phone scrolling, save retry
 npx playwright test tests/structure.spec.cjs # a broken screen shown at load, "listen, then act", the Mark
