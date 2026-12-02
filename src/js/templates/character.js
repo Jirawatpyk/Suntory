@@ -7,13 +7,14 @@
            people: [{ name, role, pic }, …],           // four; pic = a cut-out of the whole figure (the card shows its head and shoulders); none yet = a grey stand-in
            intro: [line, …],                           // spoken before the choice; a line with `who: k` marks person k as the one being introduced
            vo: [line, …],                              // spoken after the choice, the same for every choice; shown in the panel word for word
-           reveal: k, revealAt: lineIndex }            // the person revealed, and the vo line that reveals them
+           reveal: k, revealAt: lineIndex,             // the person revealed, and the vo line that reveals them
+           lead, revealBadge,                          // optional, on screen only: the question card's strip while the four are introduced; the revealed card's badge
+           fact: { text, source, cite, note } }        // optional, on screen only: a research figure, shown with the last feedback line (board "Chapter 1", 2 Dec 2026)
    Rules: one press chooses and the choice cannot be changed; no choice is wrong and nothing is scored; the answer is saved as the
    person's index ('0' to '3'); 'i' means the intro has been heard and no choice is in yet. */
 (function () {
   'use strict';
   var h = SF.h, PROMPT = 'Choose one person.';
-  var SIL = '<svg class="t-who__sil" viewBox="0 0 120 160" aria-hidden="true"><circle cx="60" cy="54" r="30" fill="currentColor"/><path d="M8 160c4-44 26-62 52-62s48 18 52 62z" fill="currentColor"/></svg>';
   SF.templates.character = {
     layout: 'story', ownAudio: true, mainClass: 't-main--who',
     check: function (sc, stop, warn, line) {
@@ -25,19 +26,22 @@
       if (!Array.isArray(sc.vo) || !sc.vo.length) stop('no feedback lines');
       if (!(sc.reveal >= 0 && sc.reveal < sc.people.length)) stop('reveal must be the index of a person');
       if (!(sc.revealAt >= 0 && sc.revealAt < sc.vo.length)) stop('revealAt must be the index of a feedback line');
+      if (sc.fact && !(sc.fact.text && sc.fact.source)) stop('fact needs a text and a source');
     },
     render: function (sc, ctx) {
-      var saved = ctx.answer, pick = /^\d$/.test(saved || '') && +saved < sc.people.length ? +saved : null, heard = saved === 'i', revealed = false;
+      var saved = ctx.answer, pick = /^\d$/.test(saved || '') && +saved < sc.people.length ? +saved : null, heard = saved === 'i', revealed = false, bridge = false;
+      /* The question waits until it is asked: while the four are introduced (the first time) the card is a strip with the lead (CC-01). */
+      var strip = !!sc.lead && pick === null && !heard && !ctx.seen;
       var text = sc.vo[0].text, cut = text.indexOf('. ') + 1;
       ctx.main.innerHTML = '<div class="t-who">' +
-        '<section class="sf-statement t-who__q"><div class="sf-statement__top"><span class="sf-statement__icon" aria-hidden="true">' + SF.icon('circle-help') + '</span><span class="sf-eyebrow" aria-hidden="true">Question</span></div>' +
+        '<section class="sf-statement t-who__q' + (strip ? ' sf-statement--strip' : '') + '">' + (sc.lead ? '<span class="sf-statement__lead sf-eyebrow sf-eyebrow--lg" aria-hidden="true">' + h(sc.lead) + '</span>' : '') + '<div class="sf-statement__top"><span class="sf-statement__icon" aria-hidden="true">' + SF.icon('circle-help') + '</span><span class="sf-eyebrow" aria-hidden="true">Question</span></div>' +
         '<h1 id="who-q" class="sf-statement__text">' + h(sc.question) + '</h1></section>' +
-        '<div class="t-who__cards" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
-          return '<button type="button" class="t-who__card" data-k="' + k + '" aria-pressed="false"><span class="t-who__pic" aria-hidden="true">' +
-            (p.pic ? SF.img(p.pic) : SIL + '<span class="t-who__tbc">Picture to come</span>') + '</span>' +
-            '<span class="t-who__words"><span class="t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span></span>' +
-            '<span class="t-who__tags" aria-hidden="true"></span></button>'; }).join('') + '</div>' +
+        '<div class="sf-characters t-who__cards" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
+          return '<button type="button" class="sf-character t-who__card" data-k="' + k + '" aria-pressed="false"><span class="sf-character__portrait t-who__pic" aria-hidden="true">' +
+            (p.pic ? SF.img(p.pic) : '<span class="sf-avatar">' + h(p.name.charAt(0)) + '</span>') + '</span>' +
+            '<span class="sf-character__text t-who__words"><span class="sf-character__name t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="sf-character__role t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span><span class="t-who__tags" aria-hidden="true"></span></span></button>'; }).join('') + '</div>' +
         '<div class="t-who__fb"></div></div>';
+      if (strip) ctx.main.classList.add('t-main--strip');   // the subtitle's slot on a desktop (CC-07)
       var cards = [].slice.call(ctx.main.querySelectorAll('.t-who__card')), group = ctx.main.querySelector('.t-who__cards'), fb = ctx.main.querySelector('.t-who__fb');
 
       function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); }
@@ -45,11 +49,12 @@
         cards.forEach(function (c, k) {
           var mine = k === pick, rev = revealed && k === sc.reveal, words = [];
           c.setAttribute('aria-pressed', String(mine)); c.disabled = pick !== null;
-          if (ctx.listening && pick === null) c.setAttribute('aria-disabled', 'true'); else c.removeAttribute('aria-disabled');
-          c.classList.toggle('is-picked', mine); c.classList.toggle('is-revealed', rev);
+          if (ctx.listening && pick === null) { c.setAttribute('aria-disabled', 'true'); c.setAttribute('aria-describedby', 'ftr-status'); } else { c.removeAttribute('aria-disabled'); c.removeAttribute('aria-describedby'); }   // the reason, "Listen, then choose."
+          /* the reveal (CharacterChoice): the person revealed gets the signal ring, the others fade; at the bridge (the last line) all four come back */
+          if (rev) c.setAttribute('data-state', 'revealed'); else if (revealed && !bridge) c.setAttribute('data-state', 'faded'); else c.removeAttribute('data-state');
           if (mine) words.push('your choice'); if (rev) words.push('it was ' + sc.people[k].name);
           c.querySelector('.t-who__sr').textContent = words.length ? ', ' + words.join(', ') : '';
-          c.querySelector('.t-who__tags').innerHTML = (mine ? '<span class="sf-badge t-who__you">Your choice</span>' : '') + (rev ? '<span class="sf-badge t-who__it">' + SF.icon('search', 'sf-icon sf-icon--sm') + ' It was ' + h(sc.people[k].name) + '</span>' : '');
+          c.querySelector('.t-who__tags').innerHTML = (mine ? '<span class="sf-badge sf-badge--tag t-who__you">Your choice</span>' : '') + (rev ? '<span class="sf-badge t-who__it">' + h(sc.revealBadge || 'It was ' + sc.people[k].name) + '</span>' : '');
         });
       }
       /* The panel holds the feedback lines word for word (no subtitle bar for them): the first sentence as its head, each line as it is spoken. */
@@ -65,16 +70,21 @@
       var shown = -1;
       /* A new line in the panel (and the reveal) is brought into view: on a phone the panel grows below the fold and there is no subtitle bar.
          It waits for the pictures to finish getting shorter, or the page would be moved by the old heights. */
-      function view() { setTimeout(function () { var ps = fb.querySelectorAll('.sf-feedback__body'); SF.chrome.show(fb.firstChild, ps[ps.length - 1] || fb); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sf-dur-base')) || 240) + 80); }   // the pictures' transition (--sf-dur-base) and a little more
+      function view() { setTimeout(function () { var box = fb.firstChild; SF.chrome.show(box, (box && box.lastElementChild) || fb); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sf-dur-base')) || 240) + 80); }   // the pictures' transition (--sf-dur-base) and a little more
       function upTo(j) {
         if (j <= shown) return; shown = j; panel(j);
         if (j >= sc.revealAt && !revealed) { revealed = true; mark(); }
+        if (j === sc.vo.length - 1 && !bridge) {   // the bridge: all four at full strength again, and the research figure under the feedback (CC-06)
+          bridge = true; ctx.main.querySelector('.t-who').classList.add('is-bridge'); mark();
+          var f = sc.fact; if (f) fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact">' + h(f.text) + ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-who__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
+        }
         view();
       }
-      function ask() { mark(); if (!ctx.seen) ctx.status(PROMPT); }
+      function unstrip() { var q = ctx.main.querySelector('.t-who__q'); if (q.classList.contains('sf-statement--strip')) { q.classList.remove('sf-statement--strip'); q.classList.add('is-arriving'); ctx.main.classList.remove('t-main--strip'); } }   // the question has been asked: the full card
+      function ask() { unstrip(); mark(); if (!ctx.seen) ctx.status(PROMPT); }
       function open() { if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1); SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
       function feedback(announce) {
-        current(-1);   // a choice made while the intro was replayed: the outline of the person introduced goes
+        current(-1); unstrip();   // a choice made while the intro was replayed: the outline of the person introduced goes
         ctx.main.classList.add('sf-main--worded'); ctx.main.querySelector('.t-who').classList.add('is-chosen');   // shorter pictures make room for the panel
         upTo(0);
         if (announce) SF.chrome.announce(sc.vo[0].text);

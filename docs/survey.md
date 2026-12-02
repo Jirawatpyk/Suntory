@@ -83,7 +83,7 @@ Template IDs from `spec/behaviour.md` §5–6.
 | T04 Inbox | `inbox.js` | Ch3 | Small: module-level `unwatch` (`inbox.js:24`), the " Pause. " string, `why` duplication. Ch5's inbox clues may reuse its email view |
 | T05 Question | `question.js` | Assessment | Move `SF.assessment` out (change 2); unused `sample`/`message` |
 | T06 Result | `result.js` | Assessment | Stop changing engine state directly (change 2); unused `from` |
-| T07 Character choice | `character.js` | Ch1 | Yes: onto the Style guide component (change 5) |
+| T07 Character choice | `character.js` | Ch1 | Done 2 Dec 2026: onto the Style guide's CharacterChoice (change 5), board "Chapter 1" |
 | T08 Concept (triangle) | `concept.js` | Ch2 | Keep; fixed to exactly three sides by design |
 | T11 Vote + summary | `vote.js` | Ch7 | Headings into data (change 3) |
 | Stub | `stub.js` | Ch5, 6, 8, `z-stub` | Remove before Alpha (its own comment) |
@@ -217,7 +217,7 @@ For Suntory or Eric:
    - the help contact (`course.js:15`).
 5. **Ch8 channel names.** The storyboard bullet says "Manager; HR; Speak Up hotline"; C8-04 and the v5.2 note say "People and Culture". Confirm People and Culture.
 6. **Retake rules.** Is there an attempt limit, are questions or options shuffled, and are the reserve questions 11–15 used on a retake?
-7. **ACFE figures.** Are the Ch1 citation figures and the training-loss figures shown anywhere?
+7. **ACFE figures.** Are the Ch1 citation figures and the training-loss figures shown anywhere? *Ch1 answered 2 Dec 2026:* the median duration and loss are on screen with C1-09 (board "Chapter 1"), wording a DxT draft; Suntory to confirm the figures. Training-loss figures still open.
 8. **Chapter titles.** Ch5 "Red Flags" or "Red Flags and Clue Hunt"; Ch8 "If You Notice Something" or "Speak Up".
 9. **QU-07**, the running count in the assessment (already listed in `spec/`).
 

@@ -152,6 +152,7 @@ SF.chrome = (function () {
     hdr.hidden = false;
   }
   function setFooter(kind, o) {
+    dockRoom(0, true);   // a new screen: the room kept for the last screen's subtitle goes
     o = o || {};
     if (kind === 'none') { ftr.hidden = true; ftr.innerHTML = ''; return; }
     var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
@@ -228,7 +229,7 @@ SF.chrome = (function () {
     return el;
   }
   function showSubs(fresh) {
-    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } dockRoom(0); return; }
+    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } if (!SF.state.subtitles || main.classList.contains('sf-main--worded')) dockRoom(0, true); return; }   // the room stays until the screen changes, or until there is no bar (AU-01)
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
@@ -246,18 +247,27 @@ SF.chrome = (function () {
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
   /* A hidden bar (Subtitles off, or the screen now shows the words) needs no room under the content. */
-  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0); return; } requestAnimationFrame(function () { place(el); }); }
+  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0, true); return; } requestAnimationFrame(function () { place(el); }); }
   /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
      (board "Subtitles", P3, 2 Dec 2026). */
-  function dockRoom(h) { if (!main) return; main.classList.toggle('has-docked', h > 0); [main, document.documentElement].forEach(function (x) { if (h > 0) x.style.setProperty('--sf-dock-room', Math.ceil(h) + 'px'); else x.style.removeProperty('--sf-dock-room'); }); }   // on the page too: its scroll padding keeps a focused control clear of the bar
-  function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); dockRoom(0); }
+  function dockRoom(h, clear) {
+    if (!main) return;
+    /* Option A of the board "Chapter 1" (2 Dec 2026): once a subtitle has docked on a screen, the room stays until the screen changes, or until
+       there is no bar (Subtitles off, or the screen shows the words), and it only grows, so nothing moves when a line ends (AU-01). */
+    var now = main.classList.contains('has-docked') ? parseFloat(main.style.getPropertyValue('--sf-dock-room')) || 0 : 0;
+    if (!clear && h <= now) return;
+    var px = clear ? 0 : Math.ceil(h);
+    main.classList.toggle('has-docked', px > 0);
+    [main, document.documentElement].forEach(function (x) { if (px > 0) x.style.setProperty('--sf-dock-room', px + 'px'); else x.style.removeProperty('--sf-dock-room'); });   // on the page too: its scroll padding keeps a focused control clear of the bar
+  }
+  function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }   // back in its own place; the room under the content stays (AU-01)
   function place(el) {
-    if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); dockRoom(0); return; }
+    if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }
     function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
     el.classList.remove('is-docked');   /* measured in its own place; the room under the content stays while measuring, or the page would shrink and the window jump back to its top */
-    if (getComputedStyle(el).position === 'absolute') { dockRoom(0); return; }   // laid over a picture: it is in view with the picture
+    if (getComputedStyle(el).position === 'absolute') { dockRoom(0, true); return; }   // laid over a picture: it is in view with the picture
     var r = el.getBoundingClientRect(), hd = hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().bottom : 0;
-    if (r.bottom <= foot() - 4 && r.top >= hd) { dockRoom(0); return; }   // its own place is in view
+    if (r.bottom <= foot() - 4 && r.top >= hd) return;   // its own place is in view
     el.classList.add('is-docked');   /* out of the flow first: the footer is then measured where it will be */
     var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);   /* fixed to the window, so it holds whatever box its own place is in */
     el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
