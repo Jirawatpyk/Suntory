@@ -4,8 +4,8 @@
    node test/all.cjs --group N runs only group N of GROUPS (CI runs the groups side by side); every file is in exactly one group. */
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
 const order = ['spec', 'run', 'scene', 'inbox', 'question', 'result', 'vote', 'concept', 'character', 'shell', 'edge', 'cross'];   // moved to tests/ (@playwright/test) or unit/: lms, sizes, states and sweep on 2 Dec 2026; content, structure, music and limits after
-/* Groups of about the same length (seconds in Chromium on CI, 2 Dec 2026): edge alone (159); concept, cross, result, vote (about 110);
-   inbox, scene, question, character (100); spec, run, shell (about 40). In Firefox and WebKit each group also runs a quarter of the @playwright/test suite
+/* Groups of about the same length (seconds in Chromium on CI, 2 Dec 2026): edge alone (159); concept, cross, result, vote (about 110,
+   estimated after music and structure moved out); inbox, scene, question, character (100); spec, run, shell (about 40, estimated). In Firefox and WebKit each group also runs a quarter of the @playwright/test suite
    (.github/workflows/ci.yml). Rebalance when a file grows. */
 const GROUPS = [
   ['edge'],

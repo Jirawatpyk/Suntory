@@ -7,7 +7,8 @@ const assert = require('assert');
 const { courseUrl, newPage, watch } = require('./helpers.cjs');
 
 const base = courseUrl();
-test.describe.configure({ timeout: 60000 });   // pages as the older file made them: motion as the system has it
+test.describe.configure({ timeout: 60000 });
+// Each page is made as the older file made it: motion as the system has it (reducedMotion 'no-preference'), not the suite's 'reduce'.
 
 test('the course checks its data at load and the shipped data has no problem; a screen that cannot be shown, or whose template is unknown, is its title with Next open @SH-31 @SH-18', async ({ browser }) => {
   const errors = [], p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors);
