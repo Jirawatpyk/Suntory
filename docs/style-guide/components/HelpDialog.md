@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796144129-9289) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796152223-7780) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # HelpDialog
 
@@ -9,6 +9,6 @@ What the Help button opens: how the controls work and how to use the course with
 - Sections: the controls (icon + name + one line) in this order: Next and Back, Replay, Pause, Sound, Subtitles, Chapters, Leave course; then "Using a keyboard" with `sf-kbd` keys, and one line on progress and support.
 - `sf-dialog sf-dialog--wide` (760px, v2.4): the seven controls three to a row (two on a tablet, one on a phone); under a hairline, `sf-help__extras`: Background music (`sf-help__music`, its On/Off `sf-toggle`) beside Using a keyboard; then the line on progress and support. It fits 1280 × 720 with no scroll.
 - Closes with the ✕ beside the title (`sf-dialog__head`, `autofocus`); no Close button at the foot (v2.4). Esc closes it too; focus returns to the Help button.
-- On a phone "Using a keyboard" is left out (there is rarely a keyboard); the body scrolls, the title and ✕ stay.
+- On a phone "Using a keyboard" (`sf-help__kb`) is left out (there is rarely a keyboard; v2.5.1 in the CSS); the body scrolls, the title and ✕ stay.
 - Text is on-screen only. After Next and Back the rows follow the PlayerBar from left to right, then the header.
 - "MySU helpdesk" is a placeholder until Suntory confirms who learners should contact.

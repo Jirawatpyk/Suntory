@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796144129-9289) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796152223-7780) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ClueDebrief
 

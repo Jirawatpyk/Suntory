@@ -20,10 +20,12 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-main:has(> .sf-subtitle) { display: flex; flex-direction: column; row-gap: var(--sf-space-5); }
 .sf-main > .sf-subtitle { margin: auto auto 0; }
 .sf-split--hero .sf-hero { container-type: inline-size; }   /* the hero's own width sizes the words and Erica (cqw) */
-.sf-split--hero .sf-hero__content { max-width: clamp(290px, calc(100cqw - 190px), 360px); }   /* keeps the intro text clear of Erica; move into the Style guide later */
-/* Erica's width follows her height: in a tall hero she would grow onto the text. Her height is capped and she stands on the same line
-   below the hero's edge (cut at the shins, as before), so the text keeps at least 24 px clear of her at every desktop size. */
-.sf-split--hero .sf-hero__character { top: auto; bottom: -76px; height: min(calc(100% + 40px), 628px, calc((100cqw - 16px - clamp(290px, calc(100cqw - 190px), 360px)) / 0.29)); }
+@media (min-width: 1000px) {
+  .sf-split--hero .sf-hero__content { max-width: clamp(290px, calc(100cqw - 190px), 360px); }   /* keeps the intro text clear of Erica; move into the Style guide later */
+  /* Erica's width follows her height: in a tall hero she would grow onto the text. Her height is capped and she stands on the same line
+     below the hero's edge (cut at the shins, as before), so the text keeps at least 24 px clear of her at every desktop size. */
+  .sf-split--hero .sf-hero__character { top: auto; bottom: -76px; height: min(calc(100% + 40px), 628px, calc((100cqw - 16px - clamp(290px, calc(100cqw - 190px), 360px)) / 0.29)); }
+}
 /* (100cqw = the hero's inner width; her picture is 0.29 as wide as it is tall and stands 16 px beyond the inner right edge, so this keeps 32 px between the words and her) */
 /* Window tiers (spec LY-14): phone under 768 px, tablet 768 to 1023 px, desktop from 1024 px.
    Under 1024 px the course fills the window's height: the header is at the top and the footer at the bottom, and neither moves as a
@@ -194,11 +196,21 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
 /* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
    components.css (the Style guide's bundle) on 12 Nov. What is left here is course layout. */
-/* Narrow desktop: Erica would stand on the hero text, so she is left out, as on a phone. */
-@media (min-width: 768px) and (max-width: 1099px) {
+/* Narrow desktop (two columns under 1100 px): Erica would stand on the hero text, so she is left out. */
+@media (min-width: 1000px) and (max-width: 1099px) {
   .sf-hero__character { display: none; }
   .sf-split--hero .sf-hero__content { max-width: none; }
 }
+/* Course home on a tablet (the sizes of the Style guide's HeroPanel, v2.5.1): the chapters two to a row under the hero. */
+@media (min-width: 768px) and (max-width: 999px), (min-width: 768px) and (max-width: 1023px) and (min-height: 800.02px) {
+  .sf-home-list > .sf-chapters:not(.sf-chapters--after) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--sf-space-4); justify-content: stretch; }
+}
+/* 1000 to 1150 px wide: "Unlocks after Chapter 8" goes under its label, one line more; the rows are 4 px lower so that course home
+   still fits the stage at 1024 × 700 (LY-01; 44 px targets kept). */
+@media (min-width: 1000px) and (max-width: 1150px) { .sf-home-list .sf-chapter { min-height: 46px; } }
+/* Course home's rows after the chapters keep their note ("90%", "Done", "Unlocks after a pass") beside the label at every size; it goes
+   under it only when the two do not fit (the Chapters menu on a phone keeps the Style guide's note under the label). */
+.sf-home-list .sf-chapters--after .sf-chapter--assessment .sf-chapter__meta { flex-basis: auto; padding-left: 0; margin-left: auto; }
 .sf-scene__layer > .sf-bubble { max-width: min(240px, 100%); }
 @media (max-width: 767px) {
   /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
@@ -451,29 +463,3 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
-
-/* ---------- PROTOTYPE, to move into the Style guide (v2.5.1) and then delete here ---------- */
-@media (max-width: 767px) { .sf-help__extras > .sf-help__kb { display: none; } }   /* Help on a phone: no "Using a keyboard" (board approved 2 Dec) */
-.sf-help__kb { display: flex; flex-direction: column; gap: var(--sf-space-2); } .sf-help__kb > .sf-h3 { margin: 0; font-size: 15px; }
-.sf-root .sf-dialog .sf-dialog__head { flex-shrink: 0; padding-bottom: var(--sf-space-3); }   /* the head stays put above the body that scrolls */
-/* a scrolling body cuts what touches its sides: room for the whole focus ring (3px outline and 7px halo) on rows and switches at its edges */
-.sf-root .sf-dialog .sf-dialog__body { padding: var(--sf-space-2) 10px; margin-inline: -10px; }
-.sf-root .sf-dialog .sf-dialog__actions--pair { margin-top: var(--sf-space-4); }   /* the foot buttons as far from the last row as the rows' own gaps feel */
-/* A row after the chapters keeps its label on one line; its note goes under it, to the right, only when the two do not fit side by side. */
-.sf-chapters--after .sf-chapter--assessment { flex-wrap: wrap; row-gap: 0; }
-.sf-chapters--after .sf-chapter--assessment .sf-chapter__name { flex: 1 0 auto; max-width: calc(100% - 42px); }
-.sf-chapters--after .sf-chapter--assessment .sf-chapter__meta, .sf-chapters--after .sf-chapter--assessment .sf-badge { margin-left: auto; }
-/* Chapters board, 2 Dec: the chapters 4px apart; the Final Assessment and the Final Takeaways one under the other at full width, everywhere */
-.sf-root .sf-chapters--grid { row-gap: var(--sf-space-1); }
-.sf-root .sf-chapters--after { display: flex; flex-direction: column; gap: var(--sf-space-1); margin-top: var(--sf-space-1); padding-top: var(--sf-space-2); }
-/* A body that scrolls inside its box: a thin bar in the system colours, no arrows (Chromium uses the -webkit- parts, Firefox the standard ones;
-   Mac, iOS and Android keep their own overlay bars). Board approved 2 Dec. */
-.sf-scroll::-webkit-scrollbar { width: 10px; } .sf-scroll::-webkit-scrollbar-button { display: none; height: 0; } .sf-scroll::-webkit-scrollbar-track { background: transparent; }
-.sf-scroll::-webkit-scrollbar-thumb { background: var(--sf-border-control); border-radius: var(--sf-radius-pill); border: 3px solid transparent; background-clip: padding-box; }
-@supports not selector(::-webkit-scrollbar) { .sf-scroll { scrollbar-width: thin; scrollbar-color: var(--sf-border-control) transparent; } }
-/* Chapters board, 2 Dec: the marks line up with the title, the text and the rules above them; a row's fill and hover reach 12px past them.
-   The body keeps 10px beyond that for the focus ring, so it is 22px wider than the text on each side, inside the dialog's 28px padding.
-   The two columns are 40px apart so that two rows' fills stay 16px apart. */
-.sf-root .sf-dialog--menu .sf-dialog__body { padding-inline: 22px; margin-inline: -22px; overflow-x: hidden; }
-.sf-root .sf-dialog--menu .sf-chapters > li > .sf-chapter { margin-inline: calc(-1 * var(--sf-space-3)); }
-.sf-root .sf-dialog--menu .sf-chapters--grid { column-gap: var(--sf-space-10); }
