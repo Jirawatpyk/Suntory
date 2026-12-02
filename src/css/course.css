@@ -297,9 +297,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 }
 /* Board "Chapter 2" (approved 2 Dec 2026). The bridge to Chapter 3 is the frame's third child: under the drawing in two columns (the right
    column spans both rows), last in one column, so it is read after the feedback. */
-.t-concept { grid-template-rows: auto 1fr; }
+.t-concept { grid-template-rows: auto 1fr; row-gap: var(--sf-space-3); }   /* the bridge keeps clear of the source line above it */
 .t-concept__left { grid-column: 1; grid-row: 1; } .t-concept__right { grid-column: 2; grid-row: 1 / span 2; }
-.t-concept__bridge { grid-column: 1; grid-row: 2; justify-self: center; align-self: start; margin: 0; padding: var(--sf-space-2) var(--sf-space-3); border-radius: var(--sf-radius-md); background: var(--sf-bg-highlight-soft); color: var(--sf-fg-default); font-size: 15px; font-weight: 700; text-align: center; }
+.t-concept__bridge { grid-column: 1; grid-row: 2; justify-self: center; align-self: start; margin: 0; padding: var(--sf-space-2) var(--sf-space-3); border-radius: var(--sf-radius-md); background: var(--sf-bg-highlight-soft); color: var(--sf-fg-on-highlight); font-size: 15px; font-weight: 700; text-align: center; }   /* on-highlight: stays dark on the yellow in the dark register too */
 /* While the question is spoken its card waits, unseen but read (its heading names the answers' group); the ideas stay where all three show. */
 .t-concept .sf-statement.is-held { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Once answered, the card is the question alone: no "Question" row (as on Chapter 1), so the feedback fits under it. */
