@@ -181,7 +181,7 @@ SF.engine = (function () {
      is wrong (a word that is not in its line). Every problem is written to the console with the screen's id, once, at load: a mistake in
      a late chapter is seen at once, not when someone reaches that screen. A screen that cannot be shown is replaced by its title (go()). */
   var told = {};
-  /* The longest on-screen text each kind of item may have, in characters (spec LY-21). Every built template is checked by test/limits.cjs with its
+  /* The longest on-screen text each kind of item may have, in characters (spec LY-21). Every built template is checked by tests/limits.spec.cjs with its
      texts made this long, at the designed sizes and the smallest desktop: nothing sticks out, nothing is cut, no sideways scroll, no page scroll on a
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,

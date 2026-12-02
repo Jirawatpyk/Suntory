@@ -31,7 +31,7 @@ A test cites rules at the start of its name: `ok('[VT-03 VT-04] wrong vote: …'
 |---|---|
 | `test/spec.cjs` | A `test` rule with no test, a test citing no rule or an unknown one, an ID used twice. Names in comments do not count. |
 | `test/all.cjs` (`npm test`) | Runs every test file and fails if a named check never ran (a skipped branch, an empty loop, a file that stopped early), or if a test file is not in the run. |
-| `test/content.cjs` | A spoken line that differs from the signed VO script, is used twice, or has the wrong speaker. |
+| `unit/content.test.mjs` | A spoken line that differs from the signed VO script, is used twice, or has the wrong speaker. |
 | `tests/sweep.spec.cjs` | Every screen at 1280 × 720 and 390 px, before and after its activity: heading and focus, page scroll, text cut off inside a box, a locked Next that does not say why, accessibility (axe). A new screen is covered the day it enters the course data. |
 | `tests/states.spec.cjs` | Every control in every state: hover, cursor, focus mark, by the colour that is seen. |
 | `test/edge.cjs` | Locks at real speed, Back, preferences kept, a recording that fails, what a return visit reads out. |

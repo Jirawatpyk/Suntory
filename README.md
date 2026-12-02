@@ -22,8 +22,6 @@ node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
 node test/concept.cjs # T08 Concept build with the Chapter 2 screen (the fraud triangle)
 node test/shell.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, dialogs, phone header, live region, zoom
 node test/edge.cjs   # locks at real speed, Back, kept preferences, failed recording, return visits
-node test/structure.cjs # the data check at load, the word clock and recorded cue times, "listen, then act", the Mark
-node test/content.cjs # spoken lines against the VO script
 node test/spec.cjs   # every rule in spec/ has a test, every test cites a rule
 node test/cross.cjs  # notices, live region, reduced motion, sound before the start, pause/mute between screens, phone scrolling, save retry
 npm test             # all of them, and proof that every named check ran
@@ -33,6 +31,10 @@ npx playwright test tests/lms.spec.cjs    # a fake LMS that records every SCORM 
 npx playwright test tests/states.spec.cjs # every control in every state: hover, cursor, focus mark
 npx playwright test tests/sweep.spec.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe
 npx playwright test tests/sizes.spec.cjs  # the size matrix (spec LY-14): every built screen at 14 window sizes, before and after its activity
+npx playwright test tests/limits.spec.cjs # every kind of text at its longest allowed length (LY-21), at four sizes
+npx playwright test tests/music.spec.cjs  # music and ambient sound: what plays, how loud, what holds it
+npx playwright test tests/structure.spec.cjs # a broken screen shown at load, "listen, then act", the Mark
+npm run test:unit    # no browser: spoken lines against the VO script, the word clock and cue list, the data check, saving, SCORM calls
 ```
 Both need Playwright (Chromium).
 

@@ -1,17 +1,23 @@
-/* LY-21: every kind of on-screen text at its longest allowed length (SF.engine.limits). Each built template is shown with all its texts padded to
-   the limit, at the designed sizes (1280 × 720, 768 × 1024, 390 × 664) and the smallest desktop (1024 × 700), before and after the learner acts:
-   no sideways scroll, no text or button wider than the box it is in, and on a desktop no page scroll. Usage: node test/limits.cjs */
-const { chromium } = require('./browser.cjs'); const path = require('path'); const assert = require('assert');
-(async () => {
-  const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1'), b = await chromium.launch(), errors = [];
-  const ok = (name) => console.log('  ok  ' + name);
-  const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 664, false]];
-  /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
-  const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
-    ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review']];
-  const seen = new Set(); let runs = 0;
-  for (const [w, h, desk] of SIZES) {
-    const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })).newPage();
+// LY-21: every kind of on-screen text at its longest allowed length (SF.engine.limits). Moved from test/limits.cjs.
+// Each built template is shown with all its texts padded to the limit, at the designed sizes (1280 × 720, 768 × 1024, 390 × 664) and the
+// smallest desktop (1024 × 700), before and after the learner acts: no sideways scroll, no text or button wider than the box it is in, and
+// on a desktop no page scroll. One test per size (the older file opened a fresh page for each). The data check's warning for a longer
+// text or a wrong crop (LY-21, LY-22) is tested without a browser: unit/data.test.mjs.
+'use strict';
+const { test } = require('@playwright/test');
+const assert = require('assert');
+const { courseUrl, newPage } = require('./helpers.cjs');
+
+const base = courseUrl();
+const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 664, false]];
+test.describe.configure({ timeout: 180000 });
+/* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
+const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
+  ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review']];
+
+for (const [w, h, desk] of SIZES) {
+  test(`${w}×${h}: every kind of text at its longest allowed length, on every built screen, before and after the learner acts: no sideways scroll, nothing cut or sticking out of its box${desk ? ', no page scroll' : ''} @LY-21 @SH-18`, async ({ browser }) => {
+    const errors = [], p = await newPage(browser, { viewport: { width: w, height: h }, reducedMotion: 'reduce' }); let runs = 0;
     p.on('pageerror', e => errors.push(String(e)));
     await p.goto(base); await p.click('#gate-go');
     /* pad every text to its limit with its own words, so it reads like a long version of itself */
@@ -35,7 +41,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
       });
       return [...used].concat(['chapter title', 'chapter sentence']);
     });
-    kinds.forEach(k => seen.add(k));
+    const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
       m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role').forEach(e => {
@@ -66,12 +72,12 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
         if (desk && !(act === 'review' && when === 'after')) assert.ok(a.scroll <= 0, w + '×' + h + ' ' + id + ' ' + when + ': page scroll ' + a.scroll + a.layout);
       }
     }
+
+    const all = Object.keys(await p.evaluate(() => SF.engine.limits));
+    assert.ok(all.length >= 20, 'only ' + all.length + ' kinds of text');
+    assert.deepEqual(all.filter(k => !seen.has(k)), [], 'kinds of text not on any built screen, so not checked at their limit');
+    assert.equal(runs, CASES.length, 'screens checked');
+    assert.deepEqual(errors, []);
     await p.close();
-  }
-  const all = Object.keys(await (async () => { const p = await b.newPage(); await p.goto(base); const l = await p.evaluate(() => SF.engine.limits); await p.close(); return l; })());
-  assert.deepEqual(all.filter(k => !seen.has(k)), [], 'kinds of text not on any built screen, so not checked at their limit');
-  ok('[LY-21] every kind of on-screen text (' + all.length + ' kinds) at its longest allowed length, on ' + CASES.length + ' built screens at 1280×720, 1024×700, 768×1024 and 390×664, before and after the learner acts: no sideways scroll, nothing cut or sticking out of its box, and no page scroll on a desktop');
-  /* the data check's warning for a longer text or a wrong crop (LY-21, LY-22) is tested without a browser: unit/data.test.mjs */
-  assert.deepEqual(errors, []); ok('[SH-18] no page errors');
-  await b.close(); console.log('All limits tests passed.');
-})().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
+  });
+}
