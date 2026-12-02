@@ -18,7 +18,7 @@ window.COURSE = {
   home: {
     headline: 'Fraud rarely looks like a crime.',
     /* The welcome (VO script, "0 · Welcome", course home). Its words are the hero's line under the headline, so the screen shows the spoken
-       words in full and has no subtitle bar. It plays once, on the first visit after the start gate (AU-26). Since 3 Dec 2026 (board
+       words in full and has no subtitle bar. It plays once, on the first visit after the start gate (AU-26). Since 2 Dec 2026 (board
        "Course home, first visit"); before, the line was a DxT draft ("Meet Erica, everyone’s most trusted colleague…"). */
     vo: [{ id: 'C0-01', speaker: 'Narrator', text: 'Welcome to Fraud Prevention. In this course, you’ll follow four colleagues through their working days – and see how fraud can hide in plain sight.' }],
     /* Once the course is complete (every screen seen, the Final Assessment passed): the badge, the line in place of the intro ({score} is

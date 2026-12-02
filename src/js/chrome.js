@@ -248,7 +248,7 @@ SF.chrome = (function () {
   /* A hidden bar (Subtitles off, or the screen now shows the words) needs no room under the content. */
   function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0); return; } requestAnimationFrame(function () { place(el); }); }
   /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
-     (board "Subtitles", P3, 3 Dec 2026). */
+     (board "Subtitles", P3, 2 Dec 2026). */
   function dockRoom(h) { if (!main) return; main.classList.toggle('has-docked', h > 0); [main, document.documentElement].forEach(function (x) { if (h > 0) x.style.setProperty('--sf-dock-room', Math.ceil(h) + 'px'); else x.style.removeProperty('--sf-dock-room'); }); }   // on the page too: its scroll padding keeps a focused control clear of the bar
   function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); dockRoom(0); }
   function place(el) {
@@ -310,7 +310,7 @@ SF.chrome = (function () {
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
       /* A control reached with Tab is not left under a docked subtitle (AU-01). The page's scroll padding does this where the browser honours it when
          it brings a focused control into view; Firefox does not, so the course checks once that browser has scrolled. */
-      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t) return;
+      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
         var over = t.getBoundingClientRect().bottom - (s.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, Math.ceil(over)); }); });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,

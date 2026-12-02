@@ -1,5 +1,5 @@
 // The welcome (C0-01) on course home: its words are the hero's line, it plays once on the first visit, then waits for Play (AU-26).
-// Board "Course home, first visit" (approved 3 Dec 2026).
+// Board "Course home, first visit" (approved 2 Dec 2026).
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { SIZES, openCourse, goTo } = require('./helpers.cjs');
@@ -68,3 +68,15 @@ for (const [w, h] of FIT) {
     expect(errors).toEqual([]);
   });
 }
+
+test('Start over begins the course afresh, so course home plays the welcome once more @AU-26 @SH-16', async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  const errors = await openCourse(page);
+  await page.locator('#gate-go').click();
+  await goTo(page, 'c2-intro');
+  await page.evaluate(() => __course.engine.home());
+  await page.locator('#home-reset').click();
+  const r = await page.evaluate(() => (document.querySelector('#dlg-reset [data-go]').click(), { playing: __course.audio.playing, heard: __course.state.data.w, m: __course.state.data.m }));   // confirmed and read in one step: a line lasts 30 ms here
+  expect(r).toEqual({ playing: true, heard: 1, m: 0 });
+  expect(errors).toEqual([]);
+});

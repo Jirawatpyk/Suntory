@@ -1,4 +1,4 @@
-// Subtitles on a phone (board "Subtitles", approved 3 Dec 2026): short cues (P1, AU-08), left-aligned (P2, AU-01), and room under the content
+// Subtitles on a phone (board "Subtitles", approved 2 Dec 2026): short cues (P1, AU-08), left-aligned (P2, AU-01), and room under the content
 // while a subtitle is docked (P3, AU-01). The narration is held with Pause in the same step that opens the screen, so the first cue is on screen.
 'use strict';
 const { test, expect } = require('@playwright/test');
