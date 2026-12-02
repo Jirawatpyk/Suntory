@@ -31,7 +31,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 - **SH-14** `test` Help opens and closes; Esc closes it. It closes with ✕ beside its title, which has the focus when it opens; it has no other button. On a phone it leaves out "Using a keyboard" (board approved 2 Dec 2026).
 - **SH-15** `test` Leave course asks first, with the safe action (Stay) focused and first. Leaving saves, hides the header and footer, then shows "Your progress is saved." with no notice left over from the screen before (a save or connection warning stays); the window closes itself where the browser allows.
 - **SH-24** `test` Leave course can be reached from every screen after the start gate: in the Chapters menu on story screens, and as a header button on course home, the questions, the result and the review (they have no Chapters menu). Both open the same question (SH-15).
-- **SH-16** `test` Start over asks first, clears progress and puts focus on the course home heading. It is not offered once the assessment is passed.
+- **SH-16** `test` Start over asks first, clears progress and puts focus on the course home heading. It is not offered once the assessment is passed. On course home it is a text button (words with an icon, underlined, at least 44 px high) under Resume, never beside it, so a long Resume ("Resume Final Assessment") never pushes it onto Erica; the hero's buttons stay at least 16 px clear of her (LY-07). Since 3 Dec 2026, board "Course home, in progress"; before, a secondary button beside Resume.
 - **SH-25** `test` A double click on Next or Back moves one screen only: a press within 0.4 seconds of a screen change is ignored.
 - **SH-26** `test` While a dialog is open (Chapters, Help, Leave, Start over) the narration waits, and it carries on when the dialog closes; a pause the learner made stays. Esc closes every dialog and focus returns to the button that opened it; if that button is gone (a dialog opened from another dialog), to the first header button.
 - **SH-27** `test` Notices share one row and are ranked: not connected (LMS-19, LMS-21) over save failed (LMS-06) over sound failed (AU-12) over review mode (LMS-23) over welcome back; a lesser one never replaces a greater one. Welcome back clears on the next screen; a warning stays until its cause is gone.
@@ -123,7 +123,7 @@ Back is the same in every table (SH-23), so it has no column. How each state loo
 |---|---|---|---|---|---|
 | Start gate | No footer | One button (the press that lets sound play), Help in the header; a return visit reads "Welcome back" and resumes on the screen left (SH-01, SH-07) | Heading | None | A connection warning, if there is one (LMS-19, LMS-21) |
 | Home, nothing started | No footer | Start course; chapter rows locked except the first; Leave course and Help in the header | Heading | None | Nothing |
-| Home, in progress | No footer | Resume (goes to the furthest screen); rows open up to there; Start over | Heading | None | Nothing |
+| Home, in progress | No footer | Resume (goes to the furthest screen); under it Start over, a text button (SH-16); rows open up to there | Heading | None | Nothing |
 | Home, everything done | No footer | The badge "Course complete", the best score in the hero's line, Review the course (opens Chapter 1); rows all open; no Start over after a pass (SH-16, SH-17) | Heading | None | Nothing |
 
 Rules: SH-01, SH-05 to SH-07, SH-13, SH-16, SH-24.

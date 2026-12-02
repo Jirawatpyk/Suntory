@@ -78,6 +78,15 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     assert.deepEqual(r, { erica: true, above: true, sideways: 0 }, '390 ' + st + ' ' + JSON.stringify(r)); await q.close();
   }
   ok('[LY-07] course home on a phone: Erica in a band across the top of the hero, her picture cut at least 16 px above its words; no sideways scroll');
+  // in progress with the longest Resume: Start over is a text button under it, and neither reaches Erica on a desktop
+  for (const [w, h] of [[1100, 700], [1150, 700], [1220, 720], [1280, 720], [1366, 768], [1920, 1080]]) {
+    const q = await page({ width: w, height: h }); await homeAt(q, 'mid');
+    const r = await q.evaluate(() => { const go = document.getElementById('home-go').getBoundingClientRect(), b = document.getElementById('home-reset'), rr = b.getBoundingClientRect();
+      return { resume: document.getElementById('home-go').textContent.trim(), text: b.classList.contains('sf-btn--text') && !b.classList.contains('sf-btn--secondary'), under: rr.top >= go.bottom && Math.abs(rr.left - go.left) <= 8, tall: rr.height >= 44 }; });
+    assert.deepEqual(r, { resume: 'Resume Final Assessment', text: true, under: true, tall: true }, w + 'x' + h + ' ' + JSON.stringify(r));
+    const g = await clear(q, true); assert.ok(g >= 16, w + 'x' + h + ': the hero buttons are ' + g + ' px from Erica'); await q.close();
+  }
+  ok('[SH-16 LY-07] course home in progress, 1100 to 1920 px: Start over is a text button (44 px high) under "Resume Final Assessment", and both stay at least 16 px clear of Erica');
   // the desktop sizes where the list is tightest: course home fits the stage in every state
   for (const [w, h] of [[1280, 720], [1024, 700], [1000, 700]]) for (const st of ['first', 'mid', 'done']) {
     const q = await page({ width: w, height: h }); await homeAt(q, st);
