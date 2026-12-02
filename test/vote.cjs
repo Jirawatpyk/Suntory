@@ -25,9 +25,11 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // statement 1, the instant it opens: the Narrator gives the instruction, the buttons wait
   const first = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); const g = document.querySelector('.sf-vote'), btn = document.querySelector('[data-v="a"]'); btn.click();
     return { hidden: g.hidden, shown: getComputedStyle(g).display, box: btn.getBoundingClientRect().width, saved: __course.state.data.a['c7-vote-1'] || '', h1: document.querySelector('#main h1').textContent, eyebrow: document.querySelector('.t-vote .sf-eyebrow').textContent, status: document.getElementById('ftr-status').textContent, focus: document.activeElement.id,
-      sub: (() => { const e = document.querySelector('.t-vote > .sf-subtitle'); return !!e && !e.hidden && e.textContent.includes('Everyday choices can protect the company'); })() }; });
-  assert.deepEqual(first, { hidden: true, shown: 'none', box: 0, saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', sub: true });
+      sub: (() => { const e = document.querySelector('.t-vote > .sf-subtitle'); return !!e && !e.hidden && e.textContent.includes('Everyday choices can protect the company'); })(),
+      held: __course.audio.toggle() }; });   // Pause holds the instruction in the same step, so a 30 ms line cannot end before Tab is pressed (a loaded runner was past it)
+  assert.deepEqual(first, { hidden: true, shown: 'none', box: 0, saved: '', h1: 'Statement 1 of 5: Your teammate is on leave and asks you to log in as them to approve an urgent order.', eyebrow: 'Statement 1 of 5', status: 'Listen, then vote.', focus: 'vt-t', sub: true, held: true });
   await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => !!document.activeElement.closest('.sf-vote')), false);
+  await p.evaluate(() => __course.audio.toggle());   // the instruction carries on
   ok('[VT-01 AU-01] statement 1 opens with the instruction: the votes are not on the screen, cannot be pressed or reached with Tab, focus is on the statement, the instruction has its subtitle on the frame');
   await idle(p);
   assert.equal(await status(p), 'Choose Acceptable or Not acceptable.'); assert.equal(await nextOpen(p), false);
@@ -103,10 +105,10 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   // unexpected saved data counts as no vote
   await p.evaluate(() => { const i = COURSE.screens.findIndex(x => x.id === 'c7-vote-5'); __course.state.data.a['c7-vote-5'] = 'x'; __course.state.data.m = i; __course.engine.go(i); });
   assert.deepEqual((await state(p)).btns, ['Acceptable|false|false||', 'Not acceptable|false|false||']); assert.equal((await state(p)).head, null); ok('[VT-07] unexpected saved data counts as no vote');
-  await p.click('[data-v="n"]'); await idle(p); await p.waitForTimeout(650); await p.click('[data-act="next"]');
+  await p.click('[data-v="n"]'); await idle(p); await p.waitForTimeout(650);
 
-  // the summary
-  const sm = await p.evaluate(() => { const c = document.querySelector('.t-vote--summary .sf-statement'), l = document.querySelector('.sf-recap'), sub = document.querySelector('.sf-subtitle');
+  // the summary, opened and read in one step: its lines last 30 ms each, so a loaded runner could be past them between a click and a read
+  const sm = await p.evaluate(() => { document.querySelector('[data-act="next"]').click(); const c = document.querySelector('.t-vote--summary .sf-statement'), l = document.querySelector('.sf-recap'), sub = document.querySelector('.sf-subtitle');
     return { id: COURSE.screens[__course.engine.current].id, h1: document.querySelector('#main h1').textContent, text: c.querySelector('.sf-statement__text').textContent + ' ' + c.querySelector('.sf-statement__rest').textContent === COURSE.built[7][5].vo[0].text, head: c.querySelector('.sf-statement__text').textContent,
       next: !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), focus: document.activeElement.id, list: l.hidden && getComputedStyle(l).display === 'none', playing: __course.audio.playing, sub: !sub || sub.hidden }; });
   assert.deepEqual(sm, { id: 'c7-summary', h1: 'Chapter 7 in short', text: true, head: 'Fraud prevention starts with everyday decisions.', next: false, focus: 'sm-t', list: true, playing: true, sub: true });
