@@ -3,15 +3,15 @@
    stopped early) fails the run. spec.cjs proves each rule has a test; this proves each test happened.
    node test/all.cjs --group N runs only group N of GROUPS (CI runs the groups side by side); every file is in exactly one group. */
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
-const order = ['spec', 'run', 'scene', 'inbox', 'question', 'result', 'vote', 'concept', 'character', 'shell', 'edge', 'cross'];   // moved to tests/ (@playwright/test) or unit/: lms, sizes, states and sweep on 2 Dec 2026; content, structure, music and limits after
-/* Groups of about the same length (seconds in Chromium on CI, 2 Dec 2026): edge alone (159); concept, cross, result, vote (about 110,
-   estimated after music and structure moved out); inbox, scene, question, character (100); spec, run, shell (about 40, estimated). In Firefox and WebKit each group also runs a quarter of the @playwright/test suite
+const order = ['spec', 'run', 'scene', 'inbox', 'question', 'result', 'vote', 'concept', 'character', 'shell'];   // moved to tests/ (@playwright/test) or unit/: lms, sizes, states and sweep on 2 Dec 2026; then content, structure, music and limits; then cross and edge
+/* Groups of about the same length (seconds in Chromium, measured locally on 2 Dec 2026): concept (54); inbox, spec (50); scene, shell (54);
+   question, character, run, vote, result (47). In Firefox and WebKit each group also runs a quarter of the @playwright/test suite
    (.github/workflows/ci.yml). Rebalance when a file grows. */
 const GROUPS = [
-  ['edge'],
-  ['concept', 'cross', 'result', 'vote'],
-  ['inbox', 'scene', 'question', 'character'],
-  ['spec', 'run', 'shell']
+  ['concept'],
+  ['inbox', 'spec'],
+  ['scene', 'shell'],
+  ['question', 'character', 'run', 'vote', 'result']
 ];
 const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.cjs') && f !== 'all.cjs' && f !== 'browser.cjs').map(f => f.slice(0, -4));
 const missing = files.filter(f => !order.includes(f)); if (missing.length) { console.error('FAILED: test files not in the run order: ' + missing.join(', ')); process.exit(1); }
