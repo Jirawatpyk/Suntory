@@ -60,7 +60,7 @@ SF.engine = (function () {
     var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
     var actions = complete ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + h(hm.review) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' :
       all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
-      (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--secondary sf-btn--lg" id="home-reset">Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
+      (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
