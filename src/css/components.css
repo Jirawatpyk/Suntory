@@ -1124,3 +1124,17 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-root .sf-main--enter-slow > :not(.sf-subtitle) { animation: sf-fade var(--sf-dur-slow) var(--sf-ease-in-out); }
 }
 @keyframes sf-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- v2.5.5 (2 Dec 2026, board "Chapter 1", approved by Tao) ---------- */
+/* StatementCard: a strip with only its lead (sf-statement__lead), while a question waits to be asked. The question stays in the card for screen
+   readers, visually hidden. */
+.sf-statement__lead { display: none; }
+.sf-statement--strip { flex-direction: row; align-items: center; padding: var(--sf-space-3) var(--sf-space-5); }
+.sf-statement--strip .sf-statement__lead { display: block; color: var(--sf-fg-accent); }
+.sf-statement--strip > :not(.sf-statement__lead) { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* CharacterChoice: the person being introduced is outlined in ink; the learner's choice (a button, aria-pressed) keeps a strong border; a card
+   that waits (aria-disabled) does not react to the pointer. */
+.sf-character.is-current { border-color: var(--sf-border-strong); box-shadow: 0 0 0 2px var(--sf-border-strong); }
+.sf-character[aria-pressed="true"]:not([data-state="revealed"]) { border-color: var(--sf-border-strong); }
+.sf-root .sf-character[aria-disabled="true"]:hover:not([data-state]) { border-color: var(--sf-border-subtle); }
+.sf-root .sf-character.is-current[aria-disabled="true"]:hover:not([data-state]) { border-color: var(--sf-border-strong); }

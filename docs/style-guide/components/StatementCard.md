@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796191911-7aa3) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796199380-95df) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # StatementCard
 
@@ -23,6 +23,9 @@ A white card that carries one statement: an icon, a label, optional progress ste
 - Steps: the ProgressBar's `sf-steps` in its small size (`sf-steps--sm`, 26 × 6px; 14px wide on a phone), pushed to the right. Done = `is-done`, current = `is-current`.
 - Words: `sf-statement__text` = the `sf-title` size (26px / 1.3 / 800); 22px in a short window; 18px on a phone. A second paragraph uses `sf-statement__rest` (= `sf-lead`, 17px / 1.5).
 - The icon, the label and the steps are decoration (`aria-hidden`). The heading carries "Statement 1 of 5: " as hidden words for screen readers.
+
+## A strip while the question waits (v2.5.5)
+`sf-statement--strip` with a `sf-statement__lead` (an `sf-eyebrow`, first in the card): only the lead shows, in `sf-fg-accent`, on one slim row; the icon row and the words stay in the card, visually hidden, so the heading is still there for screen readers and for focus. Take the class off when the question has been asked; the full card fades in (`sf-fade-in`). Used by the Chapter 1 choice ("Meet four colleagues" while the four are introduced, board "Chapter 1", 2 Dec 2026).
 
 ## On the summary
 The label is the screen's `<h1>` ("Chapter 7 in short"); the closing line follows with its first sentence as `sf-statement__text` and the rest as `sf-statement__rest`: same words, same order as the voice-over.

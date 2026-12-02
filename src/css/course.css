@@ -461,16 +461,3 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
-/* ---------- PROTOTYPE, to move into the Style guide (v2.5.5) and then delete here ---------- */
-/* StatementCard: a strip with only its lead, while the question waits to be asked (board "Chapter 1", 2 Dec 2026). The question stays in the
-   card for screen readers, visually hidden. */
-.sf-statement__lead { display: none; }
-.sf-statement--strip { flex-direction: row; align-items: center; padding: var(--sf-space-3) var(--sf-space-5); }
-.sf-statement--strip .sf-statement__lead { display: block; color: var(--sf-fg-accent); }
-.sf-statement--strip > :not(.sf-statement__lead) { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* CharacterChoice: the person being introduced is outlined in ink; the learner's choice keeps a strong border; a card that waits does not react.
-   The choice is a button with aria-pressed (one press chooses), not a radio. */
-.sf-character.is-current { border-color: var(--sf-border-strong); box-shadow: 0 0 0 2px var(--sf-border-strong); }
-.sf-character[aria-pressed="true"]:not([data-state="revealed"]) { border-color: var(--sf-border-strong); }
-.sf-root .sf-character[aria-disabled="true"]:hover:not([data-state]) { border-color: var(--sf-border-subtle); }
-.sf-root .sf-character.is-current[aria-disabled="true"]:hover:not([data-state]) { border-color: var(--sf-border-strong); }
