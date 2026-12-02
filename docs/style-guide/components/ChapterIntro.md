@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796212372-9b7a) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796220450-cdb5) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ChapterIntro
 
@@ -12,4 +12,5 @@ The title card that opens every chapter: big number, "Chapter N of 8", title, on
 - One sentence (two short ones at most, about 20 words) saying what the learner will do or see in the chapter; on-screen only, never voiced, and it must not give away the story (Chapter 4: "Get to know the colleague everyone trusts."). Duration from the seat-time estimate.
 - Picture: the chapter's own background (the Backgrounds prompts in the Character Bible) with its main furniture in the right half, since the left is under the text. The picture is decorative (`aria-hidden`). It is the first sight of the place the chapter plays in, so use the same background as the chapter's first scene.
 - Chapter 8 uses the light card too; the dark register starts at the reveal, not at the intro.
-- Mobile: the picture becomes a band above the card (about 150px high) and the text card below is plain; the number sits above the title at 72px.
+- Mobile (under 768px), with a picture (v2.5.8, board "Chapter intro on a phone", approved 2 Dec 2026): one card, as on a desktop. The picture on top at its own ratio, then the title, the sentence and the minutes on the card's soft ground. The number (64px) and "Chapter N of 8" sit on the picture's bottom-left corner, which every opening picture keeps as empty wall, over a soft fade in that corner only (an ellipse 66% wide and as tall as the picture, solid to 62% of it), so "Chapter N of 8" keeps 4.5:1 against the darkest pixel behind it and the rest of the picture stays clear. Under 390px wide the title is 26px, balanced over its lines. Nothing scrolls on a phone from 360 × 640. The words keep their DOM order. The layout is in the course's CSS (`.t-intro`).
+- Mobile without a picture: the plain soft card with the wave; the number sits above the title at 72px.

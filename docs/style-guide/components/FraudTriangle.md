@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796212372-9b7a) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796220450-cdb5) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # FraudTriangle
 
@@ -19,6 +19,7 @@ Chapter 2: the fraud triangle (Cressey, 1953) as a drawing that builds with the 
 - Hidden from screen readers: the ideas, the question and the answers carry every word.
 - Sides are 16 px thick (20 px in the small phone drawing). Max 470 px wide; 360 px in a window under 720 px high.
 - Which side is which never rests on colour. From 1220 px the names sit beside their sides. Below that the names are a legend (a row under the drawing in two columns, a list beside it in one column), so each side carries its number in a pin; after the answer the pin holds the Mark.
-- One column (under 1000 px, and a taller window up to 1023 px): a drawing of a fixed size (260 × 176; 160 × 109 on a phone from 390 px; 128 × 87 on a narrower phone and in a very short window; 104 × 71 under 340 px) with the legend beside it. It never changes place or size from the first line to the feedback. The numbers on the sides are 12 px from 340 px (v2.5.7, board "Chapter 2").
+- One column (under 1000 px, and a taller window up to 1023 px): a drawing of a fixed size (260 × 176; 160 × 109 on a phone from 390 px; 128 × 87 on a narrower phone and in a very short window; 104 × 71 under 340 px) with the legend beside it; on an upright tablet at least 900px high the course draws it larger, 340 × 231 (course CSS). It never changes place or size from the first line to the feedback. The numbers on the sides are 12 px from 340 px (v2.5.7, board "Chapter 2").
 - Reduced motion: every change is immediate.
+- Around it in the course (Chapter 2, not part of this component): a wrong answer's one-line why-not under the feedback body (a second `sf-feedback__body`), and the bridge to Chapter 3, a pill on `sf-bg-highlight-soft` with `sf-fg-on-highlight` text (15px bold; 14px in one column) under the drawing, after the feedback in one column (`.t-concept__bridge`).
 - Rules: `spec/behaviour.md`, CB-01 to CB-15.
