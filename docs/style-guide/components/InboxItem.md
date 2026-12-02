@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796152223-7780) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796176545-2167) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # InboxItem
 

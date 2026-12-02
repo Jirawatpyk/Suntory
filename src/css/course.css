@@ -463,12 +463,3 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
-/* ---------- PROTOTYPE, to move into the Style guide (v2.5.2) and then delete here ---------- */
-/* Button, text (board "Course home, in progress", approved 2 Dec): a rare action that undoes progress (Start over). Plain words with
-   an icon, underlined, 44 px high; it never shares a row with the main action, so a long Resume never pushes it onto Erica. */
-.sf-btn--text { height: auto; min-height: var(--sf-target-min); padding: 0 6px; margin-left: -6px; border: 0; border-radius: var(--sf-radius-sm); background: transparent;
-  color: var(--sf-fg-default); text-decoration: underline; text-decoration-color: var(--sf-border-control); text-underline-offset: 4px; }
-.sf-btn--text:hover { background: var(--sf-bg-hover); text-decoration-color: currentColor; }
-.sf-panel--hero .sf-btn--text:hover { background: var(--sf-bg-hover-on-soft); }
-@media (min-width: 768px) { .sf-hero__actions { flex-direction: column; align-items: flex-start; gap: var(--sf-space-1); } }   /* the main action, and under it the text button (a phone stacks them full width already) */
-@media (max-width: 767px) { .sf-hero__actions { gap: var(--sf-space-1); } .sf-hero__actions .sf-btn--text { margin-left: 0; } }   /* a phone: as wide as the button above, its words centred */

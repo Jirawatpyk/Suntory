@@ -1,12 +1,13 @@
-> Copied from the Style guide design system (version 1796152223-7780) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796176545-2167) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # Button
 
-Pill buttons in three sizes: one **primary** per screen for the step forward, **secondary** for Back and alternatives, **quiet** for low-stakes actions, **hint** for optional help.
+Pill buttons in three sizes: one **primary** per screen for the step forward, **secondary** for Back and alternatives, **quiet** for low-stakes actions, **hint** for optional help, **text** for a rare action that undoes progress.
 
 ## Use
 - Primary (`sf-btn sf-btn--primary`): Next, Continue, Check answer, Resume, Start course. One per screen. `sf-btn--lg` (52px) on hero and result screens, default (48px) in the footer.
-- Secondary (`sf-btn--secondary`): Back, Start over, Retake, Review answers. Beside a large primary, use `sf-btn--lg` too (course home: Resume + Start over).
+- Secondary (`sf-btn--secondary`): Back, Retake, Review answers. Beside a large primary, use `sf-btn--lg` too.
+- Text (`sf-btn--text`, v2.5.2): Start over on course home. Plain words with a leading icon (`rotate-ccw`), underlined in `sf-border-control`, at least 44px high, the words in line with the button above. Never in a row with the main action; it sits under it. Hover: `sf-bg-hover` (on the HeroPanel `sf-bg-hover-on-soft`) and the underline in the text colour. Before v2.5.2 Start over was a secondary button beside Resume.
 - Quiet (`sf-btn--quiet sf-btn--sm`): the Chapters button in the header, and other low-stakes tools.
 - Hint (`sf-btn--hint sf-btn--sm`): Show a hint in the clue hunt. Never the main action.
 - Arrows: trailing arrow on forward actions, leading arrow on Back: `sf-icon sf-icon--btn` (18px), stroke 2.4.
