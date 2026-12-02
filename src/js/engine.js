@@ -6,7 +6,8 @@ SF.templates = {};
 SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, holdUntil = 0,
-      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0;   // ms; see primary()
+      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
+      CALM = /[?&]fast=1/.test(location.search), part = null, entering = 0;   // the tests' fast mode has no page transition; part: the section on screen (SH-33)
   function S() { return SF.state.data; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -24,6 +25,18 @@ SF.engine = (function () {
   /* The dark register (Chapter 8 from the reveal, the Final Takeaways) is set on the whole course, not on the screen alone, so the header,
      the footer, the dialogs and the ground around the stage all turn dark with it. A screen asks for it with theme: 'dark'. */
   function theme(dark) { if (dark) document.body.setAttribute('data-theme', 'dark'); else document.body.removeAttribute('data-theme'); }
+  /* Page transition (SH-33, board "Page transition", approved 2 Dec 2026): the new screen's own blocks fade in; the header and footer stay still.
+     Quick (240 ms, 4px from above) within a section; slow (400 ms, opacity only) where a chapter, course home or another section begins.
+     Nothing waits for it: focus, narration and the buttons are live at once. A block that holds a subtitle's place only fades: a move on it
+     would carry a docked subtitle (fixed to the window) with it. The class goes after the fade, so blocks that arrive later keep their own
+     entrance. CSS turns it off under reduced motion. */
+  function enter(slow) {
+    if (CALM) return;
+    var my = ++entering;
+    Array.prototype.forEach.call(main.children, function (c) { if (c.matches('.sf-scene-area, [data-subtitles]') || c.querySelector('.sf-scene-area, [data-subtitles]')) c.classList.add('sf-enter--still'); });
+    main.classList.add(slow ? 'sf-main--enter-slow' : 'sf-main--enter');
+    setTimeout(function () { if (my !== entering) return; main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still'), function (c) { c.classList.remove('sf-enter--still'); }); }, 450);
+  }
   function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.innerHTML = html; }
 
   /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
@@ -84,6 +97,7 @@ SF.engine = (function () {
       main.classList.add('sf-main--worded');
       if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo); } else SF.audio.ready(hm.vo);
     }
+    part = 'home'; enter(true);
     SF.state.save(); focusMain();
   }
 
@@ -167,6 +181,7 @@ SF.engine = (function () {
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
     if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
+    var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
   }
   function complete(i, quiet) {

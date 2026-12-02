@@ -463,3 +463,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
+/* ---------- PROTOTYPE, to move into the Style guide (v2.5.4, ScreenLayout) and then delete here ---------- */
+/* Page transition (board "Page transition", approved 2 Dec 2026; SH-33). The course puts sf-main--enter (quick) or sf-main--enter-slow (a new
+   section) on the main area for the length of the fade; only the screen's own blocks fade, never the header, the footer or a subtitle. A block
+   that holds a subtitle's place (sf-enter--still) only fades, so a docked subtitle is never carried by a move. */
+@media (prefers-reduced-motion: no-preference) {
+  .sf-root .sf-main--enter > :not(.sf-subtitle) { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
+  .sf-root .sf-main--enter > .sf-enter--still { animation: sf-fade var(--sf-dur-base) var(--sf-ease-out); }
+  .sf-root .sf-main--enter-slow > :not(.sf-subtitle) { animation: sf-fade var(--sf-dur-slow) var(--sf-ease-in-out); }
+}
+@keyframes sf-fade { from { opacity: 0; } to { opacity: 1; } }

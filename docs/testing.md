@@ -27,7 +27,7 @@ const axePath = req.resolve('axe-core/axe.min.js');
 ## Open the course
 
 - Playwright is a dev dependency: `npm install`, then `npx playwright install chromium` once. `require('./browser.cjs')` in `test/` picks the browser from `BROWSER` (chromium, firefox, webkit).
-- Open `file://<repo>/src/index.html?fast=1`. `?fast=1` skips narration timing so screens unlock at once.
+- Open `file://<repo>/src/index.html?fast=1`. `?fast=1` skips narration timing so screens unlock at once, and turns off the page transition (SH-33), so nothing fades while a test reads the screen.
 - Use `reducedMotion: 'reduce'` in the browser context for stable screenshots.
 - With no LMS around, the course uses its mock API and keeps progress in `localStorage`: use a fresh context for a fresh learner.
 
