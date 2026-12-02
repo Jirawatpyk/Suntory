@@ -1099,3 +1099,16 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
    long "Resume Final Assessment" never pushes the second button onto Erica. A phone stacks them full width, the text button's words centred. */
 @media (min-width: 768px) { .sf-hero__actions { flex-direction: column; align-items: flex-start; gap: var(--sf-space-1); } }
 @media (max-width: 767px) { .sf-hero__actions { gap: var(--sf-space-1); } .sf-hero__actions .sf-btn--text { margin-left: 0; } }
+
+/* ---------- v2.5.3 (3 Dec 2026, boards "Course home, first visit" and "Subtitles", approved by Tao) ---------- */
+/* HeroPanel: the welcome's player on course home, the PlayerBar's own Replay, Pause or Play and Mute on a white pill. On a tablet held upright
+   the hero is a little tighter, so course home with the player still fits 768 x 1024. */
+.sf-hero__player { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--sf-space-1); align-self: flex-start; padding: var(--sf-space-1); background: var(--sf-bg-surface); border-radius: var(--sf-radius-pill); box-shadow: var(--sf-shadow-sm); }
+@media (min-width: 768px) and (max-width: 999px), (min-width: 768px) and (max-width: 1023px) and (min-height: 800.02px) {
+  .sf-root .sf-panel--hero.sf-hero { padding-block: var(--sf-space-7) var(--sf-space-5); gap: var(--sf-space-3); }
+}
+/* SubtitleBar. On a phone every subtitle is left-aligned, docked or not. While a subtitle is docked over the bottom of the window, the course
+   puts `has-docked` and `--sf-dock-room` (the bar's height) on the main area, and the page keeps that room under its content, so the learner can
+   scroll anything out from under the bar. */
+@media (max-width: 767px) { .sf-root .sf-subtitle { text-align: left; } }
+.sf-root .sf-main.has-docked { padding-bottom: calc(var(--sf-dock-room, 0px) + var(--sf-space-4)); }

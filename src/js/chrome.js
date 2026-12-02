@@ -204,12 +204,15 @@ SF.chrome = (function () {
   /* Replay and Pause/Play follow the narration (Style guide, IconButton: Pause/Play swaps its icon and its label; no aria-pressed).
      Speaking: Pause. Paused, or finished: Play. A screen with no narration: both are unavailable. Called by SF.audio whenever its state changes. */
   function syncPause() {
-    if (!ftr) return;
-    var b = ftr.querySelector('[data-act="pause"]'), r = ftr.querySelector('[data-act="replay"]'), A = SF.audio; if (!b) return;
-    var none = !A.hasLines, play = A.paused || !A.playing, was = b.getAttribute('data-icon');
-    if (was !== (play ? 'play' : 'pause')) { b.innerHTML = ic(play ? 'play' : 'pause'); b.setAttribute('data-icon', play ? 'play' : 'pause'); }
-    b.setAttribute('aria-label', play ? 'Play narration' : 'Pause narration');
-    [b, r].forEach(function (x) { if (!x) return; if (none) x.setAttribute('aria-disabled', 'true'); else x.removeAttribute('aria-disabled'); });
+    /* the footer's controls, and on course home the hero's own (AU-26) */
+    [ftr, main && main.querySelector('.sf-hero__player')].forEach(function (box) {
+      if (!box) return;
+      var b = box.querySelector('[data-act="pause"]'), r = box.querySelector('[data-act="replay"]'), A = SF.audio; if (!b) return;
+      var none = !A.hasLines, play = A.paused || !A.playing, was = b.getAttribute('data-icon');
+      if (was !== (play ? 'play' : 'pause')) { b.innerHTML = ic(play ? 'play' : 'pause'); b.setAttribute('data-icon', play ? 'play' : 'pause'); }
+      b.setAttribute('aria-label', play ? 'Play narration' : 'Pause narration');
+      [b, r].forEach(function (x) { if (!x) return; if (none) x.setAttribute('aria-disabled', 'true'); else x.removeAttribute('aria-disabled'); });
+    });
   }
 
   /* ---------- subtitles and notices ---------- */
@@ -225,7 +228,7 @@ SF.chrome = (function () {
     return el;
   }
   function showSubs(fresh) {
-    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) old.hidden = true; return; }
+    if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } dockRoom(0); return; }
     var el = subEl();
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
@@ -242,18 +245,23 @@ SF.chrome = (function () {
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
-  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) return; requestAnimationFrame(function () { place(el); }); }
-  function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }
+  /* A hidden bar (Subtitles off, or the screen now shows the words) needs no room under the content. */
+  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0); return; } requestAnimationFrame(function () { place(el); }); }
+  /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
+     (board "Subtitles", P3, 2 Dec 2026). */
+  function dockRoom(h) { if (!main) return; main.classList.toggle('has-docked', h > 0); [main, document.documentElement].forEach(function (x) { if (h > 0) x.style.setProperty('--sf-dock-room', Math.ceil(h) + 'px'); else x.style.removeProperty('--sf-dock-room'); }); }   // on the page too: its scroll padding keeps a focused control clear of the bar
+  function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); dockRoom(0); }
   function place(el) {
-    if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); return; }
+    if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); dockRoom(0); return; }
     function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
-    el.classList.remove('is-docked');   /* measured in its own place */
-    if (getComputedStyle(el).position === 'absolute') return;   // laid over a picture: it is in view with the picture
+    el.classList.remove('is-docked');   /* measured in its own place; the room under the content stays while measuring, or the page would shrink and the window jump back to its top */
+    if (getComputedStyle(el).position === 'absolute') { dockRoom(0); return; }   // laid over a picture: it is in view with the picture
     var r = el.getBoundingClientRect(), hd = hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().bottom : 0;
-    if (r.bottom <= foot() - 4 && r.top >= hd) return;   // its own place is in view
+    if (r.bottom <= foot() - 4 && r.top >= hd) { dockRoom(0); return; }   // its own place is in view
     el.classList.add('is-docked');   /* out of the flow first: the footer is then measured where it will be */
     var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);   /* fixed to the window, so it holds whatever box its own place is in */
     el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
+    dockRoom(el.getBoundingClientRect().height + 8);
   }
   /* Bring what has just arrived into view (answers, a feedback, the request that was opened). `last` comes into view as far as it can without the top of
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
@@ -300,6 +308,10 @@ SF.chrome = (function () {
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
+      /* A control reached with Tab is not left under a docked subtitle (AU-01). The page's scroll padding does this where the browser honours it when
+         it brings a focused control into view; Firefox does not, so the course checks once that browser has scrolled. */
+      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
+        var over = t.getBoundingClientRect().bottom - (s.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, Math.ceil(over)); }); });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
