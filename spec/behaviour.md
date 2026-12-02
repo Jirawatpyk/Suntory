@@ -50,7 +50,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 
 ## 2. Narration and the player bar
 
-- **AU-01** `test` Every voiced line is shown as a subtitle while it plays. The Subtitles button hides and shows them. A screen that shows the spoken words in full where the learner is looking (vote feedback, chapter summary: VT-04, VT-08) shows no subtitle bar for them.
+- **AU-01** `test` Every voiced line is shown as a subtitle while it plays. The Subtitles button hides and shows them. A screen that shows the spoken words in full where the learner is looking (vote feedback, chapter summary: VT-04, VT-08) shows no subtitle bar for them. On a phone every subtitle is left-aligned, docked or not (P2). While a subtitle is docked over the bottom of the window, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it (P3).
 - **AU-02** `test` Mute silences the course and switches subtitles on.
 - **AU-12** `test` A recording that fails to load or to play never blocks the learner: a warning shows, subtitles come on, the Subtitles button shows on, the choice is kept, and the line runs on its text timing.
 - **AU-13** `test` While Mute is on, Subtitles stays on and cannot be switched off: the button shows on, does not react, and a tip and an announcement say why. Unmuting frees it. (With no sound the subtitles are the narration.)
@@ -63,7 +63,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 - **AU-05** `test` Replay replays narration only. It never resets an activity: a vote, a decision or an answer stays as it is, and after one the narration that replays is its feedback.
 - **AU-06** `test` After the last line the button reads Play, and Play runs the narration again.
 - **AU-07** `test` When there is nothing to replay, Replay and Play are marked unavailable and do nothing: a screen with no narration, a return visit on which nothing is played (an inbox or a vote left part-way or already finished), the Chapter 2 question once its answers are on the screen, and after the learner closes a feedback they had opened again.
-- **AU-08** `test` A long line is shown as cues of at most 140 characters, cut at sentence ends; never inside a number or after an abbreviation; one long sentence is cut at a comma. No word is lost.
+- **AU-08** `test` A long line is shown as cues of at most 140 characters (90 on a phone, under 768 px wide, so a cue is 2 lines there, 3 at most; since 3 Dec 2026, board "Subtitles", P1), cut at sentence ends; never inside a number or after an abbreviation; one long sentence is cut at a comma. No word is lost.
 - **AU-09** `test` While a recording is still loading, Pause, Play and Replay keep the line in step with the recording.
 - **AU-10** `test` Every spoken line in the course is the VO script's line, word for word, under the same ID. A line ID is used once. Since 25 Nov 2026 the script is v1.2 (Suntory's review of 24 Nov; DxT's draft, waiting for sign-off). A research figure is never part of a recorded line (Suntory, 24 Nov): it is on-screen text with its source (CB-07).
 - **AU-11** `manual` With real recordings, each line's subtitle and timed elements stay in step with the voice. No recordings exist yet (after script lock).
@@ -75,6 +75,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 - **AU-23** `test` Music and ambient sound are background only: no sound carries meaning, and a missing file or a browser that refuses to play leaves the course quiet, with no warning and no error, and never holds the learner up. Chapters 1 to 4, 6 and 7 use `calm`; Chapters 5 and 8 use `tension` (DxT's choice, to change in the data).
 - **AU-24** `manual` With the Gemini files in place: each loop lasts at least 2 minutes and is seamless or ends in near silence (an MP3 loop has a short gap at its join), the levels are as the Style guide sets them (measured with a LUFS meter), the voice stays clear over the music on laptop and phone speakers, and the first chapter's music does not start loud. In the LMS the levels run through Web Audio; opened from disk the course uses the elements' own volume. Checked on a real iPhone (sound after the start gate, after the screen has been locked, and with the ringer switch on silent). No music files exist yet.
 - **AU-25** `test` Help has a "Background music" switch (On by default; a toggle button with its pressed state and a label). Off silences the music and the ambient sound but not the voice, and needs no subtitles; the choice is kept with the other preferences (suspend_data), so it survives a reload and a later visit. A stored Off (or Mute) is applied at the start gate, before any loop is made, so a returning learner hears no blip. Switched inside Help, the change is heard when Help closes (Help holds the music). UI sounds, when they are made, follow Mute, not this switch. The start gate's first line says that music can be switched off in Help. Added 1 Dec 2026 after review: Mute alone would leave a learner who wants the voice without music no way to get it, and it forces subtitles on.
+- **AU-26** `test` The welcome (C0-01) belongs to course home: its words are the hero's line under the headline, so there is no subtitle bar, and a small player in the hero has the PlayerBar's Replay, Pause or Play and Mute (no Subtitles button). It plays once, the first time course home opens after the start gate on a course not yet started; after that it waits, and Play or Replay starts it. Nothing plays before the start gate (AU-14). Since 3 Dec 2026 (board "Course home, first visit").
 
 ## 3. Layout that is checked by test
 
@@ -122,7 +123,7 @@ Back is the same in every table (SH-23), so it has no column. How each state loo
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|
 | Start gate | No footer | One button (the press that lets sound play), Help in the header; a return visit reads "Welcome back" and resumes on the screen left (SH-01, SH-07) | Heading | None | A connection warning, if there is one (LMS-19, LMS-21) |
-| Home, nothing started | No footer | Start course; chapter rows locked except the first; Leave course and Help in the header | Heading | None | Nothing |
+| Home, nothing started | No footer | The welcome plays once (AU-26), its words in the hero, with Replay, Pause or Play and Mute; Start course; chapter rows locked except the first; Leave course and Help in the header | Heading | None | Nothing |
 | Home, in progress | No footer | Resume (goes to the furthest screen); under it Start over, a text button (SH-16); rows open up to there | Heading | None | Nothing |
 | Home, everything done | No footer | The badge "Course complete", the best score in the hero's line, Review the course (opens Chapter 1); rows all open; no Start over after a pass (SH-16, SH-17) | Heading | None | Nothing |
 

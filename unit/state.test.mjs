@@ -74,3 +74,15 @@ describe('coming back', () => {
     expect(w.SF.state.subtitles).toBe(true);
   });
 });
+
+describe('the welcome (AU-26)', () => {
+  test('[AU-26] a fresh start has not heard it; the saved form keeps it heard; a save from before it existed loads as not heard', () => {
+    const w = withCourse();
+    expect(w.SF.state.data.w).toBe(0);
+    w.SF.state.data.w = 1;
+    const saved = w.SF.state.serialize();
+    const v = withCourse(); v.SF.state.load(saved); expect(v.SF.state.data.w).toBe(1);
+    const old = JSON.parse(saved); delete old.w;
+    const u = withCourse(); u.SF.state.load(JSON.stringify(old)); expect(u.SF.state.data.w).toBe(0);
+  });
+});

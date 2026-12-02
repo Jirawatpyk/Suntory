@@ -12,7 +12,7 @@ window.SF = window.SF || {};
 SF.state = (function () {
   'use strict';
   var d = fresh();
-  function fresh() { return { v: 1, m: 0, c: -1, a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0 }; }
+  function fresh() { return { v: 1, m: 0, c: -1, a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0, w: 0 }; }   // w: the welcome (C0-01) has been heard on course home (AU-26); a save from before has none and counts as not heard
   function ids() { return (window.COURSE ? COURSE.screens : []).map(function (x) { return x.id; }); }
   function serialize() {
     var l = ids(), o = Object.assign({}, d);

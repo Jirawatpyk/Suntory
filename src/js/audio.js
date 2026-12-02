@@ -13,16 +13,17 @@ SF.words = (function () {
 })();
 SF.audio = (function () {
   'use strict';
-  var FAST = /[?&]fast=1/.test(location.search), TICK = FAST ? 10 : 100, CUE_MAX = 140;
+  var FAST = /[?&]fast=1/.test(location.search), TICK = FAST ? 10 : 100, CUE_MAX = 140, CUE_PHONE = 90, PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // jsdom (the unit tests) has no matchMedia
   var el = null, queue = [], idx = 0, opts = {}, ticker = null, mode = 'timer', total = 0, elapsed = 0, last = 0,
       cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [];
   function have(id) { return (window.COURSE_AUDIO || []).indexOf(id) > -1; }
   function words(t) { return t.trim().split(/\s+/).length; }
   function duration(text) { return FAST ? 30 : Math.max(1200, words(text) / 140 * 60000 + 400); }
   /* [{ text, end }]: end = the share of the line (by words) at which the cue is over.
-     A cue ends at a sentence end (never inside a number or after "Mr."); one sentence longer than a cue breaks at a comma or dash, else between words. */
+     max: the longest cue in characters (140; 90 on a phone). A cue ends at a sentence end (never inside a number or after "Mr."); one sentence longer than a cue breaks at a comma or dash, else between words. */
   var ABBR = /^(mr|mrs|ms|dr|no|vs|e\.g|i\.e|etc)\.$/i;
-  function split(text) {
+  function split(text, max) {
+    var MAX = max || CUE_MAX;
     var w = text.trim().split(/\s+/), sentences = [], cur = [];
     w.forEach(function (x, i) {
       cur.push(x);
@@ -33,12 +34,12 @@ SF.audio = (function () {
     function len(a) { return a.join(' ').length; }
     function flush() { if (buf.length) { out.push(buf); buf = []; } }
     sentences.forEach(function (sn) {
-      if (len(buf.concat(sn)) <= CUE_MAX) { buf = buf.concat(sn); return; }
+      if (len(buf.concat(sn)) <= MAX) { buf = buf.concat(sn); return; }
       flush(); var cut = false;
-      while (len(sn) > CUE_MAX) {                 // one long sentence
+      while (len(sn) > MAX) {                 // one long sentence
         var n = 1, soft = 0;
-        while (n < sn.length && len(sn.slice(0, n + 1)) <= CUE_MAX) { if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 3) soft = n; n++; }
-        if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > CUE_MAX / 3) soft = n;   // a third, not a half: a comma early in a long sentence is a better place than between two words near its end
+        while (n < sn.length && len(sn.slice(0, n + 1)) <= MAX) { if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > MAX / 3) soft = n; n++; }
+        if (/[,;:–—]$/.test(sn[n - 1]) && len(sn.slice(0, n)) > MAX / 3) soft = n;   // a third, not a half: a comma early in a long sentence is a better place than between two words near its end
         out.push(sn.slice(0, soft || n)); sn = sn.slice(soft || n); cut = true;
       }
       if (cut) { out.push(sn); return; }   // the rest of a sentence that was cut is a cue of its own: the next sentence does not join it
@@ -87,7 +88,8 @@ SF.audio = (function () {
     clear();
     if (idx >= queue.length) { playing = false; paused = false; if (SF.music) SF.music.duck(false); SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
     var line = queue[idx]; if (SF.music) SF.music.duck(true);   // the music is lowered under the voice (AU-20)
-    cues = split(line.text); cueIdx = -1; marks = points(line);
+    /* a phone has room for about 36 characters a line: shorter cues keep it to 2 lines, 3 at most (AU-08) */
+    cues = split(line.text, PHONE.matches ? CUE_PHONE : CUE_MAX); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
     var my = ++gen;
     if (have(line.id)) {
@@ -104,6 +106,8 @@ SF.audio = (function () {
     cues: split, warp: warp,
     /* lines: [{ id, speaker, text }]. o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
     play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; if (SF.music) SF.music.pause(false); playLine(); SF.chrome.syncPause(); },
+    /* The lines are there to play, but nothing plays: Play and Replay start them (course home after the welcome has been heard, AU-26). */
+    ready: function (lines) { clear(); queue = lines || []; idx = 0; opts = {}; paused = false; playing = false; SF.chrome.syncPause(); },
     replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; if (SF.music) SF.music.pause(false); playLine(); SF.chrome.syncPause(); },
     stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; if (SF.music) { SF.music.duck(false); SF.music.pause(false); } SF.chrome.subtitle(null); SF.chrome.syncPause(); },
     toggle: function () {

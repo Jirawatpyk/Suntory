@@ -37,3 +37,14 @@ test('[AU-08] one sentence longer than a cue breaks at a comma; a short line is 
   expect(c[0].text).toMatch(/,$/);
   expect(cues('Short line.')).toHaveLength(1);
 });
+
+test('[AU-08] on a phone (90 characters) the same line gives shorter cues, still cut at sentence ends first, nothing lost', () => {
+  const long = 'The Fraud Triangle helps explain how pressure, opportunity and rationalisation can come together to increase the risk of fraud.';
+  const c = cues(long, 90);
+  expect(c.length).toBeGreaterThan(1);
+  expect(c.every(x => x.text.length <= 90)).toBe(true);
+  expect(texts(c).join(' ')).toBe(long);
+  const two = 'Four colleagues. Four ordinary working days. Let’s meet them, one at a time, and listen to what each of them does all day.';
+  expect(texts(cues(two, 90))[0]).toBe('Four colleagues. Four ordinary working days.');   // the sentence end comes before a cut between words
+  expect(cues(long).length).toBe(1);   // 140 on a desktop: one cue
+});

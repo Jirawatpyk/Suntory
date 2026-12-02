@@ -11,7 +11,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   const found = await p.evaluate(() => { const out = []; const seen = new Set();
     (function walk(o, where) { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
       if (typeof o.id === 'string' && /^[A-Z]\d-\d\d$/.test(o.id) && typeof o.text === 'string') out.push({ id: o.id, speaker: o.speaker, text: o.text, where });
-      for (const k of Object.keys(o)) walk(o[k], where); })(COURSE.screens.map(s => s), '');
+      for (const k of Object.keys(o)) walk(o[k], where); })([...COURSE.screens, COURSE.home], '');   // course home carries the welcome (C0-01, AU-26)
     COURSE.screens.forEach(s => { (function tag(o) { if (!o || typeof o !== 'object') return; if (typeof o.id === 'string' && typeof o.text === 'string') { const f = out.find(x => x.id === o.id && !x.where); if (f) f.where = s.id; } for (const k of Object.keys(o)) if (k !== 'chapter') tag(o[k]); })(s); });
     return out; });
   assert.ok(found.length >= 21, 'only ' + found.length + ' spoken lines found in the course data');

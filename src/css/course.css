@@ -463,3 +463,14 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
+/* ---------- PROTOTYPE, to move into the Style guide (v2.5.3) and then delete here ---------- */
+/* HeroPanel: the welcome's player on course home (board "Course home, first visit", approved 3 Dec): the PlayerBar's own controls on a white pill. */
+.sf-hero__player { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--sf-space-1); align-self: flex-start; padding: var(--sf-space-1); background: var(--sf-bg-surface); border-radius: var(--sf-radius-pill); box-shadow: var(--sf-shadow-sm); }
+/* SubtitleBar (board "Subtitles", approved 3 Dec). P2: on a phone every subtitle is left-aligned, docked or not. P3: while a subtitle is docked
+   over the bottom of the window, the page keeps room under its content as tall as the bar, so nothing stays hidden under it. */
+@media (max-width: 767px) { .sf-root .sf-subtitle { text-align: left; } }
+.sf-root .sf-main.has-docked { padding-bottom: calc(var(--sf-dock-room, 0px) + var(--sf-space-4)); }
+/* HeroPanel on a tablet held upright, with the welcome's player: a little tighter, so course home still fits 768 × 1024 (board "Course home, first visit"). */
+@media (min-width: 768px) and (max-width: 999px), (min-width: 768px) and (max-width: 1023px) and (min-height: 800.02px) {
+  .sf-root .sf-panel--hero.sf-hero { padding-block: var(--sf-space-7) var(--sf-space-5); gap: var(--sf-space-3); }
+}

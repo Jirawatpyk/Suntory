@@ -205,7 +205,7 @@ For Suntory or Eric:
 
 1. **The Ch8 ending** (blocks T12, BG-03, E-03, C8-09): what happens to Erica on screen, and what the learner can do after Finish.
 2. **Takeaways.** Which words go on screen: the storyboard's five bullets or C9-01 to C9-03, which differ. Are the takeaways shown only after a pass, and what does a learner who fails and stops see?
-3. **Welcome and closing lines.** C0-01 and C9-04 are in the script but have no storyboard screen. Should C0-01 play on course home, and C9-04 on a closing screen?
+3. **Welcome and closing lines.** C0-01 and C9-04 are in the script but have no storyboard screen. Should C0-01 play on course home, and C9-04 on a closing screen? **C0-01 answered 3 Dec 2026:** it plays once on course home, its words as the hero’s line (AU-26). C9-04 waits for the closing screen.
 4. **Missing on-screen text** (the content rule forbids inventing it):
    - the Ch5 clue labels and their number (the storyboard's ten are "examples"; `COURSE.clues` is 6);
    - the "Would you raise a concern?" options and feedback;
