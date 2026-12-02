@@ -51,7 +51,7 @@ test('one press chooses, by keyboard too; saved and final; "Your choice" is a qu
   expect(errors).toEqual([]);
 });
 
-test('the reveal: Erica gets the signal ring and "Her story is next", the others fade; at C1-09 all four come back and the research figure is added @CC-04', async ({ page }) => {
+test('the reveal: Erica gets the signal ring and "Her story follows", the others fade; at C1-09 all four come back and the research figure is added @CC-04', async ({ page }) => {
   const errors = await start(page);
   await page.evaluate(() => { window.__rev = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i);
     const st = [...document.querySelectorAll('.t-who__card')].map(c => c.getAttribute('data-state') || '-').join(','), pn = document.querySelector('.t-who__panel');
@@ -62,7 +62,7 @@ test('the reveal: Erica gets the signal ring and "Her story is next", the others
   const end = await page.evaluate(() => { const f = document.querySelector('.t-who__panel'), e = document.querySelector('.t-who__card[data-k="0"]'), fact = f.querySelector('.sf-feedback__fact');
     return { head: f.querySelector('.sf-feedback__head').textContent, body: [...f.querySelectorAll('.sf-feedback__body')].map(x => x.textContent), badge: e.querySelector('.t-who__it').textContent,
       sr: e.querySelector('.t-who__sr').textContent, fact: fact.textContent, cite: !!fact.querySelector('cite'), sub: !!document.querySelector('.sf-subtitle:not([hidden])') }; });
-  expect(end).toMatchObject({ head: lines[0].slice(0, cut), body: [lines[0].slice(cut + 1), lines[1], lines[2]], badge: 'Her story is next', sr: ', it was Erica', cite: true, sub: false });
+  expect(end).toMatchObject({ head: lines[0].slice(0, cut), body: [lines[0].slice(cut + 1), lines[1], lines[2]], badge: 'Her story follows', sr: ', it was Erica', cite: true, sub: false });
   expect(end.fact).toBe('Half ran 12 months or more before being found. Median loss: US$104,000. Source: ACFE, Occupational Fraud 2026: A Report to the Nations (2,402 cases in 143 countries and territories).');
   expect(await nextOpen(page)).toBe(true);
   // a return after choosing: open at once, everything shown, at the bridge
@@ -129,7 +129,7 @@ test('390 × 664: the four fit before the choice; after it the cards are chips a
   await page.locator(card(3)).click(); await idle(page); await page.waitForTimeout(700);
   const v = await page.evaluate(() => { const ft = document.getElementById('ftr').getBoundingClientRect(), hd = document.getElementById('hdr').getBoundingClientRect(), last = document.querySelector('.t-who__panel').lastElementChild.getBoundingClientRect();
     return { q: document.querySelector('.t-who__q').getBoundingClientRect().height <= 1, pic: Math.round(document.querySelector('.t-who__pic').getBoundingClientRect().height), badge: document.querySelector('.t-who__card[data-k="0"] .t-who__it').textContent, last: last.bottom <= ft.top + 1 && last.top >= hd.bottom - 1, side: document.documentElement.scrollWidth - innerWidth }; });
-  expect(v).toEqual({ q: true, pic: 40, badge: 'Her story is next', last: true, side: 0 });
+  expect(v).toEqual({ q: true, pic: 40, badge: 'Her story follows', last: true, side: 0 });
   await page.evaluate(() => __course.engine.go(__course.engine.current));
   expect(await page.evaluate(() => document.activeElement.id)).toBe('who-q');
   expect(errors).toEqual([]);

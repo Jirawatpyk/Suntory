@@ -8,7 +8,7 @@
       question: 'One of these four people is committing fraud. Who do you think it is?',
       /* Board "Chapter 1" (approved 2 Dec 2026). DxT drafts, on screen only, not spoken: the strip while the four are introduced, the badge of
          the person revealed, and the research figure the storyboard cites, shown with C1-09 (Suntory to confirm the figures). */
-      lead: 'Meet four colleagues', revealBadge: 'Her story is next',
+      lead: 'Meet four colleagues', revealBadge: 'Her story follows',
       fact: { text: 'Half ran 12 months or more before being found. Median loss: US$104,000.', source: 'ACFE', cite: 'Occupational Fraud 2026: A Report to the Nations', note: '2,402 cases in 143 countries and territories' },
       people: [
         { name: 'Erica', role: 'Senior Accounts Officer · Finance', pic: 'media/img/erica-home.webp' },
