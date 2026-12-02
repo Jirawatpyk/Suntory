@@ -1,12 +1,20 @@
-/* The shared structure: the data check at load, the word clock with recorded cue times, "listen, then act", and the Mark.
-   Usage: node test/structure.cjs  (needs Playwright) */
-const { chromium } = require('./browser.cjs'); const path = require('path'); const fs = require('fs'); const assert = require('assert'); const { spawnSync } = require('child_process');
-(async () => {
-  const base = 'file://' + path.resolve(__dirname, '../src/index.html?fast=1'); const b = await chromium.launch(); const errors = [];
-  const ok = (name) => console.log('  ok  ' + name);
-  const open = async () => { const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); await p.goto(base); return p; };
-  /* ---- the data check: what it finds is tested without a browser (unit/data.test.mjs); here, that the course runs it at load and how a broken screen is shown ---- */
-  let p = await open();
+// The shared structure, the parts that need a screen. Moved from test/structure.cjs; the clock, the cue list and the source checks are in
+// unit/structure.test.mjs, what the data check finds in unit/data.test.mjs. The cue list stays here: tools/cues.cjs opens the course in a browser.
+// The data check run at load and how a broken screen is shown; "listen, then act"; the Mark as drawn.
+'use strict';
+const { test } = require('@playwright/test');
+const assert = require('assert');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { courseUrl, newPage, watch } = require('./helpers.cjs');
+
+const base = courseUrl();
+test.describe.configure({ timeout: 60000 });
+// Each page is made as the older file made it: motion as the system has it (reducedMotion 'no-preference'), not the suite's 'reduce'.
+
+test('the course checks its data at load and the shipped data has no problem; a screen that cannot be shown, or whose template is unknown, is its title with Next open @SH-31 @SH-18', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors);
+  await p.goto(base);
   assert.deepEqual(await p.evaluate(() => __course.engine.problems), []); assert.deepEqual(errors, []);
   await p.evaluate(() => { const S = COURSE.screens, by = id => S.find(s => s.id === id);
     by('c2-triangle').answer = 'x'; by('c3-key').vo[0].text = ''; S.push({ id: 'c7-vote-2', template: 'nothing', chapter: 7, title: 'Twice' }); });
@@ -17,18 +25,13 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     go('c3-key'); const key = !!document.querySelector('#main .sf-scene'); let unknown = ''; try { __course.state.data.m = COURSE.screens.length - 1; __course.engine.go(COURSE.screens.length - 1); unknown = document.querySelector('#main h1').textContent + '|' + (__course.state.data.m > __course.engine.current); } catch (e) { unknown = 'threw ' + e; }
     __course.audio.stop(); console.error = keep; return { a, key, unknown }; });
   assert.deepEqual(shown, { a: { h1: 'The fraud triangle', tri: false, next: true, playing: false, m: true }, key: false, unknown: 'Twice|true' }, JSON.stringify(shown));
-  ok('[SH-31] the course checks its data at load and the shipped data has no problem; a screen that cannot be shown, or whose template is unknown, is its title with Next open');
-  await p.close(); errors.length = 0;
-  /* ---- the word clock ---- */
-  p = await open();
-  const w = await p.evaluate(() => { const W = __course.audio.warp, r = x => Math.round(x * 1000) / 1000;
-    return { even: [W([], 0, 10), W([], 2.5, 10), W([], 10, 10), W([], 12, 10)].map(r), noLength: W([[6, .5]], 3, NaN), bent: [W([[6, .5]], 3, 10), W([[6, .5]], 6, 10), W([[6, .5]], 8, 10)].map(r),
-      two: [W([[2, .5], [8, .6]], 2, 10), W([[2, .5], [8, .6]], 5, 10), W([[2, .5], [8, .6]], 9, 10)].map(r), late: r(W([[12, .5]], 5, 10)), back: r(W([[2, .5], [4, .3]], 5, 10)),
-      words: [SF.words.startOf('Take one side away', 'Three sides. Take one side away, it falls.'), SF.words.startOf('not there', 'Three sides.'), SF.words.has('S$ 12,000', 'The quote is S$ 12,000 today.')] }; });
-  assert.deepEqual(w, { even: [0, 0.25, 1, 1], noLength: 0, bent: [0.25, 0.5, 0.75], two: [0.5, 0.55, 0.8], late: 0.5, back: 0.688, words: [0.25, -1, true] }, JSON.stringify(w));
-  const tool = spawnSync(process.execPath, [path.join(__dirname, '../tools/cues.cjs'), '--json'], { encoding: 'utf8' }); const cues = JSON.parse(tool.stdout);
-  assert.ok(cues.some(c => c.line === 'C2-05' && c.what === 'side taken away' && c.phrase === 'Take one side away') && cues.some(c => c.what === 'trait') && cues.some(c => c.what === 'lesson'), tool.stdout + tool.stderr);
-  ok('[AU-16] the clock is even without timing; with a recorded second for a phrase it passes through that point, before, at and after it; an entry beyond the recording or out of order is left out; the cue list names the triangle’s line, the traits and the lessons');
+  assert.deepEqual(errors, []);
+  await p.close();
+});
+
+test('listen, then act: first visit waits with the footer saying why and Next locked, the action runs when the lines end; a completed screen plays its lines with Next open. The Mark is a round disc with a tick or a cross, hidden from screen readers, its meaning in words beside it @AU-17 @CT-05 @SH-18', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors);
+  await p.goto(base);
   /* ---- listen, then act ---- */
   const L = await p.evaluate(async () => { const log = []; SF.templates.probe = { layout: 'story', ownAudio: true, render: function (sc, ctx) { window.__ctx = ctx; ctx.main.innerHTML = '<h1>Probe</h1>';
       ctx.listen([{ id: 'X-01', speaker: 'Narrator', text: 'One two three.' }], 'Listen, then try.', function (quiet) { log.push('after:' + quiet + ':' + ctx.listening); ctx.done(quiet); }, { before: function () { log.push('before:' + ctx.listening); }, onLine: function () { log.push('line'); } }); } };
@@ -40,15 +43,17 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     __course.engine.go(i); const again = { log: log.slice(), next: next(), listening: __ctx.listening, playing: __course.audio.playing }; __course.audio.stop(); return { first, ended, again }; });
   assert.deepEqual(L, { first: { log: ['before:true', 'line'], status: 'Listen, then try.', next: false, listening: true }, ended: { log: ['before:true', 'line', 'after:false:false'], next: true, listening: false },
     again: { log: ['before:false', 'line', 'after:true:false'], next: true, listening: false, playing: true } }, JSON.stringify(L));
-  const src = ['vote', 'inbox', 'concept'].map(f => fs.readFileSync(path.join(__dirname, '../src/js/templates/' + f + '.js'), 'utf8'));
-  assert.ok(src.every(s => /ctx\.listen\(/.test(s) && !/\blocked\s*=/.test(s)), 'a template still keeps its own lock');
-  ok('[AU-17] first visit: the screen is waiting, the footer says why, Next is locked, and the action runs when the lines end; on a completed screen the lines play, nothing waits and Next is open; the vote, the inbox and the concept build all wait through ctx.listen');
   /* ---- the Mark ---- */
   const M = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = SF.mark('correct', ', correct answer') + SF.mark('incorrect'); document.body.appendChild(d); const m = d.querySelectorAll('.sf-mark');
     const r = { n: m.length, cls: [m[0].className, m[1].className], hidden: [...m].every(x => x.getAttribute('aria-hidden') === 'true'), words: d.querySelector('.sf-visually-hidden').textContent, round: getComputedStyle(m[0]).borderRadius !== '0px', differ: getComputedStyle(m[0]).backgroundColor !== getComputedStyle(m[1]).backgroundColor, icon: !!m[0].querySelector('svg') }; d.remove(); return r; });
   assert.deepEqual(M, { n: 2, cls: ['sf-mark sf-mark--correct', 'sf-mark sf-mark--incorrect'], hidden: true, words: ', correct answer', round: true, differ: true, icon: true });
-  assert.ok(/SF\.mark\(/.test(src[2]) && /SF\.mark\(/.test(src[0]) && !/class="sf-mark/.test(src.join('')), 'a template writes the mark by hand');
-  ok('[CT-05] the Mark is a round disc with a tick or a cross, hidden from screen readers, its meaning in words beside it; the templates make it with SF.mark');
-  assert.deepEqual(errors, []); ok('[SH-18] no console errors');
-  await b.close();
-})().catch(e => { console.error('FAILED:', e.message); process.exit(1); });
+  assert.deepEqual(errors, []);
+  await p.close();
+});
+
+test('the cue list names the triangle’s line, the traits and the lessons @AU-16', () => {
+  const tool = spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'cues.cjs'), '--json'], { encoding: 'utf8' });
+  assert.equal(tool.status, 0, tool.stderr);
+  const cues = JSON.parse(tool.stdout);
+  assert.ok(cues.some(c => c.line === 'C2-05' && c.what === 'side taken away' && c.phrase === 'Take one side away') && cues.some(c => c.what === 'trait') && cues.some(c => c.what === 'lesson'), tool.stdout + tool.stderr);
+});
