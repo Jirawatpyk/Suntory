@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796220450-cdb5) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796224976-cce6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # StartGate
 
@@ -11,6 +11,9 @@ The first screen after launch. Browsers block sound until the learner clicks, so
 
 ## Coming back (v1.3.1)
 When saved progress exists, the heading reads "Welcome back" and the button resumes where the learner stopped. The gate has no footer (see ScreenLayout).
+
+## Where the place is (v2.5.9)
+From the board "Welcome back on a phone", approved 2 Dec 2026. On a return visit to a screen of the course, a line under the heading says where the place is ("We’ve kept your place in Chapter 2." / "… in the Final Assessment."; `sf-lead`, default text colour, 8px closer to the heading) and the button names it ("Resume Chapter 2", "Resume Final Assessment"). A learner who left from course home sees "Resume course" and no line. No Notice follows on the screen: the gate has already said it. On a narrow phone a long Resume wraps inside the card, text to the left, the card never wider than the screen.
 
 ## Background (v1.3.1)
 No picture. The HeroPanel's wave (`sf-wave`) runs along the bottom edge of the screen, full width, behind the card, so the gate belongs with course home. The same on the "Your progress is saved." screen after Leave course.

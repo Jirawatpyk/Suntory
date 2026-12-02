@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796220450-cdb5) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796224976-cce6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # CourseHeader
 
