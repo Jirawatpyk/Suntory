@@ -13,17 +13,13 @@ Needs only Node (no zip program, no packages), so it runs the same on Windows. E
 
 ## Test
 ```
-node test/run.cjs   # the shell with the mock LMS: locks, resume, menus, phone width
 node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
 node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
 node test/question.cjs # T05 Question with Suntory's 10 assessment questions: keyboard, checking, feedback, resume, window sizes
 node test/result.cjs # T06 Result + review: scoring once, pass and fail, retake, a recorded pass is final, review list, window sizes
 node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
 node test/concept.cjs # T08 Concept build with the Chapter 2 screen (the fraud triangle)
-node test/shell.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, dialogs, phone header, live region, zoom
-node test/edge.cjs   # locks at real speed, Back, kept preferences, failed recording, return visits
 node test/spec.cjs   # every rule in spec/ has a test, every test cites a rule
-node test/cross.cjs  # notices, live region, reduced motion, sound before the start, pause/mute between screens, phone scrolling, save retry
 npm test             # all of them, and proof that every named check ran
 node tools/cues.cjs  # after recording: the lines that need a cue time in COURSE.timing (src/data/course.js)
 BROWSER=webkit npm test   # the same in WebKit (Safari's engine) or firefox; CI runs both
@@ -33,6 +29,10 @@ npx playwright test tests/sweep.spec.cjs  # every screen at two sizes, before an
 npx playwright test tests/sizes.spec.cjs  # the size matrix (spec LY-14): every built screen at 14 window sizes, before and after its activity
 npx playwright test tests/limits.spec.cjs # every kind of text at its longest allowed length (LY-21), at four sizes
 npx playwright test tests/music.spec.cjs  # music and ambient sound: what plays, how loud, what holds it
+npx playwright test tests/shell.spec.cjs  # shell and layout rules from the UX/UI and accessibility reviews: centred stage, course home, dialogs, phone header, zoom
+npx playwright test tests/run.spec.cjs    # the shell with the mock LMS: locks, resume, menus, the whole course to the end, phone width
+npx playwright test tests/edge.spec.cjs   # locks at real speed (on Playwright's clock), Back, kept preferences, failed recording, return visits
+npx playwright test tests/cross.spec.cjs  # notices, live region, reduced motion, sound before the start, pause/mute between screens, phone scrolling, save retry
 npx playwright test tests/structure.spec.cjs # a broken screen shown at load, "listen, then act", the Mark
 npm run test:unit    # no browser: spoken lines against the VO script, the word clock and cue list, the data check, saving, SCORM calls
 ```
