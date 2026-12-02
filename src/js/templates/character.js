@@ -42,6 +42,7 @@
             '<span class="sf-character__text t-who__words"><span class="sf-character__name t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="sf-character__role t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span></span>' +
             '<span class="t-who__tags" aria-hidden="true"></span></button>'; }).join('') + '</div>' +
         '<div class="t-who__fb"></div></div>';
+      if (strip) ctx.main.classList.add('t-main--strip');   // the subtitle's slot on a desktop (CC-07)
       var cards = [].slice.call(ctx.main.querySelectorAll('.t-who__card')), group = ctx.main.querySelector('.t-who__cards'), fb = ctx.main.querySelector('.t-who__fb');
 
       function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); }
@@ -80,7 +81,7 @@
         }
         view();
       }
-      function unstrip() { var q = ctx.main.querySelector('.t-who__q'); if (q.classList.contains('sf-statement--strip')) { q.classList.remove('sf-statement--strip'); q.classList.add('is-arriving'); } }   // the question has been asked: the full card
+      function unstrip() { var q = ctx.main.querySelector('.t-who__q'); if (q.classList.contains('sf-statement--strip')) { q.classList.remove('sf-statement--strip'); q.classList.add('is-arriving'); ctx.main.classList.remove('t-main--strip'); } }   // the question has been asked: the full card
       function ask() { unstrip(); mark(); if (!ctx.seen) ctx.status(PROMPT); }
       function open() { if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1); SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
       function feedback(announce) {

@@ -425,11 +425,11 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-who__tags { inset: 6px 6px auto 6px; }
 }
 /* Board "Chapter 1" (approved 2 Dec 2026). On a desktop the subtitle sits in the slot of the concept and the vote: its bottom edge 44px above
-   the main area's (CC-07), while the question is still a strip (a replay later keeps the bar in the flow, under the full card). While the four are introduced the question card is a strip with the screen's lead; it becomes the full card when the
+   the main area's (CC-07), while the question is still a strip, marked by t-main--strip on the main area (a replay later keeps the bar in the flow, under the full card). While the four are introduced the question card is a strip with the screen's lead; it becomes the full card when the
    question has been asked (CC-01). */
 @media (min-width: 1024px) {
   .t-main--who { position: relative; }
-  .t-main--who:has(.sf-statement--strip) > .sf-subtitle { position: absolute; left: 50%; bottom: calc(var(--sf-space-5) + var(--sf-space-6)); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
+  .t-main--who.t-main--strip > .sf-subtitle { position: absolute; left: 50%; bottom: calc(var(--sf-space-5) + var(--sf-space-6)); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { .t-who__q.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
 /* After the choice, on a desktop: the feedback in two columns (C1-07 on the left, C1-08 and C1-09 on the right), each at a reading width,

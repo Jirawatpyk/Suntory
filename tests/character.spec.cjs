@@ -60,7 +60,7 @@ test('the reveal: Erica gets the signal ring and "Her story is next", the others
   expect(await page.evaluate(() => __rev.filter(x => /^C1-0[789]/.test(x)))).toEqual(['C1-07:-,-,-,-:1:false:true', 'C1-08:revealed,faded,faded,faded:2:false:true', 'C1-09:revealed,-,-,-:3:true:true']);
   const lines = await page.evaluate(() => COURSE.built[1][0].vo.map(l => l.text)), cut = lines[0].indexOf('. ') + 1;
   const end = await page.evaluate(() => { const f = document.querySelector('.t-who__panel'), e = document.querySelector('.t-who__card[data-k="0"]'), fact = f.querySelector('.sf-feedback__fact');
-    return { head: f.querySelector('.sf-feedback__head').textContent, body: [...f.querySelectorAll('.sf-feedback__body')].map(x => x.textContent), badge: e.querySelector('.t-who__it').textContent, signal: getComputedStyle(e).borderTopColor === getComputedStyle(document.documentElement).getPropertyValue('--sf-signal').trim() || getComputedStyle(e).boxShadow.includes(getComputedStyle(e).borderTopColor),
+    return { head: f.querySelector('.sf-feedback__head').textContent, body: [...f.querySelectorAll('.sf-feedback__body')].map(x => x.textContent), badge: e.querySelector('.t-who__it').textContent,
       sr: e.querySelector('.t-who__sr').textContent, fact: fact.textContent, cite: !!fact.querySelector('cite'), sub: !!document.querySelector('.sf-subtitle:not([hidden])') }; });
   expect(end).toMatchObject({ head: lines[0].slice(0, cut), body: [lines[0].slice(cut + 1), lines[1], lines[2]], badge: 'Her story is next', sr: ', it was Erica', cite: true, sub: false });
   expect(end.fact).toMatch(/^Half went unnoticed for 12 months or more\. Median loss: US\$104,000\. Source: ACFE, Occupational Fraud 2026: A Report to the Nations \(2,402 cases, 143 countries\)\.$/);
