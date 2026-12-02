@@ -39,23 +39,28 @@ for (const id of ['c1-who', 'c3-inbox']) {
     const r = await page.evaluate(() => { const s = document.querySelector('.sf-subtitle').getBoundingClientRect(), m = document.getElementById('main');
       const last = [...m.children].filter(e => !e.classList.contains('sf-subtitle') && e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect().bottom);   // the screen's own blocks (a card's picture may run on past the card, clipped)
       return { contentEnd: Math.round(Math.max(...last)), barTop: Math.round(s.top), docked: document.querySelector('.sf-subtitle').classList.contains('is-docked'), room: m.classList.contains('has-docked') }; });
-    // still docked: the room under the content lets its end come out from under the bar; back in its own place: nothing lies over the content and the room is gone
-    if (r.docked) { expect(r.room).toBe(true); expect(r.contentEnd).toBeLessThanOrEqual(r.barTop); } else expect(r.room).toBe(false);
+    // still docked: the room under the content lets its end come out from under the bar; back in its own place, nothing lies over the content.
+    // Either way the room stays until the screen changes (option A, board "Chapter 1"), so the page never shifts under the learner.
+    expect(r.room, 'the room stays').toBe(true);
+    if (r.docked) expect(r.contentEnd).toBeLessThanOrEqual(r.barTop);
     expect(errors).toEqual([]);
   });
 }
 
-test('390 px, c1-who: the room for a docked subtitle goes with it, when Subtitles is turned off or the narration stops @AU-01', async ({ page }) => {
+test('390 px, c1-who: the room for a docked subtitle stays when a line ends or the narration stops, and goes when Subtitles is turned off or the screen changes @AU-01', async ({ page }) => {
   const errors = await open(page, 'c1-who');
   const room = () => page.evaluate(() => document.getElementById('main').classList.contains('has-docked'));
   expect(await room(), 'docked, with room').toBe(true);
   await page.locator('footer [data-act="subs"]').click();
   expect(await room(), 'Subtitles off: no bar, no room').toBe(false);
   await page.locator('footer [data-act="subs"]').click();
-  await page.evaluate(() => __course.audio.replay());   // a new line docks again
+  await page.evaluate(() => { __course.audio.replay(); __course.audio.toggle(); });   // a new line docks again; held, as a line lasts 30 ms here
   await page.waitForTimeout(150);
   await page.evaluate(() => __course.audio.stop());
-  expect(await room(), 'the narration stopped: no room').toBe(false);
+  expect(await room(), 'the narration stopped: the room stays, nothing moves').toBe(true);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sf-dock-room')), 'the page keeps it for its scroll padding too').not.toBe('');
+  await page.evaluate(() => { const i = __course.engine.current; __course.engine.go(i - 1); });
+  expect(await page.evaluate(() => [document.getElementById('main').classList.contains('has-docked'), getComputedStyle(document.documentElement).getPropertyValue('--sf-dock-room')]), 'a new screen: the room goes').toEqual([false, '']);
   expect(errors).toEqual([]);
 });
 
