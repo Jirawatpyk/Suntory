@@ -38,7 +38,9 @@ const see = (p) => p.evaluate(() => { const vis = e => { const r = e.getBounding
     ideas: q('.sf-idea').map(l => !vis(l) ? 'gone' : l.classList.contains('is-waiting') ? '-' : (l.classList.contains('is-current') ? '>' : '') + l.querySelector('.sf-concept__title').textContent).join(),
     card: vis(document.querySelector('.sf-statement')), opts: vis(document.querySelector('.sf-picopts')), fb: !!document.querySelector('.sf-feedback') }; });
 const muted = (p) => p.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--sf-fg-muted)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
-const ended = (p) => p.evaluate(() => { const w = document.querySelector('.t-concept__whynot'), b = document.querySelector('.t-concept__bridge'), o = document.querySelectorAll('.sf-triangle__side')[1], d = o.nextElementSibling;
+const settled = (p) => p.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));   // a fade still running on a loaded runner is waited for, not read half-way
+const ended = async (p) => { await settled(p); return endedNow(p); };
+const endedNow = (p) => p.evaluate(() => { const w = document.querySelector('.t-concept__whynot'), b = document.querySelector('.t-concept__bridge'), o = document.querySelectorAll('.sf-triangle__side')[1], d = o.nextElementSibling;
   return { whyNot: w && !w.hidden ? w.textContent : '', bridge: b && !b.hidden ? b.textContent : '', paid: o.classList.contains('is-paid'), dots: getComputedStyle(d).opacity + ' ' + (getComputedStyle(d).stroke === getComputedStyle(document.querySelector('.sf-triangle__label--opportunity .sf-triangle__name')).color),
     word: getComputedStyle(document.querySelector('.sf-triangle__word')).opacity + ' ' + getComputedStyle(document.querySelector('.sf-triangle__word')).color, fill: getComputedStyle(document.querySelector('.sf-triangle__fill')).opacity,
     sides: [...document.querySelectorAll('.sf-triangle__side')].map(s => s.getAttribute('data-state') || '').join(), names: [...document.querySelectorAll('.sf-triangle__label')].map(l => l.getAttribute('data-state') || '').join() }; });
@@ -270,7 +272,8 @@ test('one column: the drawing first and still, one idea at a time, the side take
     if (w < 600) assert.deepEqual(await q.evaluate(() => { const c = document.querySelector('.sf-statement'); return [c.getBoundingClientRect().width <= 1, document.getElementById('cb-q').textContent.length > 20, [...document.querySelectorAll('.sf-picopt__pic')].every(x => getComputedStyle(x).display === 'none')]; }), [true, true, true], at + ': on a phone the answered question is not tucked away (still read) or an answer keeps its picture');
     await end(q); await q.waitForTimeout(800);   // the feedback ends: the why-not line and the bridge arrive and are brought into view
     assert.equal(await q.evaluate(() => { const b = document.querySelector('.t-concept__bridge'), f = document.querySelector('.t-concept__fb'); return !b.hidden && b.getBoundingClientRect().top >= f.getBoundingClientRect().bottom && b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= innerWidth; }), true, at + ': the bridge is not after the feedback');
-    assert.equal(await inView('.t-concept__whynot, .t-concept__bridge'), true, at + ': the why-not line and the bridge are not in view when they arrive');
+    if (w >= 360) assert.equal(await inView('.t-concept__whynot, .t-concept__bridge'), true, at + ': the why-not line and the bridge are not in view when they arrive');
+    assert.equal(await inView('.sf-feedback__head'), true, at + ': the top of the feedback left the view when the bridge arrived');   // at 320 × 568 the panel and the bridge do not fit together: the feedback's top wins
     assert.equal(await art(), art0, at + ': the drawing changed place or size with the bridge');
     if (w >= 768 && h >= 1000) assert.equal(await bars(), bars0, at + ': the header or the footer moved as the screen filled');
     await q.close(); }

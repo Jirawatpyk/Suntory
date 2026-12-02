@@ -100,7 +100,7 @@
       /* The feedback has ended (now or on an earlier visit): the payoff, then the why-not line of a wrong answer and the bridge. */
       function settle(quiet) { payoff(); var w = fb.querySelector('.t-concept__whynot'), was = !!bridge && bridge.hidden;
         if (w) w.hidden = false; if (bridge) bridge.hidden = false;
-        if (!quiet && was) SF.chrome.show(w || bridge, bridge);   // in one column they can arrive below the fold: brought into view once, as they arrive
+        if (!quiet && was) SF.chrome.show(fb, bridge);   // in one column they can arrive below the fold: brought into view once, as they arrive, the feedback's top kept in view
       }
       function mark() {
         if (!answer || fb.getAttribute('data-for')) return;   // drawn once
