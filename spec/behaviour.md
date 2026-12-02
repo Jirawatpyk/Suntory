@@ -14,6 +14,7 @@ Built so far: the course shell and templates T01 to T08 and T11. T09, T10 and T1
 - **SH-04** `test` Whenever Next is locked, the footer status says why, in words ("Listen, then vote.", "Choose an answer.").
 - **SH-05** `test` The screens of a chapter follow the storyboard's order; the last screen of a chapter leads to the next chapter's opening screen, and the last screen of the course back to course home.
 - **SH-06** `test` A chapter's opening screen has no narration: Next is open at once and the status reads "Select Next to begin." It carries one sentence about the chapter.
+- **SH-34** `test` On a phone (under 768 px) a chapter opening with a picture is one card, as on a desktop: the picture on top, then the title, the sentence and the minutes on the card's soft ground; the big number and "Chapter N of 8" sit on the picture's bottom-left corner, over a soft fade in that corner only, which keeps "Chapter N of 8" at 4.5:1 or more (measured pixel by pixel against each opening picture; to be measured again whenever an opening picture is added or changed, as a test cannot read a picture's pixels from file://). Under 390 px wide the title is 26 px. From 360 × 640 up no chapter opening scrolls (board "Chapter intro on a phone", approved by Tao on 2 Dec 2026). The words keep their order for a screen reader.
 
 ### Saving and coming back
 - **SH-07** `test` Reopening the course resumes on the screen the learner left, with the notice "Welcome back. We’ve kept your place in Chapter N."
@@ -136,7 +137,7 @@ Rules: SH-01, SH-05 to SH-07, SH-13, SH-16, SH-24.
 |---|---|---|---|---|---|
 | Any visit | Open at once | None of its own | Heading | None (one sentence on screen) | Nothing |
 
-Rules: SH-06. The picture is decoration and hidden from screen readers.
+Rules: SH-06, SH-34. The picture is decoration and hidden from screen readers.
 
 ### T03 Story scene
 
