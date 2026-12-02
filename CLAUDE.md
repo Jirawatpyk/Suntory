@@ -44,11 +44,11 @@ Open Claude Code in this folder (`Course/`), not the parent: settings, hooks and
 ## Branches and pull requests
 
 - Never commit to `main` directly. Every change starts on a branch from an up-to-date `main`: `feat/<short-name>` for new work (`feat/ch5-clue-hunt`), `fix/<short-name>` for fixes, `chore/<short-name>` for setup, tools and docs.
-- Before the pull request, three reviews, written into every plan's review section:
-  - `/code-review` on the branch's diff against `main` (correctness bugs);
-  - `/review`: the course reviewers that apply, on sonnet;
-  - `/verify`: see the change working in the real course, at the screens it touches, with screenshots and at least one probe off the happy path (the recipe is in `.claude/skills/verify/SKILL.md`).
-  Fix what they find, or give each unfixed finding a named home.
+- Before the pull request, three reviews, in this order, each on the code the step before left (write them into every plan's review section):
+  1. `/code-review` on the branch's diff against `main`. It reads code only and is quick, so the correctness bugs are fixed before anyone looks at screens.
+  2. `/review`: the course reviewers that apply, on sonnet, in parallel. They look at the fixed code at the reference sizes (looks, accessibility, content, SCORM).
+  3. `/verify`: see the change working in the real course, at the screens it touches, with screenshots and at least one probe off the happy path (recipe: `.claude/skills/verify/SKILL.md`). It comes last, so what it sees is what will merge.
+  Fix what each step finds before the next, or give each unfixed finding a named home. Then run the whole suite once more (`npm run test:unit`, `npx playwright test` in all three browsers, `npm test`), because the fixes changed code after the last run.
 - Open a pull request to `main` (`gh pr create`) with what changed, why, how it was checked (tests, the three reviews and what was done with each finding) and any open question.
 - CI (`.github/workflows/ci.yml`) builds both packages and runs `npm test` on every pull request, and again on `main` after the merge. The same tests run in Firefox and WebKit (Safari's engine) and must pass too.
 - Claude merges its own PRs (decided 1 Dec 2026), once the required checks are green and no review comment or open question is left: squash merge, delete the branch (`gh pr merge <n> --squash --delete-branch`), then merge `main` into the other open PRs. A PR with a failing required check, an open comment or a question for the user is not merged; say why.
