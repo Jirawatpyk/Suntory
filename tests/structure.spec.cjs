@@ -1,9 +1,11 @@
 // The shared structure, the parts that need a screen. Moved from test/structure.cjs; the clock, the cue list and the source checks are in
-// unit/structure.test.mjs, what the data check finds in unit/data.test.mjs.
+// unit/structure.test.mjs, what the data check finds in unit/data.test.mjs. The cue list stays here: tools/cues.cjs opens the course in a browser.
 // The data check run at load and how a broken screen is shown; "listen, then act"; the Mark as drawn.
 'use strict';
 const { test } = require('@playwright/test');
 const assert = require('assert');
+const path = require('path');
+const { spawnSync } = require('child_process');
 const { courseUrl, newPage, watch } = require('./helpers.cjs');
 
 const base = courseUrl();
@@ -47,4 +49,11 @@ test('listen, then act: first visit waits with the footer saying why and Next lo
   assert.deepEqual(M, { n: 2, cls: ['sf-mark sf-mark--correct', 'sf-mark sf-mark--incorrect'], hidden: true, words: ', correct answer', round: true, differ: true, icon: true });
   assert.deepEqual(errors, []);
   await p.close();
+});
+
+test('the cue list names the triangle’s line, the traits and the lessons @AU-16', () => {
+  const tool = spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'cues.cjs'), '--json'], { encoding: 'utf8' });
+  assert.equal(tool.status, 0, tool.stderr);
+  const cues = JSON.parse(tool.stdout);
+  assert.ok(cues.some(c => c.line === 'C2-05' && c.what === 'side taken away' && c.phrase === 'Take one side away') && cues.some(c => c.what === 'trait') && cues.some(c => c.what === 'lesson'), tool.stdout + tool.stderr);
 });
