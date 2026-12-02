@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796199380-95df) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796202285-ad6b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # TraitTags
 

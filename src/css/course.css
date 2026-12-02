@@ -462,7 +462,3 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
-/* ---------- PROTOTYPE, to move into the Style guide (v2.5.6) and then delete here ---------- */
-/* CharacterChoice, faded: only the picture fades, so the name and the role keep their contrast (4.5:1; the a11y review of the Chapter 1 build, 2 Dec 2026). */
-.sf-character[data-state="faded"] { opacity: 1; }
-.sf-character[data-state="faded"] .sf-character__portrait { opacity: var(--sf-opacity-faded); }

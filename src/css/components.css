@@ -1138,3 +1138,8 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-character[aria-pressed="true"]:not([data-state="revealed"]) { border-color: var(--sf-border-strong); }
 .sf-root .sf-character[aria-disabled="true"]:hover:not([data-state]) { border-color: var(--sf-border-subtle); }
 .sf-root .sf-character.is-current[aria-disabled="true"]:hover:not([data-state]) { border-color: var(--sf-border-strong); }
+
+/* ---------- v2.5.6 (2 Dec 2026, accessibility review of the Chapter 1 build) ---------- */
+/* CharacterChoice, faded: only the picture fades, so the name and the role keep their contrast (4.5:1). */
+.sf-character[data-state="faded"] { opacity: 1; }
+.sf-character[data-state="faded"] .sf-character__portrait { opacity: var(--sf-opacity-faded); }

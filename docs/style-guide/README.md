@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796199380-95df) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796202285-ad6b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 The look and rules for the Suntory Fraud Prevention eLearning course: a calm, water-blue interface around a story about Erica, built as one SCORM package for MySU. Build every screen from these tokens and components; don't invent new colours, sizes or patterns.
 
@@ -129,6 +129,7 @@ Suntory's official logo has not been supplied. Keep the dashed `sf-logo-slot` (1
 - Version 2.5.3 (2 Dec 2026, from the boards “Course home, first visit” and “Subtitles” approved by Tao): course home’s line is the welcome (C0-01), with a small player in the hero (`sf-hero__player`) and no subtitle bar there. Subtitles on a phone: cues of at most 90 characters (2 lines, 3 at most), every one left-aligned, and while one is docked the page keeps room under its content as tall as the bar (`has-docked`).
 - Version 2.5.4 (2 Dec 2026, from the board “Page transition” approved by Tao): between screens the new screen’s own blocks fade in, quick within a section (240 ms, `sf-fade-in`) and slow where a section begins (400 ms, opacity only, the new `sf-fade`); the header and footer stay still and nothing waits for it (ScreenLayout, `sf-main--enter`, `sf-main--enter-slow`, `sf-enter--still`). Dates of 2.5.2 and 2.5.3 corrected to 2 Dec.
 - Version 2.5.5 (2 Dec 2026, from the board “Chapter 1” approved by Tao): CharacterChoice as built (the person introduced outlined, the choice a quiet “Your choice” tag, the reveal with “Her story is next”, the four back at full strength for the bridge); StatementCard gains a strip (`sf-statement--strip`, `sf-statement__lead`) for a question that waits to be asked; SubtitleBar: the Chapter 1 choice uses the slot of the concept and the vote, and the room kept under a docked subtitle stays until the screen changes.
+- Version 2.5.6 (2 Dec 2026, from the accessibility review of the Chapter 1 build): CharacterChoice, faded: only the picture fades, so names and roles keep 4.5:1; a waiting card points at the footer status for its reason; tags sit on the foot of the picture.
 - End of the course: assessment passed → **Continue** → Final Takeaways → closing screen ("Thank you for completing this course.") → **Finish**, which ends the attempt and exits. The score, the pass and the completion are sent to the LMS as soon as "You passed." appears, so a learner who closes the window before the closing screen is still complete.
 
 ---
