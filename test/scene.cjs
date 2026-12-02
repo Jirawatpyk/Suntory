@@ -80,8 +80,8 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
     await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); assert.equal(await state(), 'pause:Pause narration:false replay:Replay narration:false'); await p.waitForFunction(() => !__course.audio.playing); }
   /* AU-08, how a line is cut into cues, is tested without a browser: unit/audio.test.mjs */
 
-  // a notice (resume, sound problem) takes a row: the scene gets smaller, the page still does not scroll
-  const withNotice = await p.evaluate(() => { SF.chrome.notice('resume', 'We’ve kept your place in Chapter 4.'); const r = e => document.querySelector(e).getBoundingClientRect();
+  // a notice (review mode, sound problem) takes a row: the scene gets smaller, the page still does not scroll
+  const withNotice = await p.evaluate(() => { SF.chrome.notice('review'); const r = e => document.querySelector(e).getBoundingClientRect();
     return { scroll: document.documentElement.scrollHeight - innerHeight, clear: r('.sf-scene').bottom <= r('#ftr').top, under: r('.sf-scene').top >= r('#notice .sf-notice').bottom }; });
   assert.deepEqual(withNotice, { scroll: 0, clear: true, under: true }); ok('[LY-05] with a notice showing, the scene still fits at 1280 x 720');
 

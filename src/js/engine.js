@@ -47,19 +47,22 @@ SF.engine = (function () {
   function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.innerHTML = html; }
 
   /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
+  /* Board "Welcome back on a phone" (approved 2 Dec 2026): a return visit says where the learner's place is on the start gate, in the line under
+     "Welcome back" and on its button, and the screen opens with no notice row (it cost 68 px on a phone, on every screen). */
   function gate() {
+    var place = restored && S().c > -1 ? chapterOf(Math.min(S().c, S().m, screens().length - 1)) : null;
     cur = -2; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home', { leave: false }); SF.chrome.setFooter('none');
     setMain('sf-main--center t-main--quiet',
       SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
-      '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1><ul class="sf-start__list">' +
+      '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place">We’ve kept your place in ' + label(place) + '.</p>' : '') + '<ul class="sf-start__list">' +
       '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles. Background music can be switched off in Help.</li>' +
       '<li>' + ic('clock') + ' About ' + COURSE.minutes + ' minutes. ' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + '</li>' +
       '<li>' + ic('check') + ' Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.</li></ul>' +
-      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="gate-go">' + (restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section>');
+      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section>');
     document.getElementById('gate-go').addEventListener('click', function () {
       SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
-      if (restored && S().c > -1) { go(Math.min(S().c, S().m, screens().length - 1)); SF.chrome.notice('resume', 'We’ve kept your place in ' + label(chapterOf(S().c)) + '.'); }
+      if (restored && S().c > -1) go(Math.min(S().c, S().m, screens().length - 1));
       else home();
     });
     focusMain();
@@ -74,7 +77,7 @@ SF.engine = (function () {
       '<span>Erica and ' + who.length + ' colleagues</span></div>';
   }
   function home() {
-    cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.music.screen(null); SF.chrome.clearNotice('resume'); theme(false);
+    cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
     var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
@@ -113,7 +116,7 @@ SF.engine = (function () {
     moved = Date.now() + (HOLD ? 400 : 0);   // a double click on Next or Back moves one screen only
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
-    SF.audio.stop(); SF.chrome.clearNotice('resume');
+    SF.audio.stop();
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
     report(sc);
@@ -284,7 +287,7 @@ SF.engine = (function () {
     startOver: function () { var p = S().p, s = S().s; SF.state.reset(); S().p = p; S().s = s; SF.state.save(); home(); },   // preferences stay; so does the record of attempts and best score, which the LMS also keeps
     leave: function () {
       SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
-      SF.chrome.hideChrome(); SF.chrome.clearNotice('resume'); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
+      SF.chrome.hideChrome(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
       setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}

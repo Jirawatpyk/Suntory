@@ -286,7 +286,7 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // return visit
   p = await page({ width: 1280, height: 720 }); await go(p, 'c5-stub'); await p.reload();
-  assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); check('[SH-01] return visit: the gate says Welcome back');
+  assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume Chapter 5')); check('[SH-01] return visit: the gate says Welcome back');
   { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); check('[LY-08] the gate has the wave along its bottom edge, decorative, and does not scroll'); }
   { await p.click('#gate-go'); await p.evaluate(() => __course.engine.go(1)); const bg = (s) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, s);
     await p.mouse.move(5, 300); const rest = await bg('[data-act="back"]'); await p.hover('[data-act="back"]'); await p.waitForTimeout(250); const over = await bg('[data-act="back"]');
@@ -319,11 +319,13 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
   assert.deepEqual(errors, []);
 });
 
-test('Leave straight after coming back: the welcome-back notice does not stay on the goodbye screen @SH-15 @SH-18', async ({ browser }) => {
+test('coming back to the Final Assessment: the gate names it, the screen has no notice row, and Leave shows no notice @SH-07 @SH-15 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
-  { const q = await page({ width: 1280, height: 720 }); await go(q, 'c5-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
+  { const q = await page({ width: 1280, height: 720 }); await go(q, 'a-q3'); await q.reload();
+    assert.deepEqual(await q.evaluate(() => [document.querySelector('.t-gate__place').textContent, document.getElementById('gate-go').textContent.trim()]), ['We’ve kept your place in the Final Assessment.', 'Resume Final Assessment']);
+    await q.click('#gate-go'); assert.equal(await q.evaluate(() => [COURSE.screens[__course.engine.current].id, document.getElementById('notice').hidden].join()), 'a-q3,true');
     await q.evaluate(() => __course.engine.leave()); assert.equal(await q.locator('#main h1').textContent(), 'Your progress is saved.'); assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
-    check('[SH-15] Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
+    check('[SH-07 SH-15] coming back to the Final Assessment: the gate names it and Resume says it; the screen has no notice row; Leave shows no notice'); await q.close(); }
   assert.equal(checks(), 1, 'not every named check ran');
   assert.deepEqual(errors, []);
 });

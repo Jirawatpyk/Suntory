@@ -288,19 +288,19 @@ SF.chrome = (function () {
       if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
     if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-  function notice(kind, text) {
+  function notice(kind) {
     var map = {
-      resume: ['info', 'status', '<b>Welcome back.</b> ' + h(text || '')],
       save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
       sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.'],
       review: ['info', 'status', '<b>You’re viewing this course in review mode.</b> Your answers and progress in this visit won’t be recorded.'],
       lms: ['triangle-alert', 'alert', '<b>This course isn’t connected to the learning platform.</b> Your progress and result won’t be recorded. Close this window and open the course again from the learning platform.']
     }[kind];
+    if (!map) return;   // a kind it does not know (the return visit's "Welcome back" left the screen on 2 Dec 2026: the start gate says it, SH-07)
     if (kind === 'sound') {      // subtitles come on, the button shows it, and the choice is kept
       SF.state.subtitles = true; showSubs(); SF.state.save();
       var sb = ftr.querySelector('[data-act="subs"]'); if (sb) sb.setAttribute('aria-pressed', 'true');
     }
-    var rank = { resume: 1, review: 2, sound: 3, save: 4, lms: 5 }, now = noticeBox.getAttribute('data-kind');
+    var rank = { review: 2, sound: 3, save: 4, lms: 5 }, now = noticeBox.getAttribute('data-kind');
     if (now === kind || (!noticeBox.hidden && rank[now] > rank[kind])) return;      // one row: a warning is never replaced by a lesser message
     noticeBox.setAttribute('data-kind', kind);
     noticeBox.innerHTML = '<div class="sf-notice' + (map[1] === 'status' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
@@ -313,8 +313,6 @@ SF.chrome = (function () {
     init: function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
       document.addEventListener('click', onAction);
-      /* "Welcome back" has done its job once the learner does something on the screen: it leaves, and gives its row back to the screen. */
-      main.addEventListener('click', function (e) { if (e.target.closest('button, a, [role="button"], summary') && noticeBox.getAttribute('data-kind') === 'resume') clearNotice('resume'); }, true);
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });

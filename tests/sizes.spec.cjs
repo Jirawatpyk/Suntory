@@ -123,14 +123,14 @@ for (const [w, h, tall] of [[768, 1024, true], [820, 1180, true], [1010, 1366, t
   });
 }
 
-/* "Welcome back" leaves at the learner's first action; a warning stays */
-test('"Welcome back" leaves at the learner’s first action on the screen; a warning stays', { tag: ['@LY-05', '@SH-18'] }, async ({ browser }) => {
+/* a warning stays through the learner's actions and onto the next screen */
+test('a warning stays through the learner’s actions and onto the next screen', { tag: ['@LY-05', '@SH-18'] }, async ({ browser }) => {
   const errors = []; const p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors); await p.goto(base); await p.click('#gate-go');   // as the older suite ran it: motion not reduced
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c7-vote-1'); __course.state.data.m = i; __course.engine.go(i); }); await p.waitForFunction(() => !__course.audio.playing);
-  await p.evaluate(() => SF.chrome.notice('resume', 'We’ve kept your place.')); const shown = await p.evaluate(() => !document.getElementById('notice').hidden);
-  await p.locator('.sf-vote__btn[data-v="a"]').click(); const gone = await p.evaluate(() => document.getElementById('notice').hidden);
-  await p.evaluate(() => SF.chrome.notice('lms')); await p.click('[data-act="next"]'); await p.waitForFunction(() => !__course.audio.playing); await p.locator('.sf-vote__btn[data-v="a"]').click();
+  await p.evaluate(() => SF.chrome.notice('lms')); const shown = await p.evaluate(() => !document.getElementById('notice').hidden);
+  await p.locator('.sf-vote__btn[data-v="a"]').click(); const stays = await p.evaluate(() => document.getElementById('notice').getAttribute('data-kind'));
+  await p.click('[data-act="next"]'); await p.waitForFunction(() => !__course.audio.playing); await p.locator('.sf-vote__btn[data-v="a"]').click();
   const kept = await p.evaluate(() => document.getElementById('notice').getAttribute('data-kind'));
-  assert.deepEqual({ shown, gone, kept }, { shown: true, gone: true, kept: 'lms' }); ok('[LY-05] "Welcome back" leaves at the learner’s first action on the screen; a warning stays'); await p.close();
+  assert.deepEqual({ shown, stays, kept }, { shown: true, stays: 'lms', kept: 'lms' }); ok('[LY-05] a warning stays through the learner’s actions and onto the next screen'); await p.close();
   assert.deepEqual(errors, [], errors.join('\n'));
 });

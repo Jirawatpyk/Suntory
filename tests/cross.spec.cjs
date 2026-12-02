@@ -23,13 +23,13 @@ const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s 
 const idle = (p) => p.waitForFunction(() => !__course.audio.playing);
 const notice = (p) => p.evaluate(() => { const n = document.querySelector('#notice [role]'); return n ? n.getAttribute('role') + ': ' + n.textContent.slice(0, 40) : ''; });
 
-test('notices share one row and are ranked (not connected > sound > review mode > welcome back; save over sound and welcome back is LMS-06); welcome back clears on the next screen, a warning stays @SH-27 @SH-18', async ({ browser }) => {
+test('notices share one row and are ranked (not connected > save > sound > review mode); a warning stays on the next screen @SH-27 @SH-18', async ({ browser }) => {
   const errors = [], p = await open(browser, errors, 'fast=1');
   const rank = await p.evaluate(() => { const C = SF.chrome, seen = []; const at = () => document.querySelector('#notice').textContent.slice(0, 18);
-    C.notice('resume', 'x'); seen.push(at()); C.notice('review'); seen.push(at()); C.notice('resume', 'w'); seen.push(at()); C.notice('sound'); seen.push(at()); C.notice('resume', 'y'); seen.push(at()); C.notice('lms'); seen.push(at()); C.notice('save'); seen.push(at()); C.notice('sound'); seen.push(at()); C.notice('resume', 'z'); seen.push(at());
+    C.notice('review'); seen.push(at()); C.notice('sound'); seen.push(at()); C.notice('review'); seen.push(at()); C.notice('save'); seen.push(at()); C.notice('lms'); seen.push(at()); C.notice('save'); seen.push(at()); C.notice('review'); seen.push(at());
     return { seen, rows: document.querySelectorAll('#notice .sf-notice').length }; });
-  assert.deepEqual(rank.seen.map(t => t.split(' ')[0] + ' ' + t.split(' ')[1]), ['Welcome back.', 'You’re viewing', 'You’re viewing', 'Sound didn’t', 'Sound didn’t', 'This course', 'This course', 'This course', 'This course']); assert.equal(rank.rows, 1);
-  await p.evaluate(() => { SF.chrome.clearNotice(); SF.chrome.notice('resume', 'We’ve kept your place in Chapter 1.'); }); await p.click('#home-go'); assert.equal(await notice(p), '');
+  assert.deepEqual(rank.seen.map(t => t.split(' ')[0] + ' ' + t.split(' ')[1]), ['You’re viewing', 'Sound didn’t', 'Sound didn’t', 'Your progress', 'This course', 'This course', 'This course']); assert.equal(rank.rows, 1);
+  await p.evaluate(() => { SF.chrome.clearNotice(); }); await p.click('#home-go'); assert.equal(await notice(p), '');
   await p.evaluate(() => SF.chrome.notice('sound')); await p.waitForTimeout(450); const before = await p.evaluate(() => __course.engine.current); await p.click('[data-act="next"]'); assert.notEqual(await p.evaluate(() => __course.engine.current), before); assert.match(await notice(p), /^alert: Sound didn/);
   assert.deepEqual(errors, []); await p.close();
 });
