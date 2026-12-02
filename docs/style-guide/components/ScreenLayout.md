@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796184693-87ff) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796191911-7aa3) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ScreenLayout
 
@@ -28,6 +28,14 @@ Every screen is designed and tested at these tiers; a board for a new template s
 - **Shorter than 720px** (a 768px-high laptop leaves about 640px): scenes shrink with the height. Page screens (inbox, question) tighten their rows and padding so the task and its buttons stay above the footer; they are tested without scrolling down to 1280 × 620. Below that, or with unusually long text, the page scrolls and the footer stays in place.
 - **Narrow desktop** (768–1150px): two-column screens keep two columns. The inbox takes more of the width (0.92fr / 1.08fr) than `sf-split--question` gives it.
 - These rules live in the course's `course.css` for now; they move into `components.css` in the next CSS release.
+
+## Between screens (v2.5.4)
+When a screen or course home opens, its own blocks fade in; the header and the footer stay still, and their words change at once.
+- **Within a section**: `sf-main--enter`, 240 ms (`sf-dur-base`, `sf-ease-out`), the house entrance `sf-fade-in` (from 4px above, never from below: a start below its place could make a screen that just fits scroll).
+- **Where a section begins** (a chapter, course home, the assessment, the takeaways, the closing screen, or Back into another chapter): `sf-main--enter-slow`, 400 ms (`sf-dur-slow`, `sf-ease-in-out`), opacity only (`sf-fade`).
+- The course sets the class on `sf-main` and takes it off after the fade, so what arrives later on the screen (a feedback, the vote, the next email) keeps its own entrance. A template never sets it.
+- Never on the subtitle, and only a fade on a block that holds the subtitle's place (`sf-enter--still`, set by the course): a move on any ancestor would carry a docked subtitle, which is fixed to the window.
+- Nothing waits for it: focus moves to the new heading, the narration starts and the buttons work at once. Not on the start gate; the dark register's colours change at once. None under reduced motion, and none in the course's test mode.
 
 ## Screen heading and focus
 On every screen change, focus moves to the screen's `<h1>` (`tabindex="-1"`), so screen readers start there. A heading is not a control, so it shows no focus ring; this is the one exception to "never remove the ring". On a scene the `<h1>` is visually hidden.
