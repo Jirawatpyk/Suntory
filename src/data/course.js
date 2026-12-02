@@ -17,7 +17,10 @@ window.COURSE = {
   clues: 6,
   home: {
     headline: 'Fraud rarely looks like a crime.',
-    intro: 'Meet Erica, everyone’s most trusted colleague. Spot the warning signs, decide what you would do, and learn when and how to speak up.',
+    /* The welcome (VO script, "0 · Welcome", course home). Its words are the hero's line under the headline, so the screen shows the spoken
+       words in full and has no subtitle bar. It plays once, on the first visit after the start gate (AU-26). Since 2 Dec 2026 (board
+       "Course home, first visit"); before, the line was a DxT draft ("Meet Erica, everyone’s most trusted colleague…"). */
+    vo: [{ id: 'C0-01', speaker: 'Narrator', text: 'Welcome to Fraud Prevention. In this course, you’ll follow four colleagues through their working days – and see how fraud can hide in plain sight.' }],
     /* Once the course is complete (every screen seen, the Final Assessment passed): the badge, the line in place of the intro ({score} is
        the best score) and the one button, which opens Chapter 1. DxT drafts, not yet reviewed by Suntory (Course shell board, 2 Dec 2026). */
     doneBadge: 'Course complete',

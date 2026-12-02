@@ -65,7 +65,11 @@ SF.engine = (function () {
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
       '<div class="sf-hero__content">' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
-      '<h1 id="home-t" class="sf-h1">' + h(hm.headline) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.intro) + '</p></div>' +
+      '<h1 id="home-t" class="sf-h1">' + h(hm.headline) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>' +
+      (complete ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
+        '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button></div>') + '</div>' +
       cast() +
       '<div class="sf-hero__actions">' + actions + '</div></section>' +
       '<section aria-label="Chapters" class="sf-home-list"><div class="sf-progress"><div class="sf-progress__label"><b>Your progress</b><span>' + done + ' of ' + n + ' chapters</span></div>' +
@@ -74,6 +78,12 @@ SF.engine = (function () {
     var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(complete ? 0 : Math.min(S().m, screens().length - 1)); });
     var r = document.getElementById('home-reset'); if (r) r.addEventListener('click', function () { SF.chrome.openStartOver(); });
     SF.chrome.wireChapters(main);
+    /* The welcome (C0-01, AU-26): on the first visit after the start gate it plays once; after that it waits for Play. Course home shows its words in
+       full, so it has no subtitle bar (sf-main--worded). */
+    if (!complete) {
+      main.classList.add('sf-main--worded');
+      if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo); } else SF.audio.ready(hm.vo);
+    }
     SF.state.save(); focusMain();
   }
 
