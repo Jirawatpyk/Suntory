@@ -143,6 +143,7 @@ SF.engine = (function () {
       },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
+      answerOf: function (id) { return S().a[id]; },   // read only: another screen's saved answer (a scene showing the results of an inbox, T03)
       say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); },
       /* Listen, then act: the one way a screen waits for the Narrator. The first time, the screen is `listening` until the lines end: the
          footer says why (`wait`), and `after(false)` runs at the end. On a screen the learner has completed nothing waits: the lines
@@ -210,14 +211,15 @@ SF.engine = (function () {
      texts made this long, at the designed sizes and the smallest desktop: nothing sticks out, nothing is cut, no sideways scroll, no page scroll on a
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
-    'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, statement: 142,
+    'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request quote': 70, 'trait heading': 40, 'panel heading': 40, statement: 142,
     scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40 };
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
     arr(sc.vo).forEach(function (l) { if (!l) return; if (l.lesson) add('lesson', l.lesson.text); if (l.bubble) add('speech bubble', l.text); if (l.tag) { add('name tag', l.tag.name); add('name tag role', l.tag.role); } if (l.fact) add('fact', l.fact.text);
-      (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { arr(g && g.items).forEach(function (t) { add('trait', t); }); }); });
-    arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('check step', r.check); add('ask step', r.ask); });
+      (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { if (g) add('trait heading', g.label); arr(g && g.items).forEach(function (t) { add('trait', t); }); });
+      if (l.inbox) add('panel heading', l.inbox.head); });
+    arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('pause step', r.pause); add('check step', r.check); add('ask step', r.ask); arr(r.quote).forEach(function (q) { add('request quote', q); }); });
     add('statement', sc.statement); add('scenario', sc.scenario); add(sc.scenario ? 'question' : 'question alone', sc.question);   // a question under a scenario is short ("What should you do?"); one with no scenario carries the situation itself
     arr(sc.options).forEach(function (o) { add('option', o); }); add('review title', sc.review); if (sc.message) add('chat message', sc.message.text);
     if (sc.feedback) typeof sc.feedback === 'string' ? add('feedback', sc.feedback) : (add('feedback', sc.feedback.correct), add('feedback', sc.feedback.incorrect));

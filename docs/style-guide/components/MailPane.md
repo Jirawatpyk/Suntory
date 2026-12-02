@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796224976-cce6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796239359-f3d8) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # MailPane
 
@@ -25,6 +25,8 @@ The reading pane of the Chapter 3 inbox (T04): one white sheet that shows the op
 - After a decision (`sf-mail--done`): the heading shrinks to `sf-h3` with the result badge beside it and a hairline under it; the FeedbackPanel (guide variant) follows.
 - Before the first decision a quiet line under the buttons says where the feedback will come: "Your feedback will appear here after each decision."
 - Subtitles (the instruction only) sit at the bottom of the pane. No subtitle while the feedback is read: the panel holds the words.
+- Once decided, the words of the email that decide it stay over the feedback (`<blockquote class="t-quote">`, a 3px `sf-border-subtle` rule at the left, `sf-fg-muted` 15px / 1.5), the deciding phrase marked (`mark`, `sf-bg-highlight-soft` with `sf-fg-on-highlight`, `sf-radius-xs`). The words are the email's own, cut with "…", never changed (v2.5.10).
+- Phone: the open request's row is not shown, the pane takes its place; Approve and Pause and check sit side by side (two equal columns), both in view above the footer from 360 × 640 (v2.5.10).
 - Phone: one column; the pane sits under its request in the list, 16px padding, subject at `sf-h3`.
 
 Behaviour: `spec/behaviour.md`, section T04 (IB-01 to IB-10).

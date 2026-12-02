@@ -94,8 +94,9 @@ test('a phone: in the inbox a tall feedback is shown from its top and focus is n
   const errors = []; const p = watch(await newPage(browser, { viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' }), errors); await p.goto(base); await p.click('#gate-go');
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); __course.state.data.m = i; __course.engine.go(i); });
   await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(300);
-  const f = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), H = document.getElementById('hdr').getBoundingClientRect().bottom, F = document.getElementById('ftr').getBoundingClientRect().top, fb = document.querySelector('#main .sf-feedback').getBoundingClientRect();
-    return { focusInView: a === document.body || (r.bottom <= F + 13 && !a.hasAttribute('data-row')), fbTop: Math.round(fb.top - H) >= 0 && Math.round(fb.top - H) < 110 }; });
+  const f = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), H = document.getElementById('hdr').getBoundingClientRect().bottom, F = document.getElementById('ftr').getBoundingClientRect().top, fb = document.querySelector('#main .sf-feedback').getBoundingClientRect(), q = document.querySelector('#main .t-quote');
+    /* the result comes first: its badge, then the words of the email kept over the feedback (since 3 Dec), then the feedback's top */
+    return { focusInView: a === document.body || (r.bottom <= F + 13 && !a.hasAttribute('data-row')), fbTop: Math.round(fb.top - H) >= 0 && Math.round(fb.top - H) < 110 + (q ? q.getBoundingClientRect().height : 0) }; });
   assert.deepEqual(f, { focusInView: true, fbTop: true }, JSON.stringify(f)); await p.close();
   ok('[LY-12 LY-09] in the inbox on a phone a feedback taller than the room is shown from its top, stays there when it has been heard, and focus is not put below the fold');
   assert.deepEqual(errors, [], errors.join('\n'));

@@ -9,11 +9,15 @@
               bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
               tag:    { name, role, left, top },              // name tag
               traits: { items: [...], left, top, cols },      // each item must be words from this line; appears as it is spoken; cols: 2 = two columns on a wide window (four or more items under a lesson).
-                                                               // Or a list of such groups for a long line, stacked in one place (left and top of the first); such a scene puts its items under the picture on an upright tablet too
+                                                               // Or a list of such groups for a long line, stacked in one place (left and top of the first); such a scene puts its items under the picture on an upright tablet too.
+                                                               // A later group may have a label: a small heading over its items (words from the line), shown as it is spoken
               lesson: { text, left, top, width },                 // text must be words from this line; appears as it is spoken
               fact:   { figure, text, source, left, top },    // source: the work's title (shown in italics after "Source: ACFE, ")
+              inbox:  { screen, head, at },                   // the requests of an inbox screen (T04) on your screen, under head (words from the chapter's opening sentence), from the words `at` of this line
+              inbox:  { screen, results: true },              // or the learner's decisions on them, as the inbox showed them (a request not decided has none); a panel, not a control
               keep: true }] }                                 // keep what this line shows until the screen ends (default: until the next line)
-   On a phone the scene is small, so tags, traits, lesson and fact move under it; bubbles are hidden there (the subtitle carries the line). */
+   On a phone the scene is small, so tags, traits, lesson and fact move under it; bubbles are hidden there (the subtitle carries the line).
+   The requests panel stays on the picture (on a phone, its heading only); the results go under the picture on a tablet and under the lesson on a phone. */
 (function () {
   'use strict';
   var h = SF.h;
@@ -23,6 +27,7 @@
   var startOf = SF.words.startOf;
   function beat(i, keep, cls, style, inner, at) { return '<div class="t-beat ' + cls + '" data-line="' + i + '" data-at="' + (at || 0) + '"' + (keep ? ' data-keep' : '') + ' style="' + style + '">' + inner + '</div>'; }
   function groups(l) { return !l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]; }
+  function inboxOf(l) { return COURSE.screens.filter(function (s) { return s.id === l.inbox.screen; })[0]; }
 
   SF.templates.scene = {
     layout: 'story', mainClass: 'sf-main--scene',
@@ -31,7 +36,13 @@
       (sc.vo || []).forEach(function (l) { if (!l || typeof l.text !== 'string') return;
         groups(l).forEach(function (g, k, all) { if (!g || !Array.isArray(g.items)) { stop('the traits of line ' + l.id + ' need a list of items'); return; }
           g.items.forEach(function (t) { if (startOf(t, l.text) < 0) warn('trait "' + t + '" is not in line ' + l.id); });
+          if (g.label !== undefined && (!k || startOf(g.label, l.text) < 0)) warn('the label "' + g.label + '" of line ' + l.id + ' must be words from the line, on a later group');
         });
+        if (l.inbox) { var ib = l.inbox.screen && inboxOf(l), ch = COURSE.chapters[sc.chapter - 1];
+          if (!ib || ib.template !== 'inbox') stop('line ' + l.id + ': inbox.screen must be an inbox screen');
+          if (!l.inbox.results && !l.inbox.head) stop('line ' + l.id + ': the requests panel needs its head (a phone shows the head alone)');
+          if (l.inbox.head !== undefined && !(ch && SF.words.has(l.inbox.head, ch.intro))) warn('the inbox heading of line ' + l.id + ' is not words from the chapter\'s opening sentence');
+          if (l.inbox.at !== undefined && startOf(l.inbox.at, l.text) < 0) warn('inbox.at of line ' + l.id + ' is not in the line'); }
         if (l.lesson && startOf(l.lesson.text, l.text) < 0) warn('lesson is not words from line ' + l.id); });
     },
     render: function (sc, ctx) {
@@ -40,14 +51,27 @@
         if (c.shadow) inScene += '<span class="sf-scene__contact" style="left:' + c.shadow.left + '%;bottom:1%;width:' + c.shadow.width + '%"></span>';
         inScene += '<img class="sf-scene__character" src="' + SF.asset(c.img) + '" alt="" style="left:' + c.left + '%;bottom:' + (c.bottom || 0) + '%;height:' + c.height + '%">';
       });
+      var panels = '', told = [];   // told: what the requests panel says, for the screen-reader description
       lines.forEach(function (l, i) {
+        if (l.inbox) {
+          var ib = inboxOf(l), got = l.inbox.results ? String(ctx.answerOf(ib.id) || '') : '', heard = [];
+          var rows = ib.requests.map(function (r, k) {
+            var res = /^[ap]$/.test(got.charAt(k)) ? SF.inboxResult(ib, k, got.charAt(k)) : null;
+            heard.push(r.subject + (res ? ': ' + res.text : ''));
+            return '<div class="t-mail__row"><span class="sf-avatar">' + h(r.avatar) + '</span><span class="t-mail__from">' + h(r.from) + '</span><span class="t-mail__time">' + h(r.time) + '</span>' +
+              '<span class="t-mail__subject">' + h(r.subject) + '</span>' + (res ? '<span class="sf-badge ' + res.cls + '">' + h(res.text) + '</span>' : '') + '</div>'; }).join('');
+          var mail = beat(i, l.keep, 't-mail t-mail--' + (l.inbox.results ? 'results' : 'new'), '', (l.inbox.head ? '<p class="t-mail__head">' + h(l.inbox.head) + '</p>' : '') + rows,
+            l.inbox.at ? Math.max(0, startOf(l.inbox.at, l.text)) : 0);
+          if (l.inbox.results) panels += mail; else inScene += mail;   // the requests arrive on the wall; the results have a place of their own under the picture where it is small
+          told[i] = '<p>On screen: ' + (l.inbox.head ? h(l.inbox.head) + ': ' : '') + h(heard.join('; ')) + '.</p>';
+        }
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
         if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
         var traits = '', lesson = '', first = Infinity, la = -1;
         if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), pos(groups(l)[0]), groups(l).map(function (g) {
           return '<ul class="sf-traits' + (g.cols === 2 ? ' sf-traits--2' : '') + '">' + g.items.map(function (t) {
             var at = startOf(t, l.text); if (at >= 0) first = Math.min(first, at);
-            return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('') + '</ul>'; }).join(''));
+            return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('').replace(/^/, g.label ? '<li class="t-trait t-trait--label" data-at="' + Math.max(0, startOf(g.label, l.text)) + '">' + h(g.label) + '</li>' : '') + '</ul>'; }).join(''));
         if (groups(l).length > 1) long = true;
         if (l.lesson) {
           la = startOf(l.lesson.text, l.text);
@@ -60,11 +84,11 @@
       /* The picture is described once and every line is listed, with any on-screen-only text (name tag, fact and its source), so a
          screen-reader or braille user can read the scene at their own pace. The moving scene itself is hidden from them: it only repeats these words. */
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
-        '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + lines.map(function (l) {
+        '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + lines.map(function (l, i) {
           return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>' +
             (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
-            (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : ''); }).join('') + '</div>' +
-        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' +
+            (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : '') + (told[i] || ''); }).join('') + '</div>' +
+        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' + panels +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
