@@ -313,6 +313,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept--done .sf-statement { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* still read: it names the answers' group */
   .t-concept--done .sf-picopt__pic { display: none; }
 }
+@media (prefers-reduced-motion: no-preference) { .t-concept__whynot, .t-concept__bridge { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }   /* they arrive when the feedback ends */
 @media (max-width: 379px) {   /* with no picture there is room for the longest name and "Your answer" on one line, down to 320 px */
   .t-concept--done .sf-picopt { flex-wrap: nowrap; }
   .t-concept--done .sf-picopt__name { flex: 1 1 auto; min-width: 0; }

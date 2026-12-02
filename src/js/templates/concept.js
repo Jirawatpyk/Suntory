@@ -98,7 +98,10 @@
         paths[won].classList.add('is-paid'); tri.classList.remove('is-full'); tri.classList.add('is-weak');
       }
       /* The feedback has ended (now or on an earlier visit): the payoff, then the why-not line of a wrong answer and the bridge. */
-      function settle() { payoff(); var w = fb.querySelector('.t-concept__whynot'); if (w) w.hidden = false; if (bridge) bridge.hidden = false; }
+      function settle(quiet) { payoff(); var w = fb.querySelector('.t-concept__whynot'), was = !!bridge && bridge.hidden;
+        if (w) w.hidden = false; if (bridge) bridge.hidden = false;
+        if (!quiet && was) SF.chrome.show(w || bridge, bridge);   // in one column they can arrive below the fold: brought into view once, as they arrive
+      }
       function mark() {
         if (!answer || fb.getAttribute('data-for')) return;   // drawn once
         fb.setAttribute('data-for', answer);
@@ -143,7 +146,7 @@
         ask(false); mark();
         /* The words on screen only (the why-not line, the fact and the bridge) are not spoken by the Narrator, so a screen reader gets them here, once */
         if (announce) SF.chrome.announce([said[0].text, said[1].text, not, f ? f.text + ' Source: ' + f.source + (f.cite ? ', ' + f.cite : '') + '.' : '', sc.bridge || ''].filter(Boolean).join(' '));
-        ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { settle(); ctx.done(quiet); },
+        ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { settle(quiet); ctx.done(quiet); },
           { onProgress: function (l, i, at) { if (i === 1 && at >= payFrom) payoff(); } });
         if (announce) SF.chrome.show(opts, fb);   // the learner's choice stays in view with its feedback
       }
