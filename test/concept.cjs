@@ -81,6 +81,7 @@ const { chromium } = require('./browser.cjs'); const path = require('path'); con
   assert.equal(await status(p), 'Choose a part of the triangle.'); assert.equal(await nextOpen(p), false);
   ok('[CB-05 CB-10 AU-07 SH-04] when C2-06 ends the three answers arrive with the same pictures, numbers and names in the same order, open and unmarked; focus stays where it was, the subtitle is cleared, Next is locked with "Choose a part of the triangle.", it is announced, and Replay and Play are unavailable and do nothing when pressed');
   await p.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[4], 4, 0.9); }); await p.waitForTimeout(350);
+  await p.waitForFunction(() => [...document.querySelectorAll('.sf-idea')].every(e => getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none'), null, { timeout: 3000 }).catch(() => {});   // the ideas' fade can outlast 350 ms on a loaded runner; if they never go, the check below fails
   assert.deepEqual(await see(p), { sides: 'on,on,on', names: '1Pressure,2Opportunity,3Rationalisation', full: true, ideas: 'gone,gone,gone', card: true, opts: true, fb: false });
   ok('[CB-10] once the answers are on the screen, a replayed line changes neither the triangle nor the answers');
   const boxes = () => p.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)].join(); }; return r('.sf-triangle') + ' ' + r('.sf-statement') + ' ' + (document.documentElement.scrollHeight - innerHeight); });
