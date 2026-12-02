@@ -55,6 +55,16 @@ test('[SH-31] a side with no lead line is reported', () => {
   expect(c.check().filter(x => x.id === 'c2-triangle' && /no lead line/.test(x.text)).length).toBeGreaterThanOrEqual(1);
 });
 
+test('[SH-31 CB-15] the concept\'s payoff, why-not lines, bridge and fact are checked: words not in C2-09, a side with no why-not line, an empty bridge and a fact with no source each stop the screen', () => {
+  const cases = [[s => { s.payoff.from = 'words that are not there'; }, /payoff\.from must be words from line C2-09/],
+    [s => { delete s.whyNot.r; }, /whyNot needs a line for every side that is not the answer \(r\)/],
+    [s => { s.bridge = ' '; }, /the bridge must be a line of text/],
+    [s => { delete s.fact.source; }, /the fact under the feedback needs its text and its source/]];
+  let n = 0;
+  for (const [spoil, re] of cases) { const c = course(); spoil(c.by('c2-triangle')); expect(has(c.check(), 'c2-triangle', re, true), String(re)).toBe(true); n++; }
+  expect(n).toBe(4);
+});
+
 test('[LY-21 LY-22] the course data check warns for a text over its limit (screens and chapters), for a crop not written "x% y%", and for a crop still called "at" or "bgAt"', () => {
   const c = course(), L = c.w.SF.engine.limits;
   const v = c.by('c7-vote-1'); v.statement = 'x'.repeat(L.statement + 1); v.crop = 'centre';

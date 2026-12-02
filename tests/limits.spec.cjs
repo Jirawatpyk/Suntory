@@ -37,6 +37,7 @@ for (const [w, h, desk] of SIZES) {
         if (sc.options) sc.options = sc.options.map(o => pad(o, L.option)); if (typeof sc.feedback === 'string') fix(sc, 'feedback', 'feedback');
         (sc.sides || []).forEach(x => { fix(x, 'name', 'side name'); fix(x, 'lead', 'lead line'); x.words = x.words.split(' · ').map(t => pad(t, L['key words'])).join(' · '); });
         if (sc.fact) fix(sc.fact, 'text', 'fact');
+        if (sc.whyNot) Object.keys(sc.whyNot).forEach(k => fix(sc.whyNot, k, 'why-not line')); fix(sc, 'bridge', 'bridge');
         (sc.people || []).forEach(x => { fix(x, 'name', 'person name'); fix(x, 'role', 'person role'); });
       });
       return [...used].concat(['chapter title', 'chapter sentence']);
