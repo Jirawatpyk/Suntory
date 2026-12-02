@@ -30,7 +30,7 @@
     check: function (sc, stop, warn, line) {
       if (sc.expected !== 'a' && sc.expected !== 'n') stop('expected must be a or n');
       if (!sc.statement) stop('no statement'); line(sc.vo, 'the feedback line'); (sc.intro || []).forEach(function (l) { line(l, 'an intro line'); });
-      if (SF.assessment && SF.assessment.principles.indexOf(sc.principle) < 0) warn('principle is not one of the nine');
+      if (SF.assessment.principles.indexOf(sc.principle) < 0) warn('principle is not one of the nine');
     },
     render: function (sc, ctx) {
       var set = votesOf(sc), n = set.indexOf(sc) + 1,
@@ -82,7 +82,7 @@
         var b = e.target.closest('.sf-vote__btn'); if (!b || ctx.listening || vote || b.getAttribute('aria-disabled') === 'true') return;
         vote = b.getAttribute('data-v'); ctx.answer = vote;
         feedback(true);
-        var next = document.querySelector('#ftr [data-act="next"]'); if (next) next.focus({ preventScroll: true });   // the pressed button is now disabled: keep keyboard focus on something
+        ctx.focusNext();   // the pressed button is now disabled: keep keyboard focus on something
       });
 
       if (vote) feedback(false);                                                     // voted on an earlier visit (or left during the feedback: it plays again before Next opens)
