@@ -27,7 +27,7 @@ const clear = (q, withButtons) => q.evaluate((withButtons) => { const i = docume
   return Math.round(edge - right); }, withButtons);
 
 test('1920 × 1080: the stage is centred on every kind of screen, and the Chapters menu stays inside it @LY-02 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // large window: the stage is centred, on every kind of screen
   p = await page({ width: 1920, height: 1080 });
   for (const id of [null, 'c5-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
@@ -44,7 +44,7 @@ test('1920 × 1080: the stage is centred on every kind of screen, and the Chapte
 });
 
 test('course home from 1100 px: Erica is there and the hero text stays clear of her, at 13 sizes @LY-07 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // course home on a desktop: Erica stands clear of the hero's words at every size (her widest point, the folder, is 1% in from the left of her picture)
   for (const [w, h] of [[1100, 700], [1150, 700], [1234, 650], [1234, 780], [1280, 620], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1511, 791], [1536, 864], [1920, 1080], [2560, 1440]]) {
     const q = await page({ width: w, height: h });
@@ -60,7 +60,7 @@ test('course home from 1100 px: Erica is there and the hero text stays clear of 
 });
 
 test('course home shows the three colleagues of Chapter 1 by their faces @SH-17 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // the colleagues beside Erica on course home are the Chapter 1 people, with their faces
   { const q = await page({ width: 1280, height: 720 });
     await q.waitForFunction(() => [...document.querySelectorAll('.sf-hero__cast .sf-avatar img')].every(i => i.complete), null, { timeout: 5000 }).catch(() => {});   // let the faces finish loading (slow on CI), then check they loaded
@@ -72,7 +72,7 @@ test('course home shows the three colleagues of Chapter 1 by their faces @SH-17 
 });
 
 test('1024 × 700: no character over the hero text; everything on a scene stays inside the scene @LY-07 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // narrow desktop: Erica is left out of the hero, nothing covers the text
   p = await page({ width: 1024, height: 700 });
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-hero__character')).display), 'none');
@@ -85,7 +85,7 @@ test('1024 × 700: no character over the hero text; everything on a scene stays 
 });
 
 test('course home on a tablet held upright, in three states: the hero on top, Erica clear of the words, chapters two to a row @LY-07 @LY-08 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // a tablet held upright: the hero on top, as tall as its words, Erica at its right clear of the words and buttons; chapters two to a row
   for (const [w, h] of [[768, 1024], [820, 1180]]) {
     for (const st of ['first', 'mid', 'done']) {
@@ -105,7 +105,7 @@ test('course home on a tablet held upright, in three states: the hero on top, Er
 });
 
 test('course home on a phone: Erica in a band across the top of the hero, above its words @LY-07 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // a phone: Erica in a band across the top of the hero, above its words
   for (const st of ['first', 'done']) {
     const q = await page({ width: 390, height: 664 }); await homeAt(q, st);
@@ -121,7 +121,7 @@ test('course home on a phone: Erica in a band across the top of the hero, above 
 });
 
 test('course home in progress, 1100 to 1920 px: Start over under the longest Resume, both clear of Erica @LY-07 @SH-16 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // in progress with the longest Resume: Start over is a text button under it, and neither reaches Erica on a desktop
   for (const [w, h] of [[1100, 700], [1150, 700], [1220, 720], [1280, 720], [1366, 768], [1920, 1080]]) {
     const q = await page({ width: w, height: h }); await homeAt(q, 'mid');
@@ -136,7 +136,7 @@ test('course home in progress, 1100 to 1920 px: Start over under the longest Res
 });
 
 test('course home fits the stage at 1280 × 720, 1024 × 700 and 1000 × 700 in every state @LY-01 @LY-08 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // the desktop sizes where the list is tightest: course home fits the stage in every state
   for (const [w, h] of [[1280, 720], [1024, 700], [1000, 700]]) for (const st of ['first', 'mid', 'done']) {
     const q = await page({ width: w, height: h }); await homeAt(q, st);
@@ -148,7 +148,7 @@ test('course home fits the stage at 1280 × 720, 1024 × 700 and 1000 × 700 in 
 });
 
 test('course home passed and complete: Resume names the takeaways; the badge, the best score and Review the course @SH-13 @SH-16 @SH-17 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // complete: the badge, the best score in the hero's line, Review the course, which opens Chapter 1; no Start over
   { const q = await page({ width: 1280, height: 720 }); await homeAt(q, 'passed');
     assert.equal((await q.textContent('#home-go')).trim(), 'Resume Final Takeaways'); check('[SH-13] passed, the takeaways not yet seen: Resume names the Final Takeaways');
@@ -164,7 +164,7 @@ test('course home passed and complete: Resume names the takeaways; the badge, th
 });
 
 test('390 px course home: the notes stay beside the rows after the chapters @LY-08 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // on course home a row after the chapters keeps its note beside its label, also on a phone
   { const q = await page({ width: 390, height: 664 }); await homeAt(q, 'done');
     assert.equal(await q.evaluate(() => [...document.querySelectorAll('.sf-home-list .sf-chapters--after .sf-chapter')].every(r => { const n = r.querySelector('.sf-chapter__name').getBoundingClientRect(), m = r.querySelector('.sf-chapter__meta').getBoundingClientRect(); return m.top < n.bottom && m.left > n.right; })), true); await q.close(); }
@@ -175,7 +175,7 @@ test('390 px course home: the notes stay beside the rows after the chapters @LY-
 });
 
 test('390 px: the story header, the Chapters menu, the Leave dialog and Help @LY-10 @SH-15 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // phone
   p = await page({ width: 390, height: 780 }); await go(p, 'c3-inbox');
   const hd = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const c = r('#hdr [data-act="chapters"]'), h = r('#hdr [data-act="help"]'), t = r('#hdr .sf-header__title'), s = document.querySelector('#hdr strong');
@@ -193,7 +193,7 @@ test('390 px: the story header, the Chapters menu, the Leave dialog and Help @LY
 });
 
 test('Help and the Chapters menu at four sizes: no scroll bar, focus on ✕, ✕ closes them, nothing scrolls sideways @SH-12 @SH-14 @SH-32 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // the panels (Help, Chapters) since 2 Dec 2026: no scroll bar at these sizes, the ✕ has the focus and closes them
   for (const [w, h] of [[1280, 720], [1024, 700], [768, 1024], [390, 664]]) {
     const q = await page({ width: w, height: h }); await go(q, 'c4-meet');
@@ -213,7 +213,7 @@ test('Help and the Chapters menu at four sizes: no scroll bar, focus on ✕, ✕
 });
 
 test('the rows after the chapters in the Chapters menu: locked, open, started and done @SH-12 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   { const q = await page({ width: 1280, height: 720 });
     const rows = async (m, s) => { await q.evaluate(([m, s]) => { const d = __course.state.data, i = COURSE.screens.findIndex(x => x.id === 'c4-meet'); d.m = typeof m === 'number' ? m : COURSE.screens.findIndex(x => x.id === m); if (m === '$') d.m = COURSE.screens.length; d.s = s; __course.engine.go(i); }, [m, s]);
       await q.click('[data-act="chapters"]');
@@ -232,7 +232,7 @@ test('the rows after the chapters in the Chapters menu: locked, open, started an
 });
 
 test('screen readers and zoom on a question: letters kept, the last announcement cleared, the heading says where you are, the focused option stays in view at 200% @LY-09 @QU-01 @QU-03 @SH-10 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // screen readers: nothing stale in the live region; headings say where you are
   p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]');
   await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Not quite.'));
@@ -253,7 +253,7 @@ test('screen readers and zoom on a question: letters kept, the last announcement
 });
 
 test('footer or none: home, the chapter intro, the footer status beside the buttons, a lesson card as wide as its words @LY-06 @LY-07 @LY-08 @SH-06 @SH-17 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // screens in a sequence have the footer; hubs (gate, home, result) carry their buttons in the content; nothing leaves an empty band
   p = await page({ width: 1280, height: 720 });
   const band = () => p.evaluate(() => { const m = document.getElementById('main'), f = document.getElementById('ftr'), end = f.hidden ? document.getElementById('stage').getBoundingClientRect().bottom : f.getBoundingClientRect().top;
@@ -283,7 +283,7 @@ test('footer or none: home, the chapter intro, the footer status beside the butt
 });
 
 test('a return visit: the gate, the Mute and Subtitles states, hovers and tooltips, the inbox subtitle @AU-13 @CT-03 @CT-04 @LY-04 @LY-08 @SH-01 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // return visit
   p = await page({ width: 1280, height: 720 }); await go(p, 'c5-stub'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume course')); check('[SH-01] return visit: the gate says Welcome back');
@@ -320,7 +320,7 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
 });
 
 test('Leave straight after coming back: the welcome-back notice does not stay on the goodbye screen @SH-15 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   { const q = await page({ width: 1280, height: 720 }); await go(q, 'c5-stub'); await q.reload(); await q.click('#gate-go'); assert.ok((await q.textContent('#notice')).includes('kept your place'));
     await q.evaluate(() => __course.engine.leave()); assert.equal(await q.locator('#main h1').textContent(), 'Your progress is saved.'); assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
     check('[SH-15] Leave straight after coming back: the "Welcome back" notice does not stay on the goodbye screen'); await q.close(); }
@@ -329,7 +329,7 @@ test('Leave straight after coming back: the welcome-back notice does not stay on
 });
 
 test('Course home from the Chapters menu at 1280 and 390 px: it stops the sound, opens home with focus on its heading, Resume returns to the furthest screen @SH-11 @SH-13 @SH-18', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors); let p, d, gap;   // eslint-disable-line no-unused-vars
+  const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   for (const [w, h] of [[1280, 720], [390, 780]]) { const q = await page({ width: w, height: h });
     /* opened with its narration playing and the menu opened in one step: in fast mode a line lasts 30 ms, so waiting for "playing" after a
        round trip could wait for ever */
