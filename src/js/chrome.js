@@ -151,6 +151,8 @@ SF.chrome = (function () {
     }
     hdr.hidden = false;
   }
+  /* Why Subtitles is locked while muted (AU-13): its tip, its description (heard on focus) and the announcement after a press. */
+  var SUBS_WHY = 'Subtitles stay on while sound is muted';
   function setFooter(kind, o) {
     dockRoom(0, true);   // a new screen: the room kept for the last screen's subtitle goes
     o = o || {};
@@ -165,7 +167,8 @@ SF.chrome = (function () {
       ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
-        '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs"' + (SF.state.muted ? ' aria-disabled="true" data-tip="Subtitles stay on while sound is muted"' : '') + '>' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
+        '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs"' + (SF.state.muted ? ' aria-disabled="true" aria-describedby="ftr-subs-why" data-tip="' + SUBS_WHY + '"' : '') + '>' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
+        '<span id="ftr-subs-why" hidden>' + SUBS_WHY + '.</span>' +   // beside the toggle, not in it, so its name stays "Subtitles"; hidden, so it takes no place in the row
         '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     }
     ftr.hidden = false;
@@ -188,7 +191,7 @@ SF.chrome = (function () {
     else if (act === 'leave') openLeave();
     else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
     else if (act === 'back') SF.engine.back();
-    else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce('Subtitles stay on while sound is muted.'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
+    else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce(SUBS_WHY + '.'); b.classList.remove('is-tip-off'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
     else if (act === 'replay') A.replay();
     else if (act === 'pause') { if (A.playing) A.toggle(); else A.replay(); }   // after the last line, Play starts the narration again
     else if (act === 'mute') {
@@ -197,11 +200,27 @@ SF.chrome = (function () {
       var sb = ftr.querySelector('[data-act="subs"]');
       if (sb) {      // with no sound the subtitles are the narration: they stay on until the sound is back
         sb.setAttribute('aria-pressed', String(S.subtitles));
-        if (S.muted) { sb.setAttribute('aria-disabled', 'true'); sb.setAttribute('data-tip', 'Subtitles stay on while sound is muted'); } else { sb.removeAttribute('aria-disabled'); sb.removeAttribute('data-tip'); }
+        if (S.muted) { sb.setAttribute('aria-disabled', 'true'); sb.setAttribute('aria-describedby', 'ftr-subs-why'); sb.setAttribute('data-tip', SUBS_WHY); } else { sb.removeAttribute('aria-disabled'); sb.removeAttribute('aria-describedby'); sb.removeAttribute('data-tip'); endTip(sb); sb.classList.remove('is-tip-off'); }
       }
       showSubs(); S.save();
     } else if (act === 'subs') { S.subtitles = !S.subtitles; b.setAttribute('aria-pressed', String(S.subtitles)); showSubs(); S.save(); }
   }
+  /* A shown tip can be dismissed (WCAG 1.4.13; Style guide IconButton, v2.5.14). Escape hides every tip that shows (under the pointer, on
+     focus, after a press) with is-tip-off, without taking the key: a dialog still closes on it. The tip shows again once the pointer or the
+     focus has left the button. The locked Subtitles tip shown after a press also ends at the next press anywhere (a phone has no Escape). */
+  var TIPPED = '#hdr .sf-icon-btn, #ftr .sf-icon-btn, #ftr .sf-toggle[data-tip]';
+  function endTip(b) { b.classList.remove('is-tip'); clearTimeout(b._tip); }
+  function onTipKey(e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    [].forEach.call(document.querySelectorAll(TIPPED), function (b) { if (b.classList.contains('is-tip') || b.matches(':hover') || b.matches(':focus-visible')) { endTip(b); b.classList.add('is-tip-off'); } });
+  }
+  function onTipPress(e) { [].forEach.call(document.querySelectorAll('#ftr .is-tip'), function (b) { if (!b.contains(e.target)) endTip(b); }); }
+  function onTipLeave(e) {
+    var b = e.target.closest && e.target.closest('.is-tip-off'); if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return;
+    if (e.type === 'focusout' ? !b.matches(':hover') : b !== document.activeElement) b.classList.remove('is-tip-off');
+  }
+  /* coming back by keyboard shows the tip again, also where the mouse still rests on the button */
+  function onTipFocus(e) { var b = e.target; if (b.classList && b.classList.contains('is-tip-off') && b.matches(':focus-visible')) b.classList.remove('is-tip-off'); }
   /* Replay and Pause/Play follow the narration (Style guide, IconButton: Pause/Play swaps its icon and its label; no aria-pressed).
      Speaking: Pause. Paused, or finished: Play. A screen with no narration: both are unavailable. Called by SF.audio whenever its state changes. */
   function syncPause() {
@@ -313,6 +332,8 @@ SF.chrome = (function () {
     init: function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
       document.addEventListener('click', onAction);
+      document.addEventListener('keydown', onTipKey); document.addEventListener('pointerdown', onTipPress, true);
+      document.addEventListener('focusout', onTipLeave); document.addEventListener('focusin', onTipFocus); document.addEventListener('mouseout', onTipLeave);
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });

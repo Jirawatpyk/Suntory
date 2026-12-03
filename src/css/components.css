@@ -974,7 +974,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-footer .sf-icon-btn, .sf-header .sf-icon-btn { position: relative; }
 .sf-footer .sf-icon-btn::after, .sf-header .sf-icon-btn::after {
   content: attr(aria-label); position: absolute; z-index: 5; left: 0; bottom: calc(100% + 8px); padding: 5px 10px; border-radius: var(--sf-radius-sm);
-  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap;
   box-shadow: var(--sf-shadow-md); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--sf-dur-fast) linear, visibility 0s linear var(--sf-dur-fast);
 }
 .sf-footer .sf-icon-btn[data-tip]::after { content: attr(data-tip); }
@@ -998,7 +998,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-root .sf-toggle[aria-disabled="true"]:hover { background: var(--sf-bg-inverse); border-color: var(--sf-border-strong); }
 .sf-footer .sf-toggle[data-tip]::after {
   content: attr(data-tip); position: absolute; z-index: 5; left: 0; bottom: calc(100% + 8px); padding: 5px 10px; border-radius: var(--sf-radius-sm);
-  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap;
   box-shadow: var(--sf-shadow-md); pointer-events: none; opacity: 0; visibility: hidden;
 }
 .sf-footer .sf-toggle[data-tip]:focus-visible::after, .sf-footer .sf-toggle[data-tip].is-tip::after { opacity: 1; visibility: visible; }
@@ -1008,6 +1008,9 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 @media (max-width: 767px) {
   .sf-footer .sf-toggle[data-tip]::after { left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--sf-space-4)); white-space: normal; text-align: center; }
 }
+/* A shown tip can be dismissed (WCAG 1.4.13, v2.5.14): the course sets is-tip-off on Escape, and takes it away when the pointer or the
+   focus leaves the button, so the tip shows again next time. It outranks every rule above that shows a tip (hover, focus, is-tip). */
+.sf-header .sf-icon-btn.is-tip-off::after, .sf-footer .sf-icon-btn.is-tip-off::after, .sf-footer .sf-toggle[data-tip].is-tip-off::after { opacity: 0; visibility: hidden; transition: none; }
 /* ---------- Dark register (Chapter 8 from the reveal, Final Takeaways) ---------- */
 /* The dark theme is set on the whole course (engine.js), so header, footer and dialogs turn dark too. The quiet button (Chapters) is
    transparent there, so its hover is a fill, not a border change it already has (found by test/states.cjs). */
