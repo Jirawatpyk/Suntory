@@ -1,0 +1,103 @@
+/* Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-07). One medium level on every screen: a screen arrives in order and is in
+   place within about 1.5 s, then rests; a few one-off cues (a clip, a glow) follow, and every motion has ended within 5 s of its screen
+   opening, or of the narration cue it waits for (WCAG 2.2.2), so nothing needs a pause control.
+   The stylesheet does the motion (course.css, "Motion"), under prefers-reduced-motion: no-preference and the class sf-motion on <html>.
+   This file sets that class, and does the parts a stylesheet cannot: a headline split into words, the clips, a cue that waits for the
+   narration. Each checks on() first, so reduced motion (and the tests' fast mode) leaves every screen exactly as built (MO-02). */
+var SF = window.SF || (window.SF = {});
+SF.motion = (function () {
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var FAST = /[?&]fast=1/.test(location.search);   // the tests' fast mode: no page transition and no motion, so their reads never meet a half-arrived screen
+  /* Safari (and every iOS browser, which are all WebKit) may show a transparent WebM's see-through parts as solid: a box would cover the
+     hero's light and wave. Until a clip Safari can show (HEVC with alpha) is supplied, those browsers keep the still picture (MO-05). */
+  var ua = navigator.userAgent || '', WEBKIT_ONLY = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua);
+  function on() { return !FAST && !(reduce && reduce.matches); }
+  function sync() { document.documentElement.classList.toggle('sf-motion', on()); }
+  sync();
+  if (reduce) { if (reduce.addEventListener) reduce.addEventListener('change', sync); else if (reduce.addListener) reduce.addListener(sync); }
+
+  /* A headline as words that arrive one after another (MO-03). Returns HTML: escaped words in spans, separated by the same spaces, so the
+     heading's text is unchanged. Its name is not: where a line wraps, Firefox and Safari drop the space between two inline-block words
+     ("rarelylooks"), so the heading that holds them takes its text as aria-label (engine.js home()). mark: the one word to underline in yellow (from the data, so a translation names its
+     own); compared without punctuation or case. With motion off it is the plain escaped text. */
+  function words(text, mark) {
+    if (!on()) return SF.h(text);
+    var key = function (w) { return w.replace(/[^\p{L}\p{M}\p{N}]/gu, '').toLowerCase(); }, m = mark ? key(mark) : null;
+    return text.trim().split(/\s+/).map(function (w, i) {
+      var inner = SF.h(w);
+      if (m && key(w) === m) {   // underline the letters only, not the punctuation around them ("crime." → "crime" and ".")
+        var p = /^([^\p{L}\p{M}\p{N}]*)(.*?)([^\p{L}\p{M}\p{N}]*)$/u.exec(w);   // \p{M}: Thai and Vietnamese marks stay in the word
+        inner = SF.h(p[1]) + '<span class="t-word__mark">' + SF.h(p[2]) + '</span>' + SF.h(p[3]);
+      }
+      return '<span class="t-word" style="--i:' + i + '">' + inner + '</span>';
+    }).join(' ');
+  }
+  /* Numbers the items that arrive in turn (--r: 0, 1, 2 …), for the stylesheet's delays. */
+  function index(root, selector) {
+    if (!root || !on()) return;
+    Array.prototype.forEach.call(root.querySelectorAll(selector), function (el, i) { el.style.setProperty('--r', i); });
+  }
+  /* A one-off cue on an element that is still on the screen (Start's glow when the welcome ends): the class goes when its animation ends,
+     unless keep is set, where the stylesheet leaves a still state behind it (Start's ring, until the screen changes). */
+  function cue(el, cls, keep) {
+    if (!el || !el.isConnected || !on()) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    if (keep) return;
+    el.addEventListener('animationend', function end(e) { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', end); });
+  }
+
+  /* A still picture brought to life once by a short silent clip laid exactly over it (MO-05). The still keeps its place, crop and alt text
+     (it is only made unseen), and stays seen if the clip cannot play: no motion, Safari, a clip that has no frame by o.cutoff, or an error.
+     o: { src: the clip (a transparent WebM), ratio: its width / height, scale: its height / the still's height, lift: how far its top is
+     above the still's, as a share of the still's height, delay: when it plays after the screen opens (ms), cutoff (ms) }.
+     The clip is measured against the still's layout box (offsetTop/Left plus the Style guide's own transform: on a phone the still is
+     centred with translateX(-50%)), not its rect, because the still's rise is on the separate translate property. Where the Style guide
+     crops the still (a phone: clip-path inset(0 0 calc(100% - Npx) 0)), the clip is cut at the same line. It plays once and stops on its
+     last frame, its own starting pose.
+     One of the two is seen, never both in turn: the clip's pose is not quite the still's (course home: the folder is held higher), so a
+     swap after the still had shown would jump. Both wait unseen (t-pending) until the clip has a frame or the cut-off passes; then the one
+     chosen rises into place (t-shown). Where it loads at once, as from a package, that is the screen's own timing. */
+  function clip(img, o) {
+    if (!img || !on() || WEBKIT_ONLY || !window.HTMLVideoElement) return null;
+    if (!img.offsetParent) return null;   // the still is not shown at this size (course home between 1000 and 1099 px): no clip to load
+    var v = document.createElement('video'), born = Date.now(), took = false;
+    v.className = img.className + ' t-clip t-pending';
+    img.classList.add('t-pending');
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.src = SF.asset(o.src);
+    img.parentNode.insertBefore(v, img.nextSibling);
+    function fit() {
+      if (!v.isConnected) { ro && ro.disconnect(); return; }
+      var h = img.offsetHeight; if (!h) return;
+      var cs = getComputedStyle(img), t = cs.transform === 'none' ? [0, 0] : (cs.transform.match(/-?[\d.]+/g) || []).slice(4, 6).map(Number);
+      var vh = o.scale * h, top = img.offsetTop + (t[1] || 0) - o.lift * h, cx = img.offsetLeft + (t[0] || 0) + img.offsetWidth / 2;
+      var crop = /calc\(100% - ([\d.]+)px\)/.exec(cs.clipPath);
+      v.style.height = vh.toFixed(1) + 'px'; v.style.top = top.toFixed(1) + 'px'; v.style.left = (cx - vh * o.ratio / 2).toFixed(1) + 'px';
+      v.style.clipPath = crop ? 'inset(0 0 ' + (vh - +crop[1] - o.lift * h).toFixed(1) + 'px 0)' : '';
+    }
+    var ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    if (ro) { ro.observe(img); if (img.offsetParent) ro.observe(img.offsetParent); }
+    img.addEventListener('load', fit);
+    fit();
+    function show(el) { el.classList.remove('t-pending'); el.classList.add('t-shown'); }
+    function drop() { if (took) return; took = true; v.remove(); if (ro) ro.disconnect(); show(img); }   // no clip: the still rises in its place
+    function broke() { if (!took) { drop(); return; } v.remove(); img.classList.remove('t-still'); if (ro) ro.disconnect(); }   // failed after taking over: the still again
+    function ready() {
+      if (took || !v.isConnected) return;
+      if (Date.now() - born > o.cutoff) { drop(); return; }   // too late: the screen is in place and the learner is reading
+      took = true; fit(); img.classList.remove('t-pending'); img.classList.add('t-still'); show(v);
+      setTimeout(function () {
+        if (!v.isConnected || !on()) return;
+        try { v.currentTime = 0; } catch (e) {}
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      }, Math.max(0, o.delay - (Date.now() - born)));
+    }
+    if (v.readyState >= 2) ready(); else v.addEventListener('loadeddata', ready, { once: true });
+    v.addEventListener('error', broke, { once: true });
+    setTimeout(function () { if (!took) drop(); }, o.cutoff);
+    return v;
+  }
+
+  return { on: on, words: words, index: index, cue: cue, clip: clip };
+})();

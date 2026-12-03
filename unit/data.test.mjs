@@ -110,6 +110,25 @@ test('[SC-01 SC-06] the Chapter 4 additions are checked: a storyboard trait with
   expect(has(list, 'c4-meet', /cast\[0\]\.cut\.upright must be a number from 0 to 100/, true)).toBe(true);
 });
 
+test('[SH-31 LY-07] a scene place that is missing, not a number or out of range stops the screen; a character may run past the picture\'s edge (c4-trust) and traits under a card need no place', () => {
+  const cases = [
+    ['c4-meet', s => { s.vo[1].bubble.left = '57'; }, /line C4-02: bubble\.left must be a number from 0 to 90: "57"/],
+    ['c3-bridge', s => { s.vo[0].lesson.top = 300; }, /line C3-01: lesson\.top must be a number from 0 to 95: 300/],
+    ['c4-meet', s => { delete s.vo[0].traits.upright.left; }, /line C4-01: traits\.upright\.left must be a number/],
+    ['c3-key', s => { s.vo.find(l => l.lesson).lesson.width = -5; }, /lesson\.width must be a number above 0, up to 100: -5/],
+    ['c3-bridge', s => { s.vo[0].tag = null; }, /line C3-01: tag needs a place/],
+    ['c4-meet', s => { delete s.cast[0].height; }, /cast\[0\]\.height must be a number above 0, up to 400/],
+    ['c4-trust', s => { s.cast[0].bottom = 120; }, /cast\[0\]\.bottom must be a number that keeps part of the character in the picture: 120/],
+    ['c4-trust', s => { s.cast[0].bottom = -172; }, /cast\[0\]\.bottom must be a number that keeps part of the character in the picture: -172/],
+    ['c4-meet', s => { s.cast[0].shadow.width = 0; }, /cast\[0\]\.shadow must be \{ left, width \}/],
+    ['c4-meet', s => { s.cast[0].left = 140; }, /cast\[0\]\.left must be a number from 0 to 100: 140/]];
+  let n = 0;
+  for (const [id, spoil, re] of cases) { const c = course(); spoil(c.by(id)); expect(has(c.check(), id, re, true), String(re)).toBe(true); n++; }
+  expect(n).toBe(10);
+  const ok = course().check();   // as built: c4-trust's Erica runs from −80 % to 92 % of the picture; its C4-05 traits sit under the card with no place
+  expect(has(ok, 'c4-trust', /cast\[0\]\.bottom|traits/)).toBe(false);
+});
+
 test('[SC-07] traits under a lesson card need one group and an earlier line that keeps its lesson', () => {
   const ok = course().check();
   expect(has(ok, 'c4-trust', /under a lesson card/, true)).toBe(false);   // as built: C4-04 keeps its card, C4-05 has one group under it

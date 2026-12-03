@@ -98,9 +98,9 @@ SF.engine = (function () {
       (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
-      '<img class="sf-hero__character" src="' + SF.asset('media/img/erica-home.webp') + '" alt="Erica, Senior Accounts Officer">' +
+      '<img class="sf-hero__character" src="' + SF.asset(hm.still) + '" alt="Erica, Senior Accounts Officer">' +
       '<div class="sf-hero__content">' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
-      '<h1 id="home-t" class="sf-h1">' + h(hm.headline) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>' +
+      '<h1 id="home-t" class="sf-h1"' + (SF.motion.on() ? ' aria-label="' + h(hm.headline) + '"' : '') + '>' + SF.motion.words(hm.headline, hm.mark) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>' +
       (complete ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
         '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
@@ -113,11 +113,16 @@ SF.engine = (function () {
     var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(complete ? 0 : Math.min(S().m, screens().length - 1)); });
     var r = document.getElementById('home-reset'); if (r) r.addEventListener('click', function () { SF.chrome.openStartOver(); });
     SF.chrome.wireChapters(main);
+    /* Motion (MO-03 to MO-05): the faces and the chapter rows arrive in turn, and Erica's clip plays once over her still. */
+    SF.motion.index(main.querySelector('.sf-hero__cast'), '.sf-avatar');
+    SF.motion.index(main.querySelector('.sf-home-list'), '.sf-progress, .sf-chapter');
+    if (hm.clip) SF.motion.clip(main.querySelector('img.sf-hero__character'), { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500 });   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
     /* The welcome (C0-01, AU-26): on the first visit after the start gate it plays once; after that it waits for Play. Course home shows its words in
-       full, so it has no subtitle bar (sf-main--worded). */
+       full, so it has no subtitle bar (sf-main--worded). When the welcome played through on that first visit, Start glows twice (MO-04); a
+       return visit, where the welcome waits for Play, has no glow. */
     if (!complete) {
       main.classList.add('sf-main--worded');
-      if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo); } else SF.audio.ready(hm.vo);
+      if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
     }
     part = 'home'; enter(true);
     SF.state.save(); focusMain();
