@@ -3,7 +3,7 @@
 // on fixed sleeps.
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo } = require('./helpers.cjs');
 
 test.use({ reducedMotion: 'no-preference' });   // the suite's default is reduce (playwright.config): motion is what these look at
 
@@ -20,7 +20,7 @@ async function home(page, size = SIZES.desktop) {
 // Every animation on the page: its name, what it is on, and when it ends (ms after it started, delays included).
 const anims = () => document.getAnimations().map(a => {
   const t = a.effect.getComputedTiming(), el = a.effect.target;
-  return { name: a.animationName || '', on: (el.id || el.className.baseVal || el.className || el.tagName) + (a.effect.pseudoElement || ''), end: t.endTime, iterations: t.iterations };
+  return { name: a.animationName || '', on: (el.id || el.className.baseVal || el.className || el.tagName) + (a.effect.pseudoElement || ''), end: t.endTime, iterations: t.iterations, fill: t.fill };
 });
 
 for (const [name, size] of Object.entries(SIZES)) {
@@ -162,6 +162,76 @@ test('Start course glows three times when the welcome has played through, then k
   await page.evaluate(() => __course.engine.home());
   expect(await page.evaluate(() => [__course.audio.playing, document.getElementById('home-go').classList.contains('is-glowing')])).toEqual([false, false]);
   expect(errors).toEqual([]);
+});
+
+// A chapter opening at real timing: its animations start when the screen opens (MO-08).
+async function opening(page, id, size) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#main h1').waitFor();   // course home, or on a later pass the screen the last one left (a reload resumes)
+  await goTo(page, id);
+  await page.locator('#ci-t').waitFor();
+  return errors;
+}
+
+for (const [name, size] of Object.entries(SIZES)) {
+  test(`chapter openings at ${name}: words in place by 1.5 s, everything still by 5 s, nothing widens the page @MO-08 @MO-01`, async ({ page }) => {
+    let seen = 0;
+    for (const [id, kind] of [['c1-intro', 'picture'], ['c4-intro', 'character'], ['c5-intro', 'plain']]) {
+      const errors = await opening(page, id, size);
+      const list = await page.evaluate(`(${anims})()`);
+      const wide = await page.evaluate(() => new Promise(done => {
+        const t0 = performance.now(); let most = 0;
+        (function frame() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1600) requestAnimationFrame(frame); else done(most); })();
+      }));
+      const long = ['t-push', 't-band', 't-breath', 't-drift-s'];   // the light's one pass ends at 1.9 s; the rest are the slow ones
+      expect(wide, id).toBe(0);
+      expect(list.every(a => Number.isFinite(a.end) && a.end <= 5000), id + JSON.stringify(list)).toBe(true);
+      expect(list.filter(a => !long.includes(a.name)).every(a => a.end <= 1500), id + JSON.stringify(list)).toBe(true);
+      expect(list.filter(a => a.name === 't-word').length, id).toBe(await page.evaluate(() => document.getElementById('ci-t').textContent.trim().split(/\s+/).length));
+      expect(list.filter(a => a.name === 't-breath').map(a => a.iterations), id).toEqual(kind === 'character' ? [1] : []);
+      expect(list.filter(a => a.name === 't-push').length, id).toBe(kind === 'plain' ? 0 : 1);
+      expect(list.filter(a => a.name === 't-band').length, id).toBe(kind === 'plain' ? 0 : 1);
+      expect(list.filter(a => a.name === 't-drift-s').length, id).toBe(kind === 'plain' ? 2 : 0);
+      expect(list.filter(a => a.name === 't-push').map(a => a.fill), id).toEqual(kind === 'plain' ? [] : ['both']);   // the picture stays at 103%: no jump back at 4.5 s
+      // Stopped mid-way: the band of light shows on the picture (it is painted above it), and the wave at the far end of its drift still reaches both edges of the card.
+      await page.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1150; }));
+      if (kind !== 'plain') {
+        const card = page.locator('.t-intro'), lit = await card.screenshot();
+        await page.addStyleTag({ content: '.t-intro__pic::before { visibility: hidden !important; }' });
+        expect(lit.equals(await card.screenshot()), id + ': the band of light shows').toBe(false);
+      } else {
+        await page.evaluate(() => document.getAnimations().forEach(a => { a.currentTime = 2250; }));
+        const ends = await page.evaluate(() => { const c = document.querySelector('.t-intro__text').getBoundingClientRect(); return [...document.querySelectorAll('.t-intro .sf-wave path')].map(p => { const r = p.getBoundingClientRect(); return [Math.round(r.left - c.left), Math.round(c.right - r.right)]; }); });
+        expect(ends.length, id).toBe(2);
+        expect(ends.every(([l, r]) => l <= 0 && r <= 0), id + JSON.stringify(ends)).toBe(true);
+      }
+      const h =await page.evaluate(id => ({ text: document.getElementById('ci-t').textContent, label: document.getElementById('ci-t').getAttribute('aria-label'), title: COURSE.chapters[+id.match(/^c(\d+)/)[1] - 1].title }), id);
+      expect(h.text, id).toBe(h.title);
+      expect(h.label, id).toBe(h.title);
+      await expect(page.getByRole('heading', { level: 1, name: h.title, exact: true }), id).toBeVisible();
+      expect(errors).toEqual([]);
+      seen++;
+    }
+    expect(seen).toBe(3);
+  });
+}
+
+test('reduced motion and the fast mode show a chapter opening as built: no motion, no split words @MO-08 @MO-02', async ({ browser }) => {
+  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
+    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
+    const page = await context.newPage();
+    const errors = await openCourse(page, query);
+    await page.locator('#gate-go').click();
+    await page.locator('#home-t').waitFor();
+    await goTo(page, 'c4-intro');
+    await page.locator('#ci-t').waitFor();
+    const r = await page.evaluate(() => ({ words: document.querySelectorAll('.t-word').length, label: document.getElementById('ci-t').hasAttribute('aria-label'), motion: document.getAnimations().filter(a => /^t-/.test(a.animationName)).length }));
+    expect(r, query || 'reduce').toEqual({ words: 0, label: false, motion: 0 });
+    expect(errors).toEqual([]);
+    await context.close();
+  }
 });
 
 test('reduced motion and the fast mode show course home as built: no motion, no split words, no clip @MO-02', async ({ browser }) => {
