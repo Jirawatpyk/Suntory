@@ -4,7 +4,8 @@
 
    Data: { id, template: 'character', unlockNext: 'answered',
            question,                                   // on-screen, the words of the last intro line
-           people: [{ name, role, pic }, …],           // four; pic = a cut-out of the whole figure (the card shows its head and shoulders); none yet = a grey stand-in
+           people: [{ name, role, pic, clip }, …],     // four; pic = a cut-out of the whole figure (the card shows its head and shoulders); none yet = a grey stand-in
+                                                       // clip (optional): { src (path without extension: a .webm and an .mp4 ship), scale, lift }, the portrait brought to life (MO-11)
            intro: [line, …],                           // spoken before the choice; a line with `who: k` marks person k as the one being introduced
            vo: [line, …],                              // spoken after the choice, the same for every choice; shown in the panel word for word
            reveal: k, revealAt: lineIndex,             // the person revealed, and the vo line that reveals them
@@ -27,6 +28,7 @@
       if (!(sc.reveal >= 0 && sc.reveal < sc.people.length)) stop('reveal must be the index of a person');
       if (!(sc.revealAt >= 0 && sc.revealAt < sc.vo.length)) stop('revealAt must be the index of a feedback line');
       if (sc.fact && !(sc.fact.text && sc.fact.source)) stop('fact needs a text and a source');
+      sc.people.forEach(function (p, k) { var c = p && p.clip; if (c && !(c.src && c.scale > 0 && c.lift >= 0 && p.pic)) stop('person ' + (k + 1) + ': a clip needs a picture, a src, a scale and a lift'); });
     },
     render: function (sc, ctx) {
       var saved = ctx.answer, pick = /^\d$/.test(saved || '') && +saved < sc.people.length ? +saved : null, heard = saved === 'i', revealed = false, bridge = false;
@@ -44,7 +46,22 @@
       if (strip) ctx.main.classList.add('t-main--strip');   // the subtitle's slot on a desktop (CC-07)
       var cards = [].slice.call(ctx.main.querySelectorAll('.t-who__card')), group = ctx.main.querySelector('.t-who__cards'), fb = ctx.main.querySelector('.t-who__fb');
 
-      function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); }
+      /* Motion (board "Motion", rows 3 and 4): the cards are dealt in turn (MO-10, the stylesheet); each portrait comes to life once while
+         that person is introduced, and again under the pointer or keyboard focus while the learner chooses, one at a time (MO-11). */
+      SF.motion.index(group, '.t-who__card');
+      var clips = cards.map(function (c, k) { var p = sc.people[k]; return p.clip && p.pic ? SF.motion.portrait(c.querySelector('.t-who__pic img'), p.clip) : null; });
+      function play(k) { clips.forEach(function (x, j) { if (x && j !== k) x.stop(); }); if (clips[k]) clips[k].play(); }
+      function still() { clips.forEach(function (x) { if (x) x.stop(); }); }
+      function choosable(c) { return !c.disabled && c.getAttribute('aria-disabled') !== 'true'; }
+      cards.forEach(function (c, k) {
+        if (!clips[k]) return;
+        c.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch' && choosable(c)) play(k); });   // a tap chooses; it does not play
+        c.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch' && choosable(c)) clips[k].stop(); });
+        c.addEventListener('focus', function () { var kb = false; try { kb = c.matches(':focus-visible'); } catch (e) {} if (kb && choosable(c)) play(k); });
+        c.addEventListener('blur', function () { if (choosable(c)) clips[k].stop(); });
+      });
+
+      function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); if (k >= 0) play(k); else still(); }   // no one introduced (the narrator's lines, a Replay from the start): no portrait moves
       function mark() {
         cards.forEach(function (c, k) {
           var mine = k === pick, rev = revealed && k === sc.reveal, words = [];
@@ -80,11 +97,25 @@
         }
         view();
       }
-      function unstrip() { var q = ctx.main.querySelector('.t-who__q'); if (q.classList.contains('sf-statement--strip')) { q.classList.remove('sf-statement--strip'); q.classList.add('is-arriving'); ctx.main.classList.remove('t-main--strip'); } }   // the question has been asked: the full card
+      /* the question has been asked: the full card. With motion on, what sits below it slides down from where it was (MO-12): the card
+         takes its height at once, and the cards above it uncover it from the top down, so it seems to grow; transform only (MO-01). */
+      function unstrip() {
+        var q = ctx.main.querySelector('.t-who__q'); if (!q.classList.contains('sf-statement--strip')) return;
+        var moving = SF.motion.on() ? [group, fb].filter(function (el) { return el.offsetParent && el.animate; }) : [], was = moving.map(function (el) { return el.getBoundingClientRect().top; });
+        q.classList.remove('sf-statement--strip'); if (!moving.length) q.classList.add('is-arriving'); ctx.main.classList.remove('t-main--strip');   // with the slide the card stays solid and only its words fade in
+        moving.forEach(function (el, j) {
+          var d = was[j] - el.getBoundingClientRect().top;
+          if (Math.abs(d) >= 1) el.animate([{ translate: '0 ' + d.toFixed(1) + 'px' }, { translate: '0 0' }], { duration: SF.motion.ms('--sf-dur-word'), easing: SF.motion.token('--sf-ease-out') });
+        });
+        /* the question's words fade in once the cards have slid half way, so they are never seen half covered by a card (chosen 3 Dec 2026) */
+        if (moving.length) [].forEach.call(q.querySelectorAll('.sf-statement__top, .sf-statement__text'), function (el) {
+          el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SF.motion.ms('--sf-dur-base'), delay: SF.motion.ms('--sf-dur-word') / 2, easing: SF.motion.token('--sf-ease-out'), fill: 'backwards' });
+        });
+      }
       function ask() { unstrip(); mark(); if (!ctx.seen) ctx.status(PROMPT); }
       function open() { if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1); SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
       function feedback(announce) {
-        current(-1); unstrip();   // a choice made while the intro was replayed: the outline of the person introduced goes
+        current(-1); still(); unstrip();   // a choice made while the intro was replayed: the outline of the person introduced goes; nothing moves while the feedback is read
         ctx.main.classList.add('sf-main--worded'); ctx.main.querySelector('.t-who').classList.add('is-chosen');   // shorter pictures make room for the panel
         upTo(0);
         if (announce) SF.chrome.announce(sc.vo[0].text);

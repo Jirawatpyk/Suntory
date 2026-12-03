@@ -63,29 +63,40 @@ SF.motion = (function () {
      One of the two is seen, never both in turn: the clip's pose is not quite the still's (course home: the folder is held higher), so a
      swap after the still had shown would jump. Both wait unseen (t-pending) until the clip has a frame or the cut-off passes; then the one
      chosen rises into place (t-shown). Where it loads at once, as from a package, that is the screen's own timing. */
-  function clip(img, o) {
-    if (!img || !on() || WEBKIT_ONLY || !window.HTMLVideoElement) return null;
-    if (!img.offsetParent) return null;   // the still is not shown at this size (course home between 1000 and 1099 px): no clip to load
-    var v = document.createElement('video'), born = Date.now(), took = false;
-    v.className = img.className + ' t-clip t-pending';
-    img.classList.add('t-pending');
+  /* What every clip over its still shares: a silent video, hidden from screen readers and out of the Tab order, placed after the still
+     and kept framed to it as the still's box changes (o: src, ratio, scale, lift, as for clip() below). Returns { v, fit, ro }. */
+  function video(img, o, cls) {
+    var v = document.createElement('video');
+    v.className = cls;
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.src = SF.asset(o.src);
     img.parentNode.insertBefore(v, img.nextSibling);
     function fit() {
       if (!v.isConnected) { ro && ro.disconnect(); return; }
-      var h = img.offsetHeight; if (!h) return;
+      if (!img.offsetHeight) return;
+      /* the still's box to the fraction of a pixel (offsetHeight and offsetLeft are rounded): its own size and, where it is placed absolutely,
+         its own left and top, which are measured from the same edge as the clip's */
       var cs = getComputedStyle(img), t = cs.transform === 'none' ? [0, 0] : (cs.transform.match(/-?[\d.]+/g) || []).slice(4, 6).map(Number);
-      var vh = o.scale * h, top = img.offsetTop + (t[1] || 0) - o.lift * h, cx = img.offsetLeft + (t[0] || 0) + img.offsetWidth / 2;
+      var px = function (v, f) { var n = parseFloat(v); return /px$/.test(v) && isFinite(n) ? n : f; }, abs = cs.position === 'absolute';
+      var h = px(cs.height, img.offsetHeight), w = px(cs.width, img.offsetWidth), x = abs ? px(cs.left, img.offsetLeft) : img.offsetLeft, y = abs ? px(cs.top, img.offsetTop) : img.offsetTop;
+      var vh = o.scale * h, top = y + (t[1] || 0) - o.lift * h, cx = x + (t[0] || 0) + w / 2;
       var crop = /calc\(100% - ([\d.]+)px\)/.exec(cs.clipPath);
-      v.style.height = vh.toFixed(1) + 'px'; v.style.top = top.toFixed(1) + 'px'; v.style.left = (cx - vh * o.ratio / 2).toFixed(1) + 'px';
+      v.style.width = (vh * o.ratio).toFixed(2) + 'px';
+      v.style.height = vh.toFixed(2) + 'px'; v.style.top = top.toFixed(2) + 'px'; v.style.left = (cx - vh * o.ratio / 2).toFixed(2) + 'px';
       v.style.clipPath = crop ? 'inset(0 0 ' + (vh - +crop[1] - o.lift * h).toFixed(1) + 'px 0)' : '';
     }
     var ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
     if (ro) { ro.observe(img); if (img.offsetParent) ro.observe(img.offsetParent); }
     img.addEventListener('load', fit);
     fit();
+    return { v: v, fit: fit, ro: ro };
+  }
+  function clip(img, o) {
+    if (!img || !on() || WEBKIT_ONLY || !window.HTMLVideoElement) return null;
+    if (!img.offsetParent) return null;   // the still is not shown at this size (course home between 1000 and 1099 px): no clip to load
+    var c = video(img, o, img.className + ' t-clip t-pending'), v = c.v, ro = c.ro, fit = c.fit, born = Date.now(), took = false;
+    img.classList.add('t-pending');
     function show(el) { el.classList.remove('t-pending'); el.classList.add('t-shown'); }
     function drop() { if (took) return; took = true; v.remove(); if (ro) ro.disconnect(); show(img); }   // no clip: the still rises in its place
     function broke() { if (!took) { drop(); return; } v.remove(); img.classList.remove('t-still'); if (ro) ro.disconnect(); }   // failed after taking over: the still again
@@ -105,5 +116,41 @@ SF.motion = (function () {
     return v;
   }
 
-  return { on: on, words: words, index: index, cue: cue, clip: clip };
+  /* A portrait that comes to life on cue (MO-11; the Chapter 1 cards): an opaque clip, so every browser that plays it may (Safari too),
+     framed to the still as clip() frames its own. o: { src: the clip's path without its extension (a .webm and an .mp4 of it ship; the
+     browser takes the first it can play), scale, lift }; the clip is square. The still stays seen until the clip is actually playing, the
+     clip is seen only while it plays (it starts and ends on the still's pose), and the still is back when it ends, stops, or fails.
+     Returns { play(), stop() }, or null where nothing would play (motion off, the still not shown, the dark register, no format the browser plays). */
+  function source(base) {
+    if (/\.\w+$/.test(base)) return base;
+    var t = document.createElement('video');
+    return t.canPlayType('video/webm; codecs="vp9"') ? base + '.webm' : t.canPlayType('video/mp4; codecs="avc1.42E01E"') ? base + '.mp4' : null;
+  }
+  function portrait(img, o) {
+    if (!img || !on() || !window.HTMLVideoElement || !img.offsetParent) return null;
+    if (img.closest('[data-theme="dark"]')) return null;   // the clips carry the light register's soft ground: on a dark ground they would show as a pale box, so the still stays
+    var src = source(o.src); if (!src) return null;
+    var c = video(img, { src: src, ratio: 1, scale: o.scale, lift: o.lift }, 't-clip t-portrait'), v = c.v, dead = false;
+    function hide() { v.classList.remove('is-on'); img.classList.remove('t-still'); }
+    /* the swap waits until the clip has a frame on the screen: 'playing' comes before the first frame is painted, so swapping then left
+       the card blank for a moment (seen 4 Dec 2026). requestVideoFrameCallback says when a frame is presented; where it is missing, two frames' wait */
+    function reveal() { if (dead || v.paused || v.classList.contains('is-on')) return; c.fit(); v.classList.add('is-on'); img.classList.add('t-still'); }
+    v.addEventListener('playing', function () {
+      if (dead || v.paused) return;
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(reveal); });
+      else requestAnimationFrame(function () { requestAnimationFrame(reveal); });
+    });
+    v.addEventListener('ended', hide);
+    v.addEventListener('error', function () { dead = true; hide(); v.remove(); if (c.ro) c.ro.disconnect(); }, { once: true });
+    return {
+      el: v,
+      play: function () { if (dead || !v.isConnected || !on()) return; try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); },
+      stop: function () { if (dead) return; v.pause(); hide(); try { v.currentTime = 0; } catch (e) {} }
+    };
+  }
+  /* A design token's value as the stylesheet has it (a duration in ms with ms(), an easing as written), for motion started by script. */
+  function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function ms(name) { var v = token(name), n = parseFloat(v) || 0; return /[^m]s$/.test(v) ? n * 1000 : n; }   // '450ms' or '0.45s'
+
+  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, source: source, token: token, ms: ms };
 })();

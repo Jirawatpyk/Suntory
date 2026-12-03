@@ -642,11 +642,11 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .sf-home-list .sf-progress, .sf-motion .sf-home-list .sf-chapter { animation: t-in-left var(--sf-dur-arrive) var(--sf-ease-out) backwards; animation-delay: calc(.3s + var(--r, 0) * var(--sf-step-row)); }
   /* A control that takes focus while it is still arriving (a learner who tabs in the first second) is put in place at once, so its focus
      ring is never on an unseen control (WCAG 2.4.7). */
-  .sf-motion :is(.sf-hero__content > *, .sf-hero__cast > *, .sf-hero__actions, .sf-home-list .sf-progress, .sf-home-list .sf-chapter):is(:is(a, button):focus, :has(:is(a, button):focus)) { animation: none; }
+  .sf-motion :is(.sf-hero__content > *, .sf-hero__cast > *, .sf-hero__actions, .sf-home-list .sf-progress, .sf-home-list .sf-chapter):is(:is(a, button):focus, :has(:is(a, button):focus)) { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* run to its end at once; not animation: none, which would start it again when focus leaves
   /* Start glows three times when the welcome has played through, then keeps a still ring until the learner leaves course home (chosen
      3 Dec 2026): a ring outside the button, so the focus ring is untouched; the pulses take 4.2 s, then nothing moves. */
   .sf-motion #home-go { position: relative; isolation: isolate; }
-  .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; border: 6px solid color-mix(in srgb, var(--sf-signal) 45%, transparent); pointer-events: none; opacity: 1; animation: t-glow calc(3 * var(--sf-dur-light)) var(--sf-ease-in-out) backwards; }
+  .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; opacity: 1; animation: t-glow calc(3 * var(--sf-dur-light)) var(--sf-ease-in-out) backwards; }
 
   /* A clip over its still (MO-05; src/js/motion.js clip()): the still keeps its box, crop and alt text but is not seen, and does not move,
      so the clip can be measured against it; the clip rises with it. The clip moves her, so there is no breathing on top. */
@@ -693,3 +693,18 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
   .sf-motion .t-gate.is-still > .sf-wave path { animation-play-state: paused; }
 }
 html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so nothing to stop */
+
+/* Chapter 1, the four colleagues (MO-10 to MO-12; board "Motion", rows 3 and 4; character.js).
+   The cards are dealt in turn: each turns in softly from 40° on its upright axis and rises 24 px (the course's only 3D, once), in
+   sf-dur-story, sf-step-item after the one before, so all four are in place at 1 s. A card that takes focus while it is still arriving is
+   put in place at once (WCAG 2.4.7). Each portrait's clip lies over its still, square, framed by script (motion.js portrait()); it is
+   seen only while it plays, and its sides fade into the card's ground as the still's do. The question's growth is script (unstrip()). */
+@keyframes t-deal { 0% { opacity: 0; rotate: y 40deg; translate: 0 24px; } 50% { opacity: 1; } 100% { opacity: 1; rotate: y 0deg; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-who__cards { perspective: 1000px; }
+  .sf-motion .t-who__card { transform-origin: 50% 100%; animation: t-deal var(--sf-dur-story) var(--sf-ease-out) calc(var(--r, 0) * var(--sf-step-item)) backwards; }
+  .sf-motion .t-who__card:focus { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* as course home's: ended at once, and not dealt again when focus leaves (a11y review, 3 Dec 2026) */
+  .sf-motion .t-who__pic video.t-portrait { position: absolute; opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); }
+  .sf-motion .t-who__pic video.t-portrait.is-on { opacity: 1; }
+  .sf-motion .t-who__pic img.t-still { opacity: 0; }
+}

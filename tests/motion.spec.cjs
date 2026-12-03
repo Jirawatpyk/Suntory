@@ -357,3 +357,193 @@ test('reduced motion switched on while the pause button has focus: focus moves t
   expect(await page.evaluate(() => document.activeElement.getAttribute('data-act'))).toBe('help');
   expect(errors).toEqual([]);
 });
+
+// Chapter 1 (MO-10 to MO-12). The narration is held: its lines are started by hand (as .claude/skills/verify/course.cjs does), so the
+// intro's cues come when the test says, not after 25 s of real narration.
+const hold = page => page.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
+const line = (page, i) => page.evaluate(i => __n.o.onLine(__n.lines[i], i), i);
+// the intro's end: the question is asked and the choice opens; the slide is paused at its start so the test can read it
+const askNow = page => page.evaluate(() => { __course.audio.play = __course.audio.__play; const cb = __n.o.onEnd; __n.o.onEnd = null; cb(); document.querySelectorAll('.t-who__cards, .t-who__q *').forEach(e => e.getAnimations().forEach(a => a.pause())); });
+const clipsNow = () => [...document.querySelectorAll('.t-who__card')].map(c => { const v = c.querySelector('video'), i = c.querySelector('.t-who__pic img'); return v ? { on: v.classList.contains('is-on'), playing: !v.paused, at: v.currentTime, still: getComputedStyle(i).opacity } : null; });
+// Whether this browser plays the clips at all (Playwright's WebKit on Windows has no video decoders). Where it does not, the stills stay:
+// that is checked, and the checks of playing are skipped.
+const playable = page => page.evaluate(() => new Promise(done => {
+  const v = document.querySelector('.t-who__card video'); if (!v) return done(false);
+  if (v.readyState >= 2) return done(true);
+  v.addEventListener('loadeddata', () => done(true)); v.addEventListener('error', () => done(false)); setTimeout(() => done(v.readyState >= 2), 4000);
+}));
+async function stillsOnly(page) {
+  await page.waitForTimeout(500);
+  const s = await page.evaluate(() => [...document.querySelectorAll('.t-who__pic img')].map(i => getComputedStyle(i).opacity));
+  expect(s).toEqual(['1', '1', '1', '1']);
+}
+async function who(page, size = SIZES.desktop) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await hold(page);
+  await goTo(page, 'c1-who');
+  await page.locator('.t-who__card').first().waitFor();
+  return errors;
+}
+
+for (const [name, size] of Object.entries(SIZES)) {
+  test(`Chapter 1 at ${name}: the cards are dealt in turn, in place by 1 s; each clip is framed as its still @MO-10 @MO-11`, async ({ page }) => {
+    const errors = await who(page, size);
+    // read from the stylesheet, not the running animations: a slow engine may have finished the deal before the read
+    const deal = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].map(c => { const cs = getComputedStyle(c), d = Math.round(parseFloat(cs.animationDelay) * 1000), dur = Math.round(parseFloat(cs.animationDuration) * 1000); return [cs.animationName, d, d + dur]; }));
+    expect(deal).toEqual([['t-deal', 0, 700], ['t-deal', 100, 800], ['t-deal', 200, 900], ['t-deal', 300, 1000]]);
+    const wide = await page.evaluate(() => new Promise(done => { const t0 = performance.now(); let most = 0; (function f() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1100) requestAnimationFrame(f); else done(most); })(); }));
+    expect(wide).toBe(0);
+    const fit = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].map(c => {
+      const i = c.querySelector('.t-who__pic img').getBoundingClientRect(), v = c.querySelector('video'); v.style.display = 'block'; const r = v.getBoundingClientRect(); v.style.display = '';   // laid out for the measure (it is out of the page until it plays)
+      return { aria: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted, h: Math.abs(r.height - 0.36 * i.height), w: Math.abs(r.width - r.height), top: Math.abs(r.top - (i.top - 0.02 * i.height)), cx: Math.abs((r.left + r.width / 2) - (i.left + i.width / 2)) };
+    }));
+    expect(fit).toHaveLength(4);
+    for (const f of fit) { expect(f.aria).toBe('true'); expect(f.tab).toBe(-1); expect(f.muted).toBe(true); expect(Math.max(f.h, f.w, f.top, f.cx), JSON.stringify(f)).toBeLessThanOrEqual(0.5); }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Chapter 1: a portrait plays once with the line that introduces its person, one at a time; a greyed card does not play @MO-11', async ({ page }) => {
+  const errors = await who(page);
+  if (!await playable(page)) { await line(page, 1); await stillsOnly(page); test.skip(true, 'this browser plays no clip: the stills stay'); }
+  await line(page, 1);   // C1-02, Erica
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="0"] video.is-on'));
+  let c = await page.evaluate(`(${clipsNow})()`);
+  expect(c.map(x => x.playing)).toEqual([true, false, false, false]);
+  expect(c[0].still).toBe('0');   // the clip is seen, not both
+  expect(await page.evaluate(() => document.querySelector('.t-who__card[data-k="0"] video').duration)).toBeLessThanOrEqual(5);
+  await page.locator('.t-who__card[data-k="2"]').hover();   // greyed: still being introduced
+  await line(page, 2);   // C1-03, Alex: Erica's stops, Alex's plays
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video.is-on'));
+  c = await page.evaluate(`(${clipsNow})()`);
+  expect(c.map(x => x.playing)).toEqual([false, true, false, false]);
+  expect(c[0]).toMatchObject({ on: false, still: '1' });
+  // its end: sought to just before it, so a slow runner's decoding speed does not decide the test (CI's WebKit plays it slower than real time)
+  await page.evaluate(() => { const v = document.querySelector('.t-who__card[data-k="1"] video'); v.currentTime = Math.max(0, v.duration - 0.15); });
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video').ended, null, { timeout: 7000 });
+  c = await page.evaluate(`(${clipsNow})()`);
+  expect(c[1]).toMatchObject({ on: false, playing: false, still: '1' });   // ended: the still again
+  await line(page, 3);   // C1-04, Jamie
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video.is-on'));
+  await line(page, 0);   // a Replay from the start: the narrator, no one introduced
+  c = await page.evaluate(`(${clipsNow})()`);
+  expect(c.map(x => x.playing || x.on)).toEqual([false, false, false, false]);
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1: while choosing, a clip plays under the mouse or keyboard focus, one at a time, never on a touch; the choice stops them @MO-11', async ({ page }) => {
+  const errors = await who(page);
+  if (!await playable(page)) { await askNow(page); await page.locator('.t-who__card[data-k="1"]').hover(); await stillsOnly(page); test.skip(true, 'this browser plays no clip: the stills stay'); }
+  await askNow(page);
+  await page.evaluate(() => document.querySelectorAll('.t-who__cards').forEach(e => e.getAnimations().forEach(a => a.finish())));
+  await page.mouse.move(5, 700);   // the pointer starts off the cards (the gate's Start button was pressed where a card now lies)
+  await page.locator('.t-who__card[data-k="1"]').hover();
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video.is-on'));
+  await page.locator('.t-who__card[data-k="2"]').hover();
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video.is-on'));
+  let c = await page.evaluate(`(${clipsNow})()`);
+  expect(c.map(x => x.playing)).toEqual([false, false, true, false]);
+  expect(c[1]).toMatchObject({ on: false, at: 0, still: '1' });
+  await page.mouse.move(5, 700);   // the pointer leaves: it stops
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video').paused);
+  // keyboard: Tab onto a card plays it; Tab on stops it and plays the next
+  for (let i = 0; i < 12 && await page.evaluate(() => !document.activeElement.classList.contains('t-who__card')); i++) await page.keyboard.press('Tab');
+  const k = +(await page.evaluate(() => document.activeElement.getAttribute('data-k')));
+  await page.waitForFunction(k => document.querySelector(`.t-who__card[data-k="${k}"] video.is-on`), k);
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(k => document.querySelector(`.t-who__card[data-k="${k + 1}"] video.is-on`) && document.querySelector(`.t-who__card[data-k="${k}"] video`).paused, k);
+  // a touch on a card does not play it
+  await page.keyboard.press('Shift+Tab'); await page.evaluate(() => document.activeElement.blur());
+  await page.dispatchEvent('.t-who__card[data-k="3"]', 'pointerenter', { pointerType: 'touch' });
+  await page.waitForTimeout(300);
+  expect((await page.evaluate(`(${clipsNow})()`))[3].playing).toBe(false);
+  // the choice: every clip stops, and a chosen (disabled) card no longer plays
+  await page.locator('.t-who__card[data-k="0"]').hover();
+  await page.locator('.t-who__card[data-k="0"]').click();
+  c = await page.evaluate(`(${clipsNow})()`);
+  expect(c.every(x => !x.playing && !x.on)).toBe(true);
+  await page.locator('.t-who__card[data-k="1"]').hover({ force: true });
+  await page.waitForTimeout(300);
+  expect((await page.evaluate(`(${clipsNow})()`)).every(x => !x.playing)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1: the question card opens without a jump: the cards slide down over 0.45 s, the words fade in from half way @MO-12 @MO-01', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1100);   // the deal is over
+  const before = await page.evaluate(() => document.querySelector('.t-who__cards').getBoundingClientRect().top);
+  await askNow(page);
+  const r = await page.evaluate(before => {
+    const g = document.querySelector('.t-who__cards'), slide = g.getAnimations(), words = [...document.querySelectorAll('.t-who__q .sf-statement__top, .t-who__q .sf-statement__text')].map(e => e.getAnimations()[0]);
+    const t = slide[0].effect.getComputedTiming(), at = ms => { slide[0].currentTime = ms; return g.getBoundingClientRect().top; };
+    const start = at(0), mid = at(100);
+    const w = words.map(a => { const x = a.effect.getComputedTiming(); return [x.delay, x.duration, a.effect.getKeyframes().map(k => k.opacity)]; });
+    slide.concat(words).forEach(a => a.finish());
+    return { n: slide.length, dur: t.duration, start: Math.round(start - before), mid: [before, g.getBoundingClientRect().top].every(y => Math.abs(mid - y) > 1) && mid > before && mid < g.getBoundingClientRect().top, end: g.getBoundingClientRect().top, translate: getComputedStyle(g).translate, w, solid: getComputedStyle(document.querySelector('.t-who__q')).opacity };
+  }, before);
+  expect(r.n).toBe(1);
+  expect(r.dur).toBe(450);
+  expect(r.start).toBe(0);   // the cards start where they were
+  expect(r.mid).toBe(true);   // and are between the two places at 0.1 s
+  expect(r.translate).toBe('none');   // settled: nothing left moved
+  expect(r.w).toEqual([[225, 240, ['0', '1']], [225, 240, ['0', '1']]]);
+  expect(r.solid).toBe('1');   // the card itself does not fade
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and the fast mode: Chapter 1 as built, no clips, no deal, no slide @MO-10 @MO-11 @MO-12 @MO-02', async ({ browser }) => {
+  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
+    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
+    const page = await context.newPage();
+    const errors = await openCourse(page, query);
+    await page.locator('#gate-go').click();
+    await page.locator('#home-t').waitFor();
+    await hold(page);
+    await goTo(page, 'c1-who');
+    await page.locator('.t-who__card').first().waitFor();
+    await line(page, 1);
+    await askNow(page);
+    const r = await page.evaluate(() => ({ videos: document.querySelectorAll('video').length, anims: [...document.querySelectorAll('.t-who__cards, .t-who__card, .t-who__q *')].flatMap(e => e.getAnimations().filter(a => !(a instanceof CSSTransition)).map(a => a.animationName || 'script')) }));   // colour transitions (the Style guide's states) are not motion
+    expect(r, query || 'reduce').toEqual({ videos: 0, anims: [] });
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+});
+
+test('Chapter 1: a browser that cannot play WebM (Safari) is given the MP4 of each portrait; one that plays neither keeps the stills @MO-11', async ({ page }) => {
+  await page.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = function (t) { return /mp4/.test(t) && window.__mp4 ? 'probably' : ''; }; });
+  const errors = await who(page);
+  const r = await page.evaluate(() => { const none = SF.motion.source('media/video/erica-idle'); window.__mp4 = true; return { none, mp4: SF.motion.source('media/video/erica-idle'), kept: SF.motion.source('media/video/erica-home.webm'), videos: document.querySelectorAll('.t-who__card video').length }; });
+  expect(r).toEqual({ none: null, mp4: 'media/video/erica-idle.mp4', kept: 'media/video/erica-home.webm', videos: 0 });   // the page opened with neither playable: no clip, the stills
+  expect(errors).toEqual([]);
+});
+
+test('an arrival ended by focus is not played again when focus leaves: Chapter 1 cards and course home rows @MO-10 @MO-04', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1200);   // the deal is over
+  await askNow(page);
+  await page.evaluate(() => document.querySelectorAll('.t-who__cards, .t-who__q *').forEach(e => e.getAnimations().forEach(a => a.finish())));
+  for (let i = 0; i < 12 && await page.evaluate(() => !document.activeElement.classList.contains('t-who__card')); i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');   // focus moves on from two cards
+  const dealing = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].flatMap(c => c.getAnimations().filter(a => a.animationName === 't-deal' && a.playState === 'running')).length);
+  expect(dealing).toBe(0);
+  await page.evaluate(() => __course.engine.home());
+  await page.locator('#home-t').waitFor();
+  await page.waitForTimeout(2000);   // home has arrived
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+  const again = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && /^t-(in-left|up|pop)$/.test(a.animationName)).length);
+  expect(again).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1 in the dark register: no clip, the stills stay (the clips carry the light ground) @MO-11', async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-theme', 'dark')));
+  const errors = await who(page);
+  await line(page, 1);
+  await stillsOnly(page);
+  expect(await page.evaluate(() => document.querySelectorAll('.t-who__pic video').length)).toBe(0);
+  expect(errors).toEqual([]);
+});
