@@ -75,7 +75,7 @@
           stop(w + '.shadow must be { left, width }, numbers from 0 to 100: ' + JSON.stringify(c.shadow)); });
       (sc.vo || []).forEach(function (l) { if (!l || typeof l !== 'object') return; var who = 'line ' + l.id + ': ';
         ['bubble', 'tag', 'lesson', 'fact'].forEach(function (k) { if (l[k] !== undefined) spot(l[k], who + k); });
-        var g = groups(l)[0]; if (g && typeof g === 'object' && !(groups(l).length === 1 && g.under)) spot(g, who + 'traits'); });   // traits under a card, and the requests panel, have no place of their own
+        var g = groups(l)[0]; if (g && typeof g === 'object' && !g.under) spot(g, who + 'traits'); });   // traits under a card (their top is checked with the under rules below), and the requests panel, have no place of their own
       (sc.cast || []).forEach(function (c, k) { if (c && c.cut !== undefined) ['phone', 'upright'].forEach(function (w) { if (!c.cut || (c.cut[w] !== undefined && !pct(c.cut[w]))) stop('cast[' + k + '].cut.' + w + ' must be a number from 0 to 100'); }); });
       (sc.vo || []).forEach(function (l) { if (!l || typeof l.text !== 'string') return;
         groups(l).forEach(function (g, k, all) { if (!g || !Array.isArray(g.items)) { stop('the traits of line ' + l.id + ' need a list of items'); return; }
