@@ -5,6 +5,7 @@
      { id, template: 'scene', title, alt,                      // alt: one sentence describing the picture
        bg: 'media/img/….webp', crop: 'x% y%',               // crop: the part of the picture kept in view where it is cut, e.g. an upright tablet's 4:3 (LY-22)
        cut: { phone: '3 / 2', upright: '1 / 1' },            // a taller cut of the picture on a phone and on a tall upright tablet (SC-06); either may be left out
+       detail: { clip, x, y, w, h },                          // optional: a small moving part of the picture (MO-13), a clip (path without extension: a .webm and an .mp4 ship) of the patch x, y, w, h in the picture's own pixels
        cast: [{ img, left, bottom, height, shadow: { left, width },  // all positions in % of the scene
                 cut: { phone, upright } }],                  // with a screen cut: the character's centre in that cut, in % of its width (default 50)
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
@@ -58,6 +59,7 @@
     layout: 'story', mainClass: 'sf-main--scene',
     check: function (sc, stop, warn) {
       if (!sc.bg) stop('no background picture (bg)');
+      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); }
       if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
         else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
       /* Places: a typing slip (a missing number, a word, 400 for 40) would put an item in the scene's corner with nothing to say so. Loose ranges:
@@ -153,6 +155,7 @@
         '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + (sc.cut && sc.cut.phone ? ' t-scene--cut-phone' : '') + (sc.cut && sc.cut.upright ? ' t-scene--cut-up' : '') + '"' +
           (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' + panels +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
+      if (sc.detail) SF.motion.patch(ctx.main.querySelector('.sf-scene__bg'), sc.detail);   // MO-13: plays once as the screen opens; nothing with motion off
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
       /* A lesson card is as wide as its words, not as wide as it is allowed to be (CSS cannot shrink a box to wrapped text). Not on a phone, where it is full width.

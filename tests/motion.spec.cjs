@@ -547,3 +547,86 @@ test('Chapter 1 in the dark register: no clip, the stills stay (the clips carry 
   expect(await page.evaluate(() => document.querySelectorAll('.t-who__pic video').length)).toBe(0);
   expect(errors).toEqual([]);
 });
+
+// Chapter 3's desk (MO-13): the steam over the cup, one round.
+async function desk(page, id, size = SIZES.desktop) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await hold(page);
+  await goTo(page, id);
+  await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
+  await page.waitForFunction(() => document.querySelector('.sf-scene__bg').complete && document.querySelector('.sf-scene__bg').naturalWidth);   // read at once: a patch with no frame by 1 s goes
+  return errors;
+}
+const patchBox = () => {
+  const v = document.querySelector('video.t-patch'), img = document.querySelector('.sf-scene__bg'); if (!v) return null;
+  const W = img.clientWidth, H = img.clientHeight, k = Math.max(W / img.naturalWidth, H / img.naturalHeight), pos = getComputedStyle(img).objectPosition.split(' ');
+  const at = (p, free) => /%$/.test(p) ? free * parseFloat(p) / 100 : parseFloat(p) || 0;
+  const r = v.getBoundingClientRect(), i = img.getBoundingClientRect();
+  const want = { l: i.left + at(pos[0], W - img.naturalWidth * k) + 1147 * k, t: i.top + at(pos[1] || pos[0], H - img.naturalHeight * k) + 339 * k, w: 285 * k, h: 308 * k };
+  return { off: Math.max(Math.abs(r.left - want.l), Math.abs(r.top - want.t), Math.abs(r.width - want.w), Math.abs(r.height - want.h)), aria: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted };
+};
+
+for (const [name, size] of [...Object.entries(SIZES), ['small desktop', { width: 1024, height: 700 }]]) {
+  test(`Chapter 3 at ${name}: the steam is laid over the cup in the picture's own pixels @MO-13`, async ({ page, browserName }) => {
+    const errors = await desk(page, 'c3-bridge', size);
+    const b = await page.evaluate(`(${patchBox})()`);
+    // Playwright's WebKit on Windows has no video decoders: the clip gets no frame and goes at 1 s, leaving the still (checked in the next test)
+    test.skip(!b && browserName === 'webkit' && process.platform === 'win32', 'this WebKit plays no clip');
+    expect(b).not.toBeNull();
+    expect(b.off, JSON.stringify(b)).toBeLessThanOrEqual(0.5);
+    expect(b).toMatchObject({ aria: 'true', tab: -1, muted: true });
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Chapter 3: the steam plays one round and is gone; c3-key, with the same picture, has none @MO-13 @MO-01', async ({ page }) => {
+  const errors = await desk(page, 'c3-bridge');
+  const plays = await page.evaluate(() => new Promise(done => {
+    const v = document.querySelector('video.t-patch'); if (!v) return done(false);
+    if (v.readyState >= 2) return done(true);
+    v.addEventListener('loadeddata', () => done(true)); v.addEventListener('error', () => done(false)); setTimeout(() => done(v.readyState >= 2), 4000);
+  }));
+  if (plays) {
+    await page.waitForFunction(() => document.querySelector('video.t-patch.is-on'));
+    expect(await page.evaluate(() => document.querySelector('video.t-patch').duration)).toBeLessThanOrEqual(4.5);
+    // its end, sought to just before it (a slow runner's decoding speed does not decide the test): it thins out and goes
+    await page.evaluate(() => { const v = document.querySelector('video.t-patch'); v.currentTime = v.duration - 0.3; });
+    await page.waitForFunction(() => !document.querySelector('video.t-patch'), null, { timeout: 5000 });
+  } else {
+    await page.waitForFunction(() => !document.querySelector('video.t-patch'), null, { timeout: 5000 });   // no frame: the clip goes, the still is all there is
+  }
+  await goTo(page, 'c3-key');
+  await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
+  expect(await page.evaluate(() => document.querySelectorAll('video').length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and the fast mode: Chapter 3’s desk is still, no clip @MO-13 @MO-02', async ({ browser }) => {
+  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
+    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
+    const page = await context.newPage();
+    const errors = await openCourse(page, query);
+    await page.locator('#gate-go').click();
+    await page.locator('#home-t').waitFor();
+    await goTo(page, 'c3-bridge');
+    await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
+    expect(await page.evaluate(() => document.querySelectorAll('video').length), query || 'reduce').toBe(0);
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+});
+
+test('Chapter 3: a steam clip that stalls is gone by the clock, within 5 s of the screen opening @MO-13 @MO-01', async ({ page, browserName }) => {
+  const errors = await desk(page, 'c3-bridge');
+  const t0 = await page.evaluate(() => performance.now());
+  const shown = await page.waitForFunction(() => document.querySelector('video.t-patch.is-on'), null, { timeout: 2000 }).then(() => true, () => false);
+  test.skip(!shown && browserName === 'webkit' && process.platform === 'win32', 'this WebKit plays no clip');
+  expect(shown).toBe(true);
+  await page.evaluate(() => document.querySelector('video.t-patch').pause());   // a stall: no 'ended' will come
+  await page.waitForFunction(() => !document.querySelector('video.t-patch'), null, { timeout: 6000 });
+  expect(await page.evaluate(t0 => performance.now() - t0, t0)).toBeLessThan(5200);   // gone at 4.9 s from the screen opening (read with a little slack)
+  expect(errors).toEqual([]);
+});

@@ -16,6 +16,7 @@
   var N = 'Narrator', DESK = 'media/img/bg-your-desk-wide.webp', DESK_ALT = 'A desk against a plain wall, with a laptop, a cup, a plant, a notebook and a desk phone.';
   COURSE.built[3] = [
     { id: 'c3-bridge', template: 'scene', title: 'Everyone has a part', bg: DESK, crop: '50% 50%', alt: DESK_ALT,
+      detail: { clip: 'media/video/desk-steam', x: 1147, y: 339, w: 285, h: 308 },   // the steam over the cup, one round (board "Motion", row 5; MO-13). Not on c3-key, where the learner reads.
       vo: [
         { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.',
           traits: [{ items: ['Follow the required approval process', 'Keep records accurate', 'Protect your access', 'Disclose conflicts of interest'], under: true, top: 38, cols: 2 },
