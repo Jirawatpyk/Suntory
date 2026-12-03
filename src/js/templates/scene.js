@@ -4,11 +4,17 @@
    Data:
      { id, template: 'scene', title, alt,                      // alt: one sentence describing the picture
        bg: 'media/img/….webp', crop: 'x% y%',               // crop: the part of the picture kept in view where it is cut, e.g. an upright tablet's 4:3 (LY-22)
-       cast: [{ img, left, bottom, height, shadow: { left, width } }],            // all positions in % of the scene
+       cut: { phone: '3 / 2', upright: '1 / 1' },            // a taller cut of the picture on a phone and on a tall upright tablet (SC-06); either may be left out
+       cast: [{ img, left, bottom, height, shadow: { left, width },  // all positions in % of the scene
+                cut: { phone, upright } }],                  // with a screen cut: the character's centre in that cut, in % of its width (default 50)
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
               bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
               tag:    { name, role, left, top },              // name tag
-              traits: { items: [...], left, top, cols },      // each item must be words from this line; appears as it is spoken; cols: 2 = two columns on a wide window (four or more items under a lesson).
+              traits: { items: [...], left, top, width, cols, upright: { left, top } },   // each item must be words from this line; appears as it is spoken; cols: 2 = two columns on a wide window (four or more items under a lesson).
+                                                               // width: the most it may take, in % of the scene, so that beside a character it ends before the face on a small picture too (SC-07)
+                                                               // Or { items, under: true }: in one column under the lesson card kept from an earlier line, at a fixed gap at every size (no place of its own; SC-07)
+                                                               // An item may instead be { text, at }: the storyboard's words for what the line says (C4-01 "Never takes leave"), shown when the phrase `at` of the line is spoken (SC-01)
+                                                               // upright: its place on a tall upright tablet, as for a bubble (LY-19)
                                                                // Or a list of such groups for a long line, stacked in one place (left and top of the first); such a scene puts its items under the picture on an upright tablet too.
                                                                // A later group may have a label: a small heading over its items (words from the line), shown as it is spoken
               lesson: { text, left, top, width },                 // text must be words from this line; appears as it is spoken
@@ -27,15 +33,27 @@
   var startOf = SF.words.startOf;
   function beat(i, keep, cls, style, inner, at) { return '<div class="t-beat ' + cls + '" data-line="' + i + '" data-at="' + (at || 0) + '"' + (keep ? ' data-keep' : '') + ' style="' + style + '">' + inner + '</div>'; }
   function groups(l) { return !l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]; }
+  function itemText(t) { return typeof t === 'string' ? t : t && typeof t.text === 'string' ? t.text : ''; }
+  function itemAt(t) { return typeof t === 'string' ? t : t && t.at; }   // the phrase of the line at which the item appears
+  var RATIO = /^\d{1,2}(\.\d+)? \/ \d{1,2}(\.\d+)?$/;   // a cut is written as for CSS aspect-ratio: '3 / 2'
+  function ratio(v) { return typeof v === 'string' && RATIO.test(v) && v.split(' / ').every(function (n) { return +n > 0; }); }
+  function pct(v) { return typeof v === 'number' && v >= 0 && v <= 100; }
+  /* the line whose kept lesson card the traits of line i sit under (traits.under), or -1 */
+  function stackOf(lines, i) { for (var k = i - 1; k >= 0; k--) if (lines[k] && lines[k].lesson) return lines[k].keep ? k : -1; return -1; }
   function inboxOf(l) { return COURSE.screens.filter(function (s) { return s.id === l.inbox.screen; })[0]; }
 
   SF.templates.scene = {
     layout: 'story', mainClass: 'sf-main--scene',
     check: function (sc, stop, warn) {
       if (!sc.bg) stop('no background picture (bg)');
+      if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
+        else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
+      (sc.cast || []).forEach(function (c, k) { if (c && c.cut !== undefined) ['phone', 'upright'].forEach(function (w) { if (!c.cut || (c.cut[w] !== undefined && !pct(c.cut[w]))) stop('cast[' + k + '].cut.' + w + ' must be a number from 0 to 100'); }); });
       (sc.vo || []).forEach(function (l) { if (!l || typeof l.text !== 'string') return;
         groups(l).forEach(function (g, k, all) { if (!g || !Array.isArray(g.items)) { stop('the traits of line ' + l.id + ' need a list of items'); return; }
-          g.items.forEach(function (t) { if (startOf(t, l.text) < 0) warn('trait "' + t + '" is not in line ' + l.id); });
+          g.items.forEach(function (t) { if (typeof t === 'string') { if (startOf(t, l.text) < 0) warn('trait "' + t + '" is not in line ' + l.id); return; }
+            if (!itemText(t)) warn('a trait of line ' + l.id + ' has no text');
+            else if (typeof itemAt(t) !== 'string' || startOf(itemAt(t), l.text) < 0) warn('the trait "' + itemText(t) + '" of line ' + l.id + ': its cue "' + itemAt(t) + '" is not in the line'); });
           if (g.label !== undefined && (!k || startOf(g.label, l.text) < 0)) warn('the label "' + g.label + '" of line ' + l.id + ' must be words from the line, on a later group');
         });
         if (l.inbox) { var ib = l.inbox.screen && inboxOf(l), ch = COURSE.chapters[sc.chapter - 1];
@@ -44,14 +62,18 @@
           if (l.inbox.head !== undefined && !(ch && SF.words.has(l.inbox.head, ch.intro))) warn('the inbox heading of line ' + l.id + ' is not words from the chapter\'s opening sentence');
           if (l.inbox.at !== undefined && startOf(l.inbox.at, l.text) < 0) warn('inbox.at of line ' + l.id + ' is not in the line'); }
         if (l.lesson && startOf(l.lesson.text, l.text) < 0) warn('lesson is not words from line ' + l.id); });
+      (sc.vo || []).forEach(function (l, i) { if (l && groups(l).some(function (g) { return g && g.under; }) && (groups(l).length > 1 || stackOf(sc.vo, i) < 0))
+        stop('the traits of line ' + l.id + ' are under a lesson card: they must be one group, after a line that keeps its lesson (keep: true)'); });
     },
     render: function (sc, ctx) {
       var inScene = '', over = '', lines = sc.vo || [], long = false;
       (sc.cast || []).forEach(function (c) {
+        var cut = c.cut ? (c.cut.phone !== undefined ? ';--c-phone:' + c.cut.phone + '%' : '') + (c.cut.upright !== undefined ? ';--c-up:' + c.cut.upright + '%' : '') : '';
         if (c.shadow) inScene += '<span class="sf-scene__contact" style="left:' + c.shadow.left + '%;bottom:1%;width:' + c.shadow.width + '%"></span>';
-        inScene += '<img class="sf-scene__character" src="' + SF.asset(c.img) + '" alt="" style="left:' + c.left + '%;bottom:' + (c.bottom || 0) + '%;height:' + c.height + '%">';
+        inScene += '<img class="sf-scene__character" src="' + SF.asset(c.img) + '" alt="" style="left:' + c.left + '%;bottom:' + (c.bottom || 0) + '%;height:' + c.height + '%' + cut + '">';
       });
-      var panels = '', told = [];   // told: what the requests panel says, for the screen-reader description
+      var panels = '', told = [], stacked = {};   // stacked: the lines whose lesson card has traits under it, in one column (SC-07)
+      lines.forEach(function (l, i) { if (groups(l).length === 1 && groups(l)[0].under) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description
       lines.forEach(function (l, i) {
         if (l.inbox) {
           var ib = inboxOf(l), got = l.inbox.results ? String(ctx.answerOf(ib.id) || '') : '', heard = [];
@@ -68,15 +90,19 @@
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
         if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
         var traits = '', lesson = '', first = Infinity, la = -1;
-        if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), pos(groups(l)[0]), groups(l).map(function (g) {
-          return '<ul class="sf-traits' + (g.cols === 2 ? ' sf-traits--2' : '') + '">' + g.items.map(function (t) {
-            var at = startOf(t, l.text); if (at >= 0) first = Math.min(first, at);
-            return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(t) + '</li>'; }).join('').replace(/^/, g.label ? '<li class="t-trait t-trait--label" data-at="' + Math.max(0, startOf(g.label, l.text)) + '">' + h(g.label) + '</li>' : '') + '</ul>'; }).join(''));
+        var under = groups(l).length === 1 && groups(l)[0].under;
+        if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), under ? '' : pos(groups(l)[0]), groups(l).map(function (g) {
+          return '<ul class="sf-traits' + (g.cols === 2 ? ' sf-traits--2' : '') + '">' + g.items.filter(itemText).map(function (t) {   // an item with no text (reported by the check) is left out
+            var at = startOf(itemAt(t), l.text); if (at >= 0) first = Math.min(first, at);
+            if (typeof t !== 'string') told[i] = (told[i] || '') + '<p>On screen: ' + h(itemText(t)) + '.</p>';   // words that are not spoken are read after the line (SC-03)
+            return '<li class="t-trait" data-at="' + Math.max(0, at) + '">' + h(itemText(t)) + '</li>'; }).join('').replace(/^/, g.label ? '<li class="t-trait t-trait--label" data-at="' + Math.max(0, startOf(g.label, l.text)) + '">' + h(g.label) + '</li>' : '') + '</ul>'; }).join(''));
         if (groups(l).length > 1) long = true;
         if (l.lesson) {
           la = startOf(l.lesson.text, l.text);
-          lesson = beat(i, l.keep, 't-over', pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
+          lesson = beat(i, l.keep, 't-over', stacked[i] ? '' : pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
+          if (stacked[i]) lesson = '<div class="t-stack" style="' + pos(l.lesson) + '">' + lesson + '<!--under-' + i + '--></div>';   // the card and, later, the traits under it: one column in the card's place
         }
+        if (under) { var add = traits, mark = '<!--under-' + stackOf(lines, i) + '-->'; over = over.replace(mark, function () { return add + mark; }); traits = ''; }   // under its own card; a function: no $ patterns; the mark stays for a later line
         over += la >= 0 && la < first ? lesson + traits : traits + lesson;   // in the order they are spoken: under a phone's picture the items stack in this order (c3-bridge says its lesson before its four points)
         if (l.fact) over += beat(i, l.keep, 't-over', pos(l.fact), '<figure class="sf-fact' + (l.fact.figure ? '' : ' sf-fact--plain') + '">' + (l.fact.figure ? '<p class="sf-fact__figure">' + h(l.fact.figure) + '</p>' : '') +
           '<figcaption><p class="sf-fact__text">' + h(l.fact.text) + '</p><p class="sf-fact__source">Source: ' + h(l.fact.by || 'ACFE') + ', <cite>' + h(l.fact.source) + '</cite></p></figcaption></figure>');
@@ -88,7 +114,7 @@
           return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>' +
             (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
             (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : '') + (told[i] || ''); }).join('') + '</div>' +
-        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' + panels +
+        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + (sc.cut ? ' t-scene--cut" style="' + (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' + panels +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
@@ -102,7 +128,7 @@
          fold while its line plays is brought into view, once, after the subtitle has taken its new height. Not where the bars scroll with the page
          (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */
       function arrived(el) {
-        if (!SF.audio.playing || getComputedStyle(el.closest('.t-beat')).position !== 'static' || !ctx.stickyHeader()) return;
+        if (!SF.audio.playing || getComputedStyle(el.closest('.t-stack') || el.closest('.t-beat')).position !== 'static' || !ctx.stickyHeader()) return;
         setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length) SF.chrome.show(el); }, 180);
       }
       function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }

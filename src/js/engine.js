@@ -229,7 +229,7 @@ SF.engine = (function () {
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
     arr(sc.vo).forEach(function (l) { if (!l) return; if (l.lesson) add('lesson', l.lesson.text); if (l.bubble) add('speech bubble', l.text); if (l.tag) { add('name tag', l.tag.name); add('name tag role', l.tag.role); } if (l.fact) add('fact', l.fact.text);
-      (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { if (g) add('trait heading', g.label); arr(g && g.items).forEach(function (t) { add('trait', t); }); });
+      (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { if (g) add('trait heading', g.label); arr(g && g.items).forEach(function (t) { add('trait', t && typeof t === 'object' ? t.text : t); }); });
       if (l.inbox) add('panel heading', l.inbox.head); });
     arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('pause step', r.pause); add('check step', r.check); add('ask step', r.ask); arr(r.quote).forEach(function (q) { add('request quote', q); }); });
     add('statement', sc.statement); add('scenario', sc.scenario); add(sc.scenario ? 'question' : 'question alone', sc.question);   // a question under a scenario is short ("What should you do?"); one with no scenario carries the situation itself

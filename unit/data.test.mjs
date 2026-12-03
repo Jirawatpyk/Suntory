@@ -97,3 +97,37 @@ test('[SH-31 IB-02 SC-05] the Chapter 3 additions are checked: a quote with an u
   const e = course(); e.by('c3-bridge').vo[0].inbox.head = undefined;
   expect(has(e.check(), 'c3-bridge', /the requests panel needs its head/, true)).toBe(true);
 });
+
+test('[SC-01 SC-06] the Chapter 4 additions are checked: a storyboard trait with no text or a cue not in its line, a cut that is not a ratio, a character’s place in a cut that is not a share of the width', () => {
+  const c = course(), meet = c.by('c4-meet'), trust = c.by('c4-trust');
+  meet.vo[0].traits.items[3] = { text: 'Never takes leave', at: 'She never rests' }; meet.vo[0].traits.items.push({ at: 'Reliable' });
+  trust.cut = { phone: '16/9;color:red', upright: '3 / 0' }; meet.cast[0].cut = { upright: 155 };
+  const list = c.check();
+  expect(has(list, 'c4-meet', /the trait "Never takes leave" of line C4-01: its cue "She never rests" is not in the line/, false)).toBe(true);
+  expect(has(list, 'c4-meet', /a trait of line C4-01 has no text/, false)).toBe(true);
+  expect(has(list, 'c4-trust', /screen\.cut\.phone must be a ratio such as "3 \/ 2"/, true)).toBe(true);
+  expect(has(list, 'c4-trust', /screen\.cut\.upright must be a ratio such as "3 \/ 2"/, true)).toBe(true);
+  expect(has(list, 'c4-meet', /cast\[0\]\.cut\.upright must be a number from 0 to 100/, true)).toBe(true);
+});
+
+test('[SC-07] traits under a lesson card need one group and an earlier line that keeps its lesson', () => {
+  const ok = course().check();
+  expect(has(ok, 'c4-trust', /under a lesson card/, true)).toBe(false);   // as built: C4-04 keeps its card, C4-05 has one group under it
+  const c = course(), trust = c.by('c4-trust');
+  trust.vo[0].keep = false;   // the card goes with its line: nothing to sit under
+  expect(has(c.check(), 'c4-trust', /the traits of line C4-05 are under a lesson card: they must be one group, after a line that keeps its lesson/, true)).toBe(true);
+  const d = course(), t2 = d.by('c4-trust');
+  t2.vo[1].traits = [t2.vo[1].traits, { items: ['Some may seem routine'] }];   // two groups
+  expect(has(d.check(), 'c4-trust', /under a lesson card/, true)).toBe(true);
+  const e = course(), m = e.by('c4-meet');
+  m.vo[0].traits.under = true;   // the first line: no card before it
+  expect(has(e.check(), 'c4-meet', /the traits of line C4-01 are under a lesson card/, true)).toBe(true);
+});
+
+test('[SC-01] a trait in the storyboard’s words, which no line speaks, is word for word in storyboard v5.2', async () => {
+  const { readFileSync } = await import('node:fs'), norm = t => t.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const board = norm(readFileSync(new URL('../docs/content/storyboard-v5.2.md', import.meta.url), 'utf8')), c = course(), found = [];
+  c.w.COURSE.screens.forEach(sc => (Array.isArray(sc.vo) ? sc.vo : []).forEach(l => (!l || !l.traits ? [] : [].concat(l.traits)).forEach(g => g.items.forEach(t => { if (typeof t === 'object') found.push(t.text); }))));
+  expect(found.length).toBeGreaterThan(0);
+  found.forEach(t => expect(board.includes(norm(t)), t).toBe(true));
+});

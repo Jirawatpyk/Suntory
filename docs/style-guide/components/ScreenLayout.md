@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796239359-f3d8) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796272073-ceab) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ScreenLayout
 
@@ -21,7 +21,7 @@ Every screen is designed and tested at these tiers; a board for a new template s
 - Very short: the header and the footer scroll with the page instead of staying on the window.
 - On a phone, a tablet held upright and a very short window, the cards of a scene (LessonCard, TraitTags, FactCallout) sit under the picture at the full width, and a SpeechBubble is left to the subtitle.
 - What arrives after an action (a feedback, an opened request) is brought into view by the course (`SF.chrome.show`); nothing scrolls while a line is only playing.
-- **A tablet held upright** (768–1023px wide, at least 900px high) uses its height (v2.3): a scene is a taller 4:3 cut of the same picture with its LessonCard, TraitTags and SpeechBubble on the picture (each at most 36% of the picture wide) and the subtitle under it; the question's scenario column is nearly as wide as its answers, with the state badge under the answer; the fraud triangle is drawn at 340px. Nothing is centred top to bottom: screens fill in steps and must not move. A smaller upright tablet keeps the cards under the wide picture. Not designed: the vote, and the ground left empty under a scene and under the triangle.
+- **A tablet held upright** (768–1023px wide, at least 900px high) uses its height (v2.3): a scene is a taller 4:3 cut of the same picture with its LessonCard, TraitTags and SpeechBubble on the picture (each at most 36% of the picture wide) and the subtitle under it; the question's scenario column is nearly as wide as its answers, with the state badge under the answer; the fraud triangle is drawn at 340px. Nothing is centred top to bottom: screens fill in steps and must not move. A smaller upright tablet keeps the cards under the wide picture. A scene about one person may use a taller cut of its own (v2.5.11, board "Chapter 4: meet Erica"): square on a tall upright tablet, and on a phone 3:2 (or 16:9 where the person is seen nearer), the person centred and larger, with no shadow under the feet. Its cards keep the rules above. Not designed: the vote, and the ground left empty under a scene and under the triangle.
 
 ## Larger, shorter and narrower windows
 - **Larger than the stage** (wider than 1280px): the stage sits centred on `sf-bg-soft` with `sf-shadow-lg`, and rounded corners (`sf-radius-lg`) when the window is also taller than 760px. Nothing may be fixed to the window: notices, subtitles and dialogs belong to the stage.
@@ -41,7 +41,7 @@ When a screen or course home opens, its own blocks fade in; the header and the f
 On every screen change, focus moves to the screen's `<h1>` (`tabindex="-1"`), so screen readers start there. A heading is not a control, so it shows no focus ring; this is the one exception to "never remove the ring". On a scene the `<h1>` is visually hidden.
 
 ## A scene for screen-reader users
-The moving scene (picture, bubbles, tags, subtitle) is `aria-hidden`. Before it, visually hidden: one sentence describing the picture, then every line as "Speaker: text", and any on-screen-only text (name tag, fact and its source). Nothing in the hidden scene is focusable.
+The moving scene (picture, bubbles, tags, subtitle) is `aria-hidden`. Before it, visually hidden: one sentence describing the picture, then every line as "Speaker: text", and any on-screen-only text (name tag, fact and its source, a TraitTag in the storyboard's words). Nothing in the hidden scene is focusable.
 
 ## Which screens have a footer
 - **Screens in the sequence** (chapter intro, scene, inbox, question, every other story screen) have the footer: the learner moves with Back and Next, always in the same place.
