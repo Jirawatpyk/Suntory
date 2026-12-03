@@ -40,11 +40,12 @@ window.COURSE = {
   /* The sections after the chapters, in this order (survey change 1, 1 Dec 2026). A section's screens carry its `key` as their chapter, and the
      course finds a section by its key, never by its place. `name` is what Resume says on course home, `label` ends "We’ve kept your place in …",
      `eyebrow` heads its screens (none: the course title). `music` as for a chapter (spec AU-18): the assessment has none.
-     The closing section's name and label are DxT drafts, not yet reviewed by Suntory. */
+     A section with no `name` reads "Resume course": the closing screen has nothing left to resume, and "Resume Closing" read oddly (3 Dec 2026).
+     The closing section's label is a DxT draft, not yet reviewed by Suntory. */
   sections: [
     { key: 'assessment', name: 'Final Assessment', label: 'the Final Assessment', eyebrow: 'Final Assessment', title: 'Final Assessment · 10 questions', min: 6 },
     { key: 'takeaways', name: 'Final Takeaways', label: 'the Final Takeaways', music: 'calm' },
-    { key: 'closing', name: 'Closing', label: 'the closing screen', music: 'calm' }
+    { key: 'closing', label: 'the closing screen', music: 'calm' }
   ],
   built: {},      // chapter number (or section key) -> its screens, filled by ch4.js …
   screens: []

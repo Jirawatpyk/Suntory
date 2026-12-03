@@ -17,7 +17,14 @@ SF.engine = (function () {
   /* A screen's chapter is a chapter number or the key of a section after the chapters (COURSE.sections: the assessment, the takeaways, the closing screen). */
   function section(key) { return (COURSE.sections || []).filter(function (s) { return s.key === key; })[0] || null; }
   function label(ch) { return typeof ch === 'number' ? 'Chapter ' + ch : (section(ch) || {}).label || h(COURSE.title); }
-  function resumeName(ch) { return typeof ch === 'number' ? 'Chapter ' + ch : (section(ch) || {}).name || h(COURSE.title); }
+  function resumeName(ch) { return typeof ch === 'number' ? 'Chapter ' + ch : (section(ch) || {}).name || 'course'; }   // a section with no name (the closing screen): "Resume course"
+  /* Minutes left from the start of chapter or section `ch`: that chapter in full, the chapters after it, and the assessment unless it is passed.
+     From the takeaways or the closing screen nothing is left: 0. The minutes are the DxT estimates in COURSE.chapters and COURSE.sections. */
+  function minutesLeft(ch) {
+    var a = section('assessment'), exam = S().s[2] === 1 ? 0 : (a && a.min) || 0;
+    if (typeof ch !== 'number') return ch === 'assessment' ? exam : 0;
+    return COURSE.chapters.reduce(function (t, c) { return t + (c.n >= ch ? c.min || 0 : 0); }, exam);
+  }
   function focusMain() {
     var t = main.querySelector('h1, h2') || main;
     t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); window.scrollTo(0, 0);
@@ -51,13 +58,18 @@ SF.engine = (function () {
      "Welcome back" and on its button, and the screen opens with no notice row (it cost 68 px on a phone, on every screen). */
   function gate() {
     var place = restored && S().c > -1 ? chapterOf(Math.min(S().c, S().m, screens().length - 1)) : null;
+    /* the clock line: the whole course on a first visit and on a review visit (nothing is left to do there); on a return visit the minutes left
+       from the furthest chapter reached (a place kept in an earlier chapter is a revisit, not work still to do), never more than the whole course
+       (the chapters' estimates add up to a minute or so more), and none once only the takeaways or the closing screen are left. DxT wording, 3 Dec 2026. */
+    var back = restored && !SF.scorm.viewOnly, left = back ? Math.min(COURSE.minutes, minutesLeft(chapterOf(S().m))) : COURSE.minutes;
+    var time = !left ? '' : 'About ' + left + (left === 1 ? ' minute' : ' minutes') + (back ? ' left. ' : '. ');
     cur = -2; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home', { leave: false }); SF.chrome.setFooter('none');
     setMain('sf-main--center t-main--quiet',
       SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
       '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place">We’ve kept your place in ' + label(place) + '.</p>' : '') + '<ul class="sf-start__list">' +
       '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles. Background music can be switched off in Help.</li>' +
-      '<li>' + ic('clock') + ' About ' + COURSE.minutes + ' minutes. ' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + '</li>' +
+      '<li>' + ic('clock') + ' ' + time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + '</li>' +
       '<li>' + ic('check') + ' Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.</li></ul>' +
       '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section>');
     document.getElementById('gate-go').addEventListener('click', function () {
