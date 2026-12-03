@@ -54,6 +54,6 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
    - tap Subtitles while muted: the whole tip "Subtitles stay on while sound is muted" shows on the screen;
    - the footer keeps two rows: the status line, then the five buttons and Next with its word.
 
-   Found on 3 Dec 2026 (Style guide v2.5.13): before the fix, the Subtitles tip ran past the right edge while muted, the page became wider than the screen (418 px at 390), and Chromium's emulated phone missed a plain click on Replay; between 340 and 359 px Next dropped to a row of its own. Fixed and tested in Chromium, Firefox and WebKit from 320 to 390 px (`tests/sizes.spec.cjs`) and with a mouse in desktop Chrome; a finger on a real phone is still to check here.
+   Found on 3 Dec 2026 (Style guide v2.5.13): before the fix, the Subtitles tip ran past the right edge while muted, the page became wider than the screen (418 px at 390), and Chromium's emulated phone missed a plain click on Replay; between 340 and 359 px Next dropped to a row of its own. Fixed and tested in Chromium, Firefox and WebKit from 320 to 767 px (`tests/sizes.spec.cjs`) and with a mouse in desktop Chrome; a finger on a real phone is still to check here.
 
 Send back to DxT: which package worked, the result of each step, a screenshot of the learner report, and, if anything failed, the course's log of LMS calls (`__course.scorm.log` in the browser console; the test package had a Diagnostics button for this, the course has none yet).

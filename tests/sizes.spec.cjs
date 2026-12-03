@@ -74,12 +74,13 @@ for (const [w, h, tier] of MATRIX) {
   });
 }
 
-/* The footer on a phone, muted, at the matrix's phone widths and the widths between them (a folding phone's outer screen is about 344 px):
+/* The footer on a phone, muted, at the matrix's phone widths, the widths between them (a folding phone's outer screen is about 344 px)
+   and wider phones up to the tablet break (767), where the toggle sits off the centre of the row:
    the locked Subtitles toggle's tip (AU-13), hidden and shown, stays inside the screen, so the page never becomes wider than the screen
    (it did: 418 px at 390, and Chromium's emulated phone then missed a plain click on Replay); the buttons and Next keep one row with
    Next's word (between 340 and 359 px Next dropped to its own row). Found on 3 Dec 2026 testing Replay after Mute; Style guide v2.5.13. */
-const WIDTHS = [320, 339, 340, 344, 350, 359, 360, 375, 390];
-test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sideways, Replay takes a plain click, and Next keeps its word and its row from 320 to 390 px', { tag: ['@LY-16', '@LY-14', '@LY-03', '@AU-13', '@SH-18'] }, async ({ browser, browserName }) => {
+const WIDTHS = [320, 339, 340, 344, 350, 359, 360, 375, 390, 430, 600, 767];
+test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sideways, Replay takes a plain click, and Next keeps its word and its row from 320 to 767 px', { tag: ['@LY-16', '@LY-14', '@LY-03', '@AU-13', '@SH-18'] }, async ({ browser, browserName }) => {
   const errors = [], bad = []; let n = 0;
   for (const w of WIDTHS) {
     const p = watch(await newPage(browser, { viewport: { width: w, height: 700 }, hasTouch: true, isMobile: browserName !== 'firefox' }), errors, w + ' ');
@@ -98,7 +99,9 @@ test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sid
     // a press on the locked toggle shows the tip for 3 s, also on touch; force, because Playwright will not press an aria-disabled control
     await p.locator('#ftr [data-act="subs"]').click({ force: true });
     const shown = await look();
-    const replay = await p.locator('#ftr [data-act="replay"]').click({ timeout: 3000 }).then(() => p.evaluate(() => __course.audio.playing), () => 'covered');
+    // whether the narration started is read in the page, straight after the course's own handler, not a round trip later (a line lasts 30 ms here)
+    await p.evaluate(() => { window.__rp = null; window.addEventListener('click', e => { if (e.target.closest('#ftr [data-act="replay"]')) window.__rp = __course.audio.playing; }); });
+    const replay = await p.locator('#ftr [data-act="replay"]').click({ timeout: 3000 }).then(() => p.evaluate(() => window.__rp), () => 'covered');
     for (const [k, v] of Object.entries({ hidden, shown })) {
       if (!v.locked || v.tip !== 'Subtitles stay on while sound is muted') bad.push(w + ' ' + k + ': not the locked toggle with its tip (' + v.tip + ')');
       if (!v.inside) bad.push(w + ' ' + k + ': the tip passes the screen edge');
@@ -109,9 +112,9 @@ test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sid
     n++; await p.close();
   }
   assert.equal(n, WIDTHS.length, 'widths measured');
-  assert.deepEqual(bad, [], bad.join('\n'));
-  ok('[AU-13 LY-03 LY-14] muted, on a phone from 320 to 390 px: the Subtitles tip, hidden and shown, stays inside the screen, the page never scrolls sideways, and Replay takes a plain click');
-  ok('[LY-16] from 320 to 390 px, including 340 to 359: the five buttons and Next share one row, and Next keeps its word');
+  assert.deepEqual(bad, [], bad.concat(errors).join('\n'));
+  ok('[AU-13 LY-03 LY-14] muted, on a phone from 320 to 767 px: the Subtitles tip, hidden and shown, stays inside the screen, the page never scrolls sideways, and Replay takes a plain click');
+  ok('[LY-16] from 320 to 767 px, including 340 to 359: the five buttons and Next share one row, and Next keeps its word');
   assert.deepEqual(errors, [], errors.join('\n')); ok('[SH-18] no console errors');
 });
 
