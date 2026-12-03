@@ -203,10 +203,15 @@
       /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet, a scene whose items went under
          its picture), an item that arrives below the fold while its line plays is brought into view, once, after the subtitle has taken its new height;
          where they went under, one that arrives on the picture (the requests) is brought back into view the same way. Not where the bars scroll with the
-         page (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */
+         page (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it, and so
+         is one the learner has just scrolled: for 3 s after they scroll it themselves, nothing moves the page (a11y review of survey item 14, 3 Dec 2026). */
+      var moved = 0, keys = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/;
+      function mine(e) { if (!scene.isConnected) { ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.removeEventListener(t, mine); }); return; }
+        if (e.type !== 'keydown' || keys.test(e.key)) moved = Date.now(); }
+      ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, mine, { passive: true }); });
       function arrived(el) {
         if (!SF.audio.playing || !ctx.stickyHeader() || (getComputedStyle(el.closest('.t-stack') || el.closest('.t-beat')).position !== 'static' && !el.closest('.t-scene--under'))) return;
-        setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length) SF.chrome.show(el); }, 180);
+        setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length && Date.now() - moved > 3000) SF.chrome.show(el); }, 180);
       }
       function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }
       return {
