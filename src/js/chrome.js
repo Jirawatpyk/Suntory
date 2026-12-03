@@ -279,6 +279,8 @@ SF.chrome = (function () {
     main.classList.toggle('has-docked', px > 0);
     [main, document.documentElement].forEach(function (x) { if (px > 0) x.style.setProperty('--sf-dock-room', px + 'px'); else x.style.removeProperty('--sf-dock-room'); });   // on the page too: its scroll padding keeps a focused control clear of the bar
   }
+  /* Place the subtitle again now, for a template that has just moved it (T03 putting a scene's items and subtitle under the picture, SC-07) */
+  function replace() { var s = main && main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }
   function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }   // back in its own place; the room under the content stays (AU-01)
   function place(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }
@@ -345,7 +347,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); },
-    notice: notice, clearNotice: clearNotice, show: show, room: room, rest: rest, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

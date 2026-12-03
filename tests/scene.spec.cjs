@@ -256,42 +256,96 @@ test('smaller pictures (the desktop and tablet sizes of the matrix held wide, an
 });
 
 /* WCAG 2.1 1.4.12 Text Spacing on c3-bridge (found by the a11y review of survey change 4, 3 Dec 2026): with the criterion's spacing the lesson card
-   grew under its points, which had a place of their own. Now they sit under it in one column: every point and the group's heading stay clear of the
-   card at the desktop sizes of the matrix held wide and a 900 × 600 window, as built, with the spacing added after the card has shown, and with the
-   spacing there from the start. At 1280 × 720 in all three, and as built at the other desktop sizes, they also stay clear of the requests panel and the
-   subtitle and inside the picture. Not yet with the spacing on the smaller pictures, nor as built at 900 × 600: docs/survey.md, "c3-bridge on a small picture". */
+   grew under its points, which had a place of their own. Now they sit under it in one column, so no point or the group's heading meets the card.
+   Where the card and its points do not fit on the picture beside the requests and above the subtitle (with the spacing on the smaller pictures,
+   and at 900 × 600 for everyone), they go under the picture with the subtitle (t-scene--under; survey item 14, board "Chapter 3" row 2b, approved
+   3 Dec 2026). So at the desktop sizes of the matrix held wide and a 900 × 600 window, as built, with the spacing added after the card has shown,
+   and with the spacing there from the start, every point is clear of the card, the requests and the subtitle at every cue of the line, and either
+   inside the picture or under it (a subtitle docked over the foot of the window is left out: the page keeps room to scroll anything out from under
+   it, AU-01). Where everything fits (1280 × 720, and the others without the spacing but 900 × 600) nothing moves. */
 const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
-test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from the start: its points clear of the lesson card; at 1280 × 720 clear of the requests and the subtitle too @SC-07 @LY-07', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors), bad = []; let n = 0, all = 0;
+test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from the start: its points clear of the lesson card, the requests and the subtitle at every cue, on the picture where they fit and under it where they do not @SC-07 @LY-07', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors), bad = [], where = {}, spill = new Set(); let n = 0, cues = 0;
   for (const [w, hgt] of [[1280, 720], [1366, 640], [1024, 768], [1024, 700], [900, 600]]) {
     for (const when of ['none', 'late', 'early']) {
       const p = await page({ width: w, height: hgt }, null, { reducedMotion: 'reduce' });
       if (when === 'early') await p.addStyleTag({ content: SPACING });
-      await held(p, 'c3-bridge'); await step(p, 0); await step(p, 0, 1); await cue(p, 0, -1);
+      await held(p, 'c3-bridge'); await step(p, 0); await step(p, 0, 1); const k = await cue(p, 0, -1);
       if (when === 'late') { await p.waitForTimeout(60); await p.addStyleTag({ content: SPACING }); }
-      await p.waitForTimeout(150);
-      const m = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
-        const one = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? R(e) : null; };
-        return { card: one('.t-beat.is-on .sf-lesson'), mail: one('.t-mail.is-on'), sub: one('.sf-subtitle'), sc: one('.sf-scene'),
-          pills: [...document.querySelectorAll('.t-trait.is-on')].map(e => ({ text: e.textContent, ...R(e) })) }; });
-      const meet = (a, b) => !!(a && b) && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t, at = `${w} × ${hgt} spacing ${when}: `;
-      if (!m.card || m.pills.length !== 8) bad.push(at + 'not all on: ' + JSON.stringify(m));
-      const whole = w === 1280 || (when === 'none' && w !== 900);   // where the points also fit beside the requests and above the subtitle
-      for (const x of m.pills) { n++;
-        if (meet(x, m.card)) bad.push(at + '"' + x.text + '" meets the lesson card ' + JSON.stringify([x, m.card]));
-        if (!whole) continue; all++;
-        if (meet(x, m.mail)) bad.push(at + '"' + x.text + '" meets the requests panel ' + JSON.stringify([x, m.mail]));
-        if (meet(x, m.sub)) bad.push(at + '"' + x.text + '" meets the subtitle ' + JSON.stringify([x, m.sub]));
-        if (x.l < m.sc.l || x.r > m.sc.r || x.t < m.sc.t || x.b > m.sc.b) bad.push(at + '"' + x.text + '" leaves the picture ' + JSON.stringify([x, m.sc])); }
+      await p.waitForTimeout(250);
+      const at = `${w} × ${hgt} spacing ${when}: `;
+      for (let c = 0; c < k; c++) {
+        await cue(p, 0, c); await p.waitForTimeout(40); cues++;
+        const m = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+          const one = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? R(e) : null; };
+          return { under: !!document.querySelector('.t-scene--under'), card: one('.t-beat.is-on .sf-lesson'), mail: one('.t-mail.is-on'), sub: one('.sf-scene-area > .sf-subtitle:not(.is-docked)'), sc: one('.sf-scene'),
+            pills: [...document.querySelectorAll('.t-trait.is-on, .t-over--traits .sf-traits__label')].map(e => ({ text: e.textContent, ...R(e) })) }; });
+        const meet = (a, b) => !!(a && b) && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+        where[at] = m.under;
+        if (!m.card || m.pills.length < 8) bad.push(at + 'not all on: ' + JSON.stringify(m));
+        for (const x of [m.card, ...m.pills]) { if (!x) continue; n++; const name = '"' + (x.text || 'the lesson card') + '"';
+          if (x !== m.card && meet(x, m.card)) bad.push(at + name + ' meets the lesson card');
+          if (meet(x, m.mail)) { if (m.mail.b > m.sc.b + 0.5) spill.add(at.slice(0, -2)); else bad.push(at + name + ' meets the requests panel'); }   // a panel taller than the picture: docs/survey.md item 15
+          if (meet(x, m.sub)) bad.push(at + name + ' meets the subtitle at cue ' + c);
+          if (x.l < m.sc.l - 0.5 || x.r > m.sc.r + 0.5) bad.push(at + name + ' runs past the picture’s sides');
+          if (!m.under && (x.t < m.sc.t || x.b > m.sc.b + 0.5)) bad.push(at + name + ' leaves the picture');
+          if (m.under && x.t < m.sc.b) bad.push(at + name + ' is not under the picture'); }
+      }
       await p.close();
     }
   }
-  assert.ok(n >= 120 && all >= 48, 'too few points looked at: ' + n + ', ' + all);
+  assert.ok(n >= 1000 && cues >= 100, 'too few items or cues looked at: ' + n + ', ' + cues);
   assert.deepEqual(bad.filter(b => /lesson card/.test(b)), []);
   check('[SC-07] c3-bridge from 900 × 600 to 1366 × 640 held wide, as built and with the 1.4.12 spacing added late or early: no point or heading meets the lesson card');
   assert.deepEqual(bad, []);
-  check('[LY-07] c3-bridge at 1280 × 720 with or without the 1.4.12 spacing, and as built at 1366 × 640, 1024 × 768 and 1024 × 700: every point clear of the requests and the subtitle, inside the picture');
-  assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
+  check('[LY-07] c3-bridge at those sizes and 1280 × 720, as built and with the spacing late or early, at every cue: the card, every point and the heading clear of the requests and the subtitle, inside the picture or wholly under it');
+  assert.ok([...spill].every(k => /^900 × 600 spacing (late|early)$/.test(k)), 'the requests panel taller than the picture somewhere new: ' + [...spill]);
+  check('[LY-07] the requests panel runs past the foot of the picture only at 900 × 600 with the spacing, as before this change (docs/survey.md item 15)');
+  // which windows move is measured, so it follows the browser's font metrics: at 900 × 600 without the spacing the points just fit in Firefox, and at
+  // 1280 × 720 with it one browser's last point comes within the subtitle; without the spacing nothing moves from 1024 wide up
+  const moved = Object.keys(where).filter(k => where[k]).map(k => k.slice(0, -2)), must = moved.filter(k => !/^(900 × 600 spacing none|1280 × 720 spacing (late|early))$/.test(k)).sort();
+  assert.deepEqual(must, ['1024 × 700 spacing early', '1024 × 700 spacing late', '1024 × 768 spacing early', '1024 × 768 spacing late', '1366 × 640 spacing early', '1366 × 640 spacing late',
+    '900 × 600 spacing early', '900 × 600 spacing late'].sort());
+  check('[SC-07] under the picture only where they do not fit on it: with the spacing below 1280 × 720, and at 900 × 600 and 1280 × 720 where the browser’s fonts need it; 1024 to 1366 wide as built unchanged');
+  assert.equal(checks(), 4, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
+/* At the Narrator's pace, 900 × 600 with the 1.4.12 spacing (item 14; under the picture in every browser): the course decides once, before the card arrives, and does not change its mind while the line plays;
+   each item that arrives under the picture is brought into view, and the requests, which arrive on the picture, are brought back into view. The
+   other scenes with traits under a card (c4-meet, c4-trust: under a card kept from an earlier line) never move under the picture. */
+test('c3-bridge at 900 × 600 with the 1.4.12 spacing, at the Narrator’s pace: under the picture from the start of the line, once; each item brought into view as it arrives, then the requests; c4-meet and c4-trust stay on their pictures @SC-07 @LY-07', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors);
+  const p = await page({ width: 900, height: 600 }, null);
+  await p.evaluate(() => { window.__flips = []; window.__u = false; new MutationObserver(() => { const t = document.querySelector('.t-scene'); const u = !!(t && t.classList.contains('t-scene--under'));
+    if (t && u !== window.__u) { window.__u = u; window.__flips.push({ u, card: !!document.querySelector('.t-stack--own > .t-beat.is-on:not(.t-over--traits)'), at: Math.round(performance.now()) }); } })
+    .observe(document.getElementById('main'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); });
+  await p.addStyleTag({ content: SPACING }); await go(p, 'c3-bridge');
+  const seen = [];
+  await p.waitForFunction(() => window.SF && SF.audio.playing);
+  while (await p.evaluate(() => SF.audio.playing)) {
+    seen.push(await p.evaluate(() => { const top = document.getElementById('hdr').getBoundingClientRect().bottom, foot = document.getElementById('ftr').getBoundingClientRect().top;
+      const vis = e => { const r = e.getBoundingClientRect(); return Math.min(r.bottom, foot) - Math.max(r.top, top) >= r.height / 2; };   // at least half: a cue that takes two lines pushes what is under the subtitle down after it was brought into view, as on a phone
+      const last = [...document.querySelectorAll('.t-trait.is-on')].pop(), mail = document.querySelector('.t-mail.is-on');
+      return { on: document.querySelectorAll('.t-trait.is-on').length, last: last ? last.textContent : '', lastSeen: last ? vis(last) : true, mail: !!mail, mailSeen: mail ? vis(mail) : true, y: Math.round(scrollY) }; }));
+    await p.waitForTimeout(400);
+  }
+  const flips = await p.evaluate(() => window.__flips);
+  assert.ok(seen.length >= 20, 'too few moments looked at: ' + seen.length);
+  assert.equal(flips.filter(f => f.u).length, 1, JSON.stringify(flips)); assert.ok(flips.every(f => f.u && !f.card), 'under once, before the card: ' + JSON.stringify(flips));
+  check('[SC-07] at the Narrator’s pace at 900 × 600 with the spacing the card and points go under the picture once, before the card arrives, and stay there for the line');
+  // an item is brought into view 180 ms after it arrives, smoothly: a moment that has not had 0.8 s since the last arrival does not count
+  const settled = seen.filter((s, i) => i >= 2 && seen[i - 1].on === s.on && seen[i - 2].on === s.on && seen[i - 1].mail === s.mail && seen[i - 2].mail === s.mail);
+  const unseen = settled.filter(s => !s.mail && !s.lastSeen), mail = settled.filter(s => s.mail);
+  assert.ok(settled.filter(s => s.on > 0 && !s.mail).length >= 5 && mail.length >= 1, 'too few settled moments: ' + JSON.stringify(seen));
+  assert.deepEqual(unseen, []); assert.ok(mail.every(s => s.mailSeen), 'the requests out of view: ' + JSON.stringify(mail));
+  check('[SC-07] while the line plays each point is in view once it has arrived, and the requests are in view once they have arrived');
+  for (const id of ['c4-meet', 'c4-trust']) {
+    const lines = (await held(p, id)).split(','); assert.ok(lines.length >= 2, id + ' has too few lines');
+    for (let i = 0; i < lines.length; i++) { await step(p, i); await step(p, i, 1); await p.waitForTimeout(120);
+      assert.equal(await p.evaluate(() => !!document.querySelector('.t-scene--under')), false, id + ' line ' + i + ' moved under its picture'); }
+  }
+  check('[SC-07] c4-meet and c4-trust, every line at 900 × 600: their items stay on the picture');
+  assert.equal(checks(), 3, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
 /* Survey change 4 (3 Dec 2026): a scene's places come from the data as custom properties, and the template's classes choose which to use at
