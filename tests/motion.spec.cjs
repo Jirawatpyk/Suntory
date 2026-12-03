@@ -142,7 +142,7 @@ test('a clip that cannot load leaves the still picture seen @MO-05', async ({ pa
   expect(errors.filter(e => !/missing\.webm|ERR_FILE_NOT_FOUND|Failed to load/.test(e))).toEqual([]);
 });
 
-test('Start course glows twice when the welcome has played through, and not on a later visit @MO-04 @MO-01', async ({ page }) => {
+test('Start course glows three times when the welcome has played through, then keeps a still ring; not on a later visit @MO-04 @MO-01', async ({ page }) => {
   test.slow();   // the welcome plays at its real length (about 11 s)
   const errors = await home(page);
   await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 40000 });
@@ -150,9 +150,15 @@ test('Start course glows twice when the welcome has played through, and not on a
     const b = document.getElementById('home-go');
     return { on: b.classList.contains('is-glowing'), ends: document.getAnimations().filter(a => a.effect.target === b && a.effect.pseudoElement === '::after').map(a => [a.effect.getComputedTiming().endTime, a.effect.getComputedTiming().iterations]) };
   });
-  expect(glow).toEqual({ on: true, ends: [[2800, 2]] });
-  await page.waitForFunction(() => !document.getElementById('home-go').classList.contains('is-glowing'), null, { timeout: 4000 });   // the class goes when it ends
-  // a later visit: the welcome waits for Play, and nothing glows
+  expect(glow).toEqual({ on: true, ends: [[4200, 1]] });   // within 5 s of the narration cue
+  // when the pulses end the ring stays, still: nothing on the page is moving
+  await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+  const still = await page.evaluate(() => {
+    const b = document.getElementById('home-go');
+    return { on: b.classList.contains('is-glowing'), ring: +getComputedStyle(b, '::after').opacity, running: document.getAnimations().filter(a => a.playState === 'running').length };
+  });
+  expect(still).toEqual({ on: true, ring: 0.6, running: 0 });
+  // a later visit: the welcome waits for Play, and there is no ring
   await page.evaluate(() => __course.engine.home());
   expect(await page.evaluate(() => [__course.audio.playing, document.getElementById('home-go').classList.contains('is-glowing')])).toEqual([false, false]);
   expect(errors).toEqual([]);

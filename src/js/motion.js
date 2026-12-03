@@ -37,10 +37,12 @@ SF.motion = (function () {
     if (!root || !on()) return;
     Array.prototype.forEach.call(root.querySelectorAll(selector), function (el, i) { el.style.setProperty('--r', i); });
   }
-  /* A one-off cue on an element that is still on the screen (Start's glow when the welcome ends): the class goes when its animation ends. */
-  function cue(el, cls) {
+  /* A one-off cue on an element that is still on the screen (Start's glow when the welcome ends): the class goes when its animation ends,
+     unless keep is set, where the stylesheet leaves a still state behind it (Start's ring, until the screen changes). */
+  function cue(el, cls, keep) {
     if (!el || !el.isConnected || !on()) return;
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    if (keep) return;
     el.addEventListener('animationend', function end(e) { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', end); });
   }
 

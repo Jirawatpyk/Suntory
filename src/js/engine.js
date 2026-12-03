@@ -122,7 +122,7 @@ SF.engine = (function () {
        return visit, where the welcome waits for Play, has no glow. */
     if (!complete) {
       main.classList.add('sf-main--worded');
-      if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing'); } }); } else SF.audio.ready(hm.vo);
+      if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
     }
     part = 'home'; enter(true);
     SF.state.save(); focusMain();
