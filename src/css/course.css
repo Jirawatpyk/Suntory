@@ -669,3 +669,18 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
   .sf-motion .t-gate.is-still > .sf-wave path { animation-play-state: paused; }
 }
 html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so nothing to stop */
+
+/* Chapter 1, the four colleagues (MO-10 to MO-12; board "Motion", rows 3 and 4; character.js).
+   The cards are dealt in turn: each turns in softly from 40° on its upright axis and rises 24 px (the course's only 3D, once), in
+   sf-dur-story, sf-step-item after the one before, so all four are in place at 1 s. A card that takes focus while it is still arriving is
+   put in place at once (WCAG 2.4.7). Each portrait's clip lies over its still, square, framed by script (motion.js portrait()); it is
+   seen only while it plays, and its sides fade into the card's ground as the still's do. The question's growth is script (unstrip()). */
+@keyframes t-deal { 0% { opacity: 0; rotate: y 40deg; translate: 0 24px; } 50% { opacity: 1; } 100% { opacity: 1; rotate: y 0deg; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-who__cards { perspective: 1000px; }
+  .sf-motion .t-who__card { transform-origin: 50% 100%; animation: t-deal var(--sf-dur-story) var(--sf-ease-out) calc(var(--r, 0) * var(--sf-step-item)) backwards; }
+  .sf-motion .t-who__card:focus { animation: none; }
+  .sf-motion .t-who__pic video.t-portrait { position: absolute; opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); }
+  .sf-motion .t-who__pic video.t-portrait.is-on { opacity: 1; }
+  .sf-motion .t-who__pic img.t-still { opacity: 0; }
+}
