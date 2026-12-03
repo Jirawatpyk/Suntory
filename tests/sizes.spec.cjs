@@ -80,7 +80,7 @@ for (const [w, h, tier] of MATRIX) {
    (it did: 418 px at 390, and Chromium's emulated phone then missed a plain click on Replay); the buttons and Next keep one row with
    Next's word (between 340 and 359 px Next dropped to its own row). Found on 3 Dec 2026 testing Replay after Mute; Style guide v2.5.13. */
 const WIDTHS = [320, 339, 340, 344, 350, 359, 360, 375, 390, 430, 600, 767];
-test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sideways, Replay takes a plain click, and Next keeps its word and its row from 320 to 767 px', { tag: ['@LY-16', '@LY-14', '@LY-03', '@AU-13', '@SH-18'] }, async ({ browser, browserName }) => {
+test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sideways, Replay takes a plain click, and Next keeps its word and its row from 320 to 767 px', { tag: ['@LY-16', '@LY-14', '@LY-03', '@AU-13', '@CT-03', '@SH-18'] }, async ({ browser, browserName }) => {
   const errors = [], bad = []; let n = 0;
   for (const w of WIDTHS) {
     const p = watch(await newPage(browser, { viewport: { width: w, height: 700 }, hasTouch: true, isMobile: browserName !== 'firefox' }), errors, w + ' ');
@@ -109,11 +109,17 @@ test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sid
       if (!v.row || !v.word) bad.push(w + ' ' + k + ': Next ' + (v.row ? '' : 'left the row ') + (v.word ? '' : 'lost its word'));
     }
     if (replay !== true) bad.push(w + ': Replay after Mute ' + (replay === 'covered' ? 'did not take a plain click' : 'did not start the narration'));
+    // a phone has no Escape: the next press anywhere ends the tip at once, so it does not cover the status line for its 3 s (WCAG 1.4.13)
+    const vis = () => p.evaluate(() => getComputedStyle(document.querySelector('#ftr [data-act="subs"]'), '::after').visibility);
+    await p.locator('#ftr [data-act="subs"]').click({ force: true }); const on = await vis();
+    await p.locator('#hdr').click({ position: { x: 2, y: 2 } }); const off = await vis();
+    if (on !== 'visible' || off !== 'hidden') bad.push(w + ': a press elsewhere did not end the tip (' + on + ' → ' + off + ')');
     n++; await p.close();
   }
   assert.equal(n, WIDTHS.length, 'widths measured');
   assert.deepEqual(bad, [], bad.concat(errors).join('\n'));
   ok('[AU-13 LY-03 LY-14] muted, on a phone from 320 to 767 px: the Subtitles tip, hidden and shown, stays inside the screen, the page never scrolls sideways, and Replay takes a plain click');
+  ok('[CT-03] on a phone, the Subtitles tip shown after a tap ends at the next tap anywhere, not 3 s later');
   ok('[LY-16] from 320 to 767 px, including 340 to 359: the five buttons and Next share one row, and Next keeps its word');
   assert.deepEqual(errors, [], errors.join('\n')); ok('[SH-18] no console errors');
 });

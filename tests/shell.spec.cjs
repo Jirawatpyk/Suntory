@@ -288,6 +288,8 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
   p = await page({ width: 1280, height: 720 }); await go(p, 'c5-stub'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume Chapter 5')); check('[SH-01] return visit: the gate says Welcome back');
   { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); check('[LY-08] the gate has the wave along its bottom edge, decorative, and does not scroll'); }
+  /* the locked toggle's description: the words a screen reader hears on focus, before any press (AU-13); null when it has none */
+  const why = () => p.evaluate(() => { const b = document.querySelector('[data-act="subs"]'), id = b.getAttribute('aria-describedby'), d = id && document.getElementById(id); return id ? (d ? d.textContent.trim() : 'missing #' + id) : null; });
   { await p.click('#gate-go'); await p.evaluate(() => __course.engine.go(1)); const bg = (s) => p.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, s);
     await p.mouse.move(5, 300); const rest = await bg('[data-act="back"]'); await p.hover('[data-act="back"]'); await p.waitForTimeout(250); const over = await bg('[data-act="back"]');
     assert.notEqual(over, rest); assert.notEqual(over, 'rgb(255, 255, 255)');
@@ -298,7 +300,8 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
     assert.deepEqual(lock, { dis: 'true', on: 'true', subs: true, cursor: 'not-allowed', tip: 'Subtitles stay on while sound is muted', shown: 'visible' });
     await p.waitForFunction(() => /Subtitles stay on/.test(document.getElementById('live').textContent));
     check('[AU-13] muted: Subtitles shows on and is locked; pressing it changes nothing, and a tip and an announcement say why');
-    await p.click('[data-act="mute"]'); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-disabled'), null); await p.mouse.move(5, 300); await p.waitForTimeout(250); const sFree = await bg('[data-act="subs"]');
+    assert.equal(await why(), 'Subtitles stay on while sound is muted.');
+    await p.click('[data-act="mute"]'); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-disabled'), null); assert.equal(await why(), null); await p.mouse.move(5, 300); await p.waitForTimeout(250); const sFree = await bg('[data-act="subs"]');
     await p.hover('[data-act="subs"]'); await p.waitForTimeout(250); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'true'); assert.notEqual(await bg('[data-act="subs"]'), sFree);
     await p.click('[data-act="subs"]'); assert.equal(await p.getAttribute('[data-act="subs"]', 'aria-pressed'), 'false'); await p.click('[data-act="subs"]');
     check('[AU-13] unmuted: Subtitles can be switched off again');
@@ -312,10 +315,35 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
     await p.mouse.move(5, 300); await p.keyboard.press('Tab'); const f = await p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e, '::after'); return e.classList.contains('sf-icon-btn') ? c.visibility : 'n/a'; }); assert.ok(f === 'visible' || f === 'n/a');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     check('[CT-03] icon buttons show a tooltip with their own name on hover (Replay narration, Unmute/Mute, Help); it adds no scroll'); }
+  { await p.click('[data-act="mute"]'); await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelector('#ftr [data-act="subs"][aria-disabled="true"]'));
+    assert.equal(await why(), 'Subtitles stay on while sound is muted.');
+    check('[AU-13] a screen that opens muted: the locked Subtitles toggle has its reason as its description, so a screen reader hears it on focus, before any press'); }
+  { const tip = (a) => p.evaluate((a) => { const c = getComputedStyle(document.querySelector('#ftr [data-act="' + a + '"]'), '::after'); return c.visibility + '|' + c.fontSize; }, a);
+    const shown = async (a) => (await tip(a)).split('|')[0];
+    const tabTo = async (a) => { for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); if (await p.evaluate((a) => document.activeElement && document.activeElement.getAttribute('data-act') === a && !!document.activeElement.closest('#ftr'), a)) return; } throw new Error('Tab never reached ' + a); };
+    await p.mouse.move(5, 300);
+    // keyboard focus: shown at 14 px; Escape hides it and leaves focus where it was; leaving and coming back shows it again
+    await tabTo('replay'); await p.waitForTimeout(300); assert.equal(await tip('replay'), 'visible|14px');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(50); assert.equal(await shown('replay'), 'hidden');
+    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-act')), 'replay');
+    await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300); assert.equal(await shown('replay'), 'visible');
+    await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(300);
+    // hover: Escape hides it without moving the pointer; the pointer leaving and coming back shows it again
+    await p.hover('#ftr [data-act="mute"]'); await p.waitForTimeout(800); assert.equal(await shown('mute'), 'visible');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(50); assert.equal(await shown('mute'), 'hidden');
+    await tabTo('mute'); await p.waitForTimeout(800); assert.equal(await shown('mute'), 'visible');   // reached by keyboard while the mouse still rests on it (the hover rule's 0.4 s delay applies)
+    await p.evaluate(() => document.activeElement.blur());
+    await p.mouse.move(5, 300); await p.waitForTimeout(300); await p.hover('#ftr [data-act="mute"]'); await p.waitForTimeout(800); assert.equal(await shown('mute'), 'visible');
+    await p.mouse.move(5, 300); await p.waitForTimeout(300);
+    // the locked toggle's tip after a press (no hover, no focus): 14 px, and Escape ends it before its 3 s
+    await p.evaluate(() => document.querySelector('#ftr [data-act="subs"]').click()); assert.equal(await tip('subs'), 'visible|14px');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(50); assert.equal(await shown('subs'), 'hidden');
+    assert.equal(await p.evaluate(() => document.querySelector('#ftr [data-act="subs"]').classList.contains('is-tip')), false);
+    check('[CT-03] Escape hides a shown tip (on focus, under the pointer, after a press) without moving focus, and it shows again next time; tips are 14 px'); }
   { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.sf-mailpane').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 && r.bottom <= side.bottom }; });
     const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 48, 'inbox subtitle ' + JSON.stringify(a)); check('[LY-04] inbox: the subtitle sits at the bottom of the reading pane, ' + a.gap + 'px above the footer'); }
   await p.close();
-  assert.equal(checks(), 7, 'not every named check ran');
+  assert.equal(checks(), 9, 'not every named check ran');
   assert.deepEqual(errors, []);
 });
 
