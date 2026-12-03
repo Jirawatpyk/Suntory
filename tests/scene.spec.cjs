@@ -84,9 +84,10 @@ test('at the Narrator’s pace: traits wait for their words, Pause holds them, E
   await p.waitForTimeout(400); assert.equal(await p.locator('.t-trait.is-on').count(), 0); check('[SC-01] traits wait for their words');
   const btn = () => p.evaluate(() => { const b = document.querySelector('[data-act="pause"]'); return b.getAttribute('aria-label') + '|' + (b.querySelector('polygon') ? 'play' : 'pause') + '|' + b.hasAttribute('aria-pressed') + '|' + b.hasAttribute('aria-disabled'); });
   assert.equal(await btn(), 'Pause narration|pause|false|false');
-  await p.click('[data-act="pause"]'); assert.equal(await btn(), 'Play narration|play|false|false');
-  // what is on when the pause takes hold (none, or under a loaded machine the first trait, which comes about 1.3 s into the line) stays as it is
-  const held0 = await p.locator('.t-trait.is-on').count(); assert.ok(held0 <= 1, 'too much on before the pause: ' + held0);
+  // the count and the pause in one step, so nothing can arrive between them: what is on then (none, or on a loaded machine the first trait,
+  // about 1.3 s into the line) must stay exactly as it is while paused
+  const held0 = await p.evaluate(() => { const n = document.querySelectorAll('.t-trait.is-on').length; document.querySelector('[data-act="pause"]').click(); return n; });
+  assert.equal(await btn(), 'Play narration|play|false|false'); assert.ok(held0 <= 1, 'too much on before the pause: ' + held0);
   await p.waitForTimeout(2500); assert.equal(await p.locator('.t-trait.is-on').count(), held0); assert.equal(await p.evaluate(() => __course.audio.paused), true); check('[AU-03] pause holds the scene; the button turns into Play (icon and name, no pressed state)');
   await p.click('[data-act="pause"]'); assert.equal(await btn(), 'Pause narration|pause|false|false'); await p.waitForFunction((n) => document.querySelectorAll('.t-trait.is-on').length === n + 1, held0, { timeout: 4000 });
   await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 4, null, { timeout: 8000 }); check('[SC-01] traits appear one by one, the storyboard’s "Never takes leave" last');

@@ -100,9 +100,9 @@
         if (l.lesson) {
           la = startOf(l.lesson.text, l.text);
           lesson = beat(i, l.keep, 't-over', stacked[i] ? '' : pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
-          if (stacked[i]) lesson = '<div class="t-stack" style="' + pos(l.lesson) + '">' + lesson + '<!--under--></div>';   // the card and, later, the traits under it: one column in the card's place
+          if (stacked[i]) lesson = '<div class="t-stack" style="' + pos(l.lesson) + '">' + lesson + '<!--under-' + i + '--></div>';   // the card and, later, the traits under it: one column in the card's place
         }
-        if (under) { var add = traits; over = over.replace('<!--under-->', function () { return add + '<!--under-->'; }); traits = ''; }   // a function: no $ patterns; the mark stays for a later line
+        if (under) { var add = traits, mark = '<!--under-' + stackOf(lines, i) + '-->'; over = over.replace(mark, function () { return add + mark; }); traits = ''; }   // under its own card; a function: no $ patterns; the mark stays for a later line
         over += la >= 0 && la < first ? lesson + traits : traits + lesson;   // in the order they are spoken: under a phone's picture the items stack in this order (c3-bridge says its lesson before its four points)
         if (l.fact) over += beat(i, l.keep, 't-over', pos(l.fact), '<figure class="sf-fact' + (l.fact.figure ? '' : ' sf-fact--plain') + '">' + (l.fact.figure ? '<p class="sf-fact__figure">' + h(l.fact.figure) + '</p>' : '') +
           '<figcaption><p class="sf-fact__text">' + h(l.fact.text) + '</p><p class="sf-fact__source">Source: ' + h(l.fact.by || 'ACFE') + ', <cite>' + h(l.fact.source) + '</cite></p></figcaption></figure>');
