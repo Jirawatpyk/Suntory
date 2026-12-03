@@ -3,6 +3,7 @@
    `intro` is the one sentence on the chapter's opening screen: on-screen text only, drafted by DxT from the storyboard, not yet reviewed by Suntory.
    `img` is the picture of the chapter's place on that screen (21:9, no people); a chapter without one shows the text panel at full width.
    `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4).
+   On a tall card (SH-35) course.css places her by her picture's shape (erica-home.webp, 420 × 1454): another character needs its own numbers there.
    `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini; until they exist the course is quiet). */
 window.COURSE = {
   /* Recorded cue times, filled in after the voice-over is recorded: for a line, the second at which a phrase is spoken.

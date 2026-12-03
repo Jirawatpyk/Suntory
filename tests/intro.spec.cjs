@@ -80,6 +80,7 @@ test('every width from 768 to 1023 px, upright and on its side: Erica stays clea
     await expect(page.locator('.t-intro__who')).toBeVisible();
     const m = await page.evaluate(measureWho);
     expect(m.left, `${w} × ${h}: Erica's left edge ${Math.round(m.left)}, text column ends ${Math.round(m.column)}`).toBeGreaterThanOrEqual(m.column - 1);
+    expect(m.right - m.picRight, `${w} × ${h}: at most 2% of the card past its right edge`).toBeLessThanOrEqual(0.02 * m.picW + 1);
     n++;
   }
   expect(n).toBeGreaterThanOrEqual(36);
@@ -108,9 +109,12 @@ test.describe('with motion on', () => {
   test.use({ reducedMotion: 'no-preference' });
   test('768 × 1024: once Erica has risen and breathed, she is still clear of the text column @SH-35 @MO-08', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    const errors = await openCourse(page);
+    const errors = await openCourse(page, '');   // real timing: the fast mode has no motion (MO-02)
     await page.locator('#gate-go').click();
+    await page.locator('#main h1').waitFor();
     await goTo(page, 'c4-intro');
+    await page.locator('#ci-t').waitFor();
+    await page.waitForFunction(() => document.querySelector('.t-intro__who').getAnimations().length >= 2);   // the rise and the breath
     await page.evaluate(() => Promise.all(document.querySelector('.t-intro__who').getAnimations().map(a => a.finished)));
     const m = await page.evaluate(measureWho);
     expect(m.left).toBeGreaterThanOrEqual(m.column - 1);
