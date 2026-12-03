@@ -231,6 +231,7 @@ For the team:
 12. **Assessment pictures.** One per question or none? Today only q4 and q6 have one, from the sample questions.
 13. **The Asset list.** Bring it up to date (§3), or let this survey replace it as the record.
 14. **c3-bridge on a small picture** (found 3 Dec 2026, while fixing its WCAG 1.4.12 overlap; SC-07, LY-07). Done 3 Dec 2026 (board "Chapter 3" row 2b): where the lesson card and its seven points do not fit on the picture beside the requests and above the subtitle, they go under the picture with the subtitle for the line, and the page scrolls (43 to 87% of the window at the sizes measured). Measured before: with the spacing at 1024 × 768, 1024 × 700 and 1366 × 640 the last row reached the subtitle and one point met the requests; at 900 × 600 three or four rows left the picture, and as built two points ran under the requests.
+15. **c3-bridge's requests panel at 900 × 600 with the text spacing** (found 3 Dec 2026, while doing item 14; LY-07). With the WCAG 1.4.12 spacing the panel is taller than the picture at 900 × 600 (as it was before item 14) and runs past its foot: onto the subtitle and, now that the card and points sit under the picture, the top of the lesson card. A possible fix: at that size, when the panel does not fit, show its subjects only, as an upright tablet does (board "Chapter 3" row 2). It changes how the panel looks, so it wants a board decision first. The test records it and fails if it appears anywhere else.
 
 ## 7. Suggested order of work
 

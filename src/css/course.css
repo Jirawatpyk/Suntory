@@ -76,12 +76,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Where that card and its points do not fit on the picture beside the requests and above the subtitle (the learner's text spacing on a smaller picture,
    a 900 × 600 window), the template puts them, and the subtitle, under the picture for the line (scene.js, fit; survey item 14, board "Chapter 3"
    row 2b, approved 3 Dec 2026; SC-07, LY-07), as on an upright tablet. The page then scrolls, so the scene is no longer held to the free height: the
-   picture keeps the size the window gives it, worked out from the window rather than from the main area, whose height now follows what is in it. */
+   picture keeps the size the window gives it, worked out from the window rather than from the main area, whose height now follows what is in it, less
+   the room kept for a docked subtitle as the main area does (chrome.js, dockRoom), so the subtitle under it stays in view as it does today. */
 .t-beat.t-beat--unseen { visibility: hidden; }   /* laid out for the template to measure, never painted */
 @media (min-width: 768px) {
   .sf-main--scene.t-main--under { container-type: normal; }
-  .t-scene.t-scene--under { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px) * 1232 / 554)); gap: var(--sf-space-3); }
-  .t-scene--under > .sf-subtitle { order: 1; position: static; transform: none; width: auto; max-width: none; margin-top: 0; }   /* the scene's gap spaces it (a tablet's own rule gives it a margin) */
+  .t-scene.t-scene--under { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - var(--sf-dock-room, 0px)) * 1232 / 554)); gap: var(--sf-space-3); }
+  .t-scene.t-scene--under > .sf-subtitle { order: 1; position: static; transform: none; width: auto; max-width: none; margin-top: 0; }   /* the scene's gap spaces it (a tablet's own rule gives it a margin) */
   .t-scene--under .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); }
   .t-scene--under .t-over { position: static; max-width: none; left: auto; top: auto; }
   .t-scene--under .t-stack { display: contents; position: static; } .t-scene--under .t-stack--own > .t-beat { min-height: 0; }

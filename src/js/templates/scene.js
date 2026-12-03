@@ -166,7 +166,7 @@
         if (watch && !b.hasAttribute('data-watched')) { b.setAttribute('data-watched', ''); watch.observe(t); }
       }
       var watch = window.ResizeObserver && new ResizeObserver(function (seen) { seen.forEach(function (e) { var b = e.target.closest('.t-beat');
-        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) { hug(b, true); fit(false); } }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
+        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) { hug(b, true); soon(); } }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
       /* A line whose points sit under its own lesson card (c3-bridge) is laid out whole, unseen, when it starts. If the card or a point would leave the
          picture or meet the requests or the subtitle there, the card, the points and the subtitle go under the picture for the line (t-scene--under),
          as on an upright tablet and a phone: with the learner's text spacing (WCAG 1.4.12) on the smaller pictures held wide, and at 900 × 600 (survey
@@ -174,8 +174,12 @@
          small picture, a cue that takes two lines, the learner's text growing) may move them under, never back; the learner changing the window's width
          looks again either way. The main area carries t-main--under with it, so the stylesheet needs no :has(). SC-07, LY-07. */
       var scene = ctx.main.querySelector('.t-scene'), own = ctx.main.querySelector('.t-stack--own'), watched = null, wide = window.innerWidth;
-      function put(v) { scene.classList.toggle('t-scene--under', v); ctx.main.classList.toggle('t-main--under', v); }
-      var size = own && window.ResizeObserver && new ResizeObserver(function () { if (!scene.isConnected) { size.disconnect(); return; } requestAnimationFrame(function () { fit(false); }); });
+      /* a size change is looked at once things have settled (the card re-measured to its words, the subtitle placed), never on a frame in between */
+      var wait = 0; function soon() { clearTimeout(wait); wait = setTimeout(function () { if (!scene.isConnected) return; if (scene.classList.contains('t-scene--under')) SF.chrome.place(); else fit(false); }, 120); }
+      function put(v, settle) { var was = scene.classList.contains('t-scene--under'); scene.classList.toggle('t-scene--under', v); ctx.main.classList.toggle('t-main--under', v);
+        if (settle && v !== was) requestAnimationFrame(function () { if (scene.isConnected) SF.chrome.place(); }); }   // the subtitle has moved: docked or not is measured again
+      var size = own && window.ResizeObserver && new ResizeObserver(function () { if (!scene.isConnected) { size.disconnect(); return; }
+        soon(); });   // under the picture: the picture shrank for a docked subtitle, which may now fit in its place
       if (size) { size.observe(scene.querySelector('.sf-scene'));   // the picture shrinks to leave room for a docked subtitle
         var again = function () { if (!scene.isConnected) { window.removeEventListener('resize', again); return; } if (window.innerWidth !== wide) { wide = window.innerWidth; fit(true); } };   // not a tablet's own bars coming and going as the page scrolls
         window.addEventListener('resize', again); }
@@ -194,7 +198,7 @@
         var out = [].some.call(own.querySelectorAll('.sf-lesson, .t-trait, .sf-traits__label'), function (e) { var a = R(e);
           return a.height > 0 && (a.top < pic.top - 0.5 || a.bottom > pic.bottom + 0.5 || a.left < pic.left - 0.5 || a.right > pic.right + 0.5 || meet(a, u) || meet(a, m)); });
         hide.forEach(function (b) { b.classList.remove('is-on', 't-beat--unseen'); });
-        put(out);
+        put(out, true);
       }
       /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet, a scene whose items went under
          its picture), an item that arrives below the fold while its line plays is brought into view, once, after the subtitle has taken its new height;

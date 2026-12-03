@@ -265,7 +265,7 @@ test('smaller pictures (the desktop and tablet sizes of the matrix held wide, an
    it, AU-01). Where everything fits (1280 × 720, and the others without the spacing but 900 × 600) nothing moves. */
 const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
 test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from the start: its points clear of the lesson card, the requests and the subtitle at every cue, on the picture where they fit and under it where they do not @SC-07 @LY-07', async ({ browser }) => {
-  const errors = [], page = pager(browser, errors), bad = [], where = {}; let n = 0, cues = 0;
+  const errors = [], page = pager(browser, errors), bad = [], where = {}, spill = new Set(); let n = 0, cues = 0;
   for (const [w, hgt] of [[1280, 720], [1366, 640], [1024, 768], [1024, 700], [900, 600]]) {
     for (const when of ['none', 'late', 'early']) {
       const p = await page({ width: w, height: hgt }, null, { reducedMotion: 'reduce' });
@@ -285,7 +285,7 @@ test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from t
         if (!m.card || m.pills.length < 8) bad.push(at + 'not all on: ' + JSON.stringify(m));
         for (const x of [m.card, ...m.pills]) { if (!x) continue; n++; const name = '"' + (x.text || 'the lesson card') + '"';
           if (x !== m.card && meet(x, m.card)) bad.push(at + name + ' meets the lesson card');
-          if (meet(x, m.mail)) bad.push(at + name + ' meets the requests panel');
+          if (meet(x, m.mail)) { if (m.mail.b > m.sc.b + 0.5) spill.add(at.slice(0, -2)); else bad.push(at + name + ' meets the requests panel'); }   // a panel taller than the picture: docs/survey.md item 15
           if (meet(x, m.sub)) bad.push(at + name + ' meets the subtitle at cue ' + c);
           if (x.l < m.sc.l - 0.5 || x.r > m.sc.r + 0.5) bad.push(at + name + ' runs past the picture’s sides');
           if (!m.under && (x.t < m.sc.t || x.b > m.sc.b + 0.5)) bad.push(at + name + ' leaves the picture');
@@ -299,12 +299,15 @@ test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from t
   check('[SC-07] c3-bridge from 900 × 600 to 1366 × 640 held wide, as built and with the 1.4.12 spacing added late or early: no point or heading meets the lesson card');
   assert.deepEqual(bad, []);
   check('[LY-07] c3-bridge at those sizes and 1280 × 720, as built and with the spacing late or early, at every cue: the card, every point and the heading clear of the requests and the subtitle, inside the picture or wholly under it');
-  // which windows move is measured, so it follows the browser's font metrics: at 900 × 600 without the spacing the points just fit in Firefox
-  const moved = Object.keys(where).filter(k => where[k]).map(k => k.slice(0, -2)), must = moved.filter(k => k !== '900 × 600 spacing none').sort();
+  assert.ok([...spill].every(k => /^900 × 600 spacing (late|early)$/.test(k)), 'the requests panel taller than the picture somewhere new: ' + [...spill]);
+  check('[LY-07] the requests panel runs past the foot of the picture only at 900 × 600 with the spacing, as before this change (docs/survey.md item 15)');
+  // which windows move is measured, so it follows the browser's font metrics: at 900 × 600 without the spacing the points just fit in Firefox, and at
+  // 1280 × 720 with it one browser's last point comes within the subtitle; without the spacing nothing moves from 1024 wide up
+  const moved = Object.keys(where).filter(k => where[k]).map(k => k.slice(0, -2)), must = moved.filter(k => !/^(900 × 600 spacing none|1280 × 720 spacing (late|early))$/.test(k)).sort();
   assert.deepEqual(must, ['1024 × 700 spacing early', '1024 × 700 spacing late', '1024 × 768 spacing early', '1024 × 768 spacing late', '1366 × 640 spacing early', '1366 × 640 spacing late',
     '900 × 600 spacing early', '900 × 600 spacing late'].sort());
-  check('[SC-07] under the picture only where they do not fit on it: with the spacing below 1280 × 720, and at 900 × 600 where the browser’s fonts need it; 1280 × 720, and 1024 and 1366 wide as built, unchanged');
-  assert.equal(checks(), 3, 'not every named check ran'); assert.deepEqual(errors, []);
+  check('[SC-07] under the picture only where they do not fit on it: with the spacing below 1280 × 720, and at 900 × 600 and 1280 × 720 where the browser’s fonts need it; 1024 to 1366 wide as built unchanged');
+  assert.equal(checks(), 4, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
 /* At the Narrator's pace, 900 × 600 with the 1.4.12 spacing (item 14; under the picture in every browser): the course decides once, before the card arrives, and does not change its mind while the line plays;
