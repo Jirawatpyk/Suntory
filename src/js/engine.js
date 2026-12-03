@@ -116,7 +116,7 @@ SF.engine = (function () {
     /* Motion (MO-03 to MO-05): the faces and the chapter rows arrive in turn, and Erica's clip plays once over her still. */
     SF.motion.index(main.querySelector('.sf-hero__cast'), '.sf-avatar');
     SF.motion.index(main.querySelector('.sf-home-list'), '.sf-progress, .sf-chapter');
-    if (hm.clip) SF.motion.clip(main.querySelector('img.sf-hero__character'), { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 700, cutoff: 850 });   // a frame by 0.85 s at the latest: 0.85 + 4.125 s ends by 4.98 s (MO-01)
+    if (hm.clip) SF.motion.clip(main.querySelector('img.sf-hero__character'), { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500 });   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
     /* The welcome (C0-01, AU-26): on the first visit after the start gate it plays once; after that it waits for Play. Course home shows its words in
        full, so it has no subtitle bar (sf-main--worded). When the welcome played through on that first visit, Start glows twice (MO-04); a
        return visit, where the welcome waits for Play, has no glow. */

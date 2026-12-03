@@ -99,7 +99,7 @@ test('the headline arrives word by word, keeps its text and name, and underlines
 test('Erica\'s clip: laid over her still, framed to it, plays once and has ended by 5 s; or the still stays @MO-05 @MO-01', async ({ page }) => {
   for (const [name, size] of Object.entries(SIZES)) {
     const errors = await home(page, size);
-    // within the cut-off (0.85 s) the clip either takes over or is gone
+    // within the cut-off (0.5 s) the clip either takes over or is gone
     await page.waitForFunction(() => { const v = document.querySelector('video.t-clip'); return !v || !v.classList.contains('t-pending'); }, null, { timeout: 3000 });
     const r = await page.evaluate(() => new Promise(done => {
       const v = document.querySelector('video.t-clip'), img = document.querySelector('img.sf-hero__character');
@@ -121,10 +121,10 @@ test('Erica\'s clip: laid over her still, framed to it, plays once and has ended
       expect(Math.abs(r.top - 0.012), name).toBeLessThan(0.005);   // its top 0.012 of the still's height above the still's
       expect(r.plays, name).toBe(1);
       expect(Math.abs(r.at - r.duration), name).toBeLessThan(0.1);   // stopped on its last frame
-      // by design it has ended within 5 s: it starts at 0.7 s and lasts under 4.2 s. When it started is read from the page, which a
+      // by design it has ended within 5 s: it starts by the cut-off (0.5 s) and lasts 4.5 s. When it started is read from the page, which a
       // loaded test machine can delay, so it is checked loosely; the design sum is checked exactly.
       expect(r.started, name).toBeLessThan(2000);
-      expect(700 + r.duration * 1000, name).toBeLessThanOrEqual(5000);
+      expect(500 + r.duration * 1000, name).toBeLessThanOrEqual(5000);
     } else {
       expect(r, name).toMatchObject({ still: '1', alt: 'Erica, Senior Accounts Officer' });
     }

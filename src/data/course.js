@@ -19,7 +19,7 @@ window.COURSE = {
     headline: 'Fraud rarely looks like a crime.',
     /* Motion (board "Motion", approved 3 Dec 2026): the headline's word underlined in yellow as it arrives, and Erica's clip, laid over her
        still picture (media/img/erica-home.webp) and framed to it: 1.06 of its height, its top 0.012 of that height above the still's,
-       centred. 4.1 s, played once at 0.7 s, as she settles (so it has ended by 4.9 s); she settles and smiles and ends on her starting pose (the folder a little higher than in the still, so the course never swaps one for the other once seen). Made from the approved picture with an
+       centred. The whole 6 s take, played 1.34 times as fast (4.5 s, chosen 3 Dec 2026), once, from the moment it can, as she rises into place (so it has ended by about 4.6 s, 5 s at the latest); she tilts her head, smiles and winks, and stays on her last frame (her pose is not quite the still's, so the course never swaps one for the other once seen). Made from the approved picture with an
        AI video tool: DxT checks it against the Character Bible; a clip that fails is removed here and the still stays. */
     mark: 'crime',
     clip: { src: 'media/video/erica-home.webm', ratio: 302 / 900, scale: 1.06, lift: 0.012 },
