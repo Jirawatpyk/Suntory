@@ -250,8 +250,8 @@ test('one column: the drawing first and still, one idea at a time, the side take
     /* What arrives is brought into view by a smooth scroll and fades in, both run frame by frame. On a loaded runner WebKit can draw no frame
        for over a second (seen on CI, 3 Dec 2026), so no fixed wait is long enough: the arrival is waited for instead, 10 s at most. rest():
        the fades have ended (so frames are being drawn again) and the page has not moved for 300 ms. arrives(): inView, read until it holds. */
-    const rest = () => q.evaluate(() => Promise.race([new Promise(done => setTimeout(done, 10000)), (async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})));
-      let y = scrollY, t = performance.now(); while (performance.now() - t < 300) { await new Promise(r => setTimeout(r, 50)); if (scrollY !== y) { y = scrollY; t = performance.now(); } } })()]));
+    const rest = async () => assert.equal(await q.evaluate(() => Promise.race([new Promise(done => setTimeout(() => done('still moving after 10 s'), 10000)), (async () => { await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+      let y = scrollY, t = performance.now(); while (performance.now() - t < 300) { await new Promise(r => setTimeout(r, 50)); if (scrollY !== y) { y = scrollY; t = performance.now(); } } return 'at rest'; })()])), 'at rest', at + ': the page did not come to rest');
     const arrives = async (sel, part) => { const t = Date.now(); while (!(await inView(sel, part))) { if (Date.now() - t > 10000) return false; await q.waitForTimeout(50); } return true; };
     const bars0 = await bars();
     for (const i of [0, 1, 2, 3, 4]) { await step(q, i); await q.evaluate((i) => SF.chrome.subtitle(__n.lines[i]), i); await q.waitForTimeout(250);
