@@ -18,9 +18,9 @@
     { id: 'c3-bridge', template: 'scene', title: 'Everyone has a part', bg: DESK, crop: '50% 50%', alt: DESK_ALT,
       vo: [
         { id: 'C3-01', speaker: N, text: 'Opportunity is the side we control. But controls only work when every reviewer and approver actually does their check. Everyone has a part in preventing fraud. Follow the required approval process, keep records accurate, protect your access and disclose conflicts of interest. Where an independent check is required, make sure it happens. If you review or approve a request, understand its purpose, examine the supporting information and resolve anything unclear before proceeding. Let’s see how you handle a busy morning.',
-          traits: [{ items: ['Follow the required approval process', 'Keep records accurate', 'Protect your access', 'Disclose conflicts of interest'], left: 5, top: 38, cols: 2 },
+          traits: [{ items: ['Follow the required approval process', 'Keep records accurate', 'Protect your access', 'Disclose conflicts of interest'], under: true, top: 38, cols: 2 },
                    { label: 'If you review or approve a request', items: ['Understand its purpose', 'Examine the supporting information', 'Resolve anything unclear'], cols: 2 }],
-          lesson: { text: 'Everyone has a part in preventing fraud.', left: 5, top: 3, width: 38 },
+          lesson: { text: 'Everyone has a part in preventing fraud.', left: 5, top: 3, width: 43 },
           inbox: { screen: 'c3-inbox', head: 'Three requests are waiting', at: 'Let’s see how you handle a busy morning' } }
       ] },
     { id: 'c3-inbox', template: 'inbox', title: 'Your inbox', unlockNext: 'answered',

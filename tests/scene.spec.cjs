@@ -255,6 +255,45 @@ test('smaller pictures (the desktop and tablet sizes of the matrix held wide, an
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
+/* WCAG 2.1 1.4.12 Text Spacing on c3-bridge (found by the a11y review of survey change 4, 3 Dec 2026): with the criterion's spacing the lesson card
+   grew under its points, which had a place of their own. Now they sit under it in one column: every point and the group's heading stay clear of the
+   card at the desktop sizes of the matrix held wide and a 900 × 600 window, as built, with the spacing added after the card has shown, and with the
+   spacing there from the start. At 1280 × 720 in all three, and as built at the other desktop sizes, they also stay clear of the requests panel and the
+   subtitle and inside the picture. Not yet with the spacing on the smaller pictures, nor as built at 900 × 600: docs/survey.md, "c3-bridge on a small picture". */
+const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from the start: its points clear of the lesson card; at 1280 × 720 clear of the requests and the subtitle too @SC-07 @LY-07', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors), bad = []; let n = 0, all = 0;
+  for (const [w, hgt] of [[1280, 720], [1366, 640], [1024, 768], [1024, 700], [900, 600]]) {
+    for (const when of ['none', 'late', 'early']) {
+      const p = await page({ width: w, height: hgt }, null, { reducedMotion: 'reduce' });
+      if (when === 'early') await p.addStyleTag({ content: SPACING });
+      await held(p, 'c3-bridge'); await step(p, 0); await step(p, 0, 1); await cue(p, 0, -1);
+      if (when === 'late') { await p.waitForTimeout(60); await p.addStyleTag({ content: SPACING }); }
+      await p.waitForTimeout(150);
+      const m = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+        const one = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? R(e) : null; };
+        return { card: one('.t-beat.is-on .sf-lesson'), mail: one('.t-mail.is-on'), sub: one('.sf-subtitle'), sc: one('.sf-scene'),
+          pills: [...document.querySelectorAll('.t-trait.is-on')].map(e => ({ text: e.textContent, ...R(e) })) }; });
+      const meet = (a, b) => !!(a && b) && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t, at = `${w} × ${hgt} spacing ${when}: `;
+      if (!m.card || m.pills.length !== 8) bad.push(at + 'not all on: ' + JSON.stringify(m));
+      const whole = w === 1280 || (when === 'none' && w !== 900);   // where the points also fit beside the requests and above the subtitle
+      for (const x of m.pills) { n++;
+        if (meet(x, m.card)) bad.push(at + '"' + x.text + '" meets the lesson card ' + JSON.stringify([x, m.card]));
+        if (!whole) continue; all++;
+        if (meet(x, m.mail)) bad.push(at + '"' + x.text + '" meets the requests panel ' + JSON.stringify([x, m.mail]));
+        if (meet(x, m.sub)) bad.push(at + '"' + x.text + '" meets the subtitle ' + JSON.stringify([x, m.sub]));
+        if (x.l < m.sc.l || x.r > m.sc.r || x.t < m.sc.t || x.b > m.sc.b) bad.push(at + '"' + x.text + '" leaves the picture ' + JSON.stringify([x, m.sc])); }
+      await p.close();
+    }
+  }
+  assert.ok(n >= 120 && all >= 48, 'too few points looked at: ' + n + ', ' + all);
+  assert.deepEqual(bad.filter(b => /lesson card/.test(b)), []);
+  check('[SC-07] c3-bridge from 900 × 600 to 1366 × 640 held wide, as built and with the 1.4.12 spacing added late or early: no point or heading meets the lesson card');
+  assert.deepEqual(bad, []);
+  check('[LY-07] c3-bridge at 1280 × 720 with or without the 1.4.12 spacing, and as built at 1366 × 640, 1024 × 768 and 1024 × 700: every point clear of the requests and the subtitle, inside the picture');
+  assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
 /* Survey change 4 (3 Dec 2026): a scene's places come from the data as custom properties, and the template's classes choose which to use at
    each size, so the stylesheet never has to beat an inline place with !important or find it with [style*=]. Every built scene, every line. */
 test('every scene places its items, characters and shadows with custom properties only; the stylesheet needs no !important or [style*=] for them @LY-07 @SC-06 @LY-19 @SH-18', async ({ browser }) => {
