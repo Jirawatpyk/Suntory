@@ -200,7 +200,7 @@ SF.chrome = (function () {
       var sb = ftr.querySelector('[data-act="subs"]');
       if (sb) {      // with no sound the subtitles are the narration: they stay on until the sound is back
         sb.setAttribute('aria-pressed', String(S.subtitles));
-        if (S.muted) { sb.setAttribute('aria-disabled', 'true'); sb.setAttribute('aria-describedby', 'ftr-subs-why'); sb.setAttribute('data-tip', SUBS_WHY); } else { sb.removeAttribute('aria-disabled'); sb.removeAttribute('aria-describedby'); sb.removeAttribute('data-tip'); endTip(sb); }
+        if (S.muted) { sb.setAttribute('aria-disabled', 'true'); sb.setAttribute('aria-describedby', 'ftr-subs-why'); sb.setAttribute('data-tip', SUBS_WHY); } else { sb.removeAttribute('aria-disabled'); sb.removeAttribute('aria-describedby'); sb.removeAttribute('data-tip'); endTip(sb); sb.classList.remove('is-tip-off'); }
       }
       showSubs(); S.save();
     } else if (act === 'subs') { S.subtitles = !S.subtitles; b.setAttribute('aria-pressed', String(S.subtitles)); showSubs(); S.save(); }
@@ -212,7 +212,7 @@ SF.chrome = (function () {
   function endTip(b) { b.classList.remove('is-tip'); clearTimeout(b._tip); }
   function onTipKey(e) {
     if (e.key !== 'Escape' && e.key !== 'Esc') return;
-    [].forEach.call(document.querySelectorAll(TIPPED), function (b) { if (b.classList.contains('is-tip') || b.matches(':hover') || b === document.activeElement) { endTip(b); b.classList.add('is-tip-off'); } });
+    [].forEach.call(document.querySelectorAll(TIPPED), function (b) { if (b.classList.contains('is-tip') || b.matches(':hover') || b.matches(':focus-visible')) { endTip(b); b.classList.add('is-tip-off'); } });
   }
   function onTipPress(e) { [].forEach.call(document.querySelectorAll('#ftr .is-tip'), function (b) { if (!b.contains(e.target)) endTip(b); }); }
   function onTipLeave(e) {
