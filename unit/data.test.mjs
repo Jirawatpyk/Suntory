@@ -132,6 +132,8 @@ test('[SC-07] traits under their own line’s lesson card (c3-bridge): any numbe
   for (const top of [2, 3, 'low', 101]) {   // above or level with the card's top (3), or not a share of the picture
     const d = course(); d.by('c3-bridge').vo[0].traits[0].top = top;
     expect(has(d.check(), 'c3-bridge', /under their own lesson card, top must be a number below the card’s top/, true)).toBe(true); }
+  const f = course(); f.by('c3-bridge').vo[0].lesson.text = 'Let’s see how you handle a busy morning.';   // the lesson last: its points would come first
+  expect(has(f.check(), 'c3-bridge', /the lesson must be spoken before them/, true)).toBe(true);
   const e = course(); delete e.by('c3-bridge').vo[0].traits[0].top;   // no top: 12 px under the card, as under a kept card
   expect(has(e.check(), 'c3-bridge', /the traits of line C3-01/, true)).toBe(false);
 });

@@ -74,7 +74,9 @@
       (sc.vo || []).forEach(function (l, i) { if (!l || !groups(l).some(function (g) { return g && g.under; })) return;
         if (!groups(l)[0].under) stop('the traits of line ' + l.id + ' are under a lesson card: the first group says so (under: true)');
         else if (!l.lesson && (groups(l).length > 1 || stackOf(sc.vo, i) < 0)) stop('the traits of line ' + l.id + ' are under a lesson card: they must be one group, after a line that keeps its lesson (keep: true)');
-        else if (l.lesson && groups(l)[0].top !== undefined && !(pct(groups(l)[0].top) && groups(l)[0].top > l.lesson.top)) stop('the traits of line ' + l.id + ': under their own lesson card, top must be a number below the card’s top'); });
+        else if (l.lesson && groups(l)[0].top !== undefined && !(pct(groups(l)[0].top) && groups(l)[0].top > l.lesson.top)) stop('the traits of line ' + l.id + ': under their own lesson card, top must be a number below the card’s top');
+        else if (l.lesson && groups(l).some(function (g) { return g && Array.isArray(g.items) && g.items.some(function (t) { var a = startOf(itemAt(t), l.text); return a >= 0 && a < startOf(l.lesson.text, l.text); }); }))
+          stop('the traits of line ' + l.id + ' are under its own lesson card, so the lesson must be spoken before them'); });
     },
     render: function (sc, ctx) {
       var inScene = '', over = '', lines = sc.vo || [], long = false;
@@ -144,7 +146,7 @@
         if (watch && !b.hasAttribute('data-watched')) { b.setAttribute('data-watched', ''); watch.observe(t); }
       }
       var watch = window.ResizeObserver && new ResizeObserver(function (seen) { seen.forEach(function (e) { var b = e.target.closest('.t-beat');
-        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) hug(b, true); }); });   // a width it sets itself is measured once more and found the same, so this settles
+        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) hug(b, true); }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
       /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet), an item that arrives below the
          fold while its line plays is brought into view, once, after the subtitle has taken its new height. Not where the bars scroll with the page
          (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */
