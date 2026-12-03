@@ -3,14 +3,14 @@
    stopped early) fails the run. spec.cjs proves each rule has a test; this proves each test happened.
    node test/all.cjs --group N runs only group N of GROUPS (CI runs the groups side by side); every file is in exactly one group. */
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
-const order = ['spec', 'scene', 'inbox', 'question', 'result', 'vote'];   // moved to tests/ (@playwright/test) or unit/: lms, sizes, states and sweep on 2 Dec 2026; then content, structure, music and limits; then cross and edge; then run; then shell; then character, with its rebuild from the board "Chapter 1"; then concept, with its rebuild from the board "Chapter 2". What is left is tied to a template (and spec, the rule check) and moves with its rebuild
-/* Groups of about the same length (seconds in Chromium, measured locally on 2 Dec 2026): inbox, spec (50 together); scene, result (37);
-   question, vote (about 25, after character moved). In Firefox and WebKit each group also runs a quarter of the @playwright/test suite
+const order = ['spec', 'scene', 'question', 'result', 'vote'];   // moved to tests/ (@playwright/test) or unit/: lms, sizes, states and sweep on 2 Dec 2026; then content, structure, music and limits; then cross and edge; then run; then shell; then character, with its rebuild from the board "Chapter 1"; then concept, with its rebuild from the board "Chapter 2"; then inbox, with the rebuild of Chapter 3 (board "Chapter 3: a morning at your desk", 3 Dec). What is left is tied to a template (and spec, the rule check) and moves with its rebuild
+/* Groups of about the same length (seconds in Chromium, measured locally on 2 Dec 2026): spec; scene; result; question, vote (about 25,
+   after character moved); four groups still, as CI runs four (inbox, the longest, has moved). In Firefox and WebKit each group also runs a quarter of the @playwright/test suite
    (.github/workflows/ci.yml). Rebalance when a file grows. */
 const GROUPS = [
-  ['inbox'],
   ['spec'],
-  ['scene', 'result'],
+  ['scene'],
+  ['result'],
   ['question', 'vote']
 ];
 const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.cjs') && f !== 'all.cjs' && f !== 'browser.cjs').map(f => f.slice(0, -4));

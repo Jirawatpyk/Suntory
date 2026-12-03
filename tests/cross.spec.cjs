@@ -85,8 +85,9 @@ test('390 px: after a check and a vote the feedback is in view above the footer;
   assert.notEqual(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'focus was put on a request that is out of view');
   for (let k = 0; k < 8 && await p.evaluate(() => document.activeElement.getAttribute('data-row')) !== '1'; k++) await p.keyboard.press('Tab');
   assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'Tab does not reach the next request'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
-  const r = await p.evaluate(() => { const c = document.querySelector('[data-row="1"]').getBoundingClientRect(), m = document.querySelector('.sf-mail__subject').getBoundingClientRect(); return [c.top, m.bottom, document.querySelector('#ftr').getBoundingClientRect().top, document.querySelector('#hdr').getBoundingClientRect().bottom, document.activeElement.id].map(v => typeof v === 'number' ? Math.round(v) : v); });
-  assert.ok(r[0] >= r[3] - 1 && r[1] < r[2] && r[4] === 'ib-m', 'next request: ' + r.join());
+  /* on a phone the open request's row is not shown: the pane takes its place (IB-08), so it is the pane that comes into view under the header */
+  const r = await p.evaluate(() => { const c = document.querySelector('.sf-mailpane').getBoundingClientRect(), m = document.querySelector('.sf-mail__subject').getBoundingClientRect(); return [c.top, m.bottom, document.querySelector('#ftr').getBoundingClientRect().top, document.querySelector('#hdr').getBoundingClientRect().bottom, document.activeElement.id, document.querySelector('[data-row="1"]').offsetHeight].map(v => typeof v === 'number' ? Math.round(v) : v); });
+  assert.ok(r[0] >= r[3] - 1 && r[1] < r[2] && r[4] === 'ib-m' && r[5] <= 1, 'next request: ' + r.join());
   await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'question feedback');
   await go(p, 'c7-vote-4'); await idle(p); await p.click('[data-v="n"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'vote feedback');
   assert.deepEqual(errors, []); await p.close();

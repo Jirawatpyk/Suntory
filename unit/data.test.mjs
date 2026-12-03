@@ -77,3 +77,23 @@ test('[LY-21 LY-22] the course data check warns for a text over its limit (scree
   expect(w.some(x => x.startsWith('chapter 1: chapter sentence is'))).toBe(true);
   expect(list.every(x => !x.stop)).toBe(true);
 });
+
+test('[SH-31 IB-02 SC-05] the Chapter 3 additions are checked: a quote with an unmatched mark or words not in the email, a Pause step without the other two, a heading over points that is not in the line, a requests panel for a screen that is not an inbox, a heading or a moment not in their sources', () => {
+  const c = course(), ib = c.by('c3-inbox'), br = c.by('c3-bridge').vo[0];
+  ib.requests[0].quote = ['“…[I know you haven’t looked]…', '[unmatched']; ib.requests[1].quote = ['“…[words that are not in the email]…”'];
+  ib.requests[2].check = undefined; ib.requests[2].ask = undefined;
+  br.traits[1].label = 'A heading nobody says';
+  const list = c.check();
+  expect(has(list, 'c3-inbox', /request 1: a quote has unmatched \[ \]/, true)).toBe(true);
+  expect(has(list, 'c3-inbox', /request 2: the quote "words that are not in the email" is not in the email/, false)).toBe(true);
+  expect(has(list, 'c3-inbox', /request 3: pause needs check and ask/, true)).toBe(true);
+  expect(has(list, 'c3-bridge', /the label "A heading nobody says" of line C3-01 must be words from the line/, false)).toBe(true);
+  const d = course(), l = d.by('c3-bridge').vo[0];
+  l.inbox = { screen: 'c3-key', head: 'Five requests are waiting', at: 'Let us begin' };
+  const two = d.check();
+  expect(has(two, 'c3-bridge', /inbox.screen must be an inbox screen/, true)).toBe(true);
+  expect(has(two, 'c3-bridge', /inbox heading of line C3-01 is not words from the chapter's opening sentence/, false)).toBe(true);
+  expect(has(two, 'c3-bridge', /inbox.at of line C3-01 is not in the line/, false)).toBe(true);
+  const e = course(); e.by('c3-bridge').vo[0].inbox.head = undefined;
+  expect(has(e.check(), 'c3-bridge', /the requests panel needs its head/, true)).toBe(true);
+});

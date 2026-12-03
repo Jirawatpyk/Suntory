@@ -73,7 +73,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-scene > .sf-subtitle { order: 1; }
   .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
   .t-over { position: static; max-width: none !important; left: auto !important; top: auto !important; }
-  .t-over .sf-lesson { width: auto !important; }
+  .t-over .sf-lesson { width: auto !important; } .t-scene--long .t-over .sf-lesson { max-width: none; }   /* a long scene's lesson card as wide as the picture over it */
   .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }
   .sf-scene .sf-bubble { display: none; }   /* the words are in the subtitle */
 }
@@ -81,6 +81,18 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* ---------- T04 Inbox decision ---------- */
 /* A mail client on the page ground (no frame: the white reading pane is the sheet). A narrow list on the left, the pane on the right. */
 @media (min-width: 768px) { .t-main--inbox { display: flex; padding-block: var(--sf-space-5); } }
+@media (min-width: 768px) and (max-width: 1150px) { .t-main--inbox { padding-block: var(--sf-space-3); } }   /* a tablet: the feedback, with its quote, fits without scrolling */
+/* A phone: the open request is its own pane (its row would say the same again), and the two decisions sit side by side, so both are in view under the email. */
+@media (max-width: 767px) {
+  .t-inbox .sf-mailrow.is-open { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }   /* off the screen only: screen readers keep the list whole, with its current request */
+  .t-inbox .sf-mailrow.is-open .sf-badge { display: none; }   /* its result is the pane's badge: not said twice */
+  .t-inbox .sf-mail__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sf-space-2); }
+  .t-inbox .sf-mail__actions .sf-btn { padding-inline: var(--sf-space-3); min-width: 0; }
+}
+/* A decided request keeps the words of its email over the feedback, the ones that decide it marked (data: quote). */
+.t-quote { display: flex; flex-direction: column; gap: var(--sf-space-1); margin: 2px 0 0; padding: 0 0 0 var(--sf-space-3); border-left: 3px solid var(--sf-border-subtle); color: var(--sf-fg-muted); font-size: 15px; line-height: 1.5; }
+.t-quote p { margin: 0; }
+.t-quote mark { background: var(--sf-bg-highlight-soft); color: var(--sf-fg-on-highlight); padding: 0; border-radius: var(--sf-radius-xs); }
 .t-inbox { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--sf-space-6); align-items: stretch; }
 .t-inbox__list { display: flex; flex-direction: column; gap: var(--sf-space-3); min-width: 0; }
 .t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
@@ -88,7 +100,12 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-inbox__fb:empty { display: none; }
 /* The three steps stand side by side only where the feedback is wide enough for their words (it is narrow on a tablet and in a small window). */
 .t-inbox__fb { container-type: inline-size; }
-@container (max-width: 520px) { .sf-root .sf-feedback--guide .sf-prompt { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-6); } .sf-root .sf-feedback--guide .sf-prompt > li + li::before { content: "↓"; content: "↓" / ""; left: 50%; top: -12px; } }
+/* Narrow: one step to a line, its word then its words, close together (no arrows between them: the steps are numbered by their order). */
+@container (max-width: 520px) { .sf-root .sf-feedback--guide .sf-prompt { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-2); } .sf-root .sf-feedback--guide .sf-prompt > li + li::before { display: none; }
+  .sf-root .sf-feedback--guide .sf-prompt > li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--sf-space-3); align-items: baseline; } .sf-root .sf-feedback--guide .sf-prompt__text { padding-left: 0; } }
+/* Wide: a Pause step with words of its own (request C) gets a column as wide as the other two (the Style guide sizes Pause to its word). */
+@container (min-width: 521px) { .sf-root .sf-feedback--guide .sf-prompt:has(> li:first-child .sf-prompt__text) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sf-root .sf-feedback--guide .sf-prompt:has(> li:first-child .sf-prompt__text) .sf-prompt__text { padding-left: 0; font-size: 14px; } }   /* three steps of words: each under its word, the box's full width */
 .t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); margin-top: var(--sf-space-2); padding-top: var(--sf-space-4); border-top: 1px solid var(--sf-border-subtle); color: var(--sf-fg-muted); }
 .t-inbox__hint p { margin: 0; font-size: 15px; }
 .t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
@@ -101,11 +118,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (max-width: 767px) { .t-inbox { --t-drop: 128px; } }
 /* A short window (a 768-high laptop leaves about 640): tighter, so the longest feedback stays above the footer. */
 @media (min-width: 768px) and (max-height: 719px) {
-  .t-main--inbox { padding-block: var(--sf-space-3); }
+  .t-main--inbox { padding-block: var(--sf-space-1); }   /* 4 px: request C has its three steps since the Chapter 3 board (3 Dec 2026) */
   .t-inbox .sf-mailpane { padding-block: var(--sf-space-4); gap: var(--sf-space-2); }
   .t-inbox .sf-mail--done { padding-bottom: var(--sf-space-2); }
   .sf-root .t-inbox .sf-feedback--guide { gap: var(--sf-space-2); padding-block: var(--sf-space-3); }
   .sf-root .t-inbox .sf-feedback--guide .sf-feedback__body { font-size: 15px; line-height: 1.45; }
+  .sf-root .t-inbox .sf-feedback--guide .sf-prompt { gap: var(--sf-space-4); } .sf-root .t-inbox .sf-feedback--guide .sf-prompt__text { padding-left: 0; font-size: 14px; }   /* a step's words under its word, the full width of its box */
+  .sf-root .t-inbox .sf-feedback--guide .sf-prompt > li + li::before { left: calc(var(--sf-space-4) / -2); }   /* the arrow in the middle of the narrower gap */
 }
 /* A narrow desktop window: the list gives room to the pane. */
 @media (min-width: 768px) and (max-width: 1150px) { .t-inbox { grid-template-columns: 290px minmax(0, 1fr); gap: var(--sf-space-4); } .t-inbox .sf-mailrow .sf-badge { grid-column: 1 / 4; }   /* the narrow list: the result takes the row's full width, so it stays on one line */ .t-inbox .sf-mailpane { padding-inline: var(--sf-space-5); } }
@@ -383,7 +402,41 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (min-width: 768px) { .t-over .sf-traits--2 { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; }
   /* two groups of two columns share one grid, so the second column starts at the same place in both */
   .t-over--cols2.is-on { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; gap: var(--sf-space-2); } .t-over--cols2 > .sf-traits--2 { display: contents; }
-  .t-over--cols2 > .sf-traits + .sf-traits { margin-top: 0; } .t-over--cols2 > .sf-traits + .sf-traits > li:nth-child(-n+2) { margin-top: calc(var(--sf-space-3) - var(--sf-space-2)); } }
+  .t-over--cols2 > .sf-traits + .sf-traits { margin-top: 0; } .t-over--cols2 > .sf-traits + .sf-traits > li:nth-child(-n+2) { margin-top: calc(var(--sf-space-3) - var(--sf-space-2)); }
+  .t-over--cols2 > .sf-traits + .sf-traits > .t-trait--label + li:nth-child(2) { margin-top: 0; } }   /* under a heading the gap sits above the heading */
+/* A small picture (under 500 px high: a short or narrow window held wide; c3-bridge's rows under a heading): the points sit closer, so the last ends above the subtitle. */
+@media (min-width: 768px) and (orientation: landscape) { @container (max-height: 500px) or (max-width: 1120px) {
+  .t-over--cols2.is-on { gap: var(--sf-space-1); } .t-over--cols2 .sf-traits > li { padding-block: 5px; } .t-over--cols2 .sf-traits > .t-trait--label { padding-top: 0; } } }
+/* the same under the picture of an upright tablet under 900 px high, where the points share the room with the subtitle */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (max-height: 899px) {
+  .t-over--cols2.is-on { gap: var(--sf-space-1); } .t-over--cols2 .sf-traits > li { padding-block: 5px; } .t-over--cols2 .sf-traits > .t-trait--label { padding-top: 0; } }
+/* A group's heading (data: label): a small heading over its points, not another point. */
+.t-over .sf-traits > .t-trait--label { grid-column: 1 / -1; flex-basis: 100%; background: none; border: 0; box-shadow: none; padding: var(--sf-space-1) 0 0; font-family: var(--font-sans); font-size: 13px; font-weight: 700; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--sf-fg-default); }
+
+/* The requests of the chapter's inbox on your screen (data: inbox): one quiet panel over the empty wall, not three buttons. The results (inbox.results) are the same panel, with the learner's decisions. */
+.t-mail.is-on { position: absolute; right: 3%; top: 3%; width: min(360px, 32%); z-index: var(--sf-z-overlay); padding: var(--sf-space-1) 0; border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); }
+.t-mail__head { margin: 0; padding: 6px 14px; font-family: var(--font-sans); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--sf-fg-muted); }
+.t-mail__row { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--sf-border-subtle); font-size: 13px; line-height: 1.3; }
+.t-mail > .t-mail__row:first-child { border-top: 0; }
+.t-mail__row .sf-avatar { grid-row: 1 / 3; width: 28px; height: 28px; font-size: 13px; align-self: start; }
+.t-mail__from, .t-mail__time { color: var(--sf-fg-muted); } .t-mail__time { font-size: 12px; } .t-mail__subject { grid-column: 2 / 4; font-weight: 700; color: var(--sf-fg-default); }
+.t-mail__row .sf-badge { grid-column: 2 / 4; justify-self: start; white-space: normal; text-align: left; height: auto; line-height: 1.3; padding-block: 3px; }
+.t-mail--results .t-mail__row { grid-template-columns: 28px 1fr; row-gap: 6px; } .t-mail--results :is(.t-mail__from, .t-mail__time) { display: none; } .t-mail--results .t-mail__subject { grid-column: 2; }
+@media (prefers-reduced-motion: no-preference) { .t-mail.is-on .t-mail__row { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) both; } .t-mail.is-on .t-mail__row:nth-child(3) { animation-delay: calc(var(--sf-dur-story) / 2); } .t-mail.is-on .t-mail__row:nth-child(4) { animation-delay: var(--sf-dur-story); } }
+/* A tablet held upright (its points under the picture): the wall is on the left of the picture, so the requests say only who and what; the results go under the picture, one to a line, clear of the desk. */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .t-mail--new.is-on { left: 3%; right: auto; top: 6%; width: min(290px, 42%); } .t-mail--new .t-mail__row { grid-template-columns: 24px 1fr; } .t-mail--new :is(.t-mail__from, .t-mail__time) { display: none; }
+  .t-mail--new .t-mail__subject { grid-column: 2; } .t-mail--new .t-mail__row .sf-avatar { grid-row: auto; width: 24px; height: 24px; font-size: 12px; }
+  .t-mail--results.is-on { position: static; width: auto; margin: var(--sf-space-1) 0 0; } .t-mail--results .t-mail__row { grid-template-columns: 28px 1fr auto; } .t-mail--results .t-mail__row .sf-avatar { grid-row: auto; }
+  .t-mail--results .t-mail__row .sf-badge { grid-column: 3; grid-row: 1; margin: 0; }
+}
+/* A phone: the requests are one line on the picture (its heading); the results go under the lesson. */
+@media (max-width: 767px) {
+  .t-mail--new.is-on { left: 10px; bottom: 10px; top: auto; right: auto; width: auto; padding: 0; border-radius: var(--sf-radius-pill); }
+  .t-mail--new .t-mail__head { padding: 5px 12px; font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--sf-fg-default); }
+  .t-mail--new .t-mail__row { display: none; }
+  .t-mail--results.is-on { position: static; width: auto; order: 3; margin-top: calc(var(--sf-space-3) - var(--sf-space-2)); }
+}
 
 /* An upright tablet, a scene with more than one group of points: the picture is a band three tenths of the window high, so the lesson and all the points fit under it without scrolling. */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) { .t-scene.t-scene--long .sf-scene { aspect-ratio: auto; height: 30vh; } }
@@ -402,7 +455,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-scene--long > .sf-subtitle { order: 1; }
   .t-scene--long .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
   .t-scene--long .t-over { position: static; max-width: none !important; left: auto !important; top: auto !important; }
-  .t-scene--long .t-over .sf-lesson { width: auto !important; } .t-scene--long .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }
+  .t-scene--long .t-over .sf-lesson { width: auto !important; max-width: none; } .t-scene--long .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }   /* the lesson card as wide as the picture over it (the 640 px cap lifted here only) */
   /* question: the scenario gets as much width as the answers */
   .sf-split--question.t-q { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: var(--sf-space-5); }
   /* the state badge goes under the answer, as on a phone, so the answer keeps the column's width */

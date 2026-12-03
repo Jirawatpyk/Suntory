@@ -10,9 +10,13 @@
        prefix: { right: { id, speaker, text }, wrong: { … } }, // the spoken verdict; also the heading of the feedback
        requests: [{
          from, time, avatar, subject, body: [paragraph, …],    // the email: on-screen text only
+         quote: [paragraph, …],                                // optional: the words of the email kept above its feedback once decided; each part between “…” must be
+                                                               // in the body, and [these words] are marked (the ones the feedback names)
          correct: 'pause' | 'approve',
          vo: { id, speaker, text },                            // the feedback line, word for word
-         why, check, ask,                                      // what the panel shows: either the line in three parts (why + " Pause. " + check + " " + ask = vo.text), or why = the whole line, with check and ask as on-screen text only; or why = the whole line and no check / ask at all, when the line says what to do itself (C3-07): no steps are shown
+         why,                                                  // optional: the reason shown, when it is only the start of the line (why + " Pause. " + check + " " + ask = vo.text); else the panel shows the whole line
+         pause, check, ask,                                    // optional: the three steps under the reason (check and ask go together; pause, the words under Pause, needs both).
+                                                               // Steps the line says itself (every step's words are in it) are not read out again; others (on-screen text only) are, after the line
          principles: [ … ] }] }                                // exact wording from the storyboard's principle table
    Rules: the requests are taken in order; nothing is marked until the learner decides; a decision cannot be changed. When the
    Narrator has finished a feedback, the next request is marked as ready and the learner opens it: the feedback is not taken away
@@ -23,6 +27,11 @@
   'use strict';
   var h = SF.h, unwatch = null;   // the listener of the screen drawn last, removed when the next one is drawn
   var OPEN = 'Open the next request.';
+  /* The result of a decided request, as the inbox's badge and the scene's panel of results (T03) show it: "You paused · Good call". answer: 'p' or 'a'. */
+  SF.inboxResult = function (sc, i, answer) {
+    var ok = (answer === 'p' ? 'pause' : 'approve') === sc.requests[i].correct;
+    return { ok: ok, cls: 'sf-badge--' + (ok ? 'correct' : 'incorrect'), text: 'You ' + (answer === 'p' ? 'paused' : 'approved') + ' · ' + sc.prefix[ok ? 'right' : 'wrong'].text.replace(/\.$/, '') };
+  };
   SF.templates.inbox = {
     layout: 'story', ownAudio: true, mainClass: 't-main--inbox',
     check: function (sc, stop, warn, line) {
@@ -31,9 +40,14 @@
       (sc.intro || []).forEach(function (l) { line(l, 'an intro line'); });
       R.forEach(function (r, k) { var at = 'request ' + (k + 1);
         if (r.correct !== 'approve' && r.correct !== 'pause') stop(at + ': correct must be approve or pause');
-        if (!r.from || !r.subject || !r.body || !r.why) stop(at + ': a field is empty');
-        if (!r.check !== !r.ask) stop(at + ': check and ask go together'); else if (!r.check && r.vo && r.why !== r.vo.text) stop(at + ': without its steps the reason must be the whole line');   // a line that says its steps itself (C3-07) has none on screen
-        if (!r.vo || !r.vo.id || !r.vo.text) stop(at + ' needs its feedback line (vo)'); else if (r.check && r.why !== r.vo.text && r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text) warn('the parts of ' + r.vo.id + ' do not add up to the line'); });
+        if (!r.from || !r.subject || !Array.isArray(r.body) || !r.body.length) stop(at + ': a field is empty');
+        if (!r.check !== !r.ask) stop(at + ': check and ask go together'); else if (r.pause && !r.check) stop(at + ': pause needs check and ask');
+        if (!r.vo || !r.vo.id || !r.vo.text) stop(at + ' needs its feedback line (vo)');
+        else if (r.why && r.why !== r.vo.text && (!r.check || r.why + ' Pause. ' + r.check + ' ' + r.ask !== r.vo.text)) warn('the parts of ' + r.vo.id + ' do not add up to the line');   // a reason that is part of the line: the line is that reason, "Pause." and its two steps
+        if (r.quote !== undefined) { if (!Array.isArray(r.quote) || !r.quote.length) stop(at + ': quote must be a list of paragraphs'); else r.quote.forEach(function (q) {
+          if (typeof q !== 'string' || !/^[^\[\]]*(\[[^\[\]]*\][^\[\]]*)*$/.test(q)) { stop(at + ': a quote has unmatched [ ]'); return; }
+          q.replace(/[\[\]]/g, '').split('…').forEach(function (part) { part = part.replace(/^[\s“”]+|[\s“”]+$/g, '');
+            if (part && Array.isArray(r.body) && r.body.join(' ').indexOf(part) < 0) warn(at + ': the quote "' + part.slice(0, 40) + '" is not in the email'); }); }); } });
     },
     render: function (sc, ctx) {
       var R = sc.requests, n = R.length, ans = (ctx.answer || '').split(''), waited = false, pane = 0, ready = false;
@@ -45,7 +59,12 @@
       function right(i) { return (ans[i] === 'p' ? 'pause' : 'approve') === R[i].correct; }
       function firstOpen() { for (var i = 0; i < n; i++) if (!decided(i)) return i; return -1; }
       function waiting() { return 'Answer all ' + n + ' requests to continue.'; }
-      function badge(i, focusable) { var ok = right(i); return '<span class="sf-badge sf-badge--' + (ok ? 'correct' : 'incorrect') + '"' + (focusable ? ' tabindex="-1"' : '') + '>You ' + (ans[i] === 'p' ? 'paused' : 'approved') + ' · ' + h(sc.prefix[ok ? 'right' : 'wrong'].text.replace(/\.$/, '')) + '</span>'; }
+      function badge(i, focusable) { var res = SF.inboxResult(sc, i, ans[i]); return '<span class="sf-badge ' + res.cls + '"' + (focusable ? ' tabindex="-1"' : '') + '>' + h(res.text) + '</span>'; }
+      /* The three steps as [word, its words or '']; spoken = the line says every one of them, so they are not read out again */
+      function steps(r) { return [['Pause', r.pause || ''], ['Check', r.check], ['Ask', r.ask]]; }
+      function spoken(r) { return steps(r).every(function (s) { return SF.words.has(s[1] || s[0], r.vo.text); }); }
+      /* the words of the email kept above the feedback: [marked] where they decide it (escaped first, so only the marks are markup) */
+      function quote(r) { return r.quote ? '<blockquote class="t-quote">' + r.quote.map(function (q) { return '<p>' + h(q).replace(/\[/g, '<mark>').replace(/\]/g, '</mark>') + '</p>'; }).join('') + '</blockquote>' : ''; }
 
       ctx.main.innerHTML = '<div class="t-inbox"><section aria-labelledby="ib-t" class="t-inbox__list"><div class="t-inbox__head"><h1 id="ib-t" class="sf-h2">' + h(sc.title) + '</h1>' +
         '<span class="sf-badge sf-badge--muted" id="ib-count"></span></div><ul class="sf-maillist">' + R.map(function (r, i) { return '<li><button type="button" class="sf-mailrow" data-row="' + i + '"></button></li>'; }).join('') + '</ul></section>' +
@@ -70,19 +89,19 @@
         var r = R[pane], done = decided(pane), ok = done && right(pane);
         mail.className = 'sf-mail' + (done ? ' sf-mail--done' : '');
         mail.innerHTML = '<div class="sf-mail__head"><span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span><span class="sf-mail__from">' + h(r.from) + '</span><span class="sf-mail__time">' + h(r.time) + '</span></div>' +
-          '<h2 id="ib-m" class="sf-mail__subject" tabindex="-1">' + h(r.subject) + '</h2>' + (done ? badge(pane, true) :
+          '<h2 id="ib-m" class="sf-mail__subject" tabindex="-1">' + h(r.subject) + '</h2>' + (done ? badge(pane, true) + quote(r) :
           '<div class="sf-mail__body">' + r.body.map(function (p) { return '<p>' + h(p) + '</p>'; }).join('') + '</div>' +
           '<div class="sf-mail__actions"><button type="button" class="sf-btn sf-btn--secondary" data-choice="a">Approve</button><button type="button" class="sf-btn sf-btn--secondary" data-choice="p">Pause and check</button></div>');
         ctx.main.classList.toggle('sf-main--worded', done);   // the panel carries the spoken words: no subtitle bar for the feedback
         if (!done) { fb.innerHTML = sc.hint && left() === n ? '<div class="t-inbox__hint">' + SF.icon('info') + '<p>' + h(sc.hint) + '</p></div>' : ''; }
         else {
           fb.innerHTML = '<div class="sf-feedback sf-feedback--guide sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h(sc.prefix[ok ? 'right' : 'wrong'].text) + '</div>' +
-            '<p class="sf-feedback__body">' + h(r.why) + '</p>' + (r.check ? '<ol class="sf-prompt" aria-label="What to do"><li><span class="sf-prompt__word">Pause</span></li>' +
-            '<li><span class="sf-prompt__word">Check</span><span class="sf-prompt__text">' + h(r.check) + '</span></li><li><span class="sf-prompt__word">Ask</span><span class="sf-prompt__text">' + h(r.ask) + '</span></li></ol>' : '') +
+            '<p class="sf-feedback__body">' + h(r.why || r.vo.text) + '</p>' + (r.check ? '<ol class="sf-prompt" aria-label="What to do">' + steps(r).map(function (s) {
+              return '<li><span class="sf-prompt__word">' + s[0] + '</span>' + (s[1] ? '<span class="sf-prompt__text">' + h(s[1]) + '</span>' : '') + '</li>'; }).join('') + '</ol>' : '') +
             '<div class="sf-feedback__principles"><b>Principles:</b><ul>' + r.principles.map(function (p) { return '<li>' + h(p) + '</li>'; }).join('') + '</ul></div></div>';
           /* Read out through the course's one fixed live region: the pane moves in the page on a phone, and a moved live region is not reliably announced. */
-          /* Where the line does not say the steps itself (why is the whole line), they are on-screen text only: a screen reader gets them here. */
-          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && r.why === r.vo.text ? ' Pause. ' + r.check + ' ' + r.ask : '') + ' Principles: ' + r.principles.join(', ') + '.');
+          /* Steps the line does not say itself are on-screen text only: a screen reader gets them here, after the line. */
+          if (!silent) SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && !spoken(r) ? ' ' + steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '') + ' Principles: ' + r.principles.join(', ') + '.');
         }
         place(); buttons();
       }
