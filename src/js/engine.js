@@ -64,8 +64,10 @@ SF.engine = (function () {
     var back = restored && !SF.scorm.viewOnly, left = back ? Math.min(COURSE.minutes, minutesLeft(chapterOf(S().m))) : COURSE.minutes;
     var time = !left ? '' : 'About ' + left + (left === 1 ? ' minute' : ' minutes') + (back ? ' left. ' : '. ');
     cur = -2; SF.audio.stop(); SF.music.screen(null); theme(false);
-    SF.chrome.setHeader('home', { leave: false }); SF.chrome.setFooter('none');
-    setMain('sf-main--center t-main--quiet',
+    /* The wave behind the card sways without end, the course's one motion that loops, so the header has a button that stops it (MO-09, WCAG 2.2.2).
+       It is always in the markup, and the stylesheet hides it while motion is off (reduced motion, the tests' fast mode). */
+    SF.chrome.setHeader('home', { leave: false, right: '<button type="button" class="sf-icon-btn" id="gate-motion" aria-label="Pause background motion">' + ic('pause') + '</button>' }); SF.chrome.setFooter('none');
+    setMain('sf-main--center t-main--quiet t-gate',
       SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
       '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place">We’ve kept your place in ' + label(place) + '.</p>' : '') + '<ul class="sf-start__list">' +
       '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles. Background music can be switched off in Help.</li>' +
@@ -76,6 +78,11 @@ SF.engine = (function () {
       SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
       if (restored && S().c > -1) go(Math.min(S().c, S().m, screens().length - 1));
       else home();
+    });
+    var still = document.getElementById('gate-motion');   // one button, its name and icon swapped, so focus stays on it; a pause lasts for this visit to the gate
+    still.addEventListener('click', function () {
+      var paused = main.classList.toggle('is-still');
+      still.setAttribute('aria-label', paused ? 'Play background motion' : 'Pause background motion'); still.innerHTML = ic(paused ? 'play' : 'pause');
     });
     focusMain();
   }
