@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796272073-ceab) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796274438-d579) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # PlayerBar
 
@@ -12,7 +12,7 @@ The 76px bottom bar on every story screen: media controls on the left, what to d
 - The primary button may be lent to the screen for its own action ("Check answer"); see AnswerOption.
 - Gutter: 28px on story screens; add `sf-footer--page` (40px) on course home and assessment.
 
-Keyboard order follows the visual order. The bar stays on the window, except in a very short window (430px high or less), where it scrolls with the page. On mobile the bar has two rows down to 320px: the status text on its own centred line, then the five buttons and Next in one row (targets 44px; 40px under 340px wide), and the Subtitles and Back labels (wrapped in `sf-toggle__label` / `sf-btn__label`) become icon-only but stay readable to screen readers.
+Keyboard order follows the visual order. The bar stays on the window, except in a very short window (430px high or less), where it scrolls with the page. On mobile the bar has two rows down to 320px: the status text on its own centred line, then the five buttons and Next in one row (targets 44px; 40px under 340px wide; under 360px the gutters, the gaps and Next's padding narrow so Next keeps its word and its row, v2.5.13), and the Subtitles and Back labels (wrapped in `sf-toggle__label` / `sf-btn__label`) become icon-only but stay readable to screen readers.
 
 ## One instruction per screen
 The footer status is the one place that says what to do next ("Answer all 3 requests to continue.", "Choose an answer.", "Select Next to begin."). Don't repeat the same instruction in the content: an empty area may say what will appear there ("Your feedback will appear here after each decision."), not what to do.

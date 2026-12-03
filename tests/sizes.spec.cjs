@@ -74,6 +74,47 @@ for (const [w, h, tier] of MATRIX) {
   });
 }
 
+/* The footer on a phone, muted, at the matrix's phone widths and the widths between them (a folding phone's outer screen is about 344 px):
+   the locked Subtitles toggle's tip (AU-13), hidden and shown, stays inside the screen, so the page never becomes wider than the screen
+   (it did: 418 px at 390, and Chromium's emulated phone then missed a plain click on Replay); the buttons and Next keep one row with
+   Next's word (between 340 and 359 px Next dropped to its own row). Found on 3 Dec 2026 testing Replay after Mute; Style guide v2.5.13. */
+const WIDTHS = [320, 339, 340, 344, 350, 359, 360, 375, 390];
+test('a phone, muted: the Subtitles tip stays on the screen, nothing scrolls sideways, Replay takes a plain click, and Next keeps its word and its row from 320 to 390 px', { tag: ['@LY-16', '@LY-14', '@LY-03', '@AU-13', '@SH-18'] }, async ({ browser, browserName }) => {
+  const errors = [], bad = []; let n = 0;
+  for (const w of WIDTHS) {
+    const p = watch(await newPage(browser, { viewport: { width: w, height: 700 }, hasTouch: true, isMobile: browserName !== 'firefox' }), errors, w + ' ');
+    await p.goto(base); await p.click('#gate-go');
+    await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = i; __course.engine.go(i); });
+    await p.waitForFunction(() => !__course.audio.playing);
+    await p.locator('#ftr [data-act="mute"]').click();
+    const look = () => p.evaluate(() => {
+      const t = document.querySelector('#ftr [data-act="subs"]'), r = t.getBoundingClientRect(), a = getComputedStyle(t, '::after'), W = document.documentElement.clientWidth;
+      const tw = parseFloat(a.width) + parseFloat(a.paddingLeft) + parseFloat(a.paddingRight), left = a.transform !== 'none' ? r.left + r.width / 2 - tw / 2 : r.left + parseFloat(a.left);
+      const next = document.querySelector('#ftr [data-act="next"]'), nr = next.getBoundingClientRect(), rr = document.querySelector('#ftr [data-act="replay"]').getBoundingClientRect();
+      return { locked: t.getAttribute('aria-disabled') === 'true', tip: a.content.replace(/"/g, ''), inside: left >= 0 && left + tw <= W, side: document.documentElement.scrollWidth - W,
+        row: Math.abs((nr.top + nr.height / 2) - (rr.top + rr.height / 2)) < 2, word: next.textContent.trim() === 'Next' && nr.width > 60 };
+    });
+    const hidden = await look();
+    // a press on the locked toggle shows the tip for 3 s, also on touch; force, because Playwright will not press an aria-disabled control
+    await p.locator('#ftr [data-act="subs"]').click({ force: true });
+    const shown = await look();
+    const replay = await p.locator('#ftr [data-act="replay"]').click({ timeout: 3000 }).then(() => p.evaluate(() => __course.audio.playing), () => 'covered');
+    for (const [k, v] of Object.entries({ hidden, shown })) {
+      if (!v.locked || v.tip !== 'Subtitles stay on while sound is muted') bad.push(w + ' ' + k + ': not the locked toggle with its tip (' + v.tip + ')');
+      if (!v.inside) bad.push(w + ' ' + k + ': the tip passes the screen edge');
+      if (v.side > 0) bad.push(w + ' ' + k + ': the page is ' + v.side + ' px wider than the screen');
+      if (!v.row || !v.word) bad.push(w + ' ' + k + ': Next ' + (v.row ? '' : 'left the row ') + (v.word ? '' : 'lost its word'));
+    }
+    if (replay !== true) bad.push(w + ': Replay after Mute ' + (replay === 'covered' ? 'did not take a plain click' : 'did not start the narration'));
+    n++; await p.close();
+  }
+  assert.equal(n, WIDTHS.length, 'widths measured');
+  assert.deepEqual(bad, [], bad.join('\n'));
+  ok('[AU-13 LY-03 LY-14] muted, on a phone from 320 to 390 px: the Subtitles tip, hidden and shown, stays inside the screen, the page never scrolls sideways, and Replay takes a plain click');
+  ok('[LY-16] from 320 to 390 px, including 340 to 359: the five buttons and Next share one row, and Next keeps its word');
+  assert.deepEqual(errors, [], errors.join('\n')); ok('[SH-18] no console errors');
+});
+
 /* a docked subtitle follows the page: with the footer scrolled into a very short window it sits above the footer; back in its own place it is not docked */
 test('640×360: a docked subtitle stays in view above the footer while the page scrolls, and goes back to its place when the lines end', { tag: ['@LY-18', '@LY-04', '@SH-18'] }, async ({ browser }) => {
   const errors = []; const p = watch(await newPage(browser, { viewport: { width: 640, height: 360 }, reducedMotion: 'reduce' }), errors); await p.goto(base); await p.click('#gate-go');

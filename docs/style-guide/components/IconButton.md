@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796272073-ceab) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796274438-d579) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # IconButton
 
@@ -15,7 +15,7 @@
 Hover: fill `sf-bg-soft`, border to `sf-border-strong`. Pressed toggle: `sf-bg-inverse` fill; under the pointer it lightens to `sf-btn-primary-hover`. No hover on touch devices or on an unavailable button. Focus: shared ring. In the dark register the button is transparent with a `sf-border-control` outline.
 
 ## Tooltip
-An icon-only button in the header or footer shows a small ink tooltip with its own name on hover (after 0.4s) and on keyboard focus: "Replay narration", "Pause narration" / "Play narration", "Mute" / "Unmute", "Help", "Leave course". The words come from the button's `aria-label` (or `data-tip` where the name is fixed for a two-state button), so they cannot disagree with what a screen reader says. Footer tips open upwards from the button's left edge; the header's open downwards from the button's right edge. Not shown on touch. Buttons with a visible label (Chapters, Subtitles, Back, Next) have none. Don't add `title` as well: it gives a second, slower tooltip.
+An icon-only button in the header or footer shows a small ink tooltip with its own name on hover (after 0.4s) and on keyboard focus: "Replay narration", "Pause narration" / "Play narration", "Mute" / "Unmute", "Help", "Leave course". The words come from the button's `aria-label` (or `data-tip` where the name is fixed for a two-state button), so they cannot disagree with what a screen reader says. Footer tips open upwards from the button's left edge; the header's open downwards from the button's right edge. On a phone (under 768px) the locked Subtitles toggle's tip is centred over the toggle and may wrap, never wider than the screen less its gutters, so it never passes the screen's edge, shown or hidden (v2.5.13). Not shown on touch. Buttons with a visible label (Chapters, Subtitles, Back, Next) have none. Don't add `title` as well: it gives a second, slower tooltip.
 
 ## Footer order (left to right)
 Replay · Pause · Mute · Subtitles · status text (right, beside Back/Next) · Hint (clue hunt only) · Back · Next.

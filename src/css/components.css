@@ -697,9 +697,11 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 }
 
 /* A narrow phone: the five player buttons and Next still share one row (a footer of two rows, not three). Targets stay 44 px down to
-   360 px; under 340 px they are 40 px. */
+   340 px; under 340 px they are 40 px. Under 360 px the gutters, the gaps and Next's padding narrow so that Next keeps its word and its
+   row (v2.5.13: between 340 and 359 px it dropped to a third row). */
 @media (max-width: 389px) { .sf-footer { padding-inline: var(--sf-space-3); } .sf-footer .sf-btn--primary:not(.sf-btn--block) { padding-inline: 14px; } .sf-footer .sf-btn--collapse { width: 44px; height: 44px; min-height: 44px; padding: 0; } }
-@media (max-width: 339px) { .sf-footer { padding-inline: var(--sf-space-2); column-gap: 2px; } .sf-footer .sf-icon-btn, .sf-footer .sf-toggle, .sf-footer .sf-btn--collapse { width: 40px; height: 40px; min-height: 40px; } .sf-footer .sf-btn--primary:not(.sf-btn--block) { padding-inline: 10px; }
+@media (max-width: 359px) { .sf-footer { padding-inline: var(--sf-space-2); column-gap: 2px; } .sf-footer .sf-btn--primary:not(.sf-btn--block) { padding-inline: 10px; } }
+@media (max-width: 339px) { .sf-footer .sf-icon-btn, .sf-footer .sf-toggle, .sf-footer .sf-btn--collapse { width: 40px; height: 40px; min-height: 40px; }
   .sf-statement__top .sf-steps > span { width: 10px; } .sf-badge { max-width: 100%; } }
 
 /* A tick or a cross in a small disc: the mark of a result beside a name (the triangle's names, the picture options). */
@@ -1001,6 +1003,11 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 }
 .sf-footer .sf-toggle[data-tip]:focus-visible::after, .sf-footer .sf-toggle[data-tip].is-tip::after { opacity: 1; visibility: visible; }
 @media (hover: hover) { .sf-footer .sf-toggle[data-tip]:hover::after { opacity: 1; visibility: visible; } }
+/* On a phone the toggle sits mid-row, so its tip is centred over it and wraps rather than pass the screen's edge (v2.5.13: anchored to the
+   toggle's left edge it ran past the edge, cut off when shown and, while hidden, making the page wider than the screen). */
+@media (max-width: 767px) {
+  .sf-footer .sf-toggle[data-tip]::after { left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--sf-space-4)); white-space: normal; text-align: center; }
+}
 /* ---------- Dark register (Chapter 8 from the reveal, Final Takeaways) ---------- */
 /* The dark theme is set on the whole course (engine.js), so header, footer and dialogs turn dark too. The quiet button (Chapters) is
    transparent there, so its hover is a fill, not a border change it already has (found by test/states.cjs). */
