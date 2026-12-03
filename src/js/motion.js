@@ -132,7 +132,14 @@ SF.motion = (function () {
     var src = source(o.src); if (!src) return null;
     var c = video(img, { src: src, ratio: 1, scale: o.scale, lift: o.lift }, 't-clip t-portrait'), v = c.v, dead = false;
     function hide() { v.classList.remove('is-on'); img.classList.remove('t-still'); }
-    v.addEventListener('playing', function () { if (dead || v.paused) return; c.fit(); v.classList.add('is-on'); img.classList.add('t-still'); });
+    /* the swap waits until the clip has a frame on the screen: 'playing' comes before the first frame is painted, so swapping then left
+       the card blank for a moment (seen 4 Dec 2026). requestVideoFrameCallback says when a frame is presented; where it is missing, two frames' wait */
+    function reveal() { if (dead || v.paused || v.classList.contains('is-on')) return; c.fit(); v.classList.add('is-on'); img.classList.add('t-still'); }
+    v.addEventListener('playing', function () {
+      if (dead || v.paused) return;
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(reveal); });
+      else requestAnimationFrame(function () { requestAnimationFrame(reveal); });
+    });
     v.addEventListener('ended', hide);
     v.addEventListener('error', function () { dead = true; hide(); v.remove(); if (c.ro) c.ro.disconnect(); }, { once: true });
     return {
