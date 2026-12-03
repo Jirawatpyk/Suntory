@@ -157,7 +157,7 @@ test('Start course glows three times when the welcome has played through, then k
     const b = document.getElementById('home-go');
     return { on: b.classList.contains('is-glowing'), ring: +getComputedStyle(b, '::after').opacity, running: document.getAnimations().filter(a => a.playState === 'running').length };
   });
-  expect(still).toEqual({ on: true, ring: 0.6, running: 0 });
+  expect(still).toEqual({ on: true, ring: 1, running: 0 });   // as strong as the pulses at their brightest
   // a later visit: the welcome waits for Play, and there is no ring
   await page.evaluate(() => __course.engine.home());
   expect(await page.evaluate(() => [__course.audio.playing, document.getElementById('home-go').classList.contains('is-glowing')])).toEqual([false, false]);
