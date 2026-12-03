@@ -59,8 +59,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-trait:not(.is-on) { visibility: hidden; }
 .t-scene__over { position: absolute; inset: 0; z-index: var(--sf-z-overlay); pointer-events: none; }
 .t-over { position: absolute; max-width: 31%; }
+/* Places on the scene come from the data as custom properties (scene.js, pos); these classes apply them. A rule for another size wins by coming later
+   in this file or by a longer selector, never with !important (survey change 4). */
+.t-at { left: var(--l); top: var(--t); max-width: var(--w); }
+.t-scene .t-cast { left: var(--cl); bottom: var(--cb); height: var(--ch); }
+.t-scene .t-contact { left: var(--sl); bottom: 1%; width: var(--sw); }
 .t-over .sf-traits { flex-direction: column; align-items: flex-start; }
-/* the card is then sized to its balanced lines by the template (scene.js, hug) */
+.t-over .sf-lesson { width: var(--hug, auto); }   /* the card is sized to its balanced lines by the template (scene.js, hug) */
 .t-over .sf-fact { box-shadow: var(--sf-shadow-md); }
 /* Traits under a lesson card (data: traits.under, SC-07): one column in the card's place, so the card and its points never meet, whatever the picture's size */
 .t-stack { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sf-space-3); }
@@ -75,21 +80,21 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
      at the full width (the place and the width given for the big scene do not apply). */
   .t-scene > .sf-subtitle { order: 1; }
   .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
-  .t-over { position: static; max-width: none !important; left: auto !important; top: auto !important; }
+  .t-over { position: static; max-width: none; left: auto; top: auto; }
   .t-stack { display: contents; position: static; }   /* its card and points take their places in the column under the picture */
-  .t-over .sf-lesson { width: auto !important; } .t-scene--long .t-over .sf-lesson { max-width: none; }   /* a long scene's lesson card as wide as the picture over it */
+  .t-over .sf-lesson { width: auto; } .t-scene--long .t-over .sf-lesson { max-width: none; }   /* a long scene's lesson card as wide as the picture over it */
   .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }
   .sf-scene .sf-bubble { display: none; }   /* the words are in the subtitle */
 }
 /* A scene about one person may name a taller cut of its picture (data: screen.cut; spec SC-06, board "Chapter 4: meet Erica", 3 Dec 2026).
    On a phone the picture and the person are then bigger, the person centred (cast cut.phone, default the middle); the shadow under the feet is
-   not drawn, as the cut moves the person off it. The !important beats the inline place of the wide picture, as for bubble.upright (survey change 4).
+   not drawn, as the cut moves the person off it.
    Held upright only: on a phone on its side the taller picture would push the subtitle below the window. */
 @media (max-width: 767px) and (orientation: portrait) {
-  .t-scene--cut[style*="--cut-phone"] .sf-scene { aspect-ratio: var(--cut-phone); }
-  .t-scene--cut[style*="--cut-phone"] .sf-scene__bg { object-fit: cover; }
-  .t-scene--cut[style*="--cut-phone"] .sf-scene__character { left: var(--c-phone, 50%) !important; transform: translateX(-50%); }
-  .t-scene--cut[style*="--cut-phone"] .sf-scene__contact { display: none; }
+  .t-scene--cut-phone .sf-scene { aspect-ratio: var(--cut-phone); }
+  .t-scene--cut-phone .sf-scene__bg { object-fit: cover; }
+  .t-scene--cut-phone .t-cast { left: var(--c-phone, 50%); transform: translateX(-50%); }
+  .t-scene--cut-phone .t-contact { display: none; }
 }
 
 /* ---------- T04 Inbox decision ---------- */
@@ -462,19 +467,19 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-scene .sf-scene { aspect-ratio: 4 / 3; }
   .t-scene .sf-scene__bg { object-fit: cover; object-position: center; }
   /* the taller picture has room again: the lesson, the traits and the speech bubble go back onto it, as on a desktop; the subtitle stays under the picture */
-  .t-over, .t-stack { max-width: 36% !important; } .t-stack > .t-over { max-width: none !important; } .t-over .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); } .t-over .sf-lesson__text { font-size: 22px; }   /* narrower than on a desktop, so a card never reaches the character in the middle */
+  .t-over, .t-stack { max-width: 36%; } .t-stack > .t-over { max-width: none; } .t-over .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); } .t-over .sf-lesson__text { font-size: 22px; }   /* narrower than on a desktop, so a card never reaches the character in the middle */
   /* a character takes more of the 4:3 cut's width than of the wide picture's: a bubble may name its own place for this cut (data: bubble.upright) */
-  .sf-scene__layer[style*="--up-l"] { left: var(--up-l) !important; top: var(--up-t) !important; max-width: var(--up-w) !important; }
-  .t-over[style*="--up-l"] { left: var(--up-l) !important; top: var(--up-t) !important; }   /* traits too (traits.upright); their width stays capped at 36% */
+  .sf-scene__layer.t-at--up { left: var(--up-l); top: var(--up-t); max-width: var(--up-w); }
+  .t-over.t-at--up { left: var(--up-l); top: var(--up-t); }   /* traits too (traits.upright); their width stays capped at 36% */
   /* a scene that names a taller cut for this tablet (screen.cut.upright, SC-06): that cut instead of 4:3, the person at cast cut.upright */
-  .t-scene--cut[style*="--cut-up"] .sf-scene { aspect-ratio: var(--cut-up); }
-  .t-scene--cut[style*="--cut-up"] .sf-scene__character { left: var(--c-up, 50%) !important; transform: translateX(-50%); }
-  .t-scene--cut[style*="--cut-up"] .sf-scene__contact { display: none; }
+  .t-scene--cut-up .sf-scene { aspect-ratio: var(--cut-up); }
+  .t-scene--cut-up .t-cast { left: var(--c-up, 50%); transform: translateX(-50%); }
+  .t-scene--cut-up .t-contact { display: none; }
   /* a scene with more than one group of points (c3-bridge) has too much for the 4:3 picture: its items go under the picture, as on a phone, into the room an upright tablet has there */
   .t-scene--long > .sf-subtitle { order: 1; }
   .t-scene--long .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
-  .t-scene--long .t-over { position: static; max-width: none !important; left: auto !important; top: auto !important; } .t-scene--long .t-stack { display: contents; position: static; }
-  .t-scene--long .t-over .sf-lesson { width: auto !important; max-width: none; } .t-scene--long .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }   /* the lesson card as wide as the picture over it (the 640 px cap lifted here only) */
+  .t-scene--long .t-over { position: static; max-width: none; left: auto; top: auto; } .t-scene--long .t-stack { display: contents; position: static; }
+  .t-scene--long .t-over .sf-lesson { width: auto; max-width: none; } .t-scene--long .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }   /* the lesson card as wide as the picture over it (the 640 px cap lifted here only) */
   /* question: the scenario gets as much width as the answers */
   .sf-split--question.t-q { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: var(--sf-space-5); }
   /* the state badge goes under the answer, as on a phone, so the answer keeps the column's width */
