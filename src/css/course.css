@@ -79,10 +79,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    picture keeps the size the window gives it, worked out from the window rather than from the main area, whose height now follows what is in it. */
 .t-beat.t-beat--unseen { visibility: hidden; }   /* laid out for the template to measure, never painted */
 @media (min-width: 768px) {
-  .sf-main--scene:has(.t-scene--under) { container-type: normal; }
-  .t-scene.t-scene--under { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px) * 1232 / 554)); }
-  .t-scene--under > .sf-subtitle { order: 1; position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); }
-  .t-scene--under .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
+  .sf-main--scene.t-main--under { container-type: normal; }
+  .t-scene.t-scene--under { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px) * 1232 / 554)); gap: var(--sf-space-3); }
+  .t-scene--under > .sf-subtitle { order: 1; position: static; transform: none; width: auto; max-width: none; margin-top: 0; }   /* the scene's gap spaces it (a tablet's own rule gives it a margin) */
+  .t-scene--under .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); }
   .t-scene--under .t-over { position: static; max-width: none; left: auto; top: auto; }
   .t-scene--under .t-stack { display: contents; position: static; } .t-scene--under .t-stack--own > .t-beat { min-height: 0; }
   .t-scene--under .t-over .sf-lesson { width: auto; max-width: none; } .t-scene--under .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }

@@ -166,23 +166,25 @@
         if (watch && !b.hasAttribute('data-watched')) { b.setAttribute('data-watched', ''); watch.observe(t); }
       }
       var watch = window.ResizeObserver && new ResizeObserver(function (seen) { seen.forEach(function (e) { var b = e.target.closest('.t-beat');
-        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) { hug(b, true); fit(true); } }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
+        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) { hug(b, true); fit(false); } }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
       /* A line whose points sit under its own lesson card (c3-bridge) is laid out whole, unseen, when it starts. If the card or a point would leave the
          picture or meet the requests or the subtitle there, the card, the points and the subtitle go under the picture for the line (t-scene--under),
          as on an upright tablet and a phone: with the learner's text spacing (WCAG 1.4.12) on the smaller pictures held wide, and at 900 × 600 (survey
          item 14; board "Chapter 3" row 2b, approved 3 Dec 2026). While the line plays a change of the picture's own size (the subtitle docking under a
-         small picture) may move them under, never back; the learner's own changes (the window, the text size) look again either way. SC-07, LY-07. */
-      var scene = ctx.main.querySelector('.t-scene'), own = ctx.main.querySelector('.t-stack--own'), watched = null;
+         small picture, a cue that takes two lines, the learner's text growing) may move them under, never back; the learner changing the window's width
+         looks again either way. The main area carries t-main--under with it, so the stylesheet needs no :has(). SC-07, LY-07. */
+      var scene = ctx.main.querySelector('.t-scene'), own = ctx.main.querySelector('.t-stack--own'), watched = null, wide = window.innerWidth;
+      function put(v) { scene.classList.toggle('t-scene--under', v); ctx.main.classList.toggle('t-main--under', v); }
       var size = own && window.ResizeObserver && new ResizeObserver(function () { if (!scene.isConnected) { size.disconnect(); return; } requestAnimationFrame(function () { fit(false); }); });
       if (size) { size.observe(scene.querySelector('.sf-scene'));   // the picture shrinks to leave room for a docked subtitle
-        var again = function () { if (!scene.isConnected) { window.removeEventListener('resize', again); return; } fit(true); };
+        var again = function () { if (!scene.isConnected) { window.removeEventListener('resize', again); return; } if (window.innerWidth !== wide) { wide = window.innerWidth; fit(true); } };   // not a tablet's own bars coming and going as the page scrolls
         window.addEventListener('resize', again); }
       function fit(fresh) {
         if (!own || !scene.isConnected) return; var on = own.querySelector('.t-beat.is-on'), under = scene.classList.contains('t-scene--under');
         var bar = scene.querySelector(':scope > .sf-subtitle'); if (size && bar && bar !== watched) { watched = bar; size.observe(bar); }   // made with the first cue; a cue may take two lines
-        if (!on) { if (under && fresh) scene.classList.remove('t-scene--under'); return; }
+        if (!on) { if (under && fresh) put(false); return; }
         if (under && !fresh) return;
-        scene.classList.remove('t-scene--under');
+        put(false);
         if (getComputedStyle(own).position === 'static') return;   // a phone, an upright tablet, a very short window: under the picture already
         var n = on.getAttribute('data-line'), hide = beats.filter(function (b) { return b.getAttribute('data-line') === n && !b.classList.contains('is-on'); });
         hide.forEach(function (b) { b.classList.add('is-on', 't-beat--unseen'); hug(b); });
@@ -192,7 +194,7 @@
         var out = [].some.call(own.querySelectorAll('.sf-lesson, .t-trait, .sf-traits__label'), function (e) { var a = R(e);
           return a.height > 0 && (a.top < pic.top - 0.5 || a.bottom > pic.bottom + 0.5 || a.left < pic.left - 0.5 || a.right > pic.right + 0.5 || meet(a, u) || meet(a, m)); });
         hide.forEach(function (b) { b.classList.remove('is-on', 't-beat--unseen'); });
-        scene.classList.toggle('t-scene--under', out);
+        put(out);
       }
       /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet, a scene whose items went under
          its picture), an item that arrives below the fold while its line plays is brought into view, once, after the subtitle has taken its new height;
