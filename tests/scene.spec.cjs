@@ -271,10 +271,12 @@ test('every scene places its items, characters and shadows with custom propertie
   assert.ok(ids.length >= 4 && n >= 40, 'too few scenes or items looked at: ' + ids.length + ' scenes, ' + n + ' items');
   assert.deepEqual([...new Set(bad)], []);
   check('[LY-07 SC-06 LY-19] every built scene, every line: the items, the characters, their shadows and the lesson card carry their places as custom properties only');
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'css', 'course.css'), 'utf8').split('\n');
+  // whole rules, comments left out: a selector and its block may sit on different lines
+  const rules = fs.readFileSync(path.join(__dirname, '..', 'src', 'css', 'course.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{};]+\{[^{}]*\}/g);
   const scene = /t-over|t-stack|t-at|t-cast|t-contact|sf-scene|t-scene|sf-lesson|sf-bubble/;
-  const forced = css.map((l, k) => [k + 1, l]).filter(([, l]) => (l.includes('!important') && scene.test(l)) || l.includes('[style*='));
-  assert.deepEqual(forced.map(([k, l]) => k + ': ' + l.trim().slice(0, 120)), []);
+  assert.ok(rules.length >= 300, 'too few rules read from course.css: ' + rules.length);
+  const forced = rules.map(r => r.replace(/\s+/g, ' ').trim()).filter(r => (r.includes('!important') && scene.test(r.split('{')[0])) || /\[style\b/.test(r));
+  assert.deepEqual(forced.map(r => r.slice(0, 160)), []);
   check('[LY-07 SC-06 LY-19] course.css places nothing on a scene with !important, and finds no place by matching the style attribute');
   assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
 });
