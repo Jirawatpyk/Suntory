@@ -124,6 +124,18 @@ test('[SC-07] traits under a lesson card need one group and an earlier line that
   expect(has(e.check(), 'c4-meet', /the traits of line C4-01 are under a lesson card/, true)).toBe(true);
 });
 
+test('[SC-07] traits under their own line’s lesson card (c3-bridge): any number of groups, the first says so, its top below the card’s', () => {
+  expect(has(course().check(), 'c3-bridge', /the traits of line C3-01/, true)).toBe(false);   // as built: two groups under C3-01's own card, at 38%
+  const c = course(), g = c.by('c3-bridge').vo[0].traits;
+  g[0].under = false; g[1].under = true;   // only a later group says so
+  expect(has(c.check(), 'c3-bridge', /the traits of line C3-01 are under a lesson card: the first group says so/, true)).toBe(true);
+  for (const top of [2, 3, 'low', 101]) {   // above or level with the card's top (3), or not a share of the picture
+    const d = course(); d.by('c3-bridge').vo[0].traits[0].top = top;
+    expect(has(d.check(), 'c3-bridge', /under their own lesson card, top must be a number below the card’s top/, true)).toBe(true); }
+  const e = course(); delete e.by('c3-bridge').vo[0].traits[0].top;   // no top: 12 px under the card, as under a kept card
+  expect(has(e.check(), 'c3-bridge', /the traits of line C3-01/, true)).toBe(false);
+});
+
 test('[SC-01] a trait in the storyboard’s words, which no line speaks, is word for word in storyboard v5.2', async () => {
   const { readFileSync } = await import('node:fs'), norm = t => t.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const board = norm(readFileSync(new URL('../docs/content/storyboard-v5.2.md', import.meta.url), 'utf8')), c = course(), found = [];

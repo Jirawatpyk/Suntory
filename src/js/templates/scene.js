@@ -13,6 +13,8 @@
               traits: { items: [...], left, top, width, cols, upright: { left, top } },   // each item must be words from this line; appears as it is spoken; cols: 2 = two columns on a wide window (four or more items under a lesson).
                                                                // width: the most it may take, in % of the scene, so that beside a character it ends before the face on a small picture too (SC-07)
                                                                // Or { items, under: true }: in one column under the lesson card kept from an earlier line, at a fixed gap at every size (no place of its own; SC-07)
+                                                               // On a line with its own lesson, the first group may say under: true and give a top: all the groups then sit under that card in one column,
+                                                               // at top where the card leaves room and 12 px under the card where it does not (c3-bridge; WCAG 1.4.12 text spacing, SC-07)
                                                                // An item may instead be { text, at }: the storyboard's words for what the line says (C4-01 "Never takes leave"), shown when the phrase `at` of the line is spoken (SC-01)
                                                                // upright: its place on a tall upright tablet, as for a bubble (LY-19)
                                                                // Or a list of such groups for a long line, stacked in one place (left and top of the first); such a scene puts its items under the picture on an upright tablet too.
@@ -39,13 +41,14 @@
   var startOf = SF.words.startOf;
   function beat(i, keep, cls, p, inner, from) { return '<div class="t-beat ' + cls + p.c + '" data-line="' + i + '" data-at="' + (from || 0) + '"' + (keep ? ' data-keep' : '') + at(p) + '>' + inner + '</div>'; }
   function groups(l) { return !l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]; }
+  function under(l) { var g = groups(l); return !!(g.length && g[0] && g[0].under); }   // the traits sit under a lesson card (SC-07)
   function itemText(t) { return typeof t === 'string' ? t : t && typeof t.text === 'string' ? t.text : ''; }
   function itemAt(t) { return typeof t === 'string' ? t : t && t.at; }   // the phrase of the line at which the item appears
   var RATIO = /^\d{1,2}(\.\d+)? \/ \d{1,2}(\.\d+)?$/;   // a cut is written as for CSS aspect-ratio: '3 / 2'
   function ratio(v) { return typeof v === 'string' && RATIO.test(v) && v.split(' / ').every(function (n) { return +n > 0; }); }
   function pct(v) { return typeof v === 'number' && v >= 0 && v <= 100; }
-  /* the line whose kept lesson card the traits of line i sit under (traits.under), or -1 */
-  function stackOf(lines, i) { for (var k = i - 1; k >= 0; k--) if (lines[k] && lines[k].lesson) return lines[k].keep ? k : -1; return -1; }
+  /* the line whose lesson card the traits of line i sit under (traits.under): its own, or a kept one from an earlier line; or -1 */
+  function stackOf(lines, i) { if (lines[i] && lines[i].lesson) return i; for (var k = i - 1; k >= 0; k--) if (lines[k] && lines[k].lesson) return lines[k].keep ? k : -1; return -1; }
   function inboxOf(l) { return COURSE.screens.filter(function (s) { return s.id === l.inbox.screen; })[0]; }
 
   SF.templates.scene = {
@@ -68,8 +71,10 @@
           if (l.inbox.head !== undefined && !(ch && SF.words.has(l.inbox.head, ch.intro))) warn('the inbox heading of line ' + l.id + ' is not words from the chapter\'s opening sentence');
           if (l.inbox.at !== undefined && startOf(l.inbox.at, l.text) < 0) warn('inbox.at of line ' + l.id + ' is not in the line'); }
         if (l.lesson && startOf(l.lesson.text, l.text) < 0) warn('lesson is not words from line ' + l.id); });
-      (sc.vo || []).forEach(function (l, i) { if (l && groups(l).some(function (g) { return g && g.under; }) && (groups(l).length > 1 || stackOf(sc.vo, i) < 0))
-        stop('the traits of line ' + l.id + ' are under a lesson card: they must be one group, after a line that keeps its lesson (keep: true)'); });
+      (sc.vo || []).forEach(function (l, i) { if (!l || !groups(l).some(function (g) { return g && g.under; })) return;
+        if (!groups(l)[0].under) stop('the traits of line ' + l.id + ' are under a lesson card: the first group says so (under: true)');
+        else if (!l.lesson && (groups(l).length > 1 || stackOf(sc.vo, i) < 0)) stop('the traits of line ' + l.id + ' are under a lesson card: they must be one group, after a line that keeps its lesson (keep: true)');
+        else if (l.lesson && groups(l)[0].top !== undefined && !(pct(groups(l)[0].top) && groups(l)[0].top > l.lesson.top)) stop('the traits of line ' + l.id + ': under their own lesson card, top must be a number below the card’s top'); });
     },
     render: function (sc, ctx) {
       var inScene = '', over = '', lines = sc.vo || [], long = false;
@@ -79,7 +84,7 @@
         inScene += '<img class="sf-scene__character t-cast" src="' + SF.asset(c.img) + '" alt="" style="--cl:' + c.left + '%;--cb:' + (c.bottom || 0) + '%;--ch:' + c.height + '%' + cut + '">';
       });
       var panels = '', told = [], stacked = {};   // stacked: the lines whose lesson card has traits under it, in one column (SC-07)
-      lines.forEach(function (l, i) { if (groups(l).length === 1 && groups(l)[0].under) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description
+      lines.forEach(function (l, i) { if (under(l)) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description
       lines.forEach(function (l, i) {
         if (l.inbox) {
           var ib = inboxOf(l), got = l.inbox.results ? String(ctx.answerOf(ib.id) || '') : '', heard = [];
@@ -96,8 +101,8 @@
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
         if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
         var traits = '', lesson = '', first = Infinity, la = -1;
-        var under = groups(l).length === 1 && groups(l)[0].under;
-        if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), under ? NOWHERE : pos(groups(l)[0]), groups(l).map(function (g) {
+        var below = under(l);
+        if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), below ? NOWHERE : pos(groups(l)[0]), groups(l).map(function (g) {
           return '<ul class="sf-traits' + (g.cols === 2 ? ' sf-traits--2' : '') + '">' + g.items.filter(itemText).map(function (t) {   // an item with no text (reported by the check) is left out
             var at = startOf(itemAt(t), l.text); if (at >= 0) first = Math.min(first, at);
             if (typeof t !== 'string') told[i] = (told[i] || '') + '<p>On screen: ' + h(itemText(t)) + '.</p>';   // words that are not spoken are read after the line (SC-03)
@@ -106,9 +111,12 @@
         if (l.lesson) {
           la = startOf(l.lesson.text, l.text);
           lesson = beat(i, l.keep, 't-over', stacked[i] ? NOWHERE : pos(l.lesson), '<section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(l.lesson.text) + '</p></section>', Math.max(0, la));
-          if (stacked[i]) lesson = '<div class="t-stack' + pos(l.lesson).c + '"' + at(pos(l.lesson)) + '>' + lesson + '<!--under-' + i + '--></div>';   // the card and, later, the traits under it: one column in the card's place
+          if (stacked[i]) { var own = below && l.lesson, p = pos(l.lesson), top = own && groups(l)[0].top;
+            if (typeof top === 'number') p = { c: p.c + ' t-stack--own', s: p.s + ';--rise:' + +((top - l.lesson.top) / (100 - l.lesson.top) * 100).toFixed(3) + '%' };   // where the points sit while the card leaves room, as a share of the column's height
+            lesson = '<div class="t-stack' + p.c + '"' + at(p) + '>' + lesson + '<!--under-' + i + '--></div>'; }   // the card and its traits (later, or of this line) under it: one column in the card's place
         }
-        if (under) { var add = traits, mark = '<!--under-' + stackOf(lines, i) + '-->'; over = over.replace(mark, function () { return add + mark; }); traits = ''; }   // under its own card; a function: no $ patterns; the mark stays for a later line
+        if (below) { var add = traits, mark = '<!--under-' + stackOf(lines, i) + '-->', put = function () { return add + mark; };   // a function: no $ patterns; the mark stays for a later line
+          if (stackOf(lines, i) === i) lesson = lesson.replace(mark, put); else over = over.replace(mark, put); traits = ''; }
         over += la >= 0 && la < first ? lesson + traits : traits + lesson;   // in the order they are spoken: under a phone's picture the items stack in this order (c3-bridge says its lesson before its four points)
         if (l.fact) over += beat(i, l.keep, 't-over', pos(l.fact), '<figure class="sf-fact' + (l.fact.figure ? '' : ' sf-fact--plain') + '">' + (l.fact.figure ? '<p class="sf-fact__figure">' + h(l.fact.figure) + '</p>' : '') +
           '<figcaption><p class="sf-fact__text">' + h(l.fact.text) + '</p><p class="sf-fact__source">Source: ' + h(l.fact.by || 'ACFE') + ', <cite>' + h(l.fact.source) + '</cite></p></figcaption></figure>');
@@ -125,12 +133,18 @@
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
-      /* A lesson card is as wide as its words, not as wide as it is allowed to be (CSS cannot shrink a box to wrapped text). Not on a phone, where it is full width. */
-      function hug(b) {
-        var t = b.querySelector('.sf-lesson__text'); if (!t || b.hasAttribute('data-hug') || window.matchMedia('(max-width: 767px)').matches) return;
-        var r = document.createRange(); r.selectNodeContents(t); var w = r.getBoundingClientRect().width, card = t.closest('.sf-lesson'), cs = getComputedStyle(card);
-        if (w > 0) { card.style.setProperty('--hug', Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) + 'px'); b.setAttribute('data-hug', ''); }
+      /* A lesson card is as wide as its words, not as wide as it is allowed to be (CSS cannot shrink a box to wrapped text). Not on a phone, where it is full width.
+         Measured again when its words change size (the learner's own text spacing, WCAG 1.4.12, or a font arriving late), so the card widens with
+         them instead of growing down onto what is under it (LY-07). */
+      function hug(b, again) {
+        var t = b.querySelector('.sf-lesson__text'); if (!t || (b.hasAttribute('data-hug') && !again) || window.matchMedia('(max-width: 767px)').matches) return;
+        var card = t.closest('.sf-lesson'), was = card.style.getPropertyValue('--hug'); card.style.removeProperty('--hug');
+        var r = document.createRange(); r.selectNodeContents(t); var w = r.getBoundingClientRect().width, cs = getComputedStyle(card);
+        if (w > 0) { card.style.setProperty('--hug', Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) + 'px'); b.setAttribute('data-hug', ''); } else if (was) card.style.setProperty('--hug', was);
+        if (watch && !b.hasAttribute('data-watched')) { b.setAttribute('data-watched', ''); watch.observe(t); }
       }
+      var watch = window.ResizeObserver && new ResizeObserver(function (seen) { seen.forEach(function (e) { var b = e.target.closest('.t-beat');
+        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) hug(b, true); }); });   // a width it sets itself is measured once more and found the same, so this settles
       /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet), an item that arrives below the
          fold while its line plays is brought into view, once, after the subtitle has taken its new height. Not where the bars scroll with the page
          (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */

@@ -228,6 +228,10 @@ For the team:
 11. **MySU.** Which SCORM version, the 2004 fail status (LMS-08 against `docs/mysu.md`), `interactions`, and the launch window. These wait for the test account (asked for by 27 Nov; `docs/mysu.md`).
 12. **Assessment pictures.** One per question or none? Today only q4 and q6 have one, from the sample questions.
 13. **The Asset list.** Bring it up to date (§3), or let this survey replace it as the record.
+14. **c3-bridge on a small picture** (found 3 Dec 2026, while fixing its WCAG 1.4.12 overlap; SC-07, LY-07). Its lesson card and eight points now sit in one column, so the card never meets the points, and at 1280 × 720 everything stays clear with the 1.4.12 text spacing. What does not fit yet is a layout call:
+    - With the spacing, on the smaller pictures held wide, the column is taller than the picture: the last row reaches the subtitle (about 26 px at 1024 × 768 and 1024 × 700, 9 px at 1366 × 640) and "Disclose conflicts of interest" meets the requests panel; at 900 × 600 the last three rows leave the picture.
+    - As built at 900 × 600 (on `main` before this fix too), "Disclose conflicts of interest" and "Examine the supporting information" run under the requests panel.
+    - One way: when a line's items do not fit beside the requests and above the subtitle, put them under the picture, as an upright tablet already does (`t-scene--long`), decided once per line rather than as items arrive; it needs the size containment on `.sf-main--scene` released and adds scroll at those sizes, so it wants a board decision first.
 
 ## 7. Suggested order of work
 

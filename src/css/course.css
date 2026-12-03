@@ -70,6 +70,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Traits under a lesson card (data: traits.under, SC-07): one column in the card's place, so the card and its points never meet, whatever the picture's size */
 .t-stack { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sf-space-3); }
 .t-stack > .t-over { position: static; max-width: none; }
+/* Traits under their own line's lesson card with a top (c3-bridge): the column runs to the foot of the picture; the points sit at their top (--rise,
+   a share of the column) while the card leaves room, and 12 px under the card when it grows (the learner's text spacing, WCAG 1.4.12; SC-07) */
+.t-stack--own { bottom: 0; } .t-stack--own > .t-beat { flex-shrink: 0; } .t-stack--own > .t-beat:not(.t-over--traits) { min-height: calc(var(--rise) - var(--sf-space-3)); }
 @media (prefers-reduced-motion: no-preference) {
   .t-beat.is-on, .t-trait.is-on { animation: sf-fade-in var(--sf-dur-slow) var(--sf-ease-out); }
 }
