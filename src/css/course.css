@@ -627,7 +627,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .sf-home-list .sf-progress, .sf-motion .sf-home-list .sf-chapter { animation: t-in-left var(--sf-dur-arrive) var(--sf-ease-out) backwards; animation-delay: calc(.3s + var(--r, 0) * var(--sf-step-row)); }
   /* A control that takes focus while it is still arriving (a learner who tabs in the first second) is put in place at once, so its focus
      ring is never on an unseen control (WCAG 2.4.7). */
-  .sf-motion :is(.sf-hero__content > *, .sf-hero__cast > *, .sf-hero__actions, .sf-home-list .sf-progress, .sf-home-list .sf-chapter):is(:is(a, button):focus, :has(:is(a, button):focus)) { animation: none; }
+  .sf-motion :is(.sf-hero__content > *, .sf-hero__cast > *, .sf-hero__actions, .sf-home-list .sf-progress, .sf-home-list .sf-chapter):is(:is(a, button):focus, :has(:is(a, button):focus)) { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* run to its end at once; not animation: none, which would start it again when focus leaves
   /* Start glows three times when the welcome has played through, then keeps a still ring until the learner leaves course home (chosen
      3 Dec 2026): a ring outside the button, so the focus ring is untouched; the pulses take 4.2 s, then nothing moves. */
   .sf-motion #home-go { position: relative; isolation: isolate; }
@@ -688,7 +688,7 @@ html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so noth
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-who__cards { perspective: 1000px; }
   .sf-motion .t-who__card { transform-origin: 50% 100%; animation: t-deal var(--sf-dur-story) var(--sf-ease-out) calc(var(--r, 0) * var(--sf-step-item)) backwards; }
-  .sf-motion .t-who__card:focus { animation: none; }
+  .sf-motion .t-who__card:focus { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* as course home's: ended at once, and not dealt again when focus leaves (a11y review, 3 Dec 2026) */
   .sf-motion .t-who__pic video.t-portrait { position: absolute; opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); }
   .sf-motion .t-who__pic video.t-portrait.is-on { opacity: 1; }
   .sf-motion .t-who__pic img.t-still { opacity: 0; }

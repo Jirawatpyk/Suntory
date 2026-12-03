@@ -61,7 +61,7 @@
         c.addEventListener('blur', function () { if (choosable(c)) clips[k].stop(); });
       });
 
-      function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); if (k >= 0) play(k); }
+      function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); if (k >= 0) play(k); else still(); }   // no one introduced (the narrator's lines, a Replay from the start): no portrait moves
       function mark() {
         cards.forEach(function (c, k) {
           var mine = k === pick, rev = revealed && k === sc.reveal, words = [];

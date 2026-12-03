@@ -142,7 +142,7 @@ SF.motion = (function () {
   }
   /* A design token's value as the stylesheet has it (a duration in ms with ms(), an easing as written), for motion started by script. */
   function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-  function ms(name) { return parseFloat(token(name)) || 0; }
+  function ms(name) { var v = token(name), n = parseFloat(v) || 0; return /[^m]s$/.test(v) ? n * 1000 : n; }   // '450ms' or '0.45s'
 
-  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, token: token, ms: ms };
+  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, source: source, token: token, ms: ms };
 })();

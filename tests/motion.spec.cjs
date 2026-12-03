@@ -397,7 +397,7 @@ for (const [name, size] of Object.entries(SIZES)) {
     const wide = await page.evaluate(() => new Promise(done => { const t0 = performance.now(); let most = 0; (function f() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1100) requestAnimationFrame(f); else done(most); })(); }));
     expect(wide).toBe(0);
     const fit = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].map(c => {
-      const i = c.querySelector('.t-who__pic img').getBoundingClientRect(), v = c.querySelector('video'), r = v.getBoundingClientRect();
+      const i = c.querySelector('.t-who__pic img').getBoundingClientRect(), v = c.querySelector('video'); v.style.display = 'block'; const r = v.getBoundingClientRect(); v.style.display = '';   // laid out for the measure (it is out of the page until it plays)
       return { aria: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted, h: Math.abs(r.height - 0.36 * i.height), w: Math.abs(r.width - r.height), top: Math.abs(r.top - (i.top - 0.02 * i.height)), cx: Math.abs((r.left + r.width / 2) - (i.left + i.width / 2)) };
     }));
     expect(fit).toHaveLength(4);
@@ -424,6 +424,11 @@ test('Chapter 1: a portrait plays once with the line that introduces its person,
   await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video').ended, null, { timeout: 7000 });
   c = await page.evaluate(`(${clipsNow})()`);
   expect(c[1]).toMatchObject({ on: false, playing: false, still: '1' });   // ended: the still again
+  await line(page, 3);   // C1-04, Jamie
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video.is-on'));
+  await line(page, 0);   // a Replay from the start: the narrator, no one introduced
+  c = await page.evaluate(`(${clipsNow})()`);
+  expect(c.map(x => x.playing || x.on)).toEqual([false, false, false, false]);
   expect(errors).toEqual([]);
 });
 
@@ -504,4 +509,30 @@ test('reduced motion and the fast mode: Chapter 1 as built, no clips, no deal, n
     expect(errors).toEqual([]);
     await context.close();
   }
+});
+
+test('Chapter 1: a browser that cannot play WebM (Safari) is given the MP4 of each portrait; one that plays neither keeps the stills @MO-11', async ({ page }) => {
+  await page.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = function (t) { return /mp4/.test(t) && window.__mp4 ? 'probably' : ''; }; });
+  const errors = await who(page);
+  const r = await page.evaluate(() => { const none = SF.motion.source('media/video/erica-idle'); window.__mp4 = true; return { none, mp4: SF.motion.source('media/video/erica-idle'), kept: SF.motion.source('media/video/erica-home.webm'), videos: document.querySelectorAll('.t-who__card video').length }; });
+  expect(r).toEqual({ none: null, mp4: 'media/video/erica-idle.mp4', kept: 'media/video/erica-home.webm', videos: 0 });   // the page opened with neither playable: no clip, the stills
+  expect(errors).toEqual([]);
+});
+
+test('an arrival ended by focus is not played again when focus leaves: Chapter 1 cards and course home rows @MO-10 @MO-04', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1200);   // the deal is over
+  await askNow(page);
+  await page.evaluate(() => document.querySelectorAll('.t-who__cards, .t-who__q *').forEach(e => e.getAnimations().forEach(a => a.finish())));
+  for (let i = 0; i < 12 && await page.evaluate(() => !document.activeElement.classList.contains('t-who__card')); i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');   // focus moves on from two cards
+  const dealing = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].flatMap(c => c.getAnimations().filter(a => a.animationName === 't-deal' && a.playState === 'running')).length);
+  expect(dealing).toBe(0);
+  await page.evaluate(() => __course.engine.home());
+  await page.locator('#home-t').waitFor();
+  await page.waitForTimeout(2000);   // home has arrived
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
+  const again = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && /^t-(in-left|up|pop)$/.test(a.animationName)).length);
+  expect(again).toBe(0);
+  expect(errors).toEqual([]);
 });
