@@ -54,7 +54,7 @@ for (const [w, h, desk] of SIZES) {
       const scroll = document.documentElement.scrollHeight - innerHeight;
       /* when the page scrolls, say which blocks fill the main area and how tall they are, so a failure on another system can be read without reproducing it */
       const layout = scroll <= 0 ? '' : (function list(e, d) { return [...e.children].filter(c => c.getClientRects().length && !c.closest('.sf-visually-hidden')).map(c => { const b = c.getBoundingClientRect(); return '\n    ' + '  '.repeat(d) + (c.id || c.className.toString().split(' ').slice(0, 2).join('.') || c.tagName) + ' top ' + Math.round(b.top) + ' height ' + Math.round(b.height) + (d < 3 ? list(c, d + 1) : ''); }).join(''); })(m, 0);
-      return { side: document.documentElement.scrollWidth - innerWidth, scroll, layout, bad: [...new Set(out)].join(','), id: COURSE.screens[__course.engine.current].id };
+      return { side: document.documentElement.scrollWidth - innerWidth, scroll, layout, bad: [...new Set(out)].join(','), id: COURSE.screens[__course.engine.current].id, under: !!document.querySelector('.t-scene--under') };
     }, id);
     const go = async (id) => { await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); const d = __course.state.data; if (id === 'a-result') COURSE.questions.forEach((q, k) => { d.a[q.id] = k < 3 ? 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4] : q.correct; }); d.m = Math.max(d.m, i); __course.engine.go(i); }, id);
       await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(120); };
@@ -70,7 +70,8 @@ for (const [w, h, desk] of SIZES) {
       for (const [when, a] of [['before', before], ['after', after]]) {
         assert.equal(a.side, 0, w + '×' + h + ' ' + id + ' ' + when + ': sideways scroll ' + a.side);
         assert.equal(a.bad, '', w + '×' + h + ' ' + id + ' ' + when + ': ' + a.bad);
-        if (desk && !(act === 'review' && when === 'after')) assert.ok(a.scroll <= 0, w + '×' + h + ' ' + id + ' ' + when + ': page scroll ' + a.scroll + a.layout);
+        // c3-bridge's items under its picture (SC-07, board "Chapter 3" row 2b) scroll by design; what is on it is still checked above
+        if (desk && !(act === 'review' && when === 'after') && !(a.under && id === 'c3-bridge')) assert.ok(a.scroll <= 0, w + '×' + h + ' ' + id + ' ' + when + ': page scroll ' + a.scroll + a.layout);
       }
     }
 
