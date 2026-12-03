@@ -42,6 +42,8 @@ await page.evaluate(i => { __course.state.data.m = Math.max(__course.state.data.
 - `COURSE.screens` is the ordered list of every screen (id, template, data). `__course` exposes `state`, `scorm`, `engine` and `audio` for scripts.
 - `__course.state.data.m` is the furthest screen reached; raising it unlocks the screens up to it.
 - `__course.engine.home()` returns to course home; `__course.engine.current` is the index on screen.
+- Press a control that is not available yet (`aria-disabled="true"`: Next before the task is done, Subtitles while muted) with `locator.click({ force: true })`. Playwright counts it as not enabled and otherwise waits until the test times out.
+- On an emulated phone (`isMobile`) Chromium makes the page as wide as its widest content, so anything that runs past the right edge, even unseen, can make a plain `click()` land on the wrong element. If a click reports another element "intercepts pointer events" there, check `document.documentElement.scrollWidth` against the window first.
 
 ## Pretend to be an LMS
 

@@ -48,6 +48,12 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
 4. Fail the assessment: "not passed" and the score recorded as in the table above.
 5. Retake and pass: "passed", the score and the time recorded.
 6. Finish: returns to MySU; the report shows the final status, score and time.
-7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays.
+7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays. On an iPhone (Safari) and an Android phone (Chrome), on a story screen while the Narrator speaks:
+   - press Mute, then Replay: the first tap restarts the line and its subtitle;
+   - the page does not move sideways under a finger;
+   - tap Subtitles while muted: the whole tip "Subtitles stay on while sound is muted" shows on the screen;
+   - the footer keeps two rows: the status line, then the five buttons and Next with its word.
+
+   Found on 3 Dec 2026 (Style guide v2.5.13): before the fix, the Subtitles tip ran past the right edge while muted, the page became wider than the screen (418 px at 390), and Chromium's emulated phone missed a plain click on Replay; between 340 and 359 px Next dropped to a row of its own. Fixed and tested in Chromium, Firefox and WebKit from 320 to 767 px (`tests/sizes.spec.cjs`) and with a mouse in desktop Chrome; a finger on a real phone is still to check here.
 
 Send back to DxT: which package worked, the result of each step, a screenshot of the learner report, and, if anything failed, the course's log of LMS calls (`__course.scorm.log` in the browser console; the test package had a Diagnostics button for this, the course has none yet).
