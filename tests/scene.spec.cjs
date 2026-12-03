@@ -253,3 +253,28 @@ test('smaller pictures (the desktop and tablet sizes of the matrix held wide, an
   check('[SC-07 LY-07 LY-01] from 900 × 600 to 1280 × 720 held wide: on every line of both screens nothing over Erica’s face or out of the picture, no scroll; the prompts 12 px under the lesson card');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
+
+/* Survey change 4 (3 Dec 2026): a scene's places come from the data as custom properties, and the template's classes choose which to use at
+   each size, so the stylesheet never has to beat an inline place with !important or find it with [style*=]. Every built scene, every line. */
+test('every scene places its items, characters and shadows with custom properties only; the stylesheet needs no !important or [style*=] for them @LY-07 @SC-06 @LY-19 @SH-18', async ({ browser }) => {
+  const errors = [], bad = []; let n = 0;
+  const p = await pager(browser, errors)({ width: 1280, height: 720 }, '?fast=1', { reducedMotion: 'reduce' });
+  const ids = await p.evaluate(() => COURSE.screens.filter(s => s.template === 'scene').map(s => s.id));
+  for (const id of ids) {
+    const lines = (await held(p, id)).split(',');
+    for (let i = 0; i < lines.length; i++) {
+      await step(p, i); await step(p, i, 1);
+      const r = await p.evaluate(() => [...document.querySelectorAll('.t-scene, .t-beat, .t-stack, .sf-scene__character, .sf-scene__contact, .t-over .sf-lesson')].map(e => ({ cls: e.className, style: e.getAttribute('style') || '' })));
+      for (const e of r) { n++; const plain = e.style.split(';').map(s => s.trim()).filter(Boolean).filter(s => !/^--[\w-]+\s*:/.test(s)); if (plain.length) bad.push(id + ' line ' + i + ' .' + e.cls.split(' ')[0] + ': ' + plain.join('; ')); }
+    }
+  }
+  assert.ok(ids.length >= 4 && n >= 40, 'too few scenes or items looked at: ' + ids.length + ' scenes, ' + n + ' items');
+  assert.deepEqual([...new Set(bad)], []);
+  check('[LY-07 SC-06 LY-19] every built scene, every line: the items, the characters, their shadows and the lesson card carry their places as custom properties only');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'css', 'course.css'), 'utf8').split('\n');
+  const scene = /t-over|t-stack|t-at|t-cast|t-contact|sf-scene|t-scene|sf-lesson|sf-bubble/;
+  const forced = css.map((l, k) => [k + 1, l]).filter(([, l]) => (l.includes('!important') && scene.test(l)) || l.includes('[style*='));
+  assert.deepEqual(forced.map(([k, l]) => k + ': ' + l.trim().slice(0, 120)), []);
+  check('[LY-07 SC-06 LY-19] course.css places nothing on a scene with !important, and finds no place by matching the style attribute');
+  assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
+});
