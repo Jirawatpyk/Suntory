@@ -17,6 +17,12 @@ window.COURSE = {
   clues: 6,
   home: {
     headline: 'Fraud rarely looks like a crime.',
+    /* Motion (board "Motion", approved 3 Dec 2026): the headline's word underlined in yellow as it arrives, and Erica's clip, laid over her
+       still picture (media/img/erica-home.webp) and framed to it: 1.06 of its height, its top 0.012 of that height above the still's,
+       centred. 4.1 s, played once at 0.7 s, as she settles (so it has ended by 4.9 s); she settles and smiles and ends on her starting pose (the folder a little higher than in the still, so the course never swaps one for the other once seen). Made from the approved picture with an
+       AI video tool: DxT checks it against the Character Bible; a clip that fails is removed here and the still stays. */
+    mark: 'crime',
+    clip: { src: 'media/video/erica-home.webm', ratio: 302 / 900, scale: 1.06, lift: 0.012 },
     /* The welcome (VO script, "0 · Welcome", course home). Its words are the hero's line under the headline, so the screen shows the spoken
        words in full and has no subtitle bar. It plays once, on the first visit after the start gate (AU-26). Since 2 Dec 2026 (board
        "Course home, first visit"); before, the line was a DxT draft ("Meet Erica, everyone’s most trusted colleague…"). */

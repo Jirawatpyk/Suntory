@@ -572,3 +572,61 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
 .sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
+
+/* ---------- Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-07; Style guide 2.6.0, Motion) ----------
+   One medium level on every screen: a screen arrives in order, is in place within about 1.5 s, then rests; every motion has ended within
+   5 s of its screen opening, or of the narration cue it waits for (WCAG 2.2.2). Only opacity and transform move: the transform as its own
+   properties (translate, scale), so a motion never replaces a transform the Style guide sets (on a phone Erica is centred with one).
+   Every rule here sits under prefers-reduced-motion: no-preference and the class sf-motion, which src/js/motion.js sets on <html> only when
+   motion is wanted (not under reduced motion, not in the tests' fast mode); without it every screen is exactly as built (MO-02).
+   The delays are the board's timeline, counted from the screen opening (the page fade, SH-33, takes its first 0.3 s or so). */
+@keyframes t-rise  { from { opacity: 0; translate: 0 6%; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-up    { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-word  { from { opacity: 0; translate: 0 .35em; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-mark  { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes t-pop   { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes t-in-left { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-light { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes t-drift { 0%, 100% { translate: 0 0; } 50% { translate: -36px 0; } }
+@keyframes t-glow  { 0%, 100% { opacity: 0; scale: 1; } 50% { opacity: 1; scale: 1.04; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* A headline word by word (MO-03): each word rises into place in sf-dur-word, sf-step-word after the one before; the data's marked word
+     is underlined in yellow as the last words arrive. (The board's words also come out of a slight blur: left out, as only opacity and
+     transform may move.) */
+  .sf-motion .t-word { display: inline-block; animation: t-word var(--sf-dur-word) var(--sf-ease-out) backwards; animation-delay: calc(var(--sf-step-item) + var(--i, 0) * var(--sf-step-word)); }
+  .sf-motion .t-word__mark { position: relative; isolation: isolate; }
+  .sf-motion .t-word__mark::after { content: ""; position: absolute; z-index: -1; left: -.04em; right: -.04em; bottom: .08em; height: .38em; background: var(--sf-bg-highlight); transform-origin: 0 50%; scale: 0 1; animation: t-mark var(--sf-dur-word) var(--sf-ease-out) .85s forwards; }
+
+  /* Course home (MO-04): Erica rises in a soft light; the eyebrow, the headline, the welcome and its player follow; the faces pop in; the
+     chapter rows slide in from the right; the wave makes one slow pass and rests where it started. In place at about 1.45 s. */
+  .sf-motion .sf-hero { isolation: isolate; }
+  .sf-motion .sf-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 80% 42%, color-mix(in srgb, var(--sf-bg-surface) 70%, transparent), transparent 42%); animation: t-light var(--sf-dur-light) var(--sf-ease-out) both; }
+  .sf-motion .sf-hero__character { transform-origin: 50% 100%; animation: t-rise var(--sf-dur-rise) var(--sf-ease-out) .1s backwards; }
+  .sf-motion .sf-hero__content > :first-child { animation: t-up var(--sf-dur-word) var(--sf-ease-out) backwards; }
+  .sf-motion .sf-hero__content > :nth-child(3), .sf-motion .sf-hero__content > :nth-child(4), .sf-motion .sf-hero__cast > :last-child, .sf-motion .sf-hero__actions { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .sf-hero__content > :nth-child(3) { animation-delay: .45s; }
+  .sf-motion .sf-hero__content > :nth-child(4) { animation-delay: .6s; }
+  .sf-motion .sf-hero__cast .sf-avatar { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) backwards; animation-delay: calc(.7s + var(--r, 0) * var(--sf-step-item)); }
+  .sf-motion .sf-hero__cast > :last-child { animation-delay: .9s; }
+  .sf-motion .sf-hero__actions { animation-delay: .95s; }
+  .sf-motion .sf-hero .sf-wave .back { animation: t-drift var(--sf-dur-drift) var(--sf-ease-in-out); }
+  .sf-motion .sf-hero .sf-wave .front { animation: t-drift var(--sf-dur-drift) var(--sf-ease-in-out) reverse; }
+  .sf-motion .sf-main:has(> .sf-split--hero) { overflow-x: clip; }   /* the rows start 24 px to the right: they may pass into the page's side margin, never widen the page */
+  .sf-motion .sf-home-list .sf-progress, .sf-motion .sf-home-list .sf-chapter { animation: t-in-left var(--sf-dur-arrive) var(--sf-ease-out) backwards; animation-delay: calc(.3s + var(--r, 0) * var(--sf-step-row)); }
+  /* Start glows twice when the welcome has played through (a ring outside the button, so the focus ring is untouched) */
+  /* A control that takes focus while it is still arriving (a learner who tabs in the first second) is put in place at once, so its focus
+     ring is never on an unseen control (WCAG 2.4.7). */
+  .sf-motion :is(.sf-hero__content > *, .sf-hero__cast > *, .sf-hero__actions, .sf-home-list .sf-progress, .sf-home-list .sf-chapter):is(:is(a, button):focus, :has(:is(a, button):focus)) { animation: none; }
+  .sf-motion #home-go { position: relative; isolation: isolate; }
+  .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; border: 6px solid color-mix(in srgb, var(--sf-signal) 45%, transparent); pointer-events: none; opacity: 0; animation: t-glow var(--sf-dur-light) var(--sf-ease-in-out) 2; }
+
+  /* A clip over its still (MO-05; src/js/motion.js clip()): the still keeps its box, crop and alt text but is not seen, and does not move,
+     so the clip can be measured against it; the clip rises with it. The clip moves her, so there is no breathing on top. */
+  .sf-motion .sf-hero__character.t-still { opacity: 0; animation: none; }
+  .sf-motion .sf-hero__character.t-pending { opacity: 0; animation: none; }   /* waiting for the clip: neither is seen yet */
+  .sf-motion .sf-hero__character.t-shown { animation: t-rise var(--sf-dur-rise) var(--sf-ease-out) backwards; }   /* the one chosen rises from that moment */
+}
+/* outside the media query: placed by script only when motion is on; these undo the Style guide's sizing of the still on the clip */
+.sf-root video.t-clip { right: auto; bottom: auto; width: auto; max-width: none; transform: none; }
+html:not(.sf-motion) video.t-clip { display: none; }
+html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion turned off after the clip took over (reduced motion switched on): the still again */
