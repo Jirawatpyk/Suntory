@@ -120,7 +120,7 @@ SF.motion = (function () {
      framed to the still as clip() frames its own. o: { src: the clip's path without its extension (a .webm and an .mp4 of it ship; the
      browser takes the first it can play), scale, lift }; the clip is square. The still stays seen until the clip is actually playing, the
      clip is seen only while it plays (it starts and ends on the still's pose), and the still is back when it ends, stops, or fails.
-     Returns { play(), stop() }, or null where nothing would play (motion off, the still not shown, no format the browser plays). */
+     Returns { play(), stop() }, or null where nothing would play (motion off, the still not shown, the dark register, no format the browser plays). */
   function source(base) {
     if (/\.\w+$/.test(base)) return base;
     var t = document.createElement('video');
@@ -128,6 +128,7 @@ SF.motion = (function () {
   }
   function portrait(img, o) {
     if (!img || !on() || !window.HTMLVideoElement || !img.offsetParent) return null;
+    if (img.closest('[data-theme="dark"]')) return null;   // the clips carry the light register's soft ground: on a dark ground they would show as a pale box, so the still stays
     var src = source(o.src); if (!src) return null;
     var c = video(img, { src: src, ratio: 1, scale: o.scale, lift: o.lift }, 't-clip t-portrait'), v = c.v, dead = false;
     function hide() { v.classList.remove('is-on'); img.classList.remove('t-still'); }

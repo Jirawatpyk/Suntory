@@ -536,3 +536,12 @@ test('an arrival ended by focus is not played again when focus leaves: Chapter 1
   expect(again).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('Chapter 1 in the dark register: no clip, the stills stay (the clips carry the light ground) @MO-11', async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-theme', 'dark')));
+  const errors = await who(page);
+  await line(page, 1);
+  await stillsOnly(page);
+  expect(await page.evaluate(() => document.querySelectorAll('.t-who__pic video').length)).toBe(0);
+  expect(errors).toEqual([]);
+});
