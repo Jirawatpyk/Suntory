@@ -141,7 +141,7 @@ SF.chrome = (function () {
     o = o || {};
     if (kind === 'home') {
       hdr.className = 'sf-header sf-header--page';
-      hdr.innerHTML = '<div class="sf-logo-slot">[Suntory logo]</div><div class="sf-header__title"><strong>' + h(COURSE.title) + '</strong><span class="sf-header__subtitle">' + h(COURSE.subtitle) + '</span></div>' + (o.leave === false ? '' : leaveBtn()) + helpBtn();
+      hdr.innerHTML = '<div class="sf-logo-slot">[Suntory logo]</div><div class="sf-header__title"><strong>' + h(COURSE.title) + '</strong><span class="sf-header__subtitle">' + h(COURSE.subtitle) + '</span></div>' + (o.leave === false ? '' : leaveBtn()) + (o.right || '') + helpBtn();
     } else if (kind === 'page') {
       hdr.className = 'sf-header sf-header--page';
       hdr.innerHTML = '<div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + leaveBtn() + helpBtn();

@@ -1,6 +1,7 @@
-/* Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-07). One medium level on every screen: a screen arrives in order and is in
+/* Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-09). One medium level on every screen: a screen arrives in order and is in
    place within about 1.5 s, then rests; a few one-off cues (a clip, a glow) follow, and every motion has ended within 5 s of its screen
-   opening, or of the narration cue it waits for (WCAG 2.2.2), so nothing needs a pause control.
+   opening, or of the narration cue it waits for (WCAG 2.2.2), so nothing needs a pause control. The one exception is the start gate's
+   wave, which sways without end and has its own pause button in the header (MO-09; engine.js gate()).
    The stylesheet does the motion (course.css, "Motion"), under prefers-reduced-motion: no-preference and the class sf-motion on <html>.
    This file sets that class, and does the parts a stylesheet cannot: a headline split into words, the clips, a cue that waits for the
    narration. Each checks on() first, so reduced motion (and the tests' fast mode) leaves every screen exactly as built (MO-02). */
@@ -12,7 +13,12 @@ SF.motion = (function () {
      hero's light and wave. Until a clip Safari can show (HEVC with alpha) is supplied, those browsers keep the still picture (MO-05). */
   var ua = navigator.userAgent || '', WEBKIT_ONLY = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua);
   function on() { return !FAST && !(reduce && reduce.matches); }
-  function sync() { document.documentElement.classList.toggle('sf-motion', on()); }
+  function sync() {
+    /* the start gate's pause button goes with the motion (MO-09): focus on it moves to Help beside it rather than to the page */
+    var a = document.activeElement, help = document.querySelector('#hdr [data-act="help"]');
+    if (!on() && a && a.id === 'gate-motion' && help) help.focus();
+    document.documentElement.classList.toggle('sf-motion', on());
+  }
   sync();
   if (reduce) { if (reduce.addEventListener) reduce.addEventListener('change', sync); else if (reduce.addListener) reduce.addListener(sync); }
 

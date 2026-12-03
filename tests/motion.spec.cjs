@@ -251,3 +251,109 @@ test('reduced motion and the fast mode show course home as built: no motion, no 
     await context.close();
   }
 });
+
+// The start gate (MO-09): the wave sways without end, and the header has a button that stops it.
+const sway = () => [...document.querySelectorAll('#main > .sf-wave path')].map(p => p.getAnimations().map(a => {
+  const t = a.effect.getComputedTiming();
+  return { name: a.animationName, on: p.getAttribute('class'), duration: t.duration, delay: t.delay, iterations: t.iterations, state: a.playState };
+})).flat();
+
+for (const [name, size] of [...Object.entries(SIZES), ['wide', { width: 1920, height: 1080 }]]) {
+  test(`start gate at ${name}: the wave sways without end, its ends never show; the pause button sits just before Help @MO-09 @MO-01`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors = await openCourse(page, '');
+    await page.locator('#gate-go').waitFor();
+    expect(await page.evaluate(`(${sway})()`)).toEqual([
+      { name: 't-sway', on: 'back', duration: 8000, delay: 0, iterations: Infinity, state: 'running' },
+      { name: 't-sway', on: 'front', duration: 8000, delay: -2000, iterations: Infinity, state: 'running' }
+    ]);
+    // every other motion on the gate is a one-off that has ended within 5 s
+    const others = (await page.evaluate(`(${anims})()`)).filter(a => a.name !== 't-sway');
+    expect(others.every(a => Number.isFinite(a.end) && a.end <= 5000), JSON.stringify(others)).toBe(true);
+    const r = await page.evaluate(() => {
+      const hdr = [...document.querySelectorAll('#hdr button')].map(b => b.id || b.getAttribute('data-act'));
+      const m = document.getElementById('main').getBoundingClientRect(), b = document.getElementById('gate-motion').getBoundingClientRect();
+      const ends = t => [...document.querySelectorAll('#main > .sf-wave path')].map(p => {
+        p.getAnimations().forEach(a => { a.pause(); a.currentTime = t; });
+        const r = p.getBoundingClientRect(); return Math.min(Math.round(m.left - r.left), Math.round(r.right - m.right));
+      });
+      return { hdr, name: document.getElementById('gate-motion').getAttribute('aria-label'), size: [Math.round(b.width), Math.round(b.height)],
+        ends: [0, 2000, 4000, 6000].map(ends).flat(), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    expect(r.hdr.slice(-2)).toEqual(['gate-motion', 'help']);
+    expect(r.name).toBe('Pause background motion');
+    expect(r.size).toEqual([44, 44]);
+    expect(Math.min(...r.ends), JSON.stringify(r.ends)).toBeGreaterThan(0);   // both layers reach past both sides of the screen through a round
+    expect(r.wide).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('start gate: the button pauses and plays the wave, keeps focus, and Escape hides its tip; Start ends the motion @MO-09 @CT-03', async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  const errors = await openCourse(page, '');
+  const btn = page.locator('#gate-motion');
+  for (let i = 0; i < 6 && await page.evaluate(() => document.activeElement.id !== 'gate-motion'); i++) await page.keyboard.press('Shift+Tab');   // real keyboard focus, so it is :focus-visible in every engine
+  expect(await page.evaluate(() => document.activeElement.id)).toBe('gate-motion');
+  await page.keyboard.press('Escape');
+  expect(await btn.evaluate(b => b.classList.contains('is-tip-off'))).toBe(true);
+  await page.keyboard.press('Enter');
+  const paused = await page.evaluate(() => ({ focus: document.activeElement.id, name: document.getElementById('gate-motion').getAttribute('aria-label'), icon: !!document.querySelector('#gate-motion svg polygon') }));   // the play icon is a triangle; the pause icon has none
+  expect(paused.focus).toBe('gate-motion');
+  expect(paused.name).toBe('Play background motion');
+  expect(paused.icon).toBe(true);
+  expect((await page.evaluate(`(${sway})()`)).map(a => a.state)).toEqual(['paused', 'paused']);
+  await btn.click();
+  expect(await btn.getAttribute('aria-label')).toBe('Pause background motion');
+  expect((await page.evaluate(`(${sway})()`)).map(a => a.state)).toEqual(['running', 'running']);
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  const home = await page.evaluate(() => ({ btn: !!document.getElementById('gate-motion'), endless: document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length }));
+  expect(home).toEqual({ btn: false, endless: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('"Welcome back" sways too, and a pause lasts only for that visit; "Your progress is saved" keeps its wave still @MO-09', async ({ page }) => {
+  await page.setViewportSize(SIZES.phone);
+  await page.addInitScript(() => { window.close = () => { window.__closeAsked = true; }; });   // Leave calls window.close(), which Firefox under automation obeys (helpers.cjs keepOpen)
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-motion').click();   // paused on the first visit
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await goTo(page, 'c5-intro');
+  await page.reload();
+  await expect(page.locator('#gate-t')).toHaveText('Welcome back');
+  expect((await page.evaluate(`(${sway})()`)).map(a => a.name + ' ' + a.state)).toEqual(['t-sway running', 't-sway running']);
+  await expect(page.locator('#gate-motion')).toBeVisible();
+  await expect(page.locator('#gate-motion')).toHaveAttribute('aria-label', 'Pause background motion');
+  await page.locator('#gate-go').click();
+  await page.locator('#hdr [data-act="chapters"]').click();
+  await page.locator('#dlg-chapters').getByRole('button', { name: /Leave course/ }).click();
+  await page.locator('#dlg-leave [data-go]').click();
+  await page.locator('#bye-t').waitFor();
+  expect(await page.evaluate(`(${sway})()`)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and the fast mode: the gate\'s wave is still and the pause button is not shown @MO-09 @MO-02', async ({ browser }) => {
+  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
+    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
+    const page = await context.newPage();
+    const errors = await openCourse(page, query);
+    await page.locator('#gate-go').waitFor();
+    const r = await page.evaluate(() => ({ anims: document.getAnimations().length, shown: !!document.getElementById('gate-motion').offsetParent, tabs: [...document.querySelectorAll('#hdr button')].filter(b => b.offsetParent).length }));
+    expect(r, query || 'reduce').toEqual({ anims: 0, shown: false, tabs: 1 });
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+});
+
+test('reduced motion switched on while the pause button has focus: focus moves to Help @MO-09', async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-motion').focus();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('#gate-motion')).toBeHidden();
+  expect(await page.evaluate(() => document.activeElement.getAttribute('data-act'))).toBe('help');
+  expect(errors).toEqual([]);
+});
