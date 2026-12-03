@@ -14,7 +14,8 @@
                                                                // width: the most it may take, in % of the scene, so that beside a character it ends before the face on a small picture too (SC-07)
                                                                // Or { items, under: true }: in one column under the lesson card kept from an earlier line, at a fixed gap at every size (no place of its own; SC-07)
                                                                // On a line with its own lesson, the first group may say under: true and give a top: all the groups then sit under that card in one column,
-                                                               // at top where the card leaves room and 12 px under the card where it does not (c3-bridge; WCAG 1.4.12 text spacing, SC-07)
+                                                               // at top where the card leaves room and 12 px under the card where it does not (c3-bridge; WCAG 1.4.12 text spacing, SC-07);
+                                                               // where they do not fit on the picture, they and the subtitle go under it for the line (see fit below)
                                                                // An item may instead be { text, at }: the storyboard's words for what the line says (C4-01 "Never takes leave"), shown when the phrase `at` of the line is spoken (SC-01)
                                                                // upright: its place on a tall upright tablet, as for a bubble (LY-19)
                                                                // Or a list of such groups for a long line, stacked in one place (left and top of the first); such a scene puts its items under the picture on an upright tablet too.
@@ -165,12 +166,40 @@
         if (watch && !b.hasAttribute('data-watched')) { b.setAttribute('data-watched', ''); watch.observe(t); }
       }
       var watch = window.ResizeObserver && new ResizeObserver(function (seen) { seen.forEach(function (e) { var b = e.target.closest('.t-beat');
-        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) hug(b, true); }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
-      /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet), an item that arrives below the
-         fold while its line plays is brought into view, once, after the subtitle has taken its new height. Not where the bars scroll with the page
-         (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */
+        if (!e.target.isConnected) watch.unobserve(e.target); else if (b && b.classList.contains('is-on')) requestAnimationFrame(function () { if (b.isConnected && b.classList.contains('is-on')) { hug(b, true); fit(true); } }); }); });   // in the next frame, not inside the observer; a width it sets itself is measured once more and found the same, so this settles
+      /* A line whose points sit under its own lesson card (c3-bridge) is laid out whole, unseen, when it starts. If the card or a point would leave the
+         picture or meet the requests or the subtitle there, the card, the points and the subtitle go under the picture for the line (t-scene--under),
+         as on an upright tablet and a phone: with the learner's text spacing (WCAG 1.4.12) on the smaller pictures held wide, and at 900 × 600 (survey
+         item 14; board "Chapter 3" row 2b, approved 3 Dec 2026). While the line plays a change of the picture's own size (the subtitle docking under a
+         small picture) may move them under, never back; the learner's own changes (the window, the text size) look again either way. SC-07, LY-07. */
+      var scene = ctx.main.querySelector('.t-scene'), own = ctx.main.querySelector('.t-stack--own'), watched = null;
+      var size = own && window.ResizeObserver && new ResizeObserver(function () { if (!scene.isConnected) { size.disconnect(); return; } requestAnimationFrame(function () { fit(false); }); });
+      if (size) { size.observe(scene.querySelector('.sf-scene'));   // the picture shrinks to leave room for a docked subtitle
+        var again = function () { if (!scene.isConnected) { window.removeEventListener('resize', again); return; } fit(true); };
+        window.addEventListener('resize', again); }
+      function fit(fresh) {
+        if (!own || !scene.isConnected) return; var on = own.querySelector('.t-beat.is-on'), under = scene.classList.contains('t-scene--under');
+        var bar = scene.querySelector(':scope > .sf-subtitle'); if (size && bar && bar !== watched) { watched = bar; size.observe(bar); }   // made with the first cue; a cue may take two lines
+        if (!on) { if (under && fresh) scene.classList.remove('t-scene--under'); return; }
+        if (under && !fresh) return;
+        scene.classList.remove('t-scene--under');
+        if (getComputedStyle(own).position === 'static') return;   // a phone, an upright tablet, a very short window: under the picture already
+        var n = on.getAttribute('data-line'), hide = beats.filter(function (b) { return b.getAttribute('data-line') === n && !b.classList.contains('is-on'); });
+        hide.forEach(function (b) { b.classList.add('is-on', 't-beat--unseen'); hug(b); });
+        var R = function (e) { return e.getBoundingClientRect(); }, pic = R(scene.querySelector('.sf-scene')),
+          mail = scene.querySelector('.t-mail.is-on'), u = bar && !bar.hidden && !bar.classList.contains('is-docked') ? R(bar) : null, m = mail ? R(mail) : null;
+        var meet = function (a, b) { return !!b && b.height > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; };
+        var out = [].some.call(own.querySelectorAll('.sf-lesson, .t-trait, .sf-traits__label'), function (e) { var a = R(e);
+          return a.height > 0 && (a.top < pic.top - 0.5 || a.bottom > pic.bottom + 0.5 || a.left < pic.left - 0.5 || a.right > pic.right + 0.5 || meet(a, u) || meet(a, m)); });
+        hide.forEach(function (b) { b.classList.remove('is-on', 't-beat--unseen'); });
+        scene.classList.toggle('t-scene--under', out);
+      }
+      /* Where the items sit under the picture and the bars stay on the window (a phone held upright, a low upright tablet, a scene whose items went under
+         its picture), an item that arrives below the fold while its line plays is brought into view, once, after the subtitle has taken its new height;
+         where they went under, one that arrives on the picture (the requests) is brought back into view the same way. Not where the bars scroll with the
+         page (a phone on its side): there the learner would lose the picture and the controls. A finished screen is left where the learner put it. */
       function arrived(el) {
-        if (!SF.audio.playing || getComputedStyle(el.closest('.t-stack') || el.closest('.t-beat')).position !== 'static' || !ctx.stickyHeader()) return;
+        if (!SF.audio.playing || !ctx.stickyHeader() || (getComputedStyle(el.closest('.t-stack') || el.closest('.t-beat')).position !== 'static' && !el.closest('.t-scene--under'))) return;
         setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length) SF.chrome.show(el); }, 180);
       }
       function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }
@@ -178,7 +207,7 @@
         onLine: function (line, i) {
           beats.forEach(function (b) { var n = +b.getAttribute('data-line'); b.classList.toggle('is-on', (n === i && !+b.getAttribute('data-at')) || (n < i && b.hasAttribute('data-keep'))); });
           traits.forEach(function (t) { if (lineOf(t) >= i) { t.classList.remove('is-on'); t.removeAttribute('data-seen'); } });
-          show();
+          show(); fit(true);
         },
         onProgress: function (line, i, f) {
           traits.forEach(function (t) { if (lineOf(t) === i && f >= +t.getAttribute('data-at')) t.classList.add('is-on'); });
