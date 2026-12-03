@@ -22,7 +22,7 @@
       alt: 'Erica in the same office, seen nearer, from the waist up.',
       vo: [
         { id: 'C4-04', speaker: 'Narrator', text: 'Trust is a good thing. But trust is never a control. An earlier approval – even Erica’s – never replaces your own checks.',
-          lesson: { text: 'Trust is never a control.', left: 5, top: 22, width: 33 }, keep: true },
+          lesson: { text: 'Trust is never a control.', left: 5, top: 22, width: 31 }, keep: true },
         { id: 'C4-05', speaker: 'Narrator', text: 'Watch the requests and decisions that follow. Some may seem routine. Consider which checks are needed and whether anything deserves clarification.',
           traits: { items: ['Which checks are needed', 'Whether anything deserves clarification'], under: true } }
       ] }
