@@ -58,7 +58,8 @@ test('Help on a phone: its scrolling body is a named Tab stop that scrolls with 
   assert.deepEqual(r, { scrolls: true, tab: 0, role: 'group', named: 'dlg-help-t' });
   for (let k = 0; k < 3 && !/sf-dialog__body/.test(await p.evaluate(() => document.activeElement.className)); k++) await p.keyboard.press('Tab');   // on from the ✕ in the head, which has the focus when Help opens
   assert.match(await p.evaluate(() => document.activeElement.className), /sf-dialog__body/);
-  await p.keyboard.press('PageDown'); await p.waitForTimeout(100); assert.ok(await p.evaluate(() => document.querySelector('dialog[open] .sf-dialog__body').scrollTop > 0), 'the body does not scroll by keyboard'); await p.keyboard.press('Escape');
+  await p.keyboard.press('PageDown');   // WebKit animates a keyboard scroll, frame by frame: on a loaded runner the first frame can come after any fixed wait, so the scroll itself is waited for (5 s at most)
+  assert.ok(await p.waitForFunction(() => document.querySelector('dialog[open] .sf-dialog__body').scrollTop > 0, null, { polling: 50, timeout: 5000 }).then(() => true, () => false), 'the body does not scroll by keyboard'); await p.keyboard.press('Escape');
   await p.click('[data-act="chapters"]'); assert.deepEqual(await p.evaluate(() => { const b = document.querySelector('dialog[open] .sf-dialog__body'); return [b.scrollHeight > b.clientHeight, b.tabIndex]; }), [true, -1]);
   assert.deepEqual(errors, []); await p.close();
 });
