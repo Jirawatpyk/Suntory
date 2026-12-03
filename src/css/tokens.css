@@ -207,8 +207,18 @@
   --sf-dur-slow: 400ms; /* Screen transition. */
   --sf-dur-story: 700ms; /* Character or scene entrance. */
   --sf-dur-pulse: 1800ms; /* Hotspot pulse: three cycles, then it stops. */
+  --sf-dur-word: 450ms; /* A word, tag or box growing into place; the question box growing. Words of a headline follow one another by sf-step-word. */
+  --sf-dur-arrive: 550ms; /* Screen content rising into place after the page fade; idea cards and inbox rows arriving. */
+  --sf-dur-rise: 1000ms; /* A character rising or sliding into place on course home, a chapter opening or a scene. */
+  --sf-dur-light: 1400ms; /* One soft band of light across a picture; a picture fading in; one glow of the Start button (it glows twice). */
+  --sf-dur-breath: 3500ms; /* One slow breath of a standing character, once, after it has arrived. */
+  --sf-dur-drift: 4500ms; /* The longest motion: a picture pushing in slowly to 103%, the home wave making one pass. Kept under the 5 s limit, so nothing needs a pause control. */
+  --sf-step-row: 50ms; /* Delay between rows of a list arriving one after another (course home chapter rows). */
+  --sf-step-word: 80ms; /* Delay between words of a headline or title arriving word by word. */
+  --sf-step-item: 100ms; /* Delay between cards, faces, inbox requests or idea cards arriving in turn. */
   --sf-ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* Things arriving: panels, options, characters. */
   --sf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* Screen transitions. */
+  --sf-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* A small overshoot for things that pop in: faces in the cast, trait tags, speech bubbles. */
   --sf-opacity-faded: 0.72; /* Character cards not chosen after the Chapter 1 reveal: still readable (names 5:1+), clearly secondary. */
   --sf-z-scene: 0; /* Scene background image and contact shadow. */
   --sf-z-character: 10; /* Characters over the scene background. */

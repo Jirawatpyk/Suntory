@@ -24,6 +24,8 @@
               inbox:  { screen, head, at },                   // the requests of an inbox screen (T04) on your screen, under head (words from the chapter's opening sentence), from the words `at` of this line
               inbox:  { screen, results: true },              // or the learner's decisions on them, as the inbox showed them (a request not decided has none); a panel, not a control
               keep: true }] }                                 // keep what this line shows until the screen ends (default: until the next line)
+   The check stops a screen whose place is missing, not a number or out of range: an item's left 0–90 and top 0–95 (width above 0, up to 100);
+   a character's left 0–100, height above 0 up to 400, and a bottom that keeps part of it in the picture.
    Places become custom properties (--l, --t, --w; a character's --cl, --cb, --ch; its shadow's --sl, --sw) on the classes t-at, t-at--up, t-cast
    and t-contact, with t-scene--cut-phone and t-scene--cut-up on the scene, and course.css applies them at each size; the data stays as above.
    On a phone the scene is small, so tags, traits, lesson and fact move under it; bubbles are hidden there (the subtitle carries the line).
@@ -57,6 +59,23 @@
       if (!sc.bg) stop('no background picture (bg)');
       if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
         else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
+      /* Places: a typing slip (a missing number, a word, 400 for 40) would put an item in the scene's corner with nothing to say so. Loose ranges:
+         an item's left leaves it some width (it never passes 98%); a character may run past the picture's edges (c4-trust) but not leave it. */
+      function n(v) { return typeof v === 'number' && isFinite(v); }
+      function spot(o, what) { if (!o || typeof o !== 'object') { stop(what + ' needs a place { left, top }'); return; }
+        if (!n(o.left) || o.left < 0 || o.left > 90) stop(what + '.left must be a number from 0 to 90: ' + JSON.stringify(o.left));
+        if (!n(o.top) || o.top < 0 || o.top > 95) stop(what + '.top must be a number from 0 to 95: ' + JSON.stringify(o.top));
+        if (o.width !== undefined && (!n(o.width) || o.width <= 0 || o.width > 100)) stop(what + '.width must be a number above 0, up to 100: ' + JSON.stringify(o.width));
+        if (o.upright !== undefined) spot(o.upright, what + '.upright'); }
+      (sc.cast || []).forEach(function (c, k) { var w = 'cast[' + k + ']'; if (!c || typeof c !== 'object') { stop(w + ' must be { img, left, bottom, height }'); return; }
+        if (!n(c.left) || c.left < 0 || c.left > 100) stop(w + '.left must be a number from 0 to 100: ' + JSON.stringify(c.left));
+        if (!n(c.height) || c.height <= 0 || c.height > 400) stop(w + '.height must be a number above 0, up to 400: ' + JSON.stringify(c.height));
+        else if (c.bottom !== undefined && (!n(c.bottom) || c.bottom >= 100 || c.bottom + c.height <= 0)) stop(w + '.bottom must be a number that keeps part of the character in the picture: ' + JSON.stringify(c.bottom));
+        if (c.shadow !== undefined && (!c.shadow || !n(c.shadow.left) || c.shadow.left < 0 || c.shadow.left > 100 || !n(c.shadow.width) || c.shadow.width <= 0 || c.shadow.width > 100))
+          stop(w + '.shadow must be { left, width }, numbers from 0 to 100: ' + JSON.stringify(c.shadow)); });
+      (sc.vo || []).forEach(function (l) { if (!l || typeof l !== 'object') return; var who = 'line ' + l.id + ': ';
+        ['bubble', 'tag', 'lesson', 'fact'].forEach(function (k) { if (l[k] !== undefined) spot(l[k], who + k); });
+        var g = groups(l)[0]; if (g && typeof g === 'object' && !(groups(l).length === 1 && g.under)) spot(g, who + 'traits'); });   // traits under a card, and the requests panel, have no place of their own
       (sc.cast || []).forEach(function (c, k) { if (c && c.cut !== undefined) ['phone', 'upright'].forEach(function (w) { if (!c.cut || (c.cut[w] !== undefined && !pct(c.cut[w]))) stop('cast[' + k + '].cut.' + w + ' must be a number from 0 to 100'); }); });
       (sc.vo || []).forEach(function (l) { if (!l || typeof l.text !== 'string') return;
         groups(l).forEach(function (g, k, all) { if (!g || !Array.isArray(g.items)) { stop('the traits of line ' + l.id + ' need a list of items'); return; }
