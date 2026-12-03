@@ -105,7 +105,7 @@ test('Erica\'s clip: laid over her still, framed to it, plays once and has ended
       const v = document.querySelector('video.t-clip'), img = document.querySelector('img.sf-hero__character');
       if (!v) { Promise.all(img.getAnimations().map(a => a.finished)).then(() => done({ took: false, still: getComputedStyle(img).opacity, alt: img.alt })); return; }
       const box = () => { const a = v.getBoundingClientRect(), b = img.getBoundingClientRect(); return { h: a.height / b.height, cx: (a.left + a.width / 2) - (b.left + b.width / 2), top: (b.top - a.top) / b.height }; };
-      const info = { took: true, still: getComputedStyle(img).opacity, alt: img.alt, hidden: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted, loop: v.loop };
+      const c = COURSE.home.clip, info = { scale: c.scale, lift: c.lift, took: true, still: getComputedStyle(img).opacity, alt: img.alt, hidden: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted, loop: v.loop };
       let started = v.paused ? null : 0, plays = v.paused ? 0 : 1;
       v.addEventListener('play', () => plays++);   // a play() call; 'playing' also fires again after a stall (Firefox under load)
       v.addEventListener('playing', () => { if (started === null) started = performance.now() - window.__t0; });
@@ -116,9 +116,9 @@ test('Erica\'s clip: laid over her still, framed to it, plays once and has ended
     if (r.took) {
       expect(r, name).toMatchObject({ still: '0', alt: 'Erica, Senior Accounts Officer', hidden: 'true', tab: -1, muted: true, loop: false });
       expect(r.never, name).toBeUndefined();   // it ended
-      expect(Math.abs(r.h - 1.06), name).toBeLessThan(0.01);
+      expect(Math.abs(r.h - r.scale), name).toBeLessThan(0.01);
       expect(Math.abs(r.cx), name).toBeLessThan(1);
-      expect(Math.abs(r.top - 0.012), name).toBeLessThan(0.005);   // its top 0.012 of the still's height above the still's
+      expect(Math.abs(r.top - r.lift), name).toBeLessThan(0.005);   // its top lift × the still's height above the still's
       expect(r.plays, name).toBe(1);
       expect(Math.abs(r.at - r.duration), name).toBeLessThan(0.1);   // stopped on its last frame
       // by design it has ended within 5 s: it starts by the cut-off (0.5 s) and lasts 4.5 s. When it started is read from the page, which a

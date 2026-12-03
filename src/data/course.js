@@ -17,12 +17,15 @@ window.COURSE = {
   clues: 6,
   home: {
     headline: 'Fraud rarely looks like a crime.',
+    /* Erica on course home: the picture the clip was made from (3 Dec 2026), so the still and the clip's first frame are one pose (the
+       other screens keep media/img/erica-home.webp). */
+    still: 'media/img/erica-hero.webp',
     /* Motion (board "Motion", approved 3 Dec 2026): the headline's word underlined in yellow as it arrives, and Erica's clip, laid over her
-       still picture (media/img/erica-home.webp) and framed to it: 1.06 of its height, its top 0.012 of that height above the still's,
-       centred. The whole 6 s take, played 1.34 times as fast (4.5 s, chosen 3 Dec 2026), once, from the moment it can, as she rises into place (so it has ended by about 4.6 s, 5 s at the latest); she tilts her head, smiles and winks, and stays on her last frame (her pose is not quite the still's, so the course never swaps one for the other once seen). Made from the approved picture with an
+       still picture and framed to it: 1.011 of its height, its top 0.0075 of that height above the still's, centred (measured: the two
+       are the same picture at different crops). The whole 6 s take, played 1.34 times as fast (4.5 s, chosen 3 Dec 2026), once, from the moment it can, as she rises into place (so it has ended by about 4.6 s, 5 s at the latest); she tilts her head, smiles and winks, and stays on her last frame (not the still's pose, so the course never swaps one for the other once seen). Made from the approved picture with an
        AI video tool: DxT checks it against the Character Bible; a clip that fails is removed here and the still stays. */
     mark: 'crime',
-    clip: { src: 'media/video/erica-home.webm', ratio: 302 / 900, scale: 1.06, lift: 0.012 },
+    clip: { src: 'media/video/erica-home.webm', ratio: 302 / 900, scale: 1.011, lift: 0.0075 },
     /* The welcome (VO script, "0 · Welcome", course home). Its words are the hero's line under the headline, so the screen shows the spoken
        words in full and has no subtitle bar. It plays once, on the first visit after the start gate (AU-26). Since 2 Dec 2026 (board
        "Course home, first visit"); before, the line was a DxT draft ("Meet Erica, everyone’s most trusted colleague…"). */
