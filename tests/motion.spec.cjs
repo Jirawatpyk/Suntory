@@ -421,6 +421,8 @@ test('Chapter 1: a portrait plays once with the line that introduces its person,
   c = await page.evaluate(`(${clipsNow})()`);
   expect(c.map(x => x.playing)).toEqual([false, true, false, false]);
   expect(c[0]).toMatchObject({ on: false, still: '1' });
+  // its end: sought to just before it, so a slow runner's decoding speed does not decide the test (CI's WebKit plays it slower than real time)
+  await page.evaluate(() => { const v = document.querySelector('.t-who__card[data-k="1"] video'); v.currentTime = Math.max(0, v.duration - 0.15); });
   await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video').ended, null, { timeout: 7000 });
   c = await page.evaluate(`(${clipsNow})()`);
   expect(c[1]).toMatchObject({ on: false, playing: false, still: '1' });   // ended: the still again
