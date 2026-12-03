@@ -128,7 +128,8 @@ test('"Never takes leave" arrives with "She hasn’t taken a proper holiday", no
 test('replay, a screen with no narration, a notice, progress on the old placeholder @AU-06 @AU-07 @LY-05 @SH-08 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 }, '?fast=1');
-  const state = () => p.evaluate(() => ['pause', 'replay'].map(a => { const b = document.querySelector('[data-act="' + a + '"]'); return (b.querySelector('polygon') ? 'play' : a) + ':' + b.getAttribute('aria-label') + ':' + b.hasAttribute('aria-disabled'); }).join(' '));
+  const READ = () => ['pause', 'replay'].map(a => { const b = document.querySelector('[data-act="' + a + '"]'); return (b.querySelector('polygon') ? 'play' : a) + ':' + b.getAttribute('aria-label') + ':' + b.hasAttribute('aria-disabled'); }).join(' ');
+  const state = () => p.evaluate(READ);
   await p.waitForFunction(() => !__course.audio.playing);
   assert.equal(await state(), 'play:Play narration:false replay:Replay narration:false');
   assert.equal(await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return __course.audio.playing + ' ' + document.querySelector('[data-act="pause"]').getAttribute('aria-label'); }), 'true Pause narration');
@@ -136,7 +137,7 @@ test('replay, a screen with no narration, a notice, progress on the old placehol
   await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-intro')));
   assert.equal(await state(), 'play:Play narration:true replay:Replay narration:true');
   await p.click('[data-act="pause"]', { force: true }); await p.click('[data-act="replay"]', { force: true }); assert.equal(await p.evaluate(() => __course.audio.playing), false); check('[AU-07] a screen with no narration: Replay and Play are marked unavailable and do nothing');
-  await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); assert.equal(await state(), 'pause:Pause narration:false replay:Replay narration:false'); await p.waitForFunction(() => !__course.audio.playing);
+  assert.equal(await p.evaluate((read) => { __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet')); return (0, eval)('(' + read + ')')(); }, READ.toString()), 'pause:Pause narration:false replay:Replay narration:false');   // opened and read in one step: in fast mode the lines can be over before a separate read await p.waitForFunction(() => !__course.audio.playing);
   /* AU-08, how a line is cut into cues, is tested without a browser: unit/audio.test.mjs */
   // a notice (review mode, sound problem) takes a row: the scene gets smaller, the page still does not scroll
   const withNotice = await p.evaluate(() => { SF.chrome.notice('review'); const r = e => document.querySelector(e).getBoundingClientRect();
