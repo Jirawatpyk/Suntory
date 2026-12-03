@@ -631,7 +631,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   /* Start glows three times when the welcome has played through, then keeps a still ring until the learner leaves course home (chosen
      3 Dec 2026): a ring outside the button, so the focus ring is untouched; the pulses take 4.2 s, then nothing moves. */
   .sf-motion #home-go { position: relative; isolation: isolate; }
-  .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; border: 6px solid color-mix(in srgb, var(--sf-signal) 45%, transparent); pointer-events: none; opacity: 1; animation: t-glow calc(3 * var(--sf-dur-light)) var(--sf-ease-in-out) backwards; }
+  .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; opacity: 1; animation: t-glow calc(3 * var(--sf-dur-light)) var(--sf-ease-in-out) backwards; }
 
   /* A clip over its still (MO-05; src/js/motion.js clip()): the still keeps its box, crop and alt text but is not seen, and does not move,
      so the clip can be measured against it; the clip rises with it. The clip moves her, so there is no breathing on top. */
