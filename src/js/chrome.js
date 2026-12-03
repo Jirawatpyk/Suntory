@@ -219,6 +219,8 @@ SF.chrome = (function () {
     var b = e.target.closest && e.target.closest('.is-tip-off'); if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return;
     if (e.type === 'focusout' ? !b.matches(':hover') : b !== document.activeElement) b.classList.remove('is-tip-off');
   }
+  /* coming back by keyboard shows the tip again, also where the mouse still rests on the button */
+  function onTipFocus(e) { var b = e.target; if (b.classList && b.classList.contains('is-tip-off') && b.matches(':focus-visible')) b.classList.remove('is-tip-off'); }
   /* Replay and Pause/Play follow the narration (Style guide, IconButton: Pause/Play swaps its icon and its label; no aria-pressed).
      Speaking: Pause. Paused, or finished: Play. A screen with no narration: both are unavailable. Called by SF.audio whenever its state changes. */
   function syncPause() {
@@ -331,7 +333,7 @@ SF.chrome = (function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
       document.addEventListener('click', onAction);
       document.addEventListener('keydown', onTipKey); document.addEventListener('pointerdown', onTipPress, true);
-      document.addEventListener('focusout', onTipLeave); document.addEventListener('mouseout', onTipLeave);
+      document.addEventListener('focusout', onTipLeave); document.addEventListener('focusin', onTipFocus); document.addEventListener('mouseout', onTipLeave);
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });

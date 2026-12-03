@@ -331,6 +331,8 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
     // hover: Escape hides it without moving the pointer; the pointer leaving and coming back shows it again
     await p.hover('#ftr [data-act="mute"]'); await p.waitForTimeout(800); assert.equal(await shown('mute'), 'visible');
     await p.keyboard.press('Escape'); await p.waitForTimeout(50); assert.equal(await shown('mute'), 'hidden');
+    await tabTo('mute'); await p.waitForTimeout(300); assert.equal(await shown('mute'), 'visible');   // reached by keyboard while the mouse still rests on it
+    await p.evaluate(() => document.activeElement.blur());
     await p.mouse.move(5, 300); await p.waitForTimeout(300); await p.hover('#ftr [data-act="mute"]'); await p.waitForTimeout(800); assert.equal(await shown('mute'), 'visible');
     await p.mouse.move(5, 300); await p.waitForTimeout(300);
     // the locked toggle's tip after a press (no hover, no focus): 14 px, and Escape ends it before its 3 s
