@@ -330,6 +330,42 @@ test('coming back to the Final Assessment: the gate names it, the screen has no 
   assert.deepEqual(errors, []);
 });
 
+test('the start gate gives the minutes left on a return visit, and the closing screen resumes as "Resume course" @SH-07 @SH-13', async ({ browser }) => {
+  const errors = [];
+  const clock = (q) => q.evaluate(() => document.querySelectorAll('.sf-start__list li')[1].textContent.trim());
+  const gateAt = async (ids) => { const q = await newPage(browser, { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+    q.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); q.on('pageerror', e => errors.push(String(e)));
+    await q.goto(base);
+    if (ids.length) { await q.click('#gate-go'); for (const id of ids) await go(q, id); await q.reload(); }
+    return q; };
+  /* what the course data says is left from the chapter reached furthest (the saved furthest screen: once the Chapter 5 placeholder is done,
+     which in some engines is before the reload, that is Chapter 6's first screen), in full, the chapters after it, the assessment */
+  const left = (q) => q.evaluate(() => { const S = COURSE.screens, from = S[Math.min(__course.state.data.m, S.length - 1)].chapter;
+    return [from, COURSE.chapters.filter(c => c.n >= from).reduce((t, c) => t + c.min, 0) + COURSE.sections.find(s => s.key === 'assessment').min]; });
+  let q = await gateAt([]);
+  assert.equal(await clock(q), 'About ' + (await q.evaluate(() => COURSE.minutes)) + ' minutes. Your progress is saved as you go.'); check('[SH-07] first visit: the gate gives the whole course, "About 35 minutes."');
+  await q.click('#gate-go'); await q.evaluate(() => __course.engine.go(0)); await q.reload();
+  assert.equal(await clock(q), 'About ' + (await q.evaluate(() => COURSE.minutes)) + ' minutes left. Your progress is saved as you go.');
+  check('[SH-07] coming back from Chapter 1’s first screen: "About 35 minutes left.", never more than the whole course (the chapters add up to more)'); await q.close();
+  q = await gateAt(['c5-stub']); const [from, five] = await left(q);
+  assert.ok((from === 5 || from === 6) && five > 0 && five < 35, from + ' ' + five); assert.equal(await clock(q), 'About ' + five + ' minutes left. Your progress is saved as you go.');
+  check('[SH-07] coming back to Chapter 5: "About N minutes left.", from the chapter reached furthest to Chapter 8, and the assessment'); await q.close();
+  q = await gateAt(['c5-stub', 'c2-triangle']); const [from2, again] = await left(q);
+  assert.ok(from2 >= 5, String(from2)); assert.ok((await q.textContent('#gate-go')).startsWith('Resume Chapter 2')); assert.equal(await clock(q), 'About ' + again + ' minutes left. Your progress is saved as you go.');
+  check('[SH-07] a place kept in Chapter 2 after reaching Chapter 5 is a revisit: the minutes left still count from the chapter reached furthest'); await q.close();
+  q = await gateAt(['a-q3']);
+  assert.equal(await clock(q), 'About ' + (await q.evaluate(() => COURSE.sections.find(s => s.key === 'assessment').min)) + ' minutes left. Your progress is saved as you go.');
+  check('[SH-07] coming back to the Final Assessment: only its minutes are left'); await q.close();
+  q = await gateAt(['z-closing']);
+  assert.deepEqual(await q.evaluate(() => [document.querySelector('.t-gate__place').textContent, document.getElementById('gate-go').textContent.trim()]), ['We’ve kept your place in the closing screen.', 'Resume course']);
+  assert.equal(await clock(q), 'Your progress is saved as you go.');
+  check('[SH-07] coming back to the closing screen: the gate names it, its button reads "Resume course", and the clock line gives no minutes');
+  await q.click('#gate-go'); const m = await q.evaluate(() => { const d = __course.state.data, was = d.m; d.m = COURSE.screens.findIndex(s => s.id === 'z-closing'); d.s = [40, 4, 0]; __course.engine.home(); return [was, d.m, COURSE.screens.length]; });   // reached, not yet done
+  assert.equal((await q.textContent('#home-go', { timeout: 5000 })).trim(), 'Resume course', JSON.stringify(m)); check('[SH-13] course home with the closing screen as the furthest place (not passed): Resume reads "Resume course", not "Resume Closing"'); await q.close();
+  assert.equal(checks(), 7, 'not every named check ran');
+  assert.deepEqual(errors, []);
+});
+
 test('Course home from the Chapters menu at 1280 and 390 px: it stops the sound, opens home with focus on its heading, Resume returns to the furthest screen @SH-11 @SH-13 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   for (const [w, h] of [[1280, 720], [390, 780]]) { const q = await page({ width: w, height: h });
