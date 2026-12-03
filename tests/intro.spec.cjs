@@ -70,6 +70,7 @@ const measureWho = () => {
 };
 
 test('every width from 768 to 1023 px, upright and on its side: Erica stays clear of the opening\'s text column @SH-35', async ({ page }) => {
+  test.slow();   // 36 window sizes, one screen each: about 20 s in Firefox on its own, more beside the other workers
   await page.setViewportSize({ width: 768, height: 1024 });
   const errors = await openCourse(page);
   await page.locator('#gate-go').click();
@@ -88,6 +89,7 @@ test('every width from 768 to 1023 px, upright and on its side: Erica stays clea
 });
 
 test('a card of a desktop\'s shape keeps Erica as she was: 158% of the card\'s height, 14% from its right edge @SH-35', async ({ page }) => {
+  test.slow();   // ten window sizes in a row
   const SAME = [[1280, 720], [1366, 768], [1920, 1080], [1024, 768], [1024, 1366], [1100, 720], [1000, 800], [900, 700], [800, 600], [844, 390]];
   await page.setViewportSize({ width: 1280, height: 720 });
   const errors = await openCourse(page);
