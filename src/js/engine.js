@@ -236,7 +236,8 @@ SF.engine = (function () {
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request quote': 70, 'trait heading': 40, 'panel heading': 40, statement: 142,
-    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40 };
+    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
+    'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20 };   // the hunt's note and folder get theirs with T09
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
@@ -251,6 +252,10 @@ SF.engine = (function () {
     if (sc.fact) add('fact', sc.fact.text);
     if (sc.whyNot && typeof sc.whyNot === 'object') Object.keys(sc.whyNot).forEach(function (k) { add('why-not line', sc.whyNot[k]); }); add('bridge', sc.bridge);
     arr(sc.people).forEach(function (x) { if (!x) return; add('person name', x.name); add('person role', x.role); });
+    if (sc.moment) add('moment label', sc.moment.label); if (typeof sc.lesson === 'string') add('lesson', sc.lesson);   // Chapter 5: the moment marker, the reflection's lesson (SC-12, SC-13)
+    arr(sc.surfaces).forEach(function (x) { if (!x) return;   // words on a picture's surfaces (SC-11): each surface is a fixed design size, so its words have room for these lengths only
+      if (x.kind === 'record') { add('record title', x.title); add('record name', x.name); arr(x.rows).forEach(function (r) { if (r) { add('record label', r.label); add('record value', r.value); } }); }
+      if (x.kind === 'calendar') { add('calendar month', x.month); if (x.note) add('calendar note', x.note.text); } });
     return out;
   }
   /* LY-22: a picture's crop is 'x% y%'; the older names (`at`, `bgAt`) are reported, so a screen written the old way is not cut in the middle unnoticed */

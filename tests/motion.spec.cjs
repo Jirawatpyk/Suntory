@@ -178,7 +178,7 @@ async function opening(page, id, size) {
 for (const [name, size] of Object.entries(SIZES)) {
   test(`chapter openings at ${name}: words in place by 1.5 s, everything still by 5 s, nothing widens the page @MO-08 @MO-01`, async ({ page }) => {
     let seen = 0;
-    for (const [id, kind] of [['c1-intro', 'picture'], ['c4-intro', 'character'], ['c5-intro', 'plain']]) {
+    for (const [id, kind] of [['c1-intro', 'picture'], ['c4-intro', 'character'], ['c6-intro', 'plain']]) {
       const errors = await opening(page, id, size);
       const list = await page.evaluate(`(${anims})()`);
       const wide = await page.evaluate(() => new Promise(done => {

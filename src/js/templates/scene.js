@@ -25,7 +25,10 @@
               fact:   { figure, text, source, left, top },    // source: the work's title (shown in italics after "Source: ACFE, ")
               inbox:  { screen, head, at },                   // the requests of an inbox screen (T04) on your screen, under head (words from the chapter's opening sentence), from the words `at` of this line
               inbox:  { screen, results: true },              // or the learner's decisions on them, as the inbox showed them (a request not decided has none); a panel, not a control
-              keep: true }] }                                 // keep what this line shows until the screen ends (default: until the next line)
+              keep: true }],                                  // keep what this line shows until the screen ends (default: until the next line)
+       size, layers, surfaces, zoom,                          // optional: the picture in depths, words on its surfaces, held nearer (surface.js, MO-16, SC-11)
+       grade: 0–6,                                            // optional: a little more ink over the picture at each step (SC-12; 3.6% and an 11% vignette a step)
+       moment: { n, of, label } }                             // optional: the marker of one moment in a series, label its words ("Moment 1 of 6"; SC-12)
    The check stops a screen whose place is missing, not a number or out of range: an item's left 0–90 and top 0–95 (width above 0, up to 100);
    a character's left 0–100, height above 0 up to 400, and a bottom that keeps part of it in the picture.
    Places become custom properties (--l, --t, --w; a character's --cl, --cb, --ch; its shadow's --sl, --sw) on the classes t-at, t-at--up, t-cast
@@ -59,6 +62,9 @@
     layout: 'story', mainClass: 'sf-main--scene',
     check: function (sc, stop, warn) {
       if (!sc.bg) stop('no background picture (bg)');
+      SF.surface.check(sc, stop);
+      if (sc.grade !== undefined && !(sc.grade >= 0 && sc.grade <= 6 && sc.grade % 1 === 0)) stop('grade must be a whole number from 0 to 6: ' + JSON.stringify(sc.grade));
+      if (sc.moment !== undefined) { var mo = sc.moment || {}; if (!(mo.of >= 1 && mo.of % 1 === 0 && mo.n >= 1 && mo.n <= mo.of && mo.n % 1 === 0) || typeof mo.label !== 'string' || !mo.label) stop('moment must be { n, of, label }, n from 1 to of'); }
       if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); }
       if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
         else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
@@ -111,6 +117,11 @@
         var foot = c.bottom < 0 ? ';--cfoot:' + +((c.height + c.bottom) / c.height * 100).toFixed(2) + '%' : '';
         inScene += '<img class="sf-scene__character t-cast' + right + '" src="' + SF.asset(c.img) + '" alt="" style="--cl:' + c.left + '%;--cb:' + (c.bottom || 0) + '%;--ch:' + c.height + '%' + cut + foot + '">';
       });
+      /* SC-12: the grade lies over the picture and the people, under what the narration brings; the moment marker sits on the picture. Both static. */
+      if (sc.grade) inScene += '<div class="t-grade" style="--grade:' + sc.grade + '"></div>';
+      if (sc.moment) { var dots = ''; for (var k = 1; k <= sc.moment.of; k++) dots += '<span' + (k < sc.moment.n ? ' class="is-done"' : k === sc.moment.n ? ' class="is-current"' : '') + '></span>';
+        inScene += '<div class="sf-badge sf-badge--tag t-moment"><span class="t-moment__dots">' + dots + '</span>' + h(sc.moment.label) + '</div>'; }
+      var plated = !!(sc.layers || sc.surfaces || sc.zoom);
       var panels = '', told = [], stacked = {};   // stacked: the lines whose lesson card has traits under it, in one column (SC-07)
       lines.forEach(function (l, i) { if (under(l)) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description
       lines.forEach(function (l, i) {
@@ -152,13 +163,15 @@
       /* The picture is described once and every line is listed, with any on-screen-only text (name tag, fact and its source), so a
          screen-reader or braille user can read the scene at their own pace. The moving scene itself is hidden from them: it only repeats these words. */
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
-        '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + lines.map(function (l, i) {
+        '<div class="sf-visually-hidden">' + (sc.moment ? '<p>' + h(sc.moment.label) + '.</p>' : '') + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') +
+          SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') + lines.map(function (l, i) {
           return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>' +
             (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
             (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : '') + (told[i] || ''); }).join('') + '</div>' +
-        '<div class="sf-scene-area t-scene' + (long ? ' t-scene--long' : '') + (sc.cut && sc.cut.phone ? ' t-scene--cut-phone' : '') + (sc.cut && sc.cut.upright ? ' t-scene--cut-up' : '') + '"' +
-          (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + SF.img(sc.bg, sc.crop, 'sf-scene__bg') + inScene + '</div>' + panels +
+        '<div class="sf-scene-area t-scene' + (sc.layers ? ' t-scene--depth' : '') + (long ? ' t-scene--long' : '') + (sc.cut && sc.cut.phone ? ' t-scene--cut-phone' : '') + (sc.cut && sc.cut.upright ? ' t-scene--cut-up' : '') + '"' +
+          (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + (plated ? SF.surface.plate(sc) : SF.img(sc.bg, sc.crop, 'sf-scene__bg')) + inScene + '</div>' + panels +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
+      if (plated) SF.surface.fit(ctx.main);
       if (sc.detail) SF.motion.patch(ctx.main.querySelector('.sf-scene__bg'), sc.detail);   // MO-13: plays once as the screen opens; nothing with motion off
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }

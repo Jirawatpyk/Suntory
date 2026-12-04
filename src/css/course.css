@@ -770,3 +770,107 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-concept .sf-idea { animation: none; }
   .sf-motion .t-concept .sf-ideas.is-together .sf-idea.is-arriving > * { animation-delay: 0s; }
 }
+
+/* ---------- Chapter 5: a picture in depths, words on its surfaces, the grade and the moment marker (surface.js, scene.js; spec MO-16, MO-17,
+   SC-11, SC-12; board "Chapter 5", approved 4 Dec 2026) ---------- */
+/* The plate carries the picture and everything painted on it; a zoom holds it nearer (scene 4: the screen). The plate paints in the light
+   register (data-theme="light"): the picture is a photograph in both themes. */
+.t-plate { position: absolute; inset: 0; z-index: var(--sf-z-scene); }
+.sf-root .t-plate[data-theme], .sf-root .t-strip[data-theme] { background-color: transparent; }   /* the Style guide paints every data-theme box with the page colour: here only the tokens are wanted */
+.t-plate--layers { scale: 1.03; }   /* the rest frame: the layers' slides never show an edge */
+.t-zoom { position: absolute; inset: 0; }
+.t-zoom--on { transform-origin: var(--zx) var(--zy); scale: var(--zs); }
+@media (max-width: 767px) { .t-zoom--on { transform-origin: var(--zx-p, var(--zx)) var(--zy-p, var(--zy)); scale: var(--zs-p, var(--zs)); } }
+.t-layer { position: absolute; inset: 0; }
+/* A layer in the picture's own pixels, laid over its picture by surface.js fit() */
+.t-pix { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+/* Words are blended into the picture's light: multiply keeps its shading (the glass, the paper, the grid lines) under them */
+.t-pix--words { mix-blend-mode: multiply; }
+.t-surf { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; font-family: var(--font-sans); color: var(--sf-fg-default); -webkit-font-smoothing: antialiased; }
+/* a record on a screen, lit from inside: a soft sheen on the glass */
+.t-screen { background: var(--sf-bg-surface); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; filter: blur(.25px) saturate(.9); }
+.t-screen::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: linear-gradient(118deg, transparent 30%, color-mix(in srgb, var(--sf-bg-surface) 22%, transparent) 46%, transparent 60%), radial-gradient(120% 90% at 50% 40%, transparent 60%, color-mix(in srgb, var(--sf-fg-default) 10%, transparent)); }
+.t-screen__bar { flex: none; height: 46px; display: flex; align-items: center; padding: 0 20px; background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 20px; font-weight: 700; }
+.t-screen__body { padding: 20px 26px; display: flex; flex-direction: column; gap: 12px; }
+.t-screen__name { font-size: 32px; }
+.t-screen dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 26px; font-size: 22px; }
+.t-screen dt { color: var(--sf-fg-muted); }
+.t-screen dd { margin: 0; font-weight: 700; }
+.t-screen dd.is-new { justify-self: start; padding: 0 8px; background: var(--sf-bg-highlight); }
+.t-screen dd.is-none { color: var(--sf-fg-default); }   /* the empty Verified by is the sign: as strong as the other values (a11y review, 4 Dec 2026: 4.3 when muted) */
+/* a calendar printed into the picture's own grid; a note on it in pen */
+.t-cal { overflow: visible; }
+.t-cal > * { position: absolute; }
+.t-cal__month { left: 4px; top: -36px; font-size: 24px; font-weight: 800; letter-spacing: .01em; }
+.t-cal__day { font-size: 15px; font-weight: 700; color: var(--sf-fg-muted); }
+.t-cal__n { font-size: 19px; font-weight: 600; color: color-mix(in srgb, var(--sf-fg-default) 80%, var(--sf-bg-surface)); }
+.t-cal__n.is-weekend { color: color-mix(in srgb, var(--sf-story-urgent) 55%, var(--sf-fg-muted)); }
+.t-cal__pen { white-space: nowrap; font-size: 19px; font-weight: 700; font-style: italic; color: var(--sf-fg-default); rotate: -2deg; }   /* dark ink: readable at the darkest grade (a11y review, 4 Dec 2026: 4.3 in the accent colour) */
+/* a folder written on in marker, a sticky note in pen */
+.t-folder { display: flex; align-items: center; justify-content: center; }
+.t-folder span { font-size: 15px; font-weight: 800; font-style: italic; rotate: -2deg; }
+.t-note { display: flex; align-items: center; padding: 6px 7px; }
+.t-note span { display: block; font-size: 12.5px; line-height: 1.05; font-weight: 800; font-style: italic; color: var(--sf-fg-accent); rotate: -4deg; }
+/* The office's clouds drift behind the window frames without end (MO-17): a copy one window-width (span) to the left makes the loop seamless.
+   In the picture's own pixels, so the window is the same width in every cut. The footer's Pause holds them (AU-27). */
+.t-pix--sky { clip-path: inset(0 calc(99% - var(--span)) 0 0); }   /* only the window is drawn again as they move: 21 fps without it where the browser draws without a graphics card, 59 with it (verify, 4 Dec 2026) */
+.t-clouds { position: absolute; inset: 0; }
+.t-clouds > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-clouds > .t-clouds__wrap { translate: calc(-1 * var(--span)) 0; }
+/* The grade (SC-12): a little more ink at each step, and a vignette (3.6% and 11% a step), over the picture and the people, under what the
+   narration brings. Static. The marker's ink is the same in both themes. */
+.t-grade { position: absolute; inset: 0; z-index: calc(var(--sf-z-character) + 1); pointer-events: none;
+  background: radial-gradient(ellipse 75% 85% at 50% 45%, transparent 45%, color-mix(in srgb, var(--sf-marker-bg) calc(var(--grade, 0) * 11%), transparent) 100%),
+              color-mix(in srgb, var(--sf-marker-bg) calc(var(--grade, 0) * 3.6%), transparent); }
+/* The moment marker (SC-12): which of the six moments this is; its words are also in the hidden description */
+.t-moment { position: absolute; z-index: var(--sf-z-overlay); left: var(--sf-space-4); top: var(--sf-space-3); gap: var(--sf-space-2); box-shadow: var(--sf-shadow-sm); }   /* the Style guide's tag badge (sf-badge--tag), lifted off the picture */
+.t-moment__dots { display: inline-flex; gap: var(--sf-space-1); }
+.t-moment__dots > span { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--sf-border-control); }
+.t-moment__dots > .is-done { background: var(--sf-border-control); }
+.t-moment__dots > .is-current { background: var(--sf-signal); border-color: var(--sf-signal-edge); }
+@media (max-width: 767px) { .t-moment { left: auto; right: var(--sf-space-2); top: var(--sf-space-2); } }   /* top right on a phone: on the small picture the top left is the calendar's month (c5-scene-6; ui review, 4 Dec 2026) */
+/* Motion (MO-16): the plate settles from 105% to 103% while each depth slides by its own amount (about 1%) and they meet at rest by 4.9 s;
+   a flat plate pushes in as a flat picture does (MO-14). The clouds cross the window once a minute. */
+@keyframes t-px-scale  { from { scale: 1.05; } to { scale: 1.03; } }
+@keyframes t-px-l-far  { from { translate: .8% 0; } to { translate: 0 0; } }
+@keyframes t-px-l-mid  { from { translate: .15% 0; } to { translate: 0 0; } }
+@keyframes t-px-l-near { from { translate: -.9% 0; } to { translate: 0 0; } }
+@keyframes t-cloud     { from { translate: 0 0; } to { translate: var(--span) 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-scene .t-plate .sf-scene__bg { animation: none; }
+  .sf-motion .t-scene .t-plate { transform-origin: 50% 50%; animation: t-push var(--sf-dur-drift) var(--sf-ease-in-out) both; }
+  .sf-motion .t-scene .t-plate--layers { animation: t-px-scale calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-scene .t-layer--far  { animation: t-px-l-far  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-scene .t-layer--mid  { animation: t-px-l-mid  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-scene .t-layer--near { animation: t-px-l-near calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-scene.t-scene--depth .sf-scene::after { content: none; }   /* no band of light across a picture in depths: seven such screens in a row (Chapter 5), its own settling, and a picture that darkens (decided 4 Dec 2026); the chapter opening keeps its band (MO-08) */
+  .sf-motion .t-scene .t-clouds { animation: t-cloud calc(7.5 * var(--sf-dur-sway)) linear infinite; }   /* 60 s a crossing; linear, as wind carries them: the Style guide has no linear easing token (every sf-ease-* would make them stop and start once a minute) */
+}
+
+/* ---------- Reflection (Chapter 5, c5-reflect; reflect.js; spec SC-13). The six moments arrive in turn over the desk; with the lesson a line
+   ties them and the card rises. The frames paint in the light register: they are small photographs. ---------- */
+.t-strip { position: absolute; z-index: var(--sf-z-overlay); left: 4%; right: 4%; top: 9%; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sf-space-2) 1.6%; }
+.t-strip li { position: relative; }
+.t-strip__pic { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--sf-radius-md); border: 3px solid var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); background-size: 260% auto; }   /* each moment's own picture with a white edge (user, 4 Dec 2026) */
+.t-strip__pic img { position: absolute; bottom: -62%; left: 50%; height: 150%; translate: -50% 0; }   /* her face in the middle of the frame, her head clear of its top */
+.t-strip__screen { position: absolute; inset: 18% 22%; border-radius: 3px;
+  background: linear-gradient(var(--sf-bg-inverse) 0 16%, transparent 16%), linear-gradient(90deg, transparent 10%, var(--sf-fg-muted) 10% 55%, transparent 55%) 0 32% / 100% 7% no-repeat,
+    linear-gradient(90deg, transparent 10%, var(--sf-border-subtle) 10% 70%, transparent 70%) 0 52% / 100% 6% no-repeat, linear-gradient(90deg, transparent 10%, var(--sf-signal) 10% 62%, transparent 62%) 0 68% / 100% 7% no-repeat, var(--sf-bg-surface); }
+.t-strip__n { position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sf-radius-pill); background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font: 800 12px/1 var(--font-sans); }
+.t-strip__tie { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; }
+.t-reflect__lesson { position: absolute; z-index: var(--sf-z-overlay); inset-inline: 0; bottom: 24%; margin-inline: auto; width: max-content; max-width: 70%; }   /* centred by its margins, not a translate: its rise (t-up) moves translate */
+.t-reflect:not(.is-together) .t-strip__tie, .t-reflect:not(.is-together) .t-reflect__lesson { visibility: hidden; }
+@keyframes t-tie { from { scale: 0 1; } to { scale: 1 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-strip > li:not(.t-strip__tie) { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r) * 4 * var(--sf-step-item) + 3 * var(--sf-step-item)) backwards; }
+  .sf-motion .t-reflect.is-together .t-strip__tie { animation: t-tie var(--sf-dur-light) var(--sf-ease-in-out) both; }
+  .sf-motion .t-reflect.is-together .t-reflect__lesson { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) var(--sf-dur-base) backwards; }
+}
+@media (max-width: 767px) {
+  .t-reflect .sf-scene { aspect-ratio: 1 / 1; }   /* the picture and its subtitle between the header and the footer at 390 × 664 (ui review, 4 Dec 2026) */
+  .t-strip { top: 5%; grid-template-columns: repeat(3, 1fr); }
+  .t-reflect__lesson { top: auto; bottom: var(--sf-space-3); max-width: 92%; }
+  .t-reflect .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); }
+  .t-reflect .sf-lesson__text { font-size: 20px; }
+}

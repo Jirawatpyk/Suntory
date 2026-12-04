@@ -34,8 +34,9 @@ The fixtures are extracts too: regenerate them when a source changes, never edit
 
 | What | Masters | In the course |
 | --- | --- | --- |
-| Characters (cut-outs and masters) | `../Characters/` | `src/media/img/*-home.webp`, `*-phone.webp` |
+| Characters (cut-outs and masters) | `../Characters/` | `src/media/img/*-home.webp`, `*-phone.webp`, `erica-e0N.webp` (`erica_e0N_v1.png`) |
 | Backgrounds and scene pictures | `../Backgrounds/` | `src/media/img/bg-*.webp`, `ft-*`, `qp-*`, `vs-*` |
+| Depth layers of a picture (Chapter 5, MO-16): DxT's Grok segments of the master | `../Backgrounds/segments/` (BG-02, `bg_clue-desk_v1.png`), `../Backgrounds/segments-office/` (the office, `bg_ap-desk_v3.png`) | `src/media/img/bg02-*.webp`, `office-*.webp`, built by `python tools/scene-layers.py tools/layers/<picture>.json` (which segment goes to which depth is in that file) |
 | Music and ambience | `../Audio/` | `src/media/audio/` |
 | Voice-over | not recorded yet | `src/media/audio/<VO ID>.mp3` |
 

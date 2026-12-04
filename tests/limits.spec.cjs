@@ -13,7 +13,8 @@ const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 6
 test.describe.configure({ timeout: 180000 });
 /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
 const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
-  ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review']];
+  ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review'],
+  ['c5-scene-4', ''], ['c5-scene-6', ''], ['c5-reflect', '']];
 
 for (const [w, h, desk] of SIZES) {
   test(`${w}×${h}: every kind of text at its longest allowed length, on every built screen, before and after the learner acts: no sideways scroll, nothing cut or sticking out of its box${desk ? ', no page scroll' : ''} @LY-21 @SH-18`, async ({ browser }) => {
@@ -39,18 +40,22 @@ for (const [w, h, desk] of SIZES) {
         if (sc.fact) fix(sc.fact, 'text', 'fact');
         if (sc.whyNot) Object.keys(sc.whyNot).forEach(k => fix(sc.whyNot, k, 'why-not line')); fix(sc, 'bridge', 'bridge');
         (sc.people || []).forEach(x => { fix(x, 'name', 'person name'); fix(x, 'role', 'person role'); });
+        if (sc.moment) fix(sc.moment, 'label', 'moment label'); fix(sc, 'lesson', 'lesson');
+        (sc.surfaces || []).forEach(x => { fix(x, 'title', 'record title'); fix(x, 'name', 'record name'); (x.rows || []).forEach(r => { fix(r, 'label', 'record label'); fix(r, 'value', 'record value'); });
+          fix(x, 'month', 'calendar month'); if (x.note) fix(x.note, 'text', 'calendar note'); });
       });
       return [...used].concat(['chapter title', 'chapter sentence']);
     });
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role, .t-moment, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0]);
         if (r.right > box.right + 1 && getComputedStyle(e.parentElement).overflowX === 'visible' && !e.closest('.sf-scene__layer, .t-over')) out.push('out:' + (e.className || e.tagName).toString().split(' ')[0]);
       });
+      m.querySelectorAll('.t-screen').forEach(e => { if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push('cut:t-screen'); });   // a record on a picture's screen is a fixed size: its words must fit inside it (SC-11)
       const scroll = document.documentElement.scrollHeight - innerHeight;
       /* when the page scrolls, say which blocks fill the main area and how tall they are, so a failure on another system can be read without reproducing it */
       const layout = scroll <= 0 ? '' : (function list(e, d) { return [...e.children].filter(c => c.getClientRects().length && !c.closest('.sf-visually-hidden')).map(c => { const b = c.getBoundingClientRect(); return '\n    ' + '  '.repeat(d) + (c.id || c.className.toString().split(' ').slice(0, 2).join('.') || c.tagName) + ' top ' + Math.round(b.top) + ' height ' + Math.round(b.height) + (d < 3 ? list(c, d + 1) : ''); }).join(''); })(m, 0);

@@ -42,7 +42,7 @@ window.COURSE = {
     { n: 2, music: 'calm', title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.', img: 'media/img/bg-meeting-room.webp' },   // the four from Chapter 1 in a meeting: the good people the chapter is about (board "Chapter 2", 2 Dec 2026)
     { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.', img: 'media/img/bg-your-desk.webp' },
     { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/bg-ap-desk.webp', who: 'media/img/erica-home.webp' },
-    { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.' },
+    { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.', img: 'media/img/bg-clue-desk.webp' },
     { n: 6, music: 'calm', title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.' },
     { n: 7, music: 'calm', title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-pantry.webp' },
     { n: 8, music: 'tension', title: 'If You Notice Something', min: 5, intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }

@@ -164,3 +164,25 @@ test('[SC-01] a trait in the storyboard’s words, which no line speaks, is word
   expect(found.length).toBeGreaterThan(0);
   found.forEach(t => expect(board.includes(norm(t)), t).toBe(true));
 });
+
+test('[SC-11] [SC-12] [SC-13] [MO-16] a picture in depths: a surface out of the picture or of an unknown kind, a bad calendar, layers with a moving patch, a grade or moment out of range and a bad reflection frame each stop the screen', () => {
+  const c = course(), s4 = c.by('c5-scene-4'), s6 = c.by('c5-scene-6'), s1 = c.by('c5-scene-1'), r = c.by('c5-reflect');
+  s4.surfaces[0].quad[2] = [2200, 512];                                         // past the picture's right edge (2128)
+  s4.surfaces.push({ kind: 'poster', w: 10, h: 10, quad: [[0, 0], [1, 0], [1, 1], [0, 1]], layer: 'near', said: 'x' });
+  s4.surfaces[0].rows[0].mark = 'gone';
+  s6.surfaces = [Object.assign({}, s6.surfaces[0], { cols: [0, 51, 112], note: { text: 'x', col: 9, row: 0 } })];
+  s1.detail = { clip: 'media/video/x', x: 1, y: 1, w: 2, h: 2 }; s1.grade = 7;
+  c.by('c5-scene-2').moment = { n: 7, of: 6, label: 'Moment 7 of 6' };
+  r.frames[0].pos = '78% 60%; color: red'; r.frames[1].pos = '780% 60%';
+  const list = c.check();
+  expect(has(list, 'c5-scene-4', /quad must be four corners/, true)).toBe(true);
+  expect(has(list, 'c5-scene-4', /kind must be one of/, true)).toBe(true);
+  expect(has(list, 'c5-scene-4', /rows\[0\] must be/, true)).toBe(true);
+  expect(has(list, 'c5-scene-6', /a calendar needs month, 7 days, 8 cols/, true)).toBe(true);
+  expect(has(list, 'c5-scene-6', /note must be/, true)).toBe(true);
+  expect(has(list, 'c5-scene-1', /layers do not go together/, true)).toBe(true);
+  expect(has(list, 'c5-scene-1', /grade must be/, true)).toBe(true);
+  expect(has(list, 'c5-scene-2', /moment must be/, true)).toBe(true);
+  expect(has(list, 'c5-reflect', /frames\[0\] must be/, true)).toBe(true);
+  expect(has(list, 'c5-reflect', /frames\[1\] must be/, true)).toBe(true);
+});
