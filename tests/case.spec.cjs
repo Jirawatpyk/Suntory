@@ -114,7 +114,7 @@ test.describe('with motion off', () => {
     const r = await page.evaluate(() => ({ h1: [...document.querySelectorAll('h1')].map(h => h.textContent), img: document.querySelector('.t-case__plate').getAttribute('role') + ':' + document.querySelector('.t-case__plate').getAttribute('aria-label'),
       inside: [...document.querySelectorAll('.t-case__plate img')].every(i => i.getAttribute('alt') === ''), face: document.querySelector('.t-case__face').getAttribute('alt'), told: document.querySelector('.t-case__told').textContent }));
     expect(r.h1).toEqual(['Kickbacks from one supplier']);
-    expect(r.img).toMatch(/^img:Two people shake hands/);
+    expect(r.img).toMatch(/^img:At another company, two arms reach across a table/);
     expect(r.inside).toBe(true); expect(r.face).toBe('');
     expect(r.told).toBe('Told by Jamie, Procurement');
     const tree = await page.locator('#main').ariaSnapshot();
@@ -179,7 +179,7 @@ test.describe('with motion on', () => {
     expect(await page.evaluate(() => (document.querySelector('#main .t-countup') || document.querySelector('#main .t-case__fig strong')).textContent)).toBe('S$ 6,000');   // at once: no count
   });
 
-  test('the bridge: the three talk once, a clip of the whole picture laid on it, then it holds its last frame, at its own 6 s, with no push-in; or the still stays @CA-01 @MO-13', async ({ page }) => {
+  test('the bridge: the three talk once, a clip of the whole picture laid on it, then it holds its last frame, at its own speed, with no push-in; or the still stays @CA-01 @MO-13', async ({ page }) => {
     await open(page, SIZES.desktop, '');
     await goTo(page, 'c6-bridge');
     const plays = await page.evaluate(() => new Promise(done => {
@@ -199,14 +199,14 @@ test.describe('with motion on', () => {
     expect(r.fit).toBeLessThanOrEqual(1.5); expect(r.muted).toBe(true); expect(r.hidden).toBe(true);
     expect(r.mask).toBe('none');   // no soft edge: the still would show through
     expect(await page.evaluate(() => [document.querySelector('video.t-patch').getAnimations().filter(a => a instanceof CSSAnimation).length, document.querySelector('.sf-scene__bg').getAnimations().filter(a => a instanceof CSSAnimation).length])).toEqual([0, 0]);   // the clip is the motion: no push-in as well
-    expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);   // its own speed (the user's choice, 4 Dec 2026)
+    expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);   // the whole clip at its own speed (the user's choice, 4 Dec 2026)
     // its end, sought to just before it (a slow runner's decoding speed does not decide the test): it stays, on its last frame
     await page.evaluate(() => { const v = document.querySelector('video.t-patch'); v.currentTime = v.duration - 0.2; });
     await page.waitForFunction(() => { const v = document.querySelector('video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 4000 });
     await page.waitForTimeout(600);
     const end = await page.evaluate(() => { const v = document.querySelector('video.t-patch'); return v && { near: v.duration - v.currentTime, seen: getComputedStyle(v).opacity }; });
     expect(end).not.toBeNull(); expect(end.near).toBeLessThan(0.3); expect(end.seen).toBe('1');
-    await page.waitForTimeout(6000);   // and by the clock it is stopped, half a second after its length at the latest
+    await page.waitForTimeout(6500);   // and by the clock it is stopped, half a second after its length at the latest
     expect(await page.evaluate(() => document.querySelector('video.t-patch').paused)).toBe(true);
   });
 

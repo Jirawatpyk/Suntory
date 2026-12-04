@@ -156,8 +156,8 @@ SF.motion = (function () {
      the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it; the picture's push-in (MO-14) is given to the patch too, about the picture's centre. o: { clip (path without extension, as
      portrait()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
      fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen;
-     with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the
-     user's choice over a faster 4.8 s, 4 Dec 2026; Pause holds it, AU-03), and the clock stops it 0.5 s after that at the latest. Returns the video, or null where
+     with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the user's choice, 4 Dec 2026; Pause holds it, AU-03), and the clock stops it 0.5 s after
+     that at the latest. Returns the video, or null where
      nothing would play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is. */
   function patch(img, o) {
     if (!img || !on() || !window.HTMLVideoElement) return null;

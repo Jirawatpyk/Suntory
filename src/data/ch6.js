@@ -15,7 +15,8 @@
   function c(o) { var k, out = {}; for (k in common) out[k] = common[k]; for (k in o) out[k] = o[k]; return out; }
   COURSE.built[6] = [
     /* the bridge: the three talk for a moment (a clip of the whole picture, MO-13, held on its last frame; the user chose it over depth,
-       4 Dec 2026). DxT's Grok clip of BR-01, 6 s at its own speed (the user's choice over 4.8 s; Pause holds it), silent; the still is its first frame. */
+       4 Dec 2026). DxT's Grok clip of BR-01, the whole 6 s at its own speed: they talk, then turn to the learner as C6-01 says they will tell the stories,
+       and it holds there (the user's choice, 4 Dec 2026; Pause holds it, AU-03). Silent; the still is its first frame. */
     { id: 'c6-bridge', template: 'scene', title: 'Three more stories', bg: 'media/img/br01.webp', crop: '22% 50%',
       detail: { clip: 'media/video/br01-talk', x: 0, y: 0, w: 1440, h: 608, hold: true },
       alt: 'Ryan, Jamie and Alex stand together in the open-plan office, talking.',
@@ -25,7 +26,7 @@
                { name: 'Alex', role: 'Sales', left: 51, top: 12, upright: { left: 60, top: 12 } }] }] },
     c({ id: 'c6-case-1', title: 'Ghost employees', saysAt: 0, caseAt: 1, lessonAt: 2,
       pic: Object.assign({ bg: 'media/img/cs01.webp' }, depths('cs01', 2128, 912)),
-      alt: 'A quiet office at another company: on the screen, a grid of staff cards, two of them with no face; empty desks behind.',
+      alt: 'A quiet office at another company: on the screen, a grid of staff cards with blank faces, two of them highlighted; empty desks behind.',
       lead: { name: 'Ryan', role: 'Payroll', face: 'media/img/ryan-face.webp' },
       eyebrow: 'Case 1 · Payroll fraud', heading: 'Ghost employees',
       points: [{ text: 'Payroll administrator creates fake staff.', at: 'added employees who didn’t exist' }, { text: 'Collects salaries.', at: 'paid their salaries' }, { text: 'Nobody notices for years.', at: 'nobody noticed' }],
@@ -37,7 +38,7 @@
            { id: 'C6-04', speaker: 'Narrator', text: 'Separate employee-record maintenance from payroll approval and payment release, with appropriate independent checks.' }] }),
     c({ id: 'c6-case-2', title: 'Kickbacks from one supplier', saysAt: 0, caseAt: 1, lessonAt: 2,
       pic: Object.assign({ bg: 'media/img/cs02.webp' }, depths('cs02', 2128, 912)),
-      alt: 'Two people shake hands over a contract at another company; one slides an envelope across the table; a stack of identical folders beside them.',
+      alt: 'At another company, two arms reach across a table to shake hands over a contract while a third hand holds out a brown envelope; a stack of identical teal folders beside them.',
       lead: { name: 'Jamie', role: 'Procurement', face: 'media/img/jamie-face.webp' },
       eyebrow: 'Case 2 · Procurement fraud', heading: 'Kickbacks from one supplier',
       points: [{ text: 'Buyer awards contracts only to one supplier.', at: 'kept awarding contracts' }, { text: 'Supplier secretly pays kickbacks.', at: 'the supplier paid him in secret' }, { text: 'Company loses millions through inflated prices.', at: 'paid inflated prices' }],
