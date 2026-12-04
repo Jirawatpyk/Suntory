@@ -72,6 +72,13 @@ test.describe('with motion off', () => {
     });
   }
 
+  test('with a reader’s own text spacing (WCAG 1.4.12) the card grows and the page scrolls; the card never scrolls in itself @CA-02', async ({ page }) => {
+    await open(page, DESKTOPS['short window 1280 x 620']); await goTo(page, 'c6-case-1');
+    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
+    const r = await page.evaluate(() => { const c = document.querySelector('.t-case__card'); return { card: c.scrollHeight - c.clientHeight, lesson: document.querySelector('.t-case__answer').getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1 }; });
+    expect(r.card).toBeLessThanOrEqual(0); expect(r.lesson).toBe(true);
+  });
+
   test('on a tablet the picture is a 21:9 band over the card; on a phone the teller sits under the band @CA-02', async ({ page }) => {
     await open(page, SIZES.tablet); await goTo(page, 'c6-case-1');
     const t = await page.evaluate(() => { const pic = document.querySelector('.t-case__pic').getBoundingClientRect(), card = document.querySelector('.t-case__card').getBoundingClientRect(); return { ratio: pic.width / pic.height, above: pic.bottom <= card.top }; });
@@ -86,6 +93,7 @@ test.describe('with motion off', () => {
     await line(page, 0, 0.5);
     let s = await seen(page);
     expect(s).toMatchObject({ points: [false, false, false], figure: false, ask: true, answer: false, ring: true });
+    expect(await page.locator('.t-case__points').evaluate(u => getComputedStyle(u).visibility)).toBe('hidden');   // no empty list is read before the case is told
     const second = await share(page, 'c6-case-1', 1, 'paid their salaries');
     await line(page, 1, second + 0.01);
     s = await seen(page);
@@ -129,6 +137,7 @@ test.describe('with motion off', () => {
     await page.waitForTimeout(400);
     const d = await page.evaluate(() => ({ bar: (document.querySelector('.sf-subtitle') || {}).innerText || '', srcs: window.__srcs.length, playing: SF.audio.playing }));
     expect(d.playing).toBe(true); expect(d.bar.trim()).toBe(''); expect(d.srcs).toBe(0);
+    expect(await page.locator('#live').textContent()).toBe('Jamie: In procurement, the risk is a supplier who always wins.');   // read out once: no subtitle carries it here
     expect(await seen(page)).toMatchObject({ quote: true, ring: true });
     const w = await page.locator('.t-case__quote').evaluate(q => q.getBoundingClientRect().width);
     expect(w).toBeLessThanOrEqual(260);

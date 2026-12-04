@@ -69,6 +69,7 @@
       function at(i, f, now) {
         root.classList.toggle('is-speaking', i === sc.saysAt);
         if (i >= sc.saysAt && sc.saysAt >= 0) root.classList.add('is-quoted');
+        if (i >= sc.caseAt) root.classList.add('is-told');   // the case is being told: its list is there (hidden until then, so an empty list is never read)
         var past = function (phrase) { return i > sc.caseAt || (i === sc.caseAt && f >= SF.words.startOf(phrase, sc.vo[i].text)); };
         sc.points.forEach(function (p, k) { if (past(p.at)) show(pts[k], now); });
         if (past(sc.figure.at)) show(fig, now);
@@ -76,9 +77,12 @@
       }
       /* Replay (the first line again, once the narration has gone on): the card goes back to its start and everything arrives again (CA-03) */
       var went = false;
-      function again() { root.classList.remove('is-lesson', 'is-quoted', 'is-speaking'); [].forEach.call(root.querySelectorAll('.is-on'), function (el) { el.classList.remove('is-on'); }); }
+      function again() { root.classList.remove('is-lesson', 'is-quoted', 'is-speaking', 'is-told'); [].forEach.call(root.querySelectorAll('.is-on'), function (el) { el.classList.remove('is-on'); }); }
       if (ctx.seen) { at(sc.vo.length, 1, true); root.classList.remove('is-speaking'); }
-      return { onLine: function (_, i) { if (i === 0 && went) again(); if (i > 0) went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
+      /* a line with no voice is read out once where no subtitle carries it (a desktop, or Subtitles off): focus starts at the card's heading,
+         after the teller in reading order (a11y review, 4 Dec 2026) */
+      function voiceless(line) { if (line.silent && (!PHONE.matches || !SF.state.subtitles)) SF.chrome.announce(line.speaker + ': ' + line.text); }
+      return { onLine: function (line, i) { if (i === 0 && went) again(); if (i > 0) went = true; at(i, 0); voiceless(line); }, onProgress: function (_, i, f) { at(i, f); } };
     }
   };
 })();

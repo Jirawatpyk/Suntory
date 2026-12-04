@@ -1039,20 +1039,21 @@ html:not(.sf-motion) video.t-patch { display: none; }
    teller on the left, the CaseCard on the right; a band over the card on a tablet and a phone. Nothing scrolls the page on a desktop: the
    pair takes the window's height, less the room a two-line subtitle needs (measured at 1280 x 720 and 1280 x 620). ---------- */
 .t-main--case { display: flex; flex-direction: column; }
-.t-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--sf-space-5); width: min(100%, 1160px); margin-inline: auto;
-  height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - 117px); }
+.t-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--sf-space-5); width: 100%;
+  min-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - 117px); }   /* a minimum, so the card grows (the page then scrolls) with a reader's own text spacing (WCAG 1.4.12): the card never scrolls in itself */
+.t-case { grid-template-rows: 1fr; }   /* the row is at least the box's height and grows with the card */
 .t-case__pic { position: relative; min-height: 0; border-radius: var(--sf-radius-xl); overflow: hidden; background: var(--sf-bg-soft); }
 .t-case__plate { position: absolute; inset: 0; overflow: hidden; }
 .t-case__where { position: absolute; left: var(--sf-space-4); top: var(--sf-space-4); z-index: var(--sf-z-overlay); }
 .t-case__lead { position: absolute; left: var(--sf-space-4); right: var(--sf-space-4); bottom: var(--sf-space-4); z-index: var(--sf-z-overlay); display: flex; align-items: flex-end; gap: var(--sf-space-3); }
 .t-case__face { flex: none; width: 72px; height: 72px; border-radius: var(--sf-radius-pill); object-fit: cover; background: var(--sf-bg-surface); box-shadow: 0 0 0 3px var(--sf-bg-surface), var(--sf-shadow-sm); }
 .t-case.is-speaking .t-case__face { box-shadow: 0 0 0 3px var(--sf-signal), 0 0 0 5px var(--sf-signal-edge), var(--sf-shadow-sm); }   /* the teller speaks (CA-05): the one yellow thing on the screen then */
-.t-case__who { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.t-case__who { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sf-space-2); min-width: 0; }
 .t-case__told { margin: 0; padding: 4px 10px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); font-size: 13px; color: var(--sf-fg-muted); }
 .t-case__told b { color: var(--sf-fg-default); }
 .t-case__quote { margin: 0; }
 .t-case__quote p { margin: 0; }
-.t-case__card { display: flex; flex-direction: column; gap: var(--sf-space-3); padding: var(--sf-space-5); min-height: 0; overflow: auto; }
+.t-case__card { display: flex; flex-direction: column; gap: var(--sf-space-3); padding: var(--sf-space-5); }
 .t-case__title { display: flex; flex-direction: column; gap: 4px; }
 .t-case__title .sf-eyebrow, .t-case__title h1 { margin: 0; }
 .t-case__points { margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.45; }
@@ -1066,7 +1067,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-case__answer .t-case__lesson-head { margin-bottom: 2px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-wrap: balance; }
 .t-case__answer .t-case__principle { margin-top: var(--sf-space-2); font-size: 13px; font-weight: 500; }
 /* what has not arrived yet keeps its place (nothing moves as it arrives) and is hidden from everyone */
-.t-case__pt:not(.is-on), .t-case__fig:not(.is-on), .t-case:not(.is-lesson) .t-case__answer, .t-case.is-lesson .t-case__ask, .t-case:not(.is-quoted) .t-case__quote { visibility: hidden; opacity: 0; }
+.t-case:not(.is-told) .t-case__points, .t-case__pt:not(.is-on), .t-case__fig:not(.is-on), .t-case:not(.is-lesson) .t-case__answer, .t-case.is-lesson .t-case__ask, .t-case:not(.is-quoted) .t-case__quote { visibility: hidden; opacity: 0; }
 @media (min-width: 1024px) and (max-height: 719px) {   /* a desktop window under 720 px tall (1024 x 700, 1280 x 620): a tighter card, so the longest texts (LY-21) fit without it scrolling */
   .t-case__card { gap: 6px; padding: var(--sf-space-3) var(--sf-space-5); }
   .t-case__fig strong { font-size: 28px; }
@@ -1113,6 +1114,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-case__told { animation: t-slide var(--sf-dur-arrive) var(--sf-ease-out) calc(6 * var(--sf-step-item)) backwards; }
   .sf-motion .t-case__ask { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(7 * var(--sf-step-item)) backwards; }
   .sf-motion .t-case.is-speaking .t-case__face { scale: 1.1; }
+  .sf-motion .t-case.is-quoted .t-case__quote { transition-delay: calc(6 * var(--sf-step-item)); }   /* a teller's bubble comes after their face (ui review, 4 Dec 2026) */
   .sf-motion .t-case__pt, .sf-motion .t-case__fig, .sf-motion .t-case__answer, .sf-motion .t-case__quote { transition: opacity var(--sf-dur-base) var(--sf-ease-out), translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-case__pt:not(.is-on), .sf-motion .t-case__fig:not(.is-on), .sf-motion .t-case:not(.is-lesson) .t-case__answer, .sf-motion .t-case:not(.is-quoted) .t-case__quote { translate: 0 6px; }
 }

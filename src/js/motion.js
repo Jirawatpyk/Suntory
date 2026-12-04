@@ -156,15 +156,13 @@ SF.motion = (function () {
      the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it; the picture's push-in (MO-14) is given to the patch too, about the picture's centre. o: { clip (path without extension, as
      portrait()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
      fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen;
-     with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the user's choice, 4 Dec 2026; Pause holds it, AU-03), and the clock stops it 0.5 s after
+     with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the user's choice, 4 Dec 2026; Pause holds it, AU-03), and a stalled clip is stopped by the clock 0.5 s after
      that at the latest. Returns the video, or null where
      nothing would play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is. */
   function patch(img, o) {
     if (!img || !on() || !window.HTMLVideoElement) return null;
     var src = source(o.clip); if (!src) return null;
     var v = silent(src, 't-patch' + (o.hold ? ' t-patch--whole' : '')), born = Date.now();
-    function late() { return Date.now() - born > (v.duration || 5) * 1000 + 500; }   // a held clip's time is over: its length, and half a second for it to start
-    if (o.hold) v.addEventListener('play', function () { if (late()) v.pause(); });   // Play after a long Pause does not start it again (MO-13)
     img.parentNode.insertBefore(v, img.nextSibling);
     function place() {
       if (!v.isConnected) { if (ro) ro.disconnect(); return; }
@@ -200,7 +198,17 @@ SF.motion = (function () {
     setTimeout(function () { if (!v.classList.contains('is-on')) { v.remove(); if (ro) ro.disconnect(); } }, 1000);
     /* and by the clock, whatever the clip does (it may stall, or be paused and resumed): thinning out from 3.5 s and gone at 4.9 s from
        the screen opening, so nothing on the screen moves past 5 s (MO-01; a11y review, 4 Dec 2026) */
-    if (o.hold) v.addEventListener('loadedmetadata', function () { setTimeout(function () { v.pause(); }, Math.max(0, (v.duration || 5) * 1000 + 500 - (Date.now() - born))); }, { once: true });   // held: it stops where it is, at its last frame if it played through (MO-13)
+    /* held: it plays to its end and stays on its last frame; while the screen is held (Pause) the clock waits, and Play goes on from where it
+       was (a11y review, 4 Dec 2026: a clock that ran on through a Pause froze it mid-gesture); a clip that stalls is stopped where it is */
+    if (o.hold) v.addEventListener('loadedmetadata', function () {
+      var was = -1;
+      (function check() {
+        if (!v.isConnected || v.ended) return;
+        if (isHeld || v.paused) { setTimeout(check, 500); return; }
+        if (v.currentTime === was) { v.pause(); return; }   // stalled: it stays on the frame it reached
+        was = v.currentTime; setTimeout(check, Math.max(500, (v.duration - v.currentTime) * 1000 + 500));
+      })();
+    }, { once: true });
     else setTimeout(function () { v.classList.add('is-gone'); }, 5000 - 100 - ms('--sf-dur-light'));
     if (!o.hold) setTimeout(function () { if (v.isConnected) gone(); }, 4900);
     return v;
