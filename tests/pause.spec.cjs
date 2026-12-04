@@ -25,6 +25,7 @@ test('Pause holds the scene at its frame, the narration with it; Play goes on fr
   await page.waitForFunction(() => __course.audio.playing && document.querySelector('.sf-scene__bg').getAnimations().some(a => a.currentTime > 300));
   expect(await label(page)).toBe('Pause');
   await page.click('#ftr [data-act="pause"]');
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // a pause takes effect on the next frame
   const a = await page.evaluate(`(${clocks})()`);
   expect(a.length).toBeGreaterThan(0);
   expect(a.every(([, , s]) => s === 'paused'), JSON.stringify(a)).toBe(true);
@@ -64,6 +65,7 @@ test('after the last line, a screen with a motion that never ends keeps Pause: i
   expect(await page.evaluate(() => SF.motion.loops())).toBe(true);
   expect(await label(page)).toBe('Pause');
   await page.click('#ftr [data-act="pause"]');
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // a pause takes effect on the next frame
   const dot = () => document.querySelector('.sf-mailrow.is-next .sf-mailrow__dot').getAnimations({ subtree: true }).map(a => [a.playState, Math.round(a.currentTime)]);
   const held = await page.evaluate(`(${dot})()`);
   expect(held.length).toBeGreaterThan(0);
