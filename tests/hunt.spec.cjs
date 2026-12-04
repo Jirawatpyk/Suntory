@@ -165,6 +165,24 @@ test.describe('with motion off', () => {
 
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' });
+  test('the debrief’s figure counts up to 84% as the screen opens, its words read at once, its box as wide as the figure; Pause holds it @CL-12 @AU-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); });
+    await goTo(page, 'c5-debrief');
+    const read = () => page.evaluate(() => { const f = document.querySelector('.sf-fact__figure'), c = f.querySelector('.t-countup');
+      return { shown: c && c.textContent, hidden: c && c.getAttribute('aria-hidden'), said: f.querySelector('.sf-visually-hidden').textContent, w: c && Math.round(c.getBoundingClientRect().width) }; });
+    await page.waitForFunction(() => { const c = document.querySelector('.t-countup'); return c && /^[1-9]\d?%$/.test(c.textContent) && c.textContent !== '84%'; });   // part way
+    const mid = await read();
+    expect(mid.hidden).toBe('true'); expect(mid.said).toBe('84%');
+    await page.click('#ftr [data-act="pause"]'); await page.waitForTimeout(400);
+    const held = await read(); await page.waitForTimeout(400);
+    expect((await read()).shown).toBe(held.shown);   // held
+    await page.click('#ftr [data-act="pause"]');
+    await page.waitForFunction(() => document.querySelector('.t-countup').textContent === '84%', null, { timeout: 4000 });
+    expect((await read()).w).toBe(mid.w);   // the box never changed width
+    expect(errors).toEqual([]);
+  });
+
   test('the markers pulse three times as the screen opens; a hinted one pulses again @CL-01 @CL-05', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     await goTo(page, 'c5-hunt');
