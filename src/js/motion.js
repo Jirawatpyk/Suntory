@@ -1,7 +1,7 @@
 /* Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-09). One medium level on every screen: a screen arrives in order and is in
    place within about 1.5 s, then rests; a few one-off cues (a clip, a glow) follow, and every motion has ended within 5 s of its screen
-   opening, or of the narration cue it waits for (WCAG 2.2.2), so nothing needs a pause control. The one exception is the start gate's
-   wave, which sways without end and has its own pause button in the header (MO-09; engine.js gate()).
+   opening, or of the narration cue it waits for (WCAG 2.2.2). What moves without end can be stopped: the start gate's wave by its own
+   pause button in the header (MO-09; engine.js gate()), everything else by the footer's Pause, which holds the whole screen (hold() below).
    The stylesheet does the motion (course.css, "Motion"), under prefers-reduced-motion: no-preference and the class sf-motion on <html>.
    This file sets that class, and does the parts a stylesheet cannot: a headline split into words, the clips, a cue that waits for the
    narration. Each checks on() first, so reduced motion (and the tests' fast mode) leaves every screen exactly as built (MO-02). */
@@ -204,5 +204,60 @@ SF.motion = (function () {
   function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function ms(name) { var v = token(name), n = parseFloat(v) || 0; return /[^m]s$/.test(v) ? n * 1000 : n; }   // '450ms' or '0.45s'
 
-  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms };
+  /* Pause holds the whole screen at the frame it is at, like a video (AU-03, AU-27; decided 4 Dec 2026): every motion on the screen and
+     every clip. Play lets the same ones go on from there, so the sound, the words and the pictures stay together. The stylesheet's motions
+     are held by the class sf-held (course.css), so they stay under the stylesheet's control (the start gate's own pause, MO-09, keeps
+     working); transitions and the scripts' motions are paused and played here. Only the screen (#main): the header and footer keep their
+     tips. A new screen lets go (AU-15). */
+  var held = [], isHeld = false;
+  function screenMotions() { var m = document.getElementById('main'); return m && m.getAnimations ? m.getAnimations({ subtree: true }) : []; }
+  function hold(v) {
+    v = !!v; if (v === isHeld) return isHeld;
+    isHeld = v; document.documentElement.classList.toggle('sf-held', v);
+    if (v) {
+      held = [];
+      /* the page's own fade-in between screens is never held half way (a held screen is always readable): it ends at once */
+      /* and a control still waiting to arrive (in its delay, unseen) arrives at once: nothing held is unseen yet able to take focus (WCAG 2.4.7) */
+      var CONTROL = 'button, a[href], input, select, textarea, [tabindex]';
+      screenMotions().forEach(function (a) {
+        var t = a.effect && a.effect.target, tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+        if (!t || !tm || tm.iterations === Infinity || (tm.progress !== null && tm.progress >= 0.1)) return;   // well under way already, or never ends
+        if ((t.matches && t.matches(CONTROL)) || (t.querySelector && t.querySelector(CONTROL))) { try { a.finish(); } catch (e) { /* already over */ } }
+      });
+      screenMotions().forEach(function (a) { if (/^sf-fade(-in)?$/.test(a.animationName || '') && a.effect && a.effect.target && a.effect.target.parentElement && a.effect.target.parentElement.id === 'main') { try { a.finish(); } catch (e) { /* already over */ } } });
+      screenMotions().forEach(function (a) { if (a.playState === 'running' && !(window.CSSAnimation && a instanceof CSSAnimation)) { a.pause(); held.push(a); } });
+      [].forEach.call(document.querySelectorAll('#main video'), function (m) { if (!m.paused && !m.ended) { m.pause(); held.push(m); } });
+    } else {
+      held.forEach(function (a) {
+        try { if (a.tagName) { if (a.isConnected) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } } else if (a.playState === 'paused') a.play(); } catch (e) { /* gone with its element */ }
+      });
+      held = [];
+    }
+    return isHeld;
+  }
+  /* Something on the screen moves without end (the inbox's ready-to-open dot, a scene's clouds): then Pause stays Pause after the narration
+     has finished, and holds the screen still (AU-27). The start gate's wave has its own button (MO-09). */
+  function loops() {
+    return screenMotions().some(function (a) {
+      var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      return !!t && t.iterations === Infinity && a.playState !== 'finished' && a.playState !== 'idle';
+    });
+  }
+
+  /* Replay plays the screen's timeline again (AU-04): the picture's opening motion (the push, the band, the layers, the people sliding in
+     and breathing) starts again from its first frame with the narration, whose cues bring their parts in again as they are spoken. What the
+     learner has done stays (a choice, a find, a vote), and so does what lives outside the picture. A one-round clip is not played again:
+     it stays on its last frame or the still (MO-05, MO-11, MO-13). */
+  var PICTURE = '.sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic';
+  function again() {
+    if (!on()) return;
+    screenMotions().forEach(function (a) {
+      var t = a.effect && a.effect.target, tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      if (!(window.CSSAnimation && a instanceof CSSAnimation) || !t || !tm || tm.iterations === Infinity || !t.closest || !t.closest(PICTURE)) return;
+      try { a.currentTime = 0; } catch (e) { /* gone with its element */ }   // a seek, not play(): the animation stays under the stylesheet's control
+    });
+  }
+
+  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms,
+    hold: hold, loops: loops, again: again, get held() { return isHeld; } };
 })();

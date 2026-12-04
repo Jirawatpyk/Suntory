@@ -109,8 +109,8 @@ SF.engine = (function () {
       '<div class="sf-hero__content">' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
       '<h1 id="home-t" class="sf-h1"' + (SF.motion.on() ? ' aria-label="' + h(hm.headline) + '"' : '') + '>' + SF.motion.words(hm.headline, hm.mark) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>' +
       (complete ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
-        '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
-        '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Replay" data-act="replay">' + ic('rotate-ccw') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Pause" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button></div>') + '</div>' +
       cast() +
       '<div class="sf-hero__actions">' + actions + '</div></section>' +

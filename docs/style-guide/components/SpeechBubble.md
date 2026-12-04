@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796310587-20dd) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796362706-a81d) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # SpeechBubble
 

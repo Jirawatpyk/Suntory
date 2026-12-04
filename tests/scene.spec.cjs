@@ -83,20 +83,20 @@ test('at the Narrator’s pace: traits wait for their words, Pause holds them, E
   const p = await page({ width: 1280, height: 720 }, '');
   await p.waitForTimeout(400); assert.equal(await p.locator('.t-trait.is-on').count(), 0); check('[SC-01] traits wait for their words');
   const btn = () => p.evaluate(() => { const b = document.querySelector('[data-act="pause"]'); return b.getAttribute('aria-label') + '|' + (b.querySelector('polygon') ? 'play' : 'pause') + '|' + b.hasAttribute('aria-pressed') + '|' + b.hasAttribute('aria-disabled'); });
-  assert.equal(await btn(), 'Pause narration|pause|false|false');
+  assert.equal(await btn(), 'Pause|pause|false|false');
   // the count and the pause in one step, so nothing can arrive between them: what is on then (none, or on a loaded machine the first trait,
   // about 1.3 s into the line) must stay exactly as it is while paused
   const held0 = await p.evaluate(() => { const n = document.querySelectorAll('.t-trait.is-on').length; document.querySelector('[data-act="pause"]').click(); return n; });
-  assert.equal(await btn(), 'Play narration|play|false|false'); assert.ok(held0 <= 1, 'too much on before the pause: ' + held0);
+  assert.equal(await btn(), 'Play|play|false|false'); assert.ok(held0 <= 1, 'too much on before the pause: ' + held0);
   await p.waitForTimeout(2500); assert.equal(await p.locator('.t-trait.is-on').count(), held0); assert.equal(await p.evaluate(() => __course.audio.paused), true); check('[AU-03] pause holds the scene; the button turns into Play (icon and name, no pressed state)');
-  await p.click('[data-act="pause"]'); assert.equal(await btn(), 'Pause narration|pause|false|false'); await p.waitForFunction((n) => document.querySelectorAll('.t-trait.is-on').length === n + 1, held0, { timeout: 4000 });
+  await p.click('[data-act="pause"]'); assert.equal(await btn(), 'Pause|pause|false|false'); await p.waitForFunction((n) => document.querySelectorAll('.t-trait.is-on').length === n + 1, held0, { timeout: 4000 });
   await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 4, null, { timeout: 8000 }); check('[SC-01] traits appear one by one, the storyboard’s "Never takes leave" last');
   assert.equal(await p.locator('.t-beat.is-on .sf-bubble').count(), 0);
   await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1, null, { timeout: 8000 });
   assert.ok((await p.textContent('.sf-subtitle')).startsWith('Erica:')); check('[SC-01] Erica’s bubble comes with her line and subtitle');
   // Replay while paused starts again and plays
   await p.click('[data-act="pause"]'); await p.click('[data-act="replay"]');
-  assert.equal(await btn(), 'Pause narration|pause|false|false'); assert.equal(await p.evaluate(() => __course.audio.playing && !__course.audio.paused), true);
+  assert.equal(await btn(), 'Pause|pause|false|false'); assert.equal(await p.evaluate(() => __course.audio.playing && !__course.audio.paused), true);
   assert.ok((await p.textContent('.sf-subtitle')).startsWith('Narrator: This is Erica.')); assert.equal(await p.locator('.t-beat.is-on .sf-bubble').count(), 0); check('[AU-04] Replay while paused starts the scene again from the first line, playing');
   await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && document.querySelector('.sf-subtitle').textContent.startsWith('Erica:'), null, { timeout: 15000 });
   // nothing on the scene covers Erica's face (top 30% of her picture)
@@ -131,13 +131,13 @@ test('replay, a screen with no narration, a notice, progress on the old placehol
   const READ = () => ['pause', 'replay'].map(a => { const b = document.querySelector('[data-act="' + a + '"]'); return (b.querySelector('polygon') ? 'play' : a) + ':' + b.getAttribute('aria-label') + ':' + b.hasAttribute('aria-disabled'); }).join(' ');
   const state = () => p.evaluate(READ);
   await p.waitForFunction(() => !__course.audio.playing);
-  assert.equal(await state(), 'play:Play narration:false replay:Replay narration:false');
-  assert.equal(await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return __course.audio.playing + ' ' + document.querySelector('[data-act="pause"]').getAttribute('aria-label'); }), 'true Pause narration');
+  assert.equal(await state(), 'play:Play:false replay:Replay:false');
+  assert.equal(await p.evaluate(() => { document.querySelector('[data-act="pause"]').click(); return __course.audio.playing + ' ' + document.querySelector('[data-act="pause"]').getAttribute('aria-label'); }), 'true Pause');
   await p.waitForFunction(() => document.querySelectorAll('.t-trait.is-on').length === 4 && !__course.audio.playing); check('[AU-06] after the last line the button reads Play, and Play runs the scene again');
   await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-intro')));
-  assert.equal(await state(), 'play:Play narration:true replay:Replay narration:true');
+  assert.equal(await state(), 'play:Play:true replay:Replay:true');
   await p.click('[data-act="pause"]', { force: true }); await p.click('[data-act="replay"]', { force: true }); assert.equal(await p.evaluate(() => __course.audio.playing), false); check('[AU-07] a screen with no narration: Replay and Play are marked unavailable and do nothing');
-  assert.equal(await p.evaluate((read) => { __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet')); return (0, eval)('(' + read + ')')(); }, READ.toString()), 'pause:Pause narration:false replay:Replay narration:false');   // opened and read in one step: in fast mode the lines can be over before a separate read await p.waitForFunction(() => !__course.audio.playing);
+  assert.equal(await p.evaluate((read) => { __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet')); return (0, eval)('(' + read + ')')(); }, READ.toString()), 'pause:Pause:false replay:Replay:false');   // opened and read in one step: in fast mode the lines can be over before a separate read await p.waitForFunction(() => !__course.audio.playing);
   /* AU-08, how a line is cut into cues, is tested without a browser: unit/audio.test.mjs */
   // a notice (review mode, sound problem) takes a row: the scene gets smaller, the page still does not scroll
   const withNotice = await p.evaluate(() => { SF.chrome.notice('review'); const r = e => document.querySelector(e).getBoundingClientRect();

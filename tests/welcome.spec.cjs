@@ -18,15 +18,15 @@ test('first visit: the welcome plays once, its words are the hero line, no subti
     player: [...document.querySelectorAll('.sf-hero__player [data-act]')].map(b => b.getAttribute('data-act')).join(),
     pause: document.querySelector('.sf-hero__player [data-act="pause"]').getAttribute('aria-label')
   }));
-  expect(first).toEqual({ playing: true, heard: 1, line: LINE, bar: false, worded: true, player: 'replay,pause,mute', pause: 'Pause narration' });
+  expect(first).toEqual({ playing: true, heard: 1, line: LINE, bar: false, worded: true, player: 'replay,pause,mute', pause: 'Pause' });
   // Pause and Play, pressed and read in one step
   expect(await page.evaluate(() => { const b = () => document.querySelector('.sf-hero__player [data-act="pause"]'); __course.audio.replay(); b().click(); const held = [b().getAttribute('aria-label'), __course.audio.paused]; b().click(); return [held, [b().getAttribute('aria-label'), __course.audio.paused]]; }))
-    .toEqual([['Play narration', true], ['Pause narration', false]]);
+    .toEqual([['Play', true], ['Pause', false]]);
   await page.locator('.sf-hero__player [data-act="mute"]').click();
   expect(await page.evaluate(() => [SF.state.muted, document.querySelector('.sf-hero__player [data-act="mute"]').getAttribute('aria-pressed')])).toEqual([true, 'true']);
   await page.locator('.sf-hero__player [data-act="mute"]').click();
   await page.waitForFunction(() => !__course.audio.playing);
-  await expect(page.locator('.sf-hero__player [data-act="pause"]')).toHaveAttribute('aria-label', 'Play narration');   // after the line, Play runs it again (AU-06)
+  await expect(page.locator('.sf-hero__player [data-act="pause"]')).toHaveAttribute('aria-label', 'Play');   // after the line, Play runs it again (AU-06)
   expect(errors).toEqual([]);
 });
 
@@ -38,7 +38,7 @@ test('a later visit is quiet, and Play or Replay starts the welcome @AU-26', asy
   await goTo(page, 'c1-intro');
   await page.evaluate(() => __course.engine.home());
   const later = await page.evaluate(() => ({ playing: __course.audio.playing, replay: document.querySelector('.sf-hero__player [data-act="replay"]').getAttribute('aria-disabled'), pause: document.querySelector('.sf-hero__player [data-act="pause"]').getAttribute('aria-label') }));
-  expect(later).toEqual({ playing: false, replay: null, pause: 'Play narration' });
+  expect(later).toEqual({ playing: false, replay: null, pause: 'Play' });
   expect(await page.evaluate(() => (document.querySelector('.sf-hero__player [data-act="pause"]').click(), __course.audio.playing))).toBe(true);
   await page.waitForFunction(() => !__course.audio.playing);
   expect(await page.evaluate(() => (document.querySelector('.sf-hero__player [data-act="replay"]').click(), __course.audio.playing))).toBe(true);
