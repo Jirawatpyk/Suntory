@@ -153,7 +153,7 @@ SF.motion = (function () {
     };
   }
   /* A small moving detail on a scene's picture (MO-13; Chapter 3's steam over the mug): a clip of that part of the picture laid over it, in
-     the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it (a push-in on the picture must move the patch with it: push .sf-scene, not the picture alone). o: { clip (path without extension, as
+     the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it; the picture's push-in (MO-14) is given to the patch too, about the picture's centre. o: { clip (path without extension, as
      portrait()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
      fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen. Returns the video, or null where
      nothing would play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is. */
@@ -172,6 +172,8 @@ SF.motion = (function () {
       var ox = img.offsetLeft + at(pos[0], W - nw * k), oy = img.offsetTop + at(pos[1] || pos[0], H - nh * k);
       v.style.left = (ox + o.x * k).toFixed(2) + 'px'; v.style.top = (oy + o.y * k).toFixed(2) + 'px';
       v.style.width = (o.w * k).toFixed(2) + 'px'; v.style.height = (o.h * k).toFixed(2) + 'px';
+      /* the picture's slow push (MO-14) scales it about its own centre: the patch takes the same centre, so it stays on the cup */
+      v.style.transformOrigin = (img.offsetLeft + W / 2 - (ox + o.x * k)).toFixed(2) + 'px ' + (img.offsetTop + H / 2 - (oy + o.y * k)).toFixed(2) + 'px';
     }
     var ro = window.ResizeObserver ? new ResizeObserver(place) : null;
     if (ro) ro.observe(img);

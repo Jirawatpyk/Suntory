@@ -632,3 +632,80 @@ test('Chapter 3: a steam clip that stalls is gone by the clock, within 5 s of th
   expect(await page.evaluate(t0 => performance.now() - t0, t0)).toBeLessThan(5200);   // gone at 4.9 s from the screen opening (read with a little slack)
   expect(errors).toEqual([]);
 });
+
+// Story scenes (MO-14): the picture's push and band, people sliding in and breathing once, cues arriving with the narration.
+const sceneAnims = () => document.getAnimations().filter(a => !(a instanceof CSSTransition)).flatMap(a => {   // every running motion of the picture and the people, pseudo-elements too
+  const el = a.effect.target, sel = ['.sf-scene__bg', '.sf-scene', '.t-cast', '.t-contact'].find(s => el.matches(s)); if (!sel) return [];
+  const t = a.effect.getComputedTiming(); return [{ on: sel + (a.effect.pseudoElement || ''), name: a.animationName, end: Math.round(t.endTime), fill: t.fill }];
+});
+for (const [name, size] of Object.entries(SIZES)) {
+  test(`story scene at ${name}: the picture pushes and holds, one band of light, Erica slides in and breathes once, all still by 5 s @MO-14 @MO-01`, async ({ page }) => {
+    const errors = await desk(page, 'c4-meet', size);
+    // read from the stylesheet, not the running animations: on a slow runner the slide and the band may be over before the picture has loaded
+    const css = await page.evaluate(() => {
+      const ms = v => v.split(',').map(x => Math.round(parseFloat(x) * (/ms$/.test(x.trim()) ? 1 : 1000)));
+      const of = (el, pseudo) => { const cs = getComputedStyle(el, pseudo || null), n = cs.animationName.split(',').map(x => x.trim()), d = ms(cs.animationDuration), w = ms(cs.animationDelay);
+        return n.map((name, i) => ({ name, end: d[i] + w[i], fill: cs.animationFillMode.split(',')[i].trim() })); };
+      return { bg: of(document.querySelector('.sf-scene__bg')), band: of(document.querySelector('.sf-scene'), '::after'), cast: [...document.querySelectorAll('.t-cast')].map(c => of(c)) };
+    });
+    expect(css.bg).toEqual([{ name: 't-push', end: 4500, fill: 'both' }]);
+    expect(css.band).toEqual([{ name: 't-band', end: 2200, fill: 'forwards' }]);
+    expect(css.cast).toHaveLength(1);
+    expect(css.cast[0].map(a => a.name)).toEqual([expect.stringMatching(/^t-slide(-r)?$/), 't-breath']);
+    expect(Math.max(...css.cast[0].map(a => a.end))).toBe(4800);   // from 0.3 s, one breath after the slide: still by 4.8 s
+    expect(css.cast[0][0].end).toBe(1300);   // the slide starts after the page fade, so it is seen
+    const wide = await page.evaluate(() => new Promise(done => { const t0 = performance.now(); let most = 0; (function f() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1500) requestAnimationFrame(f); else done(most); })(); }));
+    expect(wide).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('story scene: a cue arrives with its line and has ended within 1 s of it @MO-14', async ({ page }) => {
+  const errors = await desk(page, 'c4-meet');
+  await line(page, 0);
+  const cues = await page.evaluate(() => [...document.querySelectorAll('.t-beat.is-on, .t-beat.is-on *, .t-trait.is-on')].flatMap(el => el.getAnimations().filter(a => !(a instanceof CSSTransition)).map(a => [a.animationName, Math.round(a.effect.getComputedTiming().endTime)])));
+  expect(cues.length).toBeGreaterThan(0);
+  expect(cues.every(([n, end]) => /^t-(up|pop)$/.test(n) && end <= 1000), JSON.stringify(cues)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('story scene: the steam takes the picture’s push and stays on the cup @MO-14 @MO-13', async ({ page }) => {
+  await page.clock.install();   // the clip's cut-off held: where it sits does not depend on when its frame comes
+  const errors = await desk(page, 'c3-bridge');
+  const off = await page.evaluate(() => {
+    const img = document.querySelector('.sf-scene__bg'), v = document.querySelector('video.t-patch');
+    [img, v].forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = 4499; }));   // at the end of the push, where a wrong centre is furthest off
+    const s = parseFloat(getComputedStyle(img).scale), W = img.clientWidth, H = img.clientHeight, k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const ir = img.getBoundingClientRect(), vr = v.getBoundingClientRect(), cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2;
+    const l = cx + ((W - img.naturalWidth * k) / 2 + 1147 * k - W / 2) * s, t = cy + ((H - img.naturalHeight * k) / 2 + 339 * k - H / 2) * s;   // the cup's corner, pushed about the picture's centre
+    return { s, off: Math.max(Math.abs(vr.left - l), Math.abs(vr.top - t), Math.abs(vr.width - 285 * k * s)) };
+  });
+  expect(off.s).toBeGreaterThan(1.029);
+  expect(off.off, JSON.stringify(off)).toBeLessThanOrEqual(0.3);
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and the fast mode: a story scene is as built, no push, no slide @MO-14 @MO-02', async ({ browser }) => {
+  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
+    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
+    const page = await context.newPage();
+    const errors = await openCourse(page, query);
+    await page.locator('#gate-go').click();
+    await page.locator('#home-t').waitFor();
+    await goTo(page, 'c4-meet');
+    await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
+    expect(await page.evaluate(`(${sceneAnims})()`), query || 'reduce').toEqual([]);
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+});
+
+test('story scene on an upright tablet: the person slides in from the side they stand on in that cut; the breath is from the foot of what is seen @MO-14', async ({ page }) => {
+  const errors = await desk(page, 'c4-trust', SIZES.tablet);
+  const r = await page.evaluate(() => { const c = document.querySelector('.t-cast'), cs = getComputedStyle(c), sc = document.querySelector('.sf-scene').getBoundingClientRect(), b = c.getBoundingClientRect();
+    return { name: cs.animationName.split(',')[0].trim(), right: b.left + b.width / 2 > sc.left + sc.width / 2, origin: cs.transformOrigin.split(' ').map(parseFloat), h: c.offsetHeight }; });
+  expect(r.right).toBe(true);   // c4-trust stands right of centre in the upright cut (cut.upright 64)
+  expect(r.name).toBe('t-slide-r');
+  expect(r.origin[1] / r.h).toBeCloseTo((172 - 80) / 172, 2);   // the scene's foot, not the picture's, 80% of the scene below it
+  expect(errors).toEqual([]);
+});

@@ -721,3 +721,29 @@ html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so noth
   .sf-motion .sf-scene > video.t-patch.is-gone { opacity: 0; transition: opacity var(--sf-dur-light) var(--sf-ease-in-out); }
 }
 html:not(.sf-motion) video.t-patch { display: none; }
+
+/* Story scenes (T03; MO-14; board "Motion", row 6). The picture pushes in slowly to 103% and rests, with one band of light across it;
+   the steam patch (MO-13) takes the same push about the picture's centre (motion.js patch()). People slide in from their side, then
+   breathe once. What the narration brings in arrives with it, as before, but moving: a bubble pops from its speaker's side, a lesson
+   card and the requests rise, the tags pop in. With motion off, the fade below (as built) stays. */
+@keyframes t-slide   { from { opacity: 0; translate: -48px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-slide-r { from { opacity: 0; translate: 48px 0; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-scene .sf-scene__bg, .sf-motion .t-scene .sf-scene > video.t-patch { animation: t-push var(--sf-dur-drift) var(--sf-ease-in-out) both; }
+  .sf-motion .t-scene .sf-scene__bg { transform-origin: 50% 50%; }
+  .sf-motion .t-scene .sf-scene::after { content: ""; position: absolute; inset: 0; z-index: var(--sf-z-scene); pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--sf-bg-surface) 35%, transparent) 50%, transparent 65%); translate: -120% 0; animation: t-band calc(var(--sf-dur-light) + var(--sf-dur-slow)) var(--sf-ease-in-out) calc(8 * var(--sf-step-row)) forwards; }   /* 1.8 s from 0.4 s, as the board */
+  /* after the page fade (as the chapter opening's Erica), so the slide is seen; one breath after it: still by 4.8 s */
+  .sf-motion .t-scene .t-cast { transform-origin: 50% var(--cfoot, 100%); animation: t-slide var(--sf-dur-rise) var(--sf-ease-out) calc(6 * var(--sf-step-row)) backwards, t-breath var(--sf-dur-breath) var(--sf-ease-in-out) calc(6 * var(--sf-step-row) + var(--sf-dur-rise)); }
+  .sf-motion .t-scene .t-cast--r { animation-name: t-slide-r, t-breath; }
+  .sf-motion .t-scene .t-contact { animation: t-fade var(--sf-dur-rise) var(--sf-ease-out) calc(6 * var(--sf-step-row)) backwards; }
+  .sf-motion .t-scene .t-beat.is-on { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-scene .t-beat.is-on:has(> .sf-bubble) { animation: none; }
+  .sf-motion .t-scene .t-beat.is-on > .sf-bubble { transform-origin: 30% 100%; animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) backwards; }
+  .sf-motion .t-scene .t-beat.is-on > .sf-bubble--left { transform-origin: 0 100%; }
+  .sf-motion .t-scene .t-trait.is-on { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) backwards; }
+}
+/* in a cut, the side is where the person stands in that cut (scene.js t-cast--r-up, t-cast--r-phone) */
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) and (orientation: portrait) {   /* the queries of the cuts themselves */
+  .sf-motion .t-scene--cut-phone .t-cast { animation-name: t-slide, t-breath; } .sf-motion .t-scene--cut-phone .t-cast--r-phone { animation-name: t-slide-r, t-breath; } }
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 899.02px) {
+  .sf-motion .t-scene--cut-up .t-cast { animation-name: t-slide, t-breath; } .sf-motion .t-scene--cut-up .t-cast--r-up { animation-name: t-slide-r, t-breath; } }
