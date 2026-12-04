@@ -103,7 +103,7 @@
         { key: 'y', label: 'Yes', right: true, feedback: 'Yes. You don’t need proof. Together, these clues are a reasonable concern, and raising one is not an accusation.' },
         { key: 'n', label: 'Not yet', feedback: 'Many people wait for proof. You don’t need it: a reasonable concern is enough to speak up, and raising one is not an accusation.' }],
       words: { counter: 'Clues', of: 'clues found', hint: 'Show a hint', hintLine: 'Look near {place}.', possible: 'Possible clue: {what}', found: 'Clue found: {label}. Show the clue again',
-        badge: 'Clue {n} of {of}', decoy: 'Nothing unusual here', principle: 'Principle bypassed:', all: 'All six clues found', right: 'That’s right.', wrong: 'Not quite.',
+        badge: 'Warning sign {n}', decoy: 'Nothing unusual here', principle: 'Principle bypassed:', all: 'All six clues found', then: 'Answer the question to continue.', right: 'That’s right.', wrong: 'Not quite.',
         yours: ', your answer', expected: ', the expected answer', notExpected: ', not the expected answer' } },
     /* The debrief (ClueDebrief): every warning sign again with the principle it bypassed (from the hunt's own data), the ACFE figure, and the
        three other signs C5-13 names, as the Narrator says them. */

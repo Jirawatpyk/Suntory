@@ -25,14 +25,16 @@ test.describe('with motion off', () => {
       await goTo(page, 'c5-hunt');
       const r = await page.evaluate(() => {
         const sc = COURSE.screens.find(s => s.id === 'c5-hunt'), pic = document.querySelector('.t-hunt__pic').getBoundingClientRect(), mail = sc.surfaces.find(s => s.kind === 'mail');
-        const want = c => { if (c.mail === undefined) return [c.x, c.y]; const M = SF.surface.MAIL, p = SF.surface.point(mail, -30, M.bar + M.row * c.mail + M.row / 2); return [p[0] / sc.size[0] * 100, p[1] / sc.size[1] * 100]; };
+        const want = c => { if (c.mail === undefined) return [c.x, c.y]; const M = SF.surface.MAIL, p = SF.surface.point(mail, c.mail % 2 ? -155 : -30, M.bar + M.row * c.mail + M.row / 2); return [p[0] / sc.size[0] * 100, p[1] / sc.size[1] * 100]; };
         const onPic = [...document.querySelectorAll('.t-hunt__pic .sf-hotspot')].filter(b => b.getClientRects().length);
         const off = onPic.map(b => { const c = sc.clues.concat(sc.decoys).find(x => x.key === b.dataset.k), w = want(c), r = b.getBoundingClientRect();
           return Math.hypot(r.left + r.width / 2 - (pic.left + w[0] / 100 * pic.width), r.top + r.height / 2 - (pic.top + w[1] / 100 * pic.height)); });
         const all = [...document.querySelectorAll('.sf-hotspot[data-k]')].filter(b => b.getClientRects().length);
-        const order = onPic.map(b => { const r = b.getBoundingClientRect(); return [Math.floor((r.top + r.height / 2 - pic.top) / pic.height * 5), r.left]; });
+        const order = onPic.filter(b => !b.closest('.t-hot--mail')).map(b => { const r = b.getBoundingClientRect(); return [Math.floor((r.top + r.height / 2 - pic.top) / pic.height * 5), r.left]; });
+        const tab = [...document.querySelectorAll('.t-hunt__pic .sf-hotspot')].map(b => b.closest('.t-hot--mail') ? sc.clues.concat(sc.decoys).find(x => x.key === b.dataset.k).mail : null);
+        const run = tab.map((m, k) => m === null ? '' : k).filter(x => x !== '');   // the emails' markers: one run in the Tab order, in their rows' order
         return { n: all.length, keys: new Set(all.map(b => b.dataset.k)).size, names: all.every(b => /^Possible clue: /.test(b.getAttribute('aria-label'))), small: all.filter(b => b.getBoundingClientRect().width < 43.5).length,
-          off: Math.max(...off), sorted: order.every((o, k) => !k || o[0] > order[k - 1][0] || (o[0] === order[k - 1][0] && o[1] >= order[k - 1][1])),
+          off: Math.max(...off), mails: run.length === 3 && run[2] - run[0] === 2 && tab.filter(m => m !== null).join() === '0,1,2', sorted: order.every((o, k) => !k || o[0] > order[k - 1][0] || (o[0] === order[k - 1][0] && o[1] >= order[k - 1][1])),
           hidden: document.querySelector('.t-hunt__plate').getAttribute('aria-hidden'), said: document.querySelector('#main > .sf-visually-hidden + .sf-visually-hidden').textContent,
           mailList: getComputedStyle(document.querySelector('.t-hunt__mail')).display, side: document.documentElement.scrollWidth - innerWidth };
       });
@@ -42,6 +44,7 @@ test.describe('with motion off', () => {
       expect(r.small).toBe(0);
       expect(r.off, name).toBeLessThanOrEqual(1);
       expect(r.sorted, name).toBe(true);
+      expect(r.mails, name).toBe(true);
       expect(r.hidden).toBe('true');
       expect(r.said).toContain('On screen: Erica’s inbox on her screen');
       expect(r.said).toContain('On screen: The wall calendar for December 2026');
@@ -60,7 +63,7 @@ test.describe('with motion off', () => {
     await page.locator(`${visible}[data-k="quote"]`).focus(); await page.keyboard.press('Enter');
     const r = await page.evaluate(() => ({ card: document.querySelector('.t-hunt__side .sf-clue-card').textContent, focus: document.activeElement.dataset.k, label: document.activeElement.getAttribute('aria-label'),
       found: document.activeElement.classList.contains('is-found'), same: window.__slot === document.querySelector('#hdr .sf-clue-counter'), dots: [...document.querySelectorAll('#hdr .sf-clue-counter__dots > .is-found')].length }));
-    expect(r.card).toContain('Clue 5 of 6'); expect(r.card).toContain('No competitive quotations'); expect(r.card).toContain('Principle bypassed: Follow controls and approval requirements');
+    expect(r.card).toContain('Warning sign 5'); expect(r.card).toContain('No competitive quotations'); expect(r.card).toContain('Principle bypassed: Follow controls and approval requirements');
     expect(r).toMatchObject({ focus: 'quote', label: 'Clue found: No competitive quotations. Show the clue again', found: true, same: true, dots: 1 });
     await expect(page.locator('#live')).toContainText('No competitive quotations');
     expect(await counter(page)).toBe('Clues 1 / 6 clues found');
@@ -80,6 +83,7 @@ test.describe('with motion off', () => {
     const errors = await open(page, SIZES.desktop);
     await goTo(page, 'c5-hunt');
     const hint = () => page.locator('[data-hint]:visible').click();
+    expect(await page.evaluate(() => { const l = document.querySelector('.t-hintline'); return [l.textContent, getComputedStyle(l).display !== 'none', getComputedStyle(l).visibility]; })).toEqual(['', true, 'visible']);   // empty, yet in the accessibility tree, so its first words are read
     const ringed = () => page.evaluate(() => [...document.querySelectorAll('.sf-hotspot.is-hinted')].filter(b => b.getClientRects().length).map(b => b.dataset.k));
     await hint();
     expect(await ringed()).toEqual(['cal']);   // the calendar: the top row, furthest left
@@ -128,6 +132,9 @@ test.describe('with motion off', () => {
     expect(await page.getAttribute('#ftr [data-act="next"]', 'aria-disabled')).toBe('true');
     await press(page, keys[5]);
     await expect(page.locator('.t-ask h2')).toHaveText('Would you raise a concern?');
+    await expect(page.locator('#live')).toContainText('All six clues found. Would you raise a concern?');   // the question is said as it appears
+    await expect(page.locator('#ftr-status')).toHaveText('Answer the question to continue.');
+    expect(await page.locator('.t-hunt__side .sf-clue-card').count()).toBe(0);   // the sixth card closes: the question takes its place
     await page.locator('.sf-vote__btn[data-a="n"]').click();
     const r = await page.evaluate(() => ({ disabled: [...document.querySelectorAll('.sf-vote__btn')].every(b => b.disabled), pressed: document.querySelector('.sf-vote__btn[data-a="n"]').getAttribute('aria-pressed'),
       state: document.querySelector('.sf-vote__btn[data-a="n"]').dataset.state, expected: document.querySelector('.sf-vote__btn[data-a="y"]').classList.contains('is-expected'),
@@ -140,6 +147,40 @@ test.describe('with motion off', () => {
     expect(await page.evaluate(() => [document.querySelector('.sf-vote__btn[data-a="n"]').getAttribute('aria-pressed'), !!document.querySelector('.t-ask .sf-feedback'), document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled')])).toEqual(['true', true, null]);
     expect(errors).toEqual([]);
   });
+
+  for (const [w, h] of [[1280, 720], [1440, 900], [1024, 700], [1280, 620], [1366, 640]]) {
+    const short = h < 700;
+    test(`a desktop at ${w}×${h}: no two markers overlap, none can be reached under the card or the question, the page never scrolls; ${short ? 'Erica’s inbox and the card in a column beside the picture' : 'the card over the picture’s top right'} @CL-05 @CL-06 @CL-08`, async ({ page }) => {
+      const errors = await open(page, { width: w, height: h });
+      await goTo(page, 'c5-hunt');
+      const look = () => page.evaluate(() => {
+        const side = document.querySelector('.t-hunt__side'), over = getComputedStyle(side).position === 'absolute', s = side.getBoundingClientRect();
+        const live = [...document.querySelectorAll('#main .sf-hotspot')].filter(b => b.getClientRects().length && !b.closest('[inert]')).map(b => b.getBoundingClientRect());
+        let overlap = 0; live.forEach((a, i) => live.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++; }));
+        const under = over && side.innerHTML ? live.filter(a => a.right > s.left && a.left < s.right && a.bottom > s.top && a.top < s.bottom).length : 0;
+        const se = document.scrollingElement;
+        return { n: live.length, overlap, under, scroll: se.scrollHeight - se.clientHeight, clipped: side.scrollHeight - side.clientHeight, over, list: getComputedStyle(document.querySelector('.t-hunt__mail')).display };
+      });
+      const keys = await clueKeys(page);
+      let r = await look();
+      expect(r.n).toBe(10); expect(r).toMatchObject({ overlap: 0, scroll: 0, over: !short, list: short ? 'flex' : 'none' });
+      await press(page, keys[0]);
+      r = await look(); expect(r, 'a card open').toMatchObject({ overlap: 0, under: 0, scroll: 0 });
+      for (const k of keys.slice(1)) await press(page, k);
+      r = await look(); expect(r, 'six of six').toMatchObject({ overlap: 0, under: 0, scroll: 0, clipped: 0 });
+      expect(r.n).toBeGreaterThanOrEqual(8);   // at most a couple taken out under the question
+      await page.evaluate(() => { window.__ask = document.querySelector('.t-ask'); });
+      const decoy = page.locator('.sf-hotspot[data-k="mug"]:visible');
+      await decoy.click();
+      expect(await page.evaluate(() => [window.__ask === document.querySelector('.t-ask'), [...document.querySelector('.t-hunt__side').children].map(c => c.classList[0])])).toEqual([true, ['t-ask', 'sf-clue-card']]);   // the question stays, first; the decoy's card under it
+      await page.locator('.sf-vote__btn[data-a="n"]').click();
+      const seen = await page.evaluate(() => { const box = document.querySelector('.t-hunt__side').getBoundingClientRect(), se = document.scrollingElement;
+        const inside = el => { const q = el.getBoundingClientRect(); return q.top >= box.top - 1 && q.bottom <= box.bottom + 1; };
+        return { buttons: [...document.querySelectorAll('.sf-vote__btn')].every(inside), feedback: inside(document.querySelector('.t-ask .sf-feedback')), scroll: se.scrollHeight - se.clientHeight }; });
+      expect(seen, 'answered: the answer and its feedback in view together').toEqual({ buttons: true, feedback: true, scroll: 0 });
+      expect(errors).toEqual([]);
+    });
+  }
 
   for (const [w, h, cols] of [[1280, 720, 2], [1280, 620, 2], [1024, 700, 2], [768, 1024, 2], [390, 664, 1]]) {
     test(`the debrief at ${w}×${h}: heading, the figure and its source, the six warning signs from the hunt in order, each with its moment's picture, the three other signs; ${cols} column(s)${w >= 1024 ? '; it fits the window' : ''} @CL-12`, async ({ page }) => {

@@ -21,6 +21,7 @@
   /* Driven by an animation's own clock, so Pause (SF.motion.hold) holds it and it ends where it should whatever the frame rate */
   function count(el) {
     var n = +el.getAttribute('data-n'), pre = el.getAttribute('data-pre'), post = el.getAttribute('data-post');
+    el.textContent = pre + n + post; el.style.minWidth = el.getBoundingClientRect().width + 'px'; el.textContent = pre + '0' + post;   // the box as wide as the final figure ("%" is wider than a ch)
     var clock = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: SF.motion.ms('--sf-dur-light'), delay: SF.motion.ms('--sf-dur-base'), fill: 'both' });
     (function frame() {
       if (!el.isConnected) return;

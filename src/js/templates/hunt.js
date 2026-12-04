@@ -13,19 +13,21 @@
        decoys: [{ key, text, aria, x, y } or { …, mail: k }],
        mails: k-th row of the 'mail' surface (its from, time, subject) is also a card in the list under the picture on a tablet or phone
        question, answers: [{ key, label, right, feedback }],         // two answers, one right
-       words: { counter, of, hint, hintLine, possible, found, badge, decoy, principle, all, right, wrong, yours, expected, notExpected } }
+       words: { counter, of, hint, hintLine, possible, found, badge, decoy, principle, all, then, right, wrong, yours, expected, notExpected } }   // then: the footer's words once all are found
    {place}, {what}, {label}, {n} and {of} in words are filled in. Every word is in the data (screens.md).
    Saved: "<one 0/1 per clue>:<answer key or nothing>", so finds survive a reload and a finished hunt reopens finished. */
 (function () {
   'use strict';
   var h = SF.h;
-  var WORDS = ['counter', 'of', 'hint', 'hintLine', 'possible', 'found', 'badge', 'decoy', 'principle', 'all', 'right', 'wrong', 'yours', 'expected', 'notExpected'];
+  var WORDS = ['counter', 'of', 'hint', 'hintLine', 'possible', 'found', 'badge', 'decoy', 'principle', 'all', 'then', 'right', 'wrong', 'yours', 'expected', 'notExpected'];
   function fill(t, o) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   function mailOf(sc) { return (sc.surfaces || []).filter(function (s) { return s.kind === 'mail'; })[0]; }
   /* where a marker sits, in % of the picture: its own place, or by its mail row on the screen in the picture */
   function spot(sc, c) {
     if (c.mail === undefined) return { l: c.x, t: c.y };
-    var m = mailOf(sc), M = SF.surface.MAIL, p = SF.surface.point(m, -30, M.bar + M.row * c.mail + M.row / 2);   // on the monitor's frame, just left of its row: clear of the card top right
+    /* on the monitor's frame, left of its row (clear of the card top right); every other row further out, so two markers never overlap: the
+       rows are closer together than a marker is tall (ui review, 4 Dec 2026) */
+    var m = mailOf(sc), M = SF.surface.MAIL, p = SF.surface.point(m, c.mail % 2 ? -155 : -30, M.bar + M.row * c.mail + M.row / 2);
     return { l: p[0] / sc.size[0] * 100, t: p[1] / sc.size[1] * 100 };
   }
   function read(v, n) { var m = /^([01]*):([a-z]?)$/.exec(String(v || '')); return { found: m ? m[1].slice(0, n) : '', answer: m ? m[2] : '' }; }
@@ -59,8 +61,11 @@
       function isClue(c) { return sc.clues.indexOf(c) >= 0; }
       function count() { return sc.clues.filter(function (c) { return found[c.key]; }).length; }
       var at = {}; all.forEach(function (c) { at[c.key] = spot(sc, c); });
-      /* the hint's order and the Tab order: the scene from the top left, in reading order (rows of a fifth of the picture) */
-      function reading(a, b) { var p = at[a.key], q = at[b.key]; return (Math.floor(p.t / 20) - Math.floor(q.t / 20)) || (p.l - q.l); }
+      /* the hint's order and the Tab order: the scene from the top left, in reading order (rows of a fifth of the picture); Erica's emails as one
+         group where her inbox begins, in their own order (a11y review: they were read 1, 3, 2) */
+      var first = all.filter(function (c) { return c.mail === 0; })[0];
+      function pos(c) { return c.mail !== undefined && first ? { t: at[first.key].t, l: at[first.key].l + c.mail / 100 } : at[c.key]; }
+      function reading(a, b) { var p = pos(a), q = pos(b); return (Math.floor(p.t / 20) - Math.floor(q.t / 20)) || (p.l - q.l); }
       function label(c) { return isClue(c) && found[c.key] ? fill(W.found, { label: c.label }) : fill(W.possible, { what: c.aria }); }
       function button(c, cls) {
         return '<button type="button" class="sf-hotspot' + (cls || '') + '" data-k="' + h(c.key) + '" aria-label="' + h(label(c)) + '">' + SF.icon(isClue(c) && found[c.key] ? 'check' : 'search', 'sf-icon') + '</button>';
@@ -68,7 +73,7 @@
       var onPic = all.slice().sort(reading);   // the Tab order: the scene's reading order (CL-01)
       var mail = mailOf(sc);
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
-        '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') +
+        '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + (sc.surfaces || []).map(function (s) { return '<p' + (s.kind === 'mail' ? ' class="t-said--mail"' : '') + '>On screen: ' + h(s.said) + '</p>'; }).join('') +   // the inbox's sentence is not read where its list is shown (course.css)
           sc.vo.map(function (l) { return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>'; }).join('') + '</div>' +
         '<div class="t-hunt"><div class="sf-scene-area t-hunt__wrap"><p class="sf-hint t-hintline" role="status"></p><div class="t-hunt__stage"><div class="t-hunt__panbox"><div class="t-hunt__view"><div class="sf-scene t-hunt__pic">' +
             '<div class="t-hunt__plate" aria-hidden="true">' + SF.surface.plate(sc) + '</div>' +
@@ -88,7 +93,7 @@
 
       function cardHtml(c) {
         if (!isClue(c)) return '<div class="sf-clue-card sf-clue-card--decoy"><span class="sf-badge">' + h(W.decoy) + '</span><p class="sf-clue-card__text">' + h(c.text) + '</p></div>';
-        return '<div class="sf-clue-card"><span class="sf-badge">' + h(fill(W.badge, { n: sc.clues.indexOf(c) + 1, of: N })) + '</span><p class="sf-clue-card__title">' + h(c.label) + '</p><p class="sf-clue-card__text">' + h(c.text) + '</p>' +
+        return '<div class="sf-clue-card"><span class="sf-badge">' + h(fill(W.badge, { n: sc.clues.indexOf(c) + 1 })) + '</span><p class="sf-clue-card__title">' + h(c.label) + '</p><p class="sf-clue-card__text">' + h(c.text) + '</p>' +
           '<p class="sf-clue-card__principle"><b>' + h(W.principle) + '</b> ' + h(c.principle) + '</p></div>';
       }
       function askHtml() {
@@ -102,6 +107,7 @@
           (mine ? '<div class="sf-feedback sf-feedback--' + (mine.right ? 'correct' : 'incorrect') + '" tabindex="-1"><div class="sf-feedback__head">' + SF.icon(mine.right ? 'check' : 'info') + ' ' + h(mine.right ? W.right : W.wrong) + '</div><p class="sf-feedback__body">' + h(mine.feedback) + '</p></div>' : '') + '</section>';
       }
       /* Everything that changes is changed in place: a marker keeps focus, the counter its live node (CL-04, CL-05). */
+      var asked = '';   // the question as last drawn
       var shown = -1;   // the count the counter says: its live text changes only with it, so it is not read again on every press
       function draw() {
         var n = count();
@@ -111,18 +117,34 @@
           b.classList.toggle('is-found', !!f); b.classList.toggle('is-hinted', hinted === c.key); b.setAttribute('aria-label', label(c));
           var want = f ? 'check' : 'search'; if (b.getAttribute('data-icon') !== want) { b.setAttribute('data-icon', want); b.innerHTML = SF.icon(want, 'sf-icon'); } });
         line.textContent = hinted ? fill(W.hintLine, { place: byKey(hinted).place }) : '';
-        side.innerHTML = (open ? cardHtml(open) : '') + (n === N ? askHtml() : '');
-        ctx.main.querySelector('.t-hunt').classList.toggle('has-side', !!side.innerHTML);
+        /* the question first once it is asked, a card opened after it under it; the question is drawn again only when it changes (the answer),
+           so pressing a marker never makes it fade in again */
+        var ask = n === N ? askHtml() : '', card = open ? cardHtml(open) : '';
+        if (ask !== asked) { side.innerHTML = ask; asked = ask; }
+        var old = side.querySelector('.sf-clue-card'); if (old) old.remove();
+        if (card) side.insertAdjacentHTML('beforeend', card);
+        var hunt = ctx.main.querySelector('.t-hunt'); hunt.classList.toggle('has-side', !!side.innerHTML); hunt.classList.toggle('has-ask', !!ask);
         [slot, tool].forEach(function (el) { var b = el && el.querySelector('[data-hint]'); if (b) b.hidden = n === N; });   // nothing left to hint at
+        cover();
       }
+      /* Where the card or the question lies over the picture (a desktop), a marker under it cannot be seen or pressed: it is taken out of the
+         Tab order and the accessibility tree until the panel moves off it (inert), so focus never lands where it cannot be seen. */
+      function cover() {
+        var over = getComputedStyle(side).position === 'absolute' && side.innerHTML, r = over && side.getBoundingClientRect();
+        [].forEach.call(ctx.main.querySelectorAll('.t-hunt__pic .t-hot'), function (t) { var b = t.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+          var under = !!over && x > r.left - 22 && x < r.right + 22 && y > r.top - 22 && y < r.bottom + 22; if (under) t.setAttribute('inert', ''); else t.removeAttribute('inert'); });
+      }
+      window.addEventListener('resize', function again() { if (!side.isConnected) { window.removeEventListener('resize', again); return; } cover(); });
       function save() { ctx.answer = sc.clues.map(function (c) { return found[c.key] ? '1' : '0'; }).join('') + ':' + (answer || ''); }
       function find(c) {
         var first = isClue(c) && !found[c.key];
         if (isClue(c)) found[c.key] = true;
         if (hinted === c.key) hinted = null;
-        open = c; draw(); if (first) save();
-        var words = isClue(c) ? [fill(W.badge, { n: sc.clues.indexOf(c) + 1, of: N }), c.label, c.text, W.principle + ' ' + c.principle] : [W.decoy, c.text];
-        SF.chrome.announce(words.join('. ').replace(/\.\./g, '.'));   // the card's words, through the course's one live region; focus stays on the marker
+        var all6 = first && count() === N;
+        open = all6 ? null : c; draw(); if (first) save();   // at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
+        var words = isClue(c) ? [fill(W.badge, { n: sc.clues.indexOf(c) + 1 }), c.label, c.text, W.principle + ' ' + c.principle] : [W.decoy, c.text];
+        if (all6) { words.push(W.all, sc.question); ctx.status(W.then); }   // the question is said as it appears, and the footer says what is left (a11y review)
+        SF.chrome.announce(words.join('. ').replace(/\.\./g, '.').replace(/\?\./g, '?'));   // the card's words, through the course's one live region; focus stays on the marker
         if (window.matchMedia('(max-width: 1023px)').matches) SF.chrome.show(side);   // under the picture: brought into view as far as needed
       }
       function hint() {
