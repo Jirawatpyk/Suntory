@@ -1,0 +1,13 @@
+{
+  "about": "BG-02, Erica's desk (Chapter 5: opening picture, moments 4 and 6, the reflection, the hunt). Far: wall, window, sky. Mid: the partition with the calendar, the chair. Near: the desk and everything on it.",
+  "master": "../../../Backgrounds/bg_clue-desk_v1.png",
+  "segments": "../../../Backgrounds/segments",
+  "out": "../../src/media/img",
+  "prefix": "bg02",
+  "mid": ["blue-cubicle-wall.png", "illegible.png", "blue-office-chair.png"],
+  "near": ["white-desk.png", "paper-tray-organizer.png", "computer-monitor.png", "white-keyboard.png", "black-telephone.png", "yellow-mug.png", "pen-holder.png", "blue-notebook.png",
+    "wooden-drawers/wooden-drawers-1.png", "wooden-drawers/wooden-drawers-2.png", "wooden-drawers/wooden-drawers-3.png", "wooden-drawers/wooden-drawers-4.png",
+    "yellow-folders/yellow-folders-2.png", "yellow-sticky-notes/yellow-sticky-notes-2.png", "blank-screen/blank-screen-1.png", "blank-screen/blank-screen-2.png",
+    "pens-and-pencils/pens-and-pencils-3.png", "pens-and-pencils/pens-and-pencils-4.png", "white-papers/white-papers-1.png", "white-papers/white-papers-2.png", "yellow-folders/yellow-folders-1.png"],
+  "near_yellow": [[1026, 523, 1110, 600]]
+}

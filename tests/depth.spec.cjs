@@ -1,0 +1,140 @@
+// Chapter 5's pictures in depths (surface.js, scene.js, reflect.js; spec MO-16, MO-17, SC-11, SC-12, SC-13; board "Chapter 5", approved 4 Dec 2026):
+// the layers settle and rest as the picture, the words land on their surfaces' corners at every size, the office's clouds drift until
+// Pause holds them, each moment's marker and grade, and the reflection's tie. Motion is read from the animations' own clocks.
+'use strict';
+const { test, expect } = require('@playwright/test');
+const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+
+const SCENES = ['c5-scene-1', 'c5-scene-2', 'c5-scene-3', 'c5-scene-4', 'c5-scene-5', 'c5-scene-6'];
+async function open(page, size, query) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, query);
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  return errors;
+}
+const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // a pause takes effect on the next frame
+const depthAnims = () => [...document.querySelectorAll('.t-plate, .t-layer')].flatMap(el => el.getAnimations())
+  .map(a => ({ name: a.animationName, end: Math.round(a.effect.getComputedTiming().endTime), state: a.playState, t: Math.round(a.currentTime) }));
+const clouds = () => { const a = [...document.querySelectorAll('.t-clouds')].flatMap(el => el.getAnimations());
+  return a.map(x => ({ name: x.animationName, state: x.playState, t: Math.round(x.currentTime), n: x.effect.getComputedTiming().iterations })); };
+const label = page => page.getAttribute('#ftr [data-act="pause"]', 'aria-label');
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('the layers settle together by 4.9 s and rest as the picture; Replay settles them again @MO-16 @AU-04', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'c5-scene-6');
+    await page.waitForFunction(() => document.querySelectorAll('.t-layer').length === 3 && [...document.querySelectorAll('.t-layer img')].every(i => i.complete && i.naturalWidth));
+    const list = await page.evaluate(`(${depthAnims})()`);
+    expect(list.map(a => a.name).sort()).toEqual(['t-px-l-far', 't-px-l-mid', 't-px-l-near', 't-px-scale']);
+    expect(list.every(a => a.end > 0 && a.end <= 4900), JSON.stringify(list)).toBe(true);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.t-layer img')].map(i => i.naturalWidth + '×' + i.naturalHeight))).toEqual(['2128×912', '2128×912', '2128×912']);   // each layer is the picture's size
+    await page.waitForFunction(() => [...document.querySelectorAll('.t-plate, .t-layer')].flatMap(el => el.getAnimations()).every(a => a.playState === 'finished'), null, { timeout: 8000 });
+    const rest = await page.evaluate(() => ({ plate: getComputedStyle(document.querySelector('.t-plate')).scale, layers: [...document.querySelectorAll('.t-layer')].map(l => getComputedStyle(l).translate) }));
+    expect(rest.plate).toBe('1.03');
+    expect(rest.layers.every(t => t === 'none' || /^0(px|%)?( 0(px|%)?)?$/.test(t)), JSON.stringify(rest)).toBe(true);
+    await page.click('#ftr [data-act="replay"]');
+    await frames(page);
+    const again = await page.evaluate(`(${depthAnims})()`);
+    expect(again.every(a => a.state === 'running' && a.t < 1000), JSON.stringify(again)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('the office clouds drift without end; after the last line Pause holds them and Play frees them; Replay does not jump them back @MO-17 @AU-27 @AU-06', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'c5-scene-1');
+    await page.waitForFunction(() => document.querySelector('.t-clouds') && document.querySelector('.t-clouds').getAnimations().length > 0);
+    let c = await page.evaluate(`(${clouds})()`);
+    expect(c).toHaveLength(1);
+    expect([c[0].name, c[0].n, c[0].state]).toEqual(['t-cloud', Infinity, 'running']);
+    await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 30000 });
+    await page.waitForTimeout(100);
+    expect(await label(page)).toBe('Pause');   // the clouds still move, so Pause stays (AU-27)
+    await page.click('#ftr [data-act="pause"]'); await frames(page);
+    c = await page.evaluate(`(${clouds})()`);
+    expect(c[0].state).toBe('paused');
+    expect(await label(page)).toBe('Play');
+    await page.waitForTimeout(300);
+    expect((await page.evaluate(`(${clouds})()`))[0].t).toBe(c[0].t);   // held
+    await page.click('#ftr [data-act="pause"]'); await frames(page);
+    expect((await page.evaluate(`(${clouds})()`))[0].state).toBe('running');
+    expect(await page.evaluate(() => __course.audio.playing)).toBe(false);   // Play let them go on without the narration (AU-27)
+    const before = (await page.evaluate(`(${clouds})()`))[0].t;
+    await page.click('#ftr [data-act="replay"]'); await frames(page);
+    expect((await page.evaluate(`(${clouds})()`))[0].t).toBeGreaterThanOrEqual(before);
+    expect(errors).toEqual([]);
+  });
+
+  test('the reflection: the moments arrive, and the tie and the lesson come with the lesson\'s words; Replay unties them @SC-13', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'c5-reflect');
+    const together = () => page.evaluate(() => document.querySelector('.t-reflect').classList.contains('is-together'));
+    expect(await page.locator('.t-strip > li:not(.t-strip__tie)').count()).toBe(6);
+    expect(await together()).toBe(false);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-reflect__lesson')).visibility)).toBe('hidden');
+    const t0 = Date.now();
+    await page.waitForFunction(() => document.querySelector('.t-reflect').classList.contains('is-together'), null, { timeout: 20000 });
+    expect(Date.now() - t0).toBeGreaterThan(1000);   // with the words, half way through the line, not as the screen opens
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-reflect__lesson')).visibility)).toBe('visible');
+    await page.click('#ftr [data-act="replay"]'); await frames(page);
+    expect(await together()).toBe(false);
+    await page.waitForFunction(() => document.querySelector('.t-reflect').classList.contains('is-together'), null, { timeout: 20000 });
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('with motion off', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  for (const [name, size] of Object.entries(SIZES)) {
+    test(`at ${name}: the words land on their surfaces' corners; nothing moves, and the rest frame is the plate at 103% @SC-11 @MO-16 @MO-17 @MO-02`, async ({ page }) => {
+      const errors = await open(page, size, 'fast=1');
+      let seen = 0;
+      for (const id of ['c5-scene-4', 'c5-scene-6', 'c5-reflect']) {
+        await goTo(page, id);
+        await page.waitForFunction(() => [...document.querySelectorAll('.t-plate img')].every(i => i.complete && i.naturalWidth));
+        await page.waitForTimeout(150);   // the picture-pixel layers are placed once the box has its size
+        const r = await page.evaluate(sid => {
+          const sc = COURSE.screens.find(s => s.id === sid);
+          return [...document.querySelectorAll('.t-surf')].map((el, i) => {
+            const s = sc.surfaces[i], z = el.closest('.t-zoom'), img = (el.closest('.t-layer') || z).querySelector('.sf-scene__bg');
+            const pw = +z.getAttribute('data-w'), ph = +z.getAttribute('data-h'), R = img.getBoundingClientRect(), k = Math.max(R.width / pw, R.height / ph);
+            const op = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+            const got = [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h]].map(([x, y]) => { const d = document.createElement('i'); d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:0;height:0`;
+              el.appendChild(d); const b = d.getBoundingClientRect(); d.remove(); return [b.left, b.top]; });
+            const want = s.quad.map(([x, y]) => [R.left + (R.width - pw * k) * op[0] + x * k, R.top + (R.height - ph * k) * op[1] + y * k]);
+            return { kind: s.kind, off: Math.max(...got.map((g, j) => Math.hypot(g[0] - want[j][0], g[1] - want[j][1]))) };
+          });
+        }, id);
+        expect(r.length, id).toBeGreaterThan(0);
+        for (const x of r) { expect(x.off, id + ' ' + x.kind).toBeLessThanOrEqual(1); seen++; }
+        const still = await page.evaluate(() => ({ anims: [...document.querySelectorAll('.t-plate, .t-plate *')].flatMap(el => el.getAnimations()).length,
+          scale: document.querySelector('.t-plate--layers') && getComputedStyle(document.querySelector('.t-plate--layers')).scale, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+        expect(still, id).toEqual({ anims: 0, scale: '1.03', wide: 0 });
+      }
+      expect(seen).toBeGreaterThanOrEqual(3);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('each moment has its marker, read first, and a grade one step darker than the last; the screen\'s words are read @SC-12 @SC-11 @SC-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, 'fast=1');
+    for (const [k, id] of SCENES.entries()) {
+      await goTo(page, id);
+      const m = await page.evaluate(() => ({ text: document.querySelector('.t-moment').textContent, dots: document.querySelectorAll('.t-moment__dots > span').length,
+        done: document.querySelectorAll('.t-moment__dots > .is-done').length, current: [...document.querySelectorAll('.t-moment__dots > span')].findIndex(s => s.classList.contains('is-current')),
+        grade: document.querySelector('.t-grade') ? +document.querySelector('.t-grade').style.getPropertyValue('--grade') : 0,
+        first: document.querySelector('#main .sf-visually-hidden + .sf-visually-hidden p').textContent, hidden: document.querySelector('.t-scene').getAttribute('aria-hidden') }));
+      expect(m, id).toEqual({ text: 'Moment ' + (k + 1) + ' of 6', dots: 6, done: k, current: k, grade: k, first: 'Moment ' + (k + 1) + ' of 6.', hidden: 'true' });
+    }
+    await goTo(page, 'c5-scene-4');
+    expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: Erica’s screen shows the supplier record for Kestrel Supplies.');
+    await goTo(page, 'c5-scene-6');
+    expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: The wall calendar for December 2026, with a note in pen: Leave left: 20 days.');
+    const dark = await page.evaluate(() => getComputedStyle(document.querySelector('.t-grade')).backgroundImage);
+    expect(dark).toMatch(/radial-gradient/);
+    expect(errors).toEqual([]);
+  });
+});

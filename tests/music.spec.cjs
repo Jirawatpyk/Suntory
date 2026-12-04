@@ -30,13 +30,13 @@ test('nothing at the gate or home; each chapter’s loop, lowered under the voic
 
   const starts = s.starts; await go('c2-intro'); await go('c2-triangle'); await go('c3-bridge'); s = await st();
   assert.deepEqual([s.music, s.starts], ['calm', starts]);
-  await go('c5-stub'); s = await st(); assert.deepEqual([s.music, s.starts], ['tension', starts + 1]);
+  await go('c8-stub'); s = await st(); assert.deepEqual([s.music, s.starts], ['tension', starts + 1]);
   await go('c5-intro'); s = await st(); assert.deepEqual([s.music, s.starts], ['tension', starts + 1]);
   check('[AU-19] the loop runs on across screens and chapters with the same music without starting again; a chapter with other music changes it once');
 
   // Pause holds the music; Play brings it back; Replay and a new screen start it again; Mute silences it
   /* opened, paused, played and replayed in one step: in fast mode the stub's line lasts 30 ms, less than a round trip on a loaded machine */
-  const P = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-stub'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
+  const P = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c8-stub'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
     const pause = () => document.querySelector('[data-act="pause"]').click(), st = () => ({ ...SF.music.state });
     pause(); const held = st(); pause(); const played = st(); pause(); const a = SF.music.state.paused; document.querySelector('[data-act="replay"]').click(); const replay = [a, SF.music.state.paused];
     pause(); const b = SF.music.state.paused; const k = COURSE.screens.findIndex(x => x.id === 'c5-intro'); __course.engine.go(k); return { held, played, replay, screen: [b, SF.music.state.paused, SF.music.state.musicLevel] }; });

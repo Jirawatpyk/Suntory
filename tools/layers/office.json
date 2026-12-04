@@ -1,0 +1,19 @@
+{
+  "about": "The open-plan office of Chapters 4 and 5 (moments 1, 2, 3, 5). Far: wall, window, sky, ceiling, floor; the clouds apart. Mid: the far desks. Near: Erica's desk with its partition, screen, tray, phone, mug and chair.",
+  "master": "../../../Backgrounds/bg_ap-desk_v3.png",
+  "segments": "../../../Backgrounds/segments-office",
+  "out": "../../src/media/img",
+  "prefix": "office",
+  "near": ["blue-cubicle-partition/blue-cubicle-partition-1.png", "blue-cubicle-partition/blue-cubicle-partition-6.png", "blue-office-chair/blue-office-chair-2.png", "computer-monitor/computer-monitor-1.png",
+    "white-desk/white-desk-2.png", "white-keyboard/white-keyboard-1.png", "wooden-filing-cabinet/wooden-filing-cabinet-1.png", "black-telephone.png", "pen-holder.png", "yellow-folders.png", "yellow-mug.png"],
+  "near_boxes": [[1572, 505, 1768, 708], [2296, 585, 2404, 748]],
+  "mid": ["blue-cubicle-partition/blue-cubicle-partition-2.png", "blue-cubicle-partition/blue-cubicle-partition-3.png", "blue-cubicle-partition/blue-cubicle-partition-4.png", "blue-cubicle-partition/blue-cubicle-partition-5.png",
+    "blue-office-chair/blue-office-chair-1.png", "blue-office-chair/blue-office-chair-3.png", "computer-monitor/computer-monitor-2.png", "computer-monitor/computer-monitor-3.png",
+    "potted-plant/potted-plant-1.png", "potted-plant/potted-plant-2.png", "white-desk/white-desk-1.png", "white-desk/white-desk-3.png", "white-keyboard/white-keyboard-2.png",
+    "wooden-filing-cabinet/wooden-filing-cabinet-2.png", "wooden-filing-cabinet/wooden-filing-cabinet-3.png", "illegible/illegible-2.png"],
+  "clouds": {
+    "clouds": ["white-clouds/white-clouds-1.png", "white-clouds/white-clouds-2.png", "white-clouds/white-clouds-3.png", "white-clouds/white-clouds-4.png", "white-clouds/white-clouds-5.png", "white-clouds/white-clouds-6.png",
+      "white-clouds/white-clouds-7.png", "white-clouds/white-clouds-8.png", "white-clouds/white-clouds-9.png", "white-clouds/white-clouds-10.png", "white-clouds/white-clouds-11.png"],
+    "sky": ["blue-sky/blue-sky-1.png", "blue-sky/blue-sky-2.png"]
+  }
+}
