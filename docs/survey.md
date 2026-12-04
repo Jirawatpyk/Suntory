@@ -249,7 +249,7 @@ For the team:
    - move the remaining test files in the order of §5;
    - fix the stale spec text (§5).
 10. **Voice-over**, once recorded: drop the files into `media/audio/`, fill `COURSE.timing`, run AU-11 by hand.
-17. **For the Style guide, from the Chapter 5 reviews** (4 Dec 2026; the course follows the Style guide as copied, and these come back through `/sync-style-guide`):
+17. **For the Style guide, from the Chapter 5 reviews** (4 Dec 2026; the course follows the Style guide as copied, and these come back through `/sync-style-guide`). Done 4 Dec 2026: Style guide 2.11.0, synced in PR #54 (three pulses in 3.6 s, the hint ring with an ink edge, and the pages below):
     - Hotspot `is-hinted`: the ring's contrast against a light part of a picture (a11y review m5; WCAG 1.4.11 needs 3:1 for the ring alone).
     - Hotspot pulse: three pulses take 5.4 s, just over the 5 s after which WCAG 2.2.2 asks for a way to stop motion; it stops by itself and nothing pulses with motion off, but the Style guide sets the duration, so a shorter pulse is asked there (a11y review m6).
     - ClueDebrief: the page shows three columns; the course uses two, each card beside its moment's small picture (decided 4 Dec 2026).
