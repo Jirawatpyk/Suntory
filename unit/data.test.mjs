@@ -186,3 +186,19 @@ test('[SC-11] [SC-12] [SC-13] [MO-16] a picture in depths: a surface out of the 
   expect(has(list, 'c5-reflect', /frames\[0\] must be/, true)).toBe(true);
   expect(has(list, 'c5-reflect', /frames\[1\] must be/, true)).toBe(true);
 });
+
+test('[CA-08 AU-28] a case screen with a missing field, lines out of order or a stray line with no voice is stopped, words not in their line warn; a line with no id must be marked silent', () => {
+  const c = course(), one = c.by('c6-case-1'), two = c.by('c6-case-2'), three = c.by('c6-case-3');
+  delete one.heading; two.points[0].at = 'words that are not there'; three.lessonAt = 1;
+  c.by('c4-meet').vo.push({ speaker: 'Erica', text: 'A line with no id.' });
+  const list = c.check();
+  expect(has(list, 'c6-case-1', /needs heading/, true)).toBe(true);
+  expect(has(list, 'c6-case-2', /point 1: at must be words of the case line/, false)).toBe(true);   // a word not in its line warns, as on a scene
+  expect(has(list, 'c6-case-3', /the lesson after the case/, true)).toBe(true);
+  expect(has(list, 'c4-meet', /line 4 needs an id and a text \(a line with no voice: silent, and no id\)/, true)).toBe(true);
+  const d = course(), t = d.by('c6-case-2');
+  t.saysAt = -1;   // Jamie's line with no voice is no longer the teller's line
+  expect(has(d.check(), 'c6-case-2', /a line with no voice is the teller's line/, true)).toBe(true);
+  const e = course(); e.by('c6-case-2').vo[0].id = 'C6-99';   // silent and an id: one or the other
+  expect(has(e.check(), 'c6-case-2', /line 1 needs an id and a text/, true)).toBe(true);
+});

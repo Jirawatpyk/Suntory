@@ -6,11 +6,13 @@
        bg: 'media/img/….webp', crop: 'x% y%',               // crop: the part of the picture kept in view where it is cut, e.g. an upright tablet's 4:3 (LY-22)
        cut: { phone: '3 / 2', upright: '1 / 1' },            // a taller cut of the picture on a phone and on a tall upright tablet (SC-06); either may be left out
        detail: { clip, x, y, w, h },                          // optional: a small moving part of the picture (MO-13), a clip (path without extension: a .webm and an .mp4 ship) of the patch x, y, w, h in the picture's own pixels
+                                                               // hold: true keeps it on its last frame (a clip of the whole picture: Chapter 6's bridge)
        cast: [{ img, left, bottom, height, shadow: { left, width },  // all positions in % of the scene
                 cut: { phone, upright } }],                  // with a screen cut: the character's centre in that cut, in % of its width (default 50)
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
               bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
               tag:    { name, role, left, top },              // name tag
+              tags:   [{ name, role, left, top, upright }],    // or several, one per person in the picture (c6-bridge; SC-14); on a phone in one row under it
               traits: { items: [...], left, top, width, cols, upright: { left, top } },   // each item must be words from this line; appears as it is spoken; cols: 2 = two columns on a wide window (four or more items under a lesson).
                                                                // width: the most it may take, in % of the scene, so that beside a character it ends before the face on a small picture too (SC-07)
                                                                // Or { items, under: true }: in one column under the lesson card kept from an earlier line, at a fixed gap at every size (no place of its own; SC-07)
@@ -65,7 +67,7 @@
       SF.surface.check(sc, stop);
       if (sc.grade !== undefined && !(sc.grade >= 0 && sc.grade <= 6 && sc.grade % 1 === 0)) stop('grade must be a whole number from 0 to 6: ' + JSON.stringify(sc.grade));
       if (sc.moment !== undefined) { var mo = sc.moment || {}; if (!(mo.of >= 1 && mo.of % 1 === 0 && mo.n >= 1 && mo.n <= mo.of && mo.n % 1 === 0) || typeof mo.label !== 'string' || !mo.label) stop('moment must be { n, of, label }, n from 1 to of'); }
-      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); }
+      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); if (d.hold !== undefined && d.hold !== true) stop('detail.hold is true or left out'); }
       if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
         else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
       /* Places: a typing slip (a missing number, a word, 400 for 40) would put an item in the scene's corner with nothing to say so. Loose ranges:
@@ -84,6 +86,7 @@
           stop(w + '.shadow must be { left, width }, numbers from 0 to 100: ' + JSON.stringify(c.shadow)); });
       (sc.vo || []).forEach(function (l) { if (!l || typeof l !== 'object') return; var who = 'line ' + l.id + ': ';
         ['bubble', 'tag', 'lesson', 'fact'].forEach(function (k) { if (l[k] !== undefined) spot(l[k], who + k); });
+        if (l.tags !== undefined) { if (!Array.isArray(l.tags) || !l.tags.length) stop(who + 'tags must be a list of name tags'); else l.tags.forEach(function (t, k) { spot(t, who + 'tags[' + k + ']'); }); }
         var g = groups(l)[0]; if (g && typeof g === 'object' && !g.under) spot(g, who + 'traits'); });   // traits under a card (their top is checked with the under rules below), and the requests panel, have no place of their own
       (sc.cast || []).forEach(function (c, k) { if (c && c.cut !== undefined) ['phone', 'upright'].forEach(function (w) { if (!c.cut || (c.cut[w] !== undefined && !pct(c.cut[w]))) stop('cast[' + k + '].cut.' + w + ' must be a number from 0 to 100'); }); });
       (sc.vo || []).forEach(function (l) { if (!l || typeof l.text !== 'string') return;
@@ -140,7 +143,9 @@
           told[i] = '<p>On screen: ' + (l.inbox.head ? h(l.inbox.head) + ': ' : '') + h(heard.join('; ')) + '.</p>';
         }
         if (l.bubble) inScene += beat(i, l.keep, 'sf-scene__layer', pos(l.bubble), '<div class="sf-bubble' + (l.bubble.side === 'left' ? ' sf-bubble--left' : '') + '">“' + h(l.text) + '”</div>');
-        if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), '<div class="sf-nametag"><span class="sf-nametag__name">' + h(l.tag.name) + '</span><span class="sf-nametag__role">' + h(l.tag.role) + '</span></div>');
+        function nametag(t) { return '<div class="sf-nametag"><span class="sf-nametag__name">' + h(t.name) + '</span><span class="sf-nametag__role">' + h(t.role) + '</span></div>'; }
+        if (l.tag) over += beat(i, l.keep, 't-over', pos(l.tag), nametag(l.tag));
+        if (Array.isArray(l.tags)) l.tags.forEach(function (t, k) { var p = pos(t); p.s += ';--r:' + k; over += beat(i, l.keep, 't-over t-over--tag', p, nametag(t)); });   // SC-14: --r, their order, so they pop up one after another
         var traits = '', lesson = '', first = Infinity, la = -1;
         var below = under(l);
         if (groups(l).length) traits = beat(i, l.keep, 't-over t-over--traits' + (groups(l).length > 1 && groups(l).every(function (g) { return g.cols === 2; }) ? ' t-over--cols2' : ''), below ? NOWHERE : pos(groups(l)[0]), groups(l).map(function (g) {
@@ -169,6 +174,7 @@
           SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') + lines.map(function (l, i) {
           return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>' +
             (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
+            (Array.isArray(l.tags) ? '<p>On screen: ' + l.tags.map(function (t) { return h(t.name) + ', ' + h(t.role); }).join('; ') + '.</p>' : '') +
             (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : '') + (told[i] || ''); }).join('') + '</div>' +
         '<div class="sf-scene-area t-scene' + (sc.layers ? ' t-scene--depth' : '') + (long ? ' t-scene--long' : '') + (sc.cut && sc.cut.phone ? ' t-scene--cut-phone' : '') + (sc.cut && sc.cut.upright ? ' t-scene--cut-up' : '') + '"' +
           (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + (plated ? SF.surface.plate(sc) : SF.img(sc.bg, sc.crop, 'sf-scene__bg')) + inScene + '</div>' + panels +

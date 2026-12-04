@@ -1,0 +1,18 @@
+{
+  "about": "CS-02, Case 2 (procurement, kickbacks): another company's meeting table. Far: wall and table. Mid: the folders and the contract on the table. Near: the hands, the handshake and the envelope.",
+  "master": "../../../Backgrounds/cs02_kickbacks_v1.jpg",
+  "segments": "../../../Backgrounds/cs02-segments",
+  "out": "../../src/media/img",
+  "prefix": "cs02",
+  "mid": [
+    "stack-of-blue-folders.png",
+    "white-paper.png"
+  ],
+  "near": [
+    "blue-suit-sleeve/blue-suit-sleeve-1.png",
+    "gray-suit-sleeve/gray-suit-sleeve-1.png",
+    "gray-suit-sleeve/gray-suit-sleeve-2.png",
+    "handshake.png",
+    "hand-holding-envelope.png"
+  ]
+}

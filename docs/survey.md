@@ -61,11 +61,12 @@ From `src/media/`, the masters in `../Characters`, `../Backgrounds`, `../Audio`,
 | All 78 voice-over lines (1,343 words, about 10.6 min) | Every chapter | Not recorded; no files, not even placeholders. Every line runs on a 140 wpm clock (`src/js/audio.js`) | Not stated anywhere (`docs/sources.md`, `docs/mysu.md`); after script lock, and v1.2 is not signed off |
 | BG-02 Erica's desk, close (clue hunt) | Ch5 | A master exists (`../Backgrounds/bg_clue-desk_v1`, and a Grok version), no WebP export; the list says "Not started" | DxT (Grok); confirm it is BG-02 |
 | BG-03 the same desk, empty | Ch8 ending | Not made | DxT, after Eric's answer on the ending |
-| BG-05 meeting room, BG-07 warehouse, BG-09 corridor | Ch2, Ch6, Ch8 openings | Not made | DxT (Grok); "can be made now" |
+| BG-05 meeting room, BG-07 warehouse, BG-09 corridor | Ch2, Ch6, Ch8 openings | BG-05 and BG-07 made (BG-07 4 Dec 2026, in the course as `bg-warehouse.webp`); BG-09 not made | DxT (Grok) |
 | Erica E-04, E-05, E-06 | Ch5 scenes 1, 5, 6 | Not made | DxT (Grok), after script lock |
 | Erica E-03 (sad) | Ch8 reveal | Master made (the Asset list says so), no WebP. The Erica masters are not in `../Characters`; where they are kept is not recorded | Depends on Eric's answer |
 | `erica-reveal`, `office-open-plan.jpg` | Named in `docs/style-guide/` | In neither `src/media` nor the masters | Check whether the guide's names map to E-03 / BG-01 |
-| Alex/Jamie/Ryan second poses (R-02, M-02, H-02) | Ch6 | Optional | DxT, after T10 |
+| Alex/Jamie/Ryan second poses (R-02, M-02, H-02) | Ch6 | Made 4 Dec 2026; their faces are the case tellers' (`*-face.webp`) | DxT |
+| Chapter 6: BR-01 (the bridge, still and clip), CS-01 to CS-03 (case pictures, in depths) | Ch6 | Made 4 Dec 2026 and in the course; BR-01's clip may be replaced by one that ends on the still's pose (DxT, asked 4 Dec) | DxT (Grok) |
 | Per-question pictures | Assessment | Only q4 and q6 have one (`qp-purchase`, `qp-login`, made for the sample questions) | Decide: one per question (10), or none |
 | Suntory logo LG-01 | Gate and home | Placeholder `[Suntory logo]` (`chrome.js:127`) | Suntory |
 | Ambient office AM-01 | Story scenes | Master in `../Audio`, kept out of the package on purpose until a screen uses it (a9745e6) | DxT |
