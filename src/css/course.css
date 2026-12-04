@@ -798,7 +798,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-screen dt { color: var(--sf-fg-muted); }
 .t-screen dd { margin: 0; font-weight: 700; }
 .t-screen dd.is-new { justify-self: start; padding: 0 8px; background: var(--sf-bg-highlight); }
-.t-screen dd.is-none { color: var(--sf-fg-muted); }
+.t-screen dd.is-none { color: var(--sf-fg-default); }   /* the empty Verified by is the sign: as strong as the other values (a11y review, 4 Dec 2026: 4.3 when muted) */
 /* a calendar printed into the picture's own grid; a note on it in pen */
 .t-cal { overflow: visible; }
 .t-cal > * { position: absolute; }
@@ -806,7 +806,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-cal__day { font-size: 15px; font-weight: 700; color: var(--sf-fg-muted); }
 .t-cal__n { font-size: 19px; font-weight: 600; color: color-mix(in srgb, var(--sf-fg-default) 80%, var(--sf-bg-surface)); }
 .t-cal__n.is-weekend { color: color-mix(in srgb, var(--sf-story-urgent) 55%, var(--sf-fg-muted)); }
-.t-cal__pen { white-space: nowrap; font-size: 19px; font-weight: 700; font-style: italic; color: var(--sf-fg-accent); rotate: -2deg; }
+.t-cal__pen { white-space: nowrap; font-size: 19px; font-weight: 700; font-style: italic; color: var(--sf-fg-default); rotate: -2deg; }   /* dark ink: readable at the darkest grade (a11y review, 4 Dec 2026: 4.3 in the accent colour) */
 /* a folder written on in marker, a sticky note in pen */
 .t-folder { display: flex; align-items: center; justify-content: center; }
 .t-folder span { font-size: 15px; font-weight: 800; font-style: italic; rotate: -2deg; }
