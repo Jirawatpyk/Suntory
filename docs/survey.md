@@ -249,3 +249,10 @@ For the team:
    - move the remaining test files in the order of §5;
    - fix the stale spec text (§5).
 10. **Voice-over**, once recorded: drop the files into `media/audio/`, fill `COURSE.timing`, run AU-11 by hand.
+17. **For the Style guide, from the Chapter 5 reviews** (4 Dec 2026; the course follows the Style guide as copied, and these come back through `/sync-style-guide`):
+    - Hotspot `is-hinted`: the ring's contrast against a light part of a picture (a11y review m5; WCAG 1.4.11 needs 3:1 for the ring alone).
+    - Hotspot pulse: three pulses take 5.4 s, just over the 5 s after which WCAG 2.2.2 asks for a way to stop motion; it stops by itself and nothing pulses with motion off, but the Style guide sets the duration, so a shorter pulse is asked there (a11y review m6).
+    - ClueDebrief: the page shows three columns; the course uses two, each card beside its moment's small picture (decided 4 Dec 2026).
+    - Hint line: the page does not say where it goes; the course puts it over the picture's top left, above the desk on a phone (CL-05).
+    - ClueCard: the badge says "Warning sign n", as the debrief does, where the page shows "Clue n of 6".
+18. **The clue hunt at 1024 × 600** (found 4 Dec 2026, below the desktop sizes measured): the picture is 584 px wide, and the calendar's and the folder's markers touch. 1280 × 620, 1366 × 640 and 1024 × 700 are clear (`tests/hunt.spec.cjs`).
