@@ -709,3 +709,76 @@ test('story scene on an upright tablet: the person slides in from the side they 
   expect(r.origin[1] / r.h).toBeCloseTo((172 - 80) / 172, 2);   // the scene's foot, not the picture's, 80% of the scene below it
   expect(errors).toEqual([]);
 });
+
+// The inbox and the concept screen (MO-15), read from the stylesheet (a slow runner may have finished them before the read).
+const arrivals = sel => [...document.querySelectorAll(sel)].map(el => { const cs = getComputedStyle(el); return [cs.animationName, Math.round(parseFloat(cs.animationDelay) * 1000), Math.round(parseFloat(cs.animationDuration) * 1000)]; });
+for (const [name, size] of Object.entries(SIZES)) {
+  test(`inbox and concept at ${name}: the requests and the idea cards arrive in turn, in place within about 1 s @MO-15`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const errors = await openCourse(page, '');
+    await page.locator('#gate-go').click();
+    await page.locator('#home-t').waitFor();
+    await hold(page);
+    await goTo(page, 'c3-inbox');
+    await page.locator('.sf-maillist > li').first().waitFor({ state: 'attached' });
+    const rows = await page.evaluate(`(${arrivals})('.t-inbox .sf-mailrow')`);
+    expect(rows).toEqual([['t-up', 0, 550], ['t-up', 200, 550], ['t-up', 400, 550]]);   // 0.2 s apart, still by 0.95 s
+    // the heading (focused as the screen opens), the list items and the pane (its buttons; on a phone, the docked subtitle) do not move
+    expect(await page.evaluate(`(${arrivals})('.t-inbox .t-inbox__head, .t-inbox .sf-maillist > li, .t-inbox .sf-mailpane')`)).toEqual([['none', 0, 0], ['none', 0, 0], ['none', 0, 0], ['none', 0, 0], ['none', 0, 0]]);
+    await goTo(page, 'c2-triangle');
+    await page.locator('.sf-idea').first().waitFor({ state: 'attached' });
+    const ideas = await page.evaluate(`(${arrivals})('.t-concept .sf-idea')`);
+    // the three idea places rise in turn where all three are on screen; in one column (tablet, phone) a card shows with its own line and does not rise as a whole
+    expect(ideas).toEqual(name === 'desktop' ? [['t-up', 0, 550], ['t-up', 100, 550], ['t-up', 200, 550]] : [['none', 0, 0], ['none', 0, 0], ['none', 0, 0]]);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(wide).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('reduced motion and the fast mode: the inbox and the concept screen as built @MO-15 @MO-02', async ({ browser }) => {
+  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
+    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
+    const page = await context.newPage();
+    const errors = await openCourse(page, query);
+    await page.locator('#gate-go').click();
+    await page.locator('#home-t').waitFor();
+    for (const [id, sel] of [['c3-inbox', '.sf-mailrow'], ['c2-triangle', '.sf-idea']]) {
+      await goTo(page, id);
+      await page.locator(sel.split(',')[0]).first().waitFor({ state: 'attached' });
+      expect(await page.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).animationName).filter(n => n !== 'none'), sel), (query || 'reduce') + ' ' + id).toEqual([]);
+    }
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+});
+
+test('concept: an idea filled by its own line rises with its cue; several filled at once rise in turn @MO-15', async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await hold(page);
+  await goTo(page, 'c2-triangle');
+  await page.locator('.sf-idea').first().waitFor({ state: 'attached' });
+  const delays = () => page.evaluate(() => [...document.querySelectorAll('.sf-idea.is-arriving')].map(i => Math.round(parseFloat(getComputedStyle(i.firstElementChild).animationDelay) * 1000)));
+  await page.evaluate(() => __n.o.onLine(__n.lines[2], 2));   // the second side: the first two fill at once (the first had no line of its own yet)
+  expect(await delays()).toEqual([0, 300]);   // several at once: 0.3 s apart
+  await page.evaluate(() => __n.o.onLine(__n.lines[3], 3));   // the third, alone: with its cue
+  expect((await delays()).slice(-1)).toEqual([0]);
+  expect(errors).toEqual([]);
+});
+
+test('concept in one column (tablet, phone): a card shown with its line does not rise as a whole, and its words do not wait @MO-15', async ({ page }) => {
+  await page.setViewportSize(SIZES.tablet);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await hold(page);
+  await goTo(page, 'c2-triangle');
+  await page.locator('.sf-idea').first().waitFor({ state: 'attached' });
+  await page.evaluate(() => __n.o.onLine(__n.lines[3], 3));   // several at once: in one column only the last shows
+  const r = await page.evaluate(() => { const c = document.querySelector('.sf-idea.is-shown'); return { card: getComputedStyle(c).animationName, words: Math.round(parseFloat(getComputedStyle(c.firstElementChild).animationDelay) * 1000) }; });
+  expect(r).toEqual({ card: 'none', words: 0 });
+  expect(errors).toEqual([]);
+});
