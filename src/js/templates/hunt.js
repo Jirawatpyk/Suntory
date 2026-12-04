@@ -65,7 +65,7 @@
       function button(c, cls) {
         return '<button type="button" class="sf-hotspot' + (cls || '') + '" data-k="' + h(c.key) + '" aria-label="' + h(label(c)) + '">' + SF.icon(isClue(c) && found[c.key] ? 'check' : 'search', 'sf-icon') + '</button>';
       }
-      var onPic = all.slice().sort(function (a, b) { return (a.mail !== undefined) - (b.mail !== undefined) || reading(a, b); });
+      var onPic = all.slice().sort(reading);   // the Tab order: the scene's reading order (CL-01)
       var mail = mailOf(sc);
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
         '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') +

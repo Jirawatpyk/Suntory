@@ -14,7 +14,7 @@ test.describe.configure({ timeout: 180000 });
 /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
 const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
   ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review'],
-  ['c5-scene-4', ''], ['c5-scene-6', ''], ['c5-reflect', '']];
+  ['c5-scene-4', ''], ['c5-scene-6', ''], ['c5-reflect', ''], ['c5-hunt', 'hunt'], ['c5-debrief', '']];
 
 for (const [w, h, desk] of SIZES) {
   test(`${w}×${h}: every kind of text at its longest allowed length, on every built screen, before and after the learner acts: no sideways scroll, nothing cut or sticking out of its box${desk ? ', no page scroll' : ''} @LY-21 @SH-18`, async ({ browser }) => {
@@ -42,14 +42,19 @@ for (const [w, h, desk] of SIZES) {
         (sc.people || []).forEach(x => { fix(x, 'name', 'person name'); fix(x, 'role', 'person role'); });
         if (sc.moment) fix(sc.moment, 'label', 'moment label'); fix(sc, 'lesson', 'lesson');
         (sc.surfaces || []).forEach(x => { fix(x, 'title', 'record title'); fix(x, 'name', 'record name'); (x.rows || []).forEach(r => { fix(r, 'label', 'record label'); fix(r, 'value', 'record value'); });
-          fix(x, 'month', 'calendar month'); if (x.note) fix(x.note, 'text', 'calendar note'); });
+          fix(x, 'month', 'calendar month'); if (x.note) fix(x.note, 'text', 'calendar note');
+          if (x.kind === 'note') fix(x, 'text', 'note text'); if (x.kind === 'folder') fix(x, 'text', 'folder text');
+          if (x.kind === 'mail') x.rows.forEach(r => { fix(r, 'from', 'mail sender'); fix(r, 'subject', 'mail subject'); }); });
+        (sc.clues || []).forEach(c => { fix(c, 'label', 'clue label'); fix(c, 'text', 'clue line'); fix(c, 'place', 'hint place'); });
+        (sc.decoys || []).forEach(c => fix(c, 'text', 'decoy line'));
+        (sc.answers || []).forEach(a => { fix(a, 'label', 'answer'); fix(a, 'feedback', 'feedback'); });
       });
       return [...used].concat(['chapter title', 'chapter sentence']);
     });
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role, .t-moment, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0]);
@@ -71,6 +76,8 @@ for (const [w, h, desk] of SIZES) {
       if (act === 'vote') await p.locator('.sf-vote__btn[data-v="n"]').click();
       if (act === 'question' || act === 'message') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
       if (act === 'review') { await p.click('[data-do="review"]'); await p.waitForTimeout(150); }
+      if (act === 'hunt') { await p.evaluate(() => { const k = COURSE.screens.find(s => s.id === 'c5-hunt').clues.map(c => c.key); [...document.querySelectorAll('.sf-hotspot[data-k]')].filter(b => b.getClientRects().length && k.includes(b.dataset.k)).forEach(b => b.click()); });
+        await p.locator('.sf-vote__btn').last().click(); }
       await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(150); const after = await measure(id); runs++;
       for (const [when, a] of [['before', before], ['after', after]]) {
         assert.equal(a.side, 0, w + '×' + h + ' ' + id + ' ' + when + ': sideways scroll ' + a.side);

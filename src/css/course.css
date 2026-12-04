@@ -288,7 +288,17 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
   .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
   .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
-  .sf-header.has-slot > .sf-header__slot { order: 4; flex: 1 1 100%; }   /* a screen's status (the clue counter and Show a hint) on a row of its own under the name */
+}
+/* A screen's status in the header (the clue counter and Show a hint, T09) where one row cannot hold it (a phone, and an upright tablet up to
+   860 px wide): Chapters and Help, then the name with the control beside it, then the status on a row of its own */
+@media (max-width: 860px) {
+  .sf-header.has-slot { height: auto; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+  .sf-header.has-slot > [data-act="help"] { margin-left: auto; }
+  .sf-header.has-slot .sf-header__title { order: 3; flex: 1 1 calc(100% - 170px); }   /* too wide to join Chapters and Help, narrow enough to leave Show a hint room beside it */
+  .sf-header.has-slot > .sf-header__slot { display: contents; }
+  .sf-header.has-slot > .sf-header__slot > * { order: 4; }
+  .sf-header.has-slot > .sf-header__slot > [role="status"] { order: 5; }
+  .sf-header.has-slot > .sf-header__slot > .sf-clue-counter { flex: 0 0 auto; margin-right: auto; }
 }
 /* The header's slot and the footer's tool, lent to a screen (chrome.js slot(), tool()): empty, they take no room */
 .sf-header__slot { display: flex; align-items: center; gap: var(--sf-space-3); }
@@ -914,6 +924,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
 /* A tablet and a phone: Erica's inbox is a list of its own under the picture (the screen in the picture just shows it); the card and the
    question go under the picture too */
 @media (max-width: 1023px) {
+  .t-hintbtn--phone:not([hidden]) { display: inline-flex; }   /* beside the counter in the header: the footer has no room under 1024 px */
+  .sf-footer__tool:has(.t-hintbtn--wide) { display: none; }
   .t-hot--mail { display: none; }
   .t-hunt__mail { display: flex; }
   .t-hunt__wrap { width: 100%; }
@@ -928,8 +940,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-hunt__view .t-hunt__pic { width: 760px; max-width: none; border-radius: 0; }
   .t-pan { position: absolute; right: 0; top: 0; bottom: 0; width: 56px; display: grid; place-items: center end; padding-right: var(--sf-space-2); pointer-events: none;
     border-radius: 0 var(--sf-radius-xl) var(--sf-radius-xl) 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sf-marker-bg) 55%, transparent)); color: var(--sf-marker-ring); }
-  .t-hintbtn--phone:not([hidden]) { display: inline-flex; margin-left: auto; }
-  .sf-footer__tool:has(.t-hintbtn--wide) { display: none; }
 }
 
 /* ---------- Clue debrief (Chapter 5, c5-debrief; debrief.js; spec CL-12). Compact, as on the board: the heading and the figure, the six cards
