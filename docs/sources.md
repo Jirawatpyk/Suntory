@@ -34,9 +34,10 @@ The fixtures are extracts too: regenerate them when a source changes, never edit
 
 | What | Masters | In the course |
 | --- | --- | --- |
-| Characters (cut-outs and masters) | `../Characters/` | `src/media/img/*-home.webp`, `*-phone.webp`, `erica-e0N.webp` (`erica_e0N_v1.png`) |
-| Backgrounds and scene pictures | `../Backgrounds/` | `src/media/img/bg-*.webp`, `ft-*`, `qp-*`, `vs-*` |
-| Depth layers of a picture (Chapter 5, MO-16): DxT's Grok segments of the master | `../Backgrounds/segments/` (BG-02, `bg_clue-desk_v1.png`), `../Backgrounds/segments-office/` (the office, `bg_ap-desk_v3.png`) | `src/media/img/bg02-*.webp`, `office-*.webp`, built by `python tools/scene-layers.py tools/layers/<picture>.json` (which segment goes to which depth is in that file) |
+| Characters (cut-outs and masters) | `../Characters/` | `src/media/img/*-home.webp`, `*-phone.webp`, `erica-e0N.webp` (`erica_e0N_v1.png`); the Chapter 6 tellers' faces `ryan-face.webp`, `jamie-face.webp`, `alex-face.webp`, square crops of their second poses H-02, M-02, R-02 (`grok-image-1f0436dd…`, `ebea3752…`, `971facb4…`) |
+| Backgrounds and scene pictures | `../Backgrounds/` | `src/media/img/bg-*.webp`, `ft-*`, `qp-*`, `vs-*`; Chapter 6: `bg-warehouse.webp` (BG-07, `bg_warehouse_v1.jpg`), `br01.webp` (BR-01, the first frame of `BR-01v1.mp4`), `cs01.webp` to `cs03.webp` (`cs01_payroll_v1.jpg`, `cs02_kickbacks_v1.jpg`, `cs03_receipts_v1.jpg`) |
+| Clips | `../Backgrounds/BR-01v1.mp4` (Grok, 6 s) | `src/media/video/br01-talk.webm`, `.mp4` (4.8 s, silent: `ffmpeg -an -vf setpts=PTS/1.2585`) |
+| Depth layers of a picture (Chapter 5, MO-16): DxT's Grok segments of the master | `../Backgrounds/segments/` (BG-02, `bg_clue-desk_v1.png`), `../Backgrounds/segments-office/` (the office, `bg_ap-desk_v3.png`), `../Backgrounds/cs01-segments/`, `cs02-segments/`, `cs03-segments/` (Chapter 6's case pictures; unzipped from `segments (1).zip`, `segments.zip`, `segments (2).zip`) | `src/media/img/bg02-*.webp`, `office-*.webp`, `cs0N-*.webp`, built by `python tools/scene-layers.py tools/layers/<picture>.json` (which segment goes to which depth is in that file) |
 | Music and ambience | `../Audio/` | `src/media/audio/` |
 | Voice-over | not recorded yet | `src/media/audio/<VO ID>.mp3` |
 

@@ -11,25 +11,8 @@
   'use strict';
   var h = SF.h;
   function huntOf(sc) { return COURSE.screens.filter(function (s) { return s.id === sc.hunt; })[0]; }
-  /* The figure counts up from 0 as the screen opens (CL-12; user, 4 Dec 2026): the counting digits are hidden from screen readers, which
-     read the figure itself at once; the box keeps the final figure's width, so nothing moves as the digits grow. Motion off: the figure. */
-  var COUNT = /^(\D*)(\d+)(\D*)$/;
-  function figure(t) {
-    var m = COUNT.exec(t); if (!m || !SF.motion.on()) return h(t);
-    return '<span class="t-countup" aria-hidden="true" style="min-width:' + t.length + 'ch" data-n="' + m[2] + '" data-pre="' + h(m[1]) + '" data-post="' + h(m[3]) + '">' + h(m[1]) + '0' + h(m[3]) + '</span><span class="sf-visually-hidden">' + h(t) + '</span>';
-  }
-  /* Driven by an animation's own clock, so Pause (SF.motion.hold) holds it and it ends where it should whatever the frame rate */
-  function count(el) {
-    var n = +el.getAttribute('data-n'), pre = el.getAttribute('data-pre'), post = el.getAttribute('data-post');
-    el.textContent = pre + n + post; el.style.minWidth = el.getBoundingClientRect().width + 'px'; el.textContent = pre + '0' + post;   // the box as wide as the final figure ("%" is wider than a ch)
-    var clock = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: SF.motion.ms('--sf-dur-light'), delay: SF.motion.ms('--sf-dur-base'), fill: 'both' });
-    (function frame() {
-      if (!el.isConnected) return;
-      var p = Math.max(0, Math.min(1, (clock.currentTime - SF.motion.ms('--sf-dur-base')) / SF.motion.ms('--sf-dur-light')));
-      el.textContent = pre + Math.round(n * (1 - Math.pow(1 - p, 3))) + post;   // ease out: quick, then settling on the figure
-      if (clock.playState !== 'finished') requestAnimationFrame(frame); else el.textContent = pre + n + post;
-    })();
-  }
+  /* The figure counts up from 0 as the screen opens (CL-12; user, 4 Dec 2026): SF.motion.countUp, shared with the case studies. */
+  var figure = SF.motion.countUp.figure;
   function framesOf(sc) { var s = COURSE.screens.filter(function (x) { return x.id === sc.frames; })[0]; return s && Array.isArray(s.frames) ? s.frames : null; }
   SF.templates.debrief = {
     layout: 'story', mainClass: 't-main--debrief',
@@ -50,7 +33,7 @@
             '<p class="sf-clue-card__principle"><b>' + h(sc.principle) + '</b> ' + h(c.principle) + '</p></div></li>'; }).join('') + '</ol>' +
         '<div class="sf-debrief__more"><h2 class="sf-eyebrow" id="db-more">' + h(sc.moreTitle) + '</h2><ul aria-labelledby="db-more">' + sc.more.map(function (m) { return '<li>' + h(m) + '</li>'; }).join('') + '</ul></div>' +
         '</section></div>';
-      var c = ctx.main.querySelector('.t-countup'); if (c) count(c);
+      SF.motion.countUp.count(ctx.main.querySelector('.t-countup'));
     }
   };
 })();

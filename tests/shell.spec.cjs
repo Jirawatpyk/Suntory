@@ -30,12 +30,12 @@ test('1920 × 1080: the stage is centred on every kind of screen, and the Chapte
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // large window: the stage is centred, on every kind of screen
   p = await page({ width: 1920, height: 1080 });
-  for (const id of [null, 'c6-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
+  for (const id of [null, 'c8-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
     const g = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(); return { v: Math.round(s.top - (innerHeight - s.bottom)), h: Math.round(s.left - (innerWidth - s.right)), top: Math.round(s.top) }; });
     assert.ok(Math.abs(g.v) <= 2 && Math.abs(g.h) <= 2 && g.top >= 100, (id || 'home') + ' ' + JSON.stringify(g)); }
   check('[LY-02] 1920 x 1080: the stage is centred top to bottom and left to right (home, placeholder, scene, inbox, question)');
   // dialogs stay inside the stage
-  await go(p, 'c6-stub'); await p.click('[data-act="chapters"]');
+  await go(p, 'c8-stub'); await p.click('[data-act="chapters"]');
   d = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= s.top && x.bottom <= s.bottom && x.left >= s.left && x.right <= s.right; });
   assert.equal(d, true); check('[LY-02] 1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
 
@@ -269,7 +269,7 @@ test('footer or none: home, the chapter intro, the footer status beside the butt
       hidden: document.querySelector('.t-intro__pic').getAttribute('aria-hidden'), wave: !!document.querySelector('.t-intro .sf-wave'), ground: getComputedStyle(document.querySelector('.t-intro')).backgroundColor }; });
   assert.deepEqual(ci, { fills: true, onPlain: true, people: 1, clear: true, cut: true, hidden: 'true', wave: false, ground: 'rgb(216, 241, 248)' });
   check('[SH-06] chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, the picture fills the card, the words stay on the plain left side and clear of the character, who is cut by the card at the hips (no full figure standing on the picture), and the picture is decorative');
-  await go(p, 'c6-stub'); await p.waitForFunction(() => !__course.audio.playing);
+  await go(p, 'c8-stub'); await p.waitForFunction(() => !__course.audio.playing);
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
   assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); check('[LY-06] the footer status sits right beside the buttons on story and assessment screens alike');
@@ -285,7 +285,7 @@ test('footer or none: home, the chapter intro, the footer status beside the butt
 test('a return visit: the gate, the Mute and Subtitles states, hovers and tooltips, the inbox subtitle @AU-13 @CT-03 @CT-04 @LY-04 @LY-08 @SH-01 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // return visit
-  p = await page({ width: 1280, height: 720 }); await go(p, 'c6-stub'); await p.reload();
+  p = await page({ width: 1280, height: 720 }); await go(p, 'c6-bridge'); await p.reload();
   assert.equal(await p.locator('#main h1').textContent(), 'Welcome back'); assert.ok((await p.textContent('#gate-go')).startsWith('Resume Chapter 6')); check('[SH-01] return visit: the gate says Welcome back');
   { const g = await p.evaluate(() => { const w = document.querySelector('#main > .sf-wave'), m = document.getElementById('main').getBoundingClientRect(), r = w && w.getBoundingClientRect(); return w && { hidden: w.getAttribute('aria-hidden'), bottom: Math.round(m.bottom - r.bottom), wide: Math.round(r.width - m.width), scroll: document.documentElement.scrollHeight - innerHeight }; }); assert.deepEqual(g, { hidden: 'true', bottom: 0, wide: 0, scroll: 0 }); check('[LY-08] the gate has the wave along its bottom edge, decorative, and does not scroll'); }
   /* the locked toggle's description: the words a screen reader hears on focus, before any press (AU-13); null when it has none */
@@ -366,8 +366,8 @@ test('the start gate gives the minutes left on a return visit, and the closing s
     await q.goto(base);
     if (ids.length) { await q.click('#gate-go'); for (const id of ids) await go(q, id); await q.reload(); }
     return q; };
-  /* what the course data says is left from the chapter reached furthest (the saved furthest screen: once the Chapter 6 placeholder is done,
-     which in some engines is before the reload, that is Chapter 7's first screen), in full, the chapters after it, the assessment */
+  /* what the course data says is left from the chapter reached furthest (the saved furthest screen: once Chapter 6's bridge is done,
+     which in some engines is before the reload, that is the next Chapter 6 screen), in full, the chapters after it, the assessment */
   const left = (q) => q.evaluate(() => { const S = COURSE.screens, from = S[Math.min(__course.state.data.m, S.length - 1)].chapter;
     return [from, COURSE.chapters.filter(c => c.n >= from).reduce((t, c) => t + c.min, 0) + COURSE.sections.find(s => s.key === 'assessment').min]; });
   let q = await gateAt([]);
@@ -375,10 +375,10 @@ test('the start gate gives the minutes left on a return visit, and the closing s
   await q.click('#gate-go'); await q.evaluate(() => __course.engine.go(0)); await q.reload();
   assert.equal(await clock(q), 'About ' + (await q.evaluate(() => COURSE.minutes)) + ' minutes left. Your progress is saved as you go.');
   check('[SH-07] coming back from Chapter 1’s first screen: "About 35 minutes left.", never more than the whole course (the chapters add up to more)'); await q.close();
-  q = await gateAt(['c6-stub']); const [from, five] = await left(q);
+  q = await gateAt(['c6-bridge']); const [from, five] = await left(q);
   assert.ok((from === 6 || from === 7) && five > 0 && five < 35, from + ' ' + five); assert.equal(await clock(q), 'About ' + five + ' minutes left. Your progress is saved as you go.');
   check('[SH-07] coming back to Chapter 6: "About N minutes left.", from the chapter reached furthest to Chapter 8, and the assessment'); await q.close();
-  q = await gateAt(['c6-stub', 'c2-triangle']); const [from2, again] = await left(q);
+  q = await gateAt(['c6-bridge', 'c2-triangle']); const [from2, again] = await left(q);
   assert.ok(from2 >= 6, String(from2)); assert.ok((await q.textContent('#gate-go')).startsWith('Resume Chapter 2')); assert.equal(await clock(q), 'About ' + again + ' minutes left. Your progress is saved as you go.');
   check('[SH-07] a place kept in Chapter 2 after reaching Chapter 6 is a revisit: the minutes left still count from the chapter reached furthest'); await q.close();
   q = await gateAt(['a-q3']);

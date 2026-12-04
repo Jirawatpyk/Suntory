@@ -1,0 +1,14 @@
+{
+  "about": "CS-03, Case 3 (expenses, duplicate taxi receipts): another company's desk. Far: the wall. Near: the desk with the receipts, the calculator and the pen, as one (things lying on a desk must not slide over it).",
+  "master": "../../../Backgrounds/cs03_receipts_v1.jpg",
+  "segments": "../../../Backgrounds/cs03-segments",
+  "out": "../../src/media/img",
+  "prefix": "cs03",
+  "mid": [],
+  "near": [
+    "wooden-table.png",
+    "pile-of-receipts.png",
+    "calculator.png",
+    "black-pen.png"
+  ]
+}

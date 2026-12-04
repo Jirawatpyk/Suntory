@@ -80,20 +80,22 @@ SF.audio = (function () {
     var now = Date.now(); if (mode === 'timer' && !paused) elapsed += now - last; last = now;
     var line = queue[idx], f = progress(), c = 0;
     while (c < cues.length - 1 && f >= cues[c].end) c++;
-    if (c !== cueIdx) { cueIdx = c; SF.chrome.subtitle({ id: line.id, speaker: line.speaker, text: cues[c].text }); }
+    if (c !== cueIdx) { cueIdx = c; SF.chrome.subtitle(line.silent && !PHONE.matches ? null : { id: line.id, speaker: line.speaker, text: cues[c].text }); }   // a line with no voice (AU-28): on a desktop its bubble is its only place
     if (opts.onProgress) opts.onProgress(line, idx, f);
     if (mode === 'timer' && elapsed >= total) nextLine();
   }
   function nextLine() { idx++; playLine(); }
+  /* a window that crosses the phone width mid-line: the cue is sent again, so a line with no voice moves into or out of the subtitle place (AU-28) */
+  if (PHONE.addEventListener) PHONE.addEventListener('change', function () { cueIdx = -1; });
   function playLine() {
     clear();
     if (idx >= queue.length) { playing = false; paused = false; if (SF.music) SF.music.duck(false); SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) { cb(); SF.chrome.syncPause(); } return; }   // read again once the screen has drawn its end: a motion that never ends may start there (AU-27)   // onEnd runs once: Replay afterwards only replays
-    var line = queue[idx]; if (SF.music) SF.music.duck(true);   // the music is lowered under the voice (AU-20)
+    var line = queue[idx]; if (SF.music) SF.music.duck(!line.silent);   // the music is lowered under the voice (AU-20); a line with no voice has none
     /* a phone has room for about 36 characters a line: shorter cues keep it to 2 lines, 3 at most (AU-08) */
     cues = split(line.text, PHONE.matches ? CUE_PHONE : CUE_MAX); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
     var my = ++gen;
-    if (have(line.id)) {
+    if (!line.silent && have(line.id)) {
       mode = 'audio';
       if (!el) el = new Audio();
       el.muted = SF.state.muted;
@@ -105,7 +107,8 @@ SF.audio = (function () {
   return {
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
     cues: split, warp: warp,
-    /* lines: [{ id, speaker, text }]. o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
+    /* lines: [{ id, speaker, text }], or { speaker, text, silent: true }: a line with no voice and no id (AU-28: timed by its words, never a sound
+       file; shown in the subtitle place on a phone only). o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
     play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; if (SF.music) SF.music.pause(false); still(false); playLine(); SF.chrome.syncPause(); },
     /* The lines are there to play, but nothing plays: Play and Replay start them (course home after the welcome has been heard, AU-26). */
     ready: function (lines) { clear(); queue = lines || []; idx = 0; opts = {}; paused = false; playing = false; still(false); SF.chrome.syncPause(); },

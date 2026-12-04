@@ -155,12 +155,14 @@ SF.motion = (function () {
   /* A small moving detail on a scene's picture (MO-13; Chapter 3's steam over the mug): a clip of that part of the picture laid over it, in
      the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it; the picture's push-in (MO-14) is given to the patch too, about the picture's centre. o: { clip (path without extension, as
      portrait()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
-     fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen. Returns the video, or null where
+     fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen;
+     with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the user's choice, 4 Dec 2026; Pause holds it, AU-03), and a stalled clip is stopped by the clock 0.5 s after
+     that at the latest. Returns the video, or null where
      nothing would play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is. */
   function patch(img, o) {
     if (!img || !on() || !window.HTMLVideoElement) return null;
     var src = source(o.clip); if (!src) return null;
-    var v = silent(src, 't-patch');
+    var v = silent(src, 't-patch' + (o.hold ? ' t-patch--whole' : '')), born = Date.now();
     img.parentNode.insertBefore(v, img.nextSibling);
     function place() {
       if (!v.isConnected) { if (ro) ro.disconnect(); return; }
@@ -182,13 +184,13 @@ SF.motion = (function () {
     /* it thins out over its last sf-dur-light (it would otherwise stop with the steam still thick), and goes when it ends */
     function fade() { if (v.duration && v.currentTime >= v.duration - ms('--sf-dur-light') / 1000) v.classList.add('is-gone'); }
     function gone() { v.classList.add('is-gone'); v.remove(); if (ro) ro.disconnect(); }
-    v.addEventListener('timeupdate', fade);
+    if (!o.hold) v.addEventListener('timeupdate', fade);
     function shown() { if (v.isConnected && !v.paused) { place(); v.classList.add('is-on'); } }
     v.addEventListener('playing', function () {
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(shown); });
       else requestAnimationFrame(function () { requestAnimationFrame(shown); });
     }, { once: true });
-    v.addEventListener('ended', gone, { once: true });
+    if (!o.hold) v.addEventListener('ended', gone, { once: true });
     v.addEventListener('error', function () { v.remove(); if (ro) ro.disconnect(); }, { once: true });
     var p = v.play(); if (p && p.catch) p.catch(function () {});
     /* no frame on the screen within 1 s (a slow or failing load, as over an LMS's network): it goes, so its 4 s round never runs past 5 s
@@ -196,8 +198,19 @@ SF.motion = (function () {
     setTimeout(function () { if (!v.classList.contains('is-on')) { v.remove(); if (ro) ro.disconnect(); } }, 1000);
     /* and by the clock, whatever the clip does (it may stall, or be paused and resumed): thinning out from 3.5 s and gone at 4.9 s from
        the screen opening, so nothing on the screen moves past 5 s (MO-01; a11y review, 4 Dec 2026) */
-    setTimeout(function () { v.classList.add('is-gone'); }, 5000 - 100 - ms('--sf-dur-light'));
-    setTimeout(function () { if (v.isConnected) gone(); }, 4900);
+    /* held: it plays to its end and stays on its last frame; while the screen is held (Pause) the clock waits, and Play goes on from where it
+       was (a11y review, 4 Dec 2026: a clock that ran on through a Pause froze it mid-gesture); a clip that stalls is stopped where it is */
+    if (o.hold) v.addEventListener('loadedmetadata', function () {
+      var was = -1;
+      (function check() {
+        if (!v.isConnected || v.ended) return;
+        if (isHeld || v.paused) { setTimeout(check, 500); return; }
+        if (v.currentTime === was) { v.pause(); return; }   // stalled: it stays on the frame it reached
+        was = v.currentTime; setTimeout(check, Math.max(500, (v.duration - v.currentTime) * 1000 + 500));
+      })();
+    }, { once: true });
+    else setTimeout(function () { v.classList.add('is-gone'); }, 5000 - 100 - ms('--sf-dur-light'));
+    if (!o.hold) setTimeout(function () { if (v.isConnected) gone(); }, 4900);
     return v;
   }
   /* A design token's value as the stylesheet has it (a duration in ms with ms(), an easing as written), for motion started by script. */
@@ -298,6 +311,30 @@ SF.motion = (function () {
     };
   }
 
+  /* A figure that counts up from 0 (CL-12, CA-04): figure(text) gives its markup, the counting digits hidden from screen readers, which
+     read the figure itself at once; count(el) runs it. The number may have thousands commas or a decimal part ("84%", "S$ 6,000"). The box
+     keeps the final figure's width, so nothing moves as the digits grow, and an animation's own clock drives it, so Pause (hold()) holds it
+     and it ends where it should whatever the frame rate. Motion off: the figure as it is. */
+  var COUNT = /^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/;
+  function figure(t) {
+    var m = COUNT.exec(t); if (!m || !on()) return SF.h(t);
+    return '<span class="t-countup" aria-hidden="true" data-n="' + m[2] + '" data-pre="' + SF.h(m[1]) + '" data-post="' + SF.h(m[3]) + '">' + SF.h(m[1]) + '0' + SF.h(m[3]) + '</span><span class="sf-visually-hidden">' + SF.h(t) + '</span>';
+  }
+  function count(el, delay) {
+    if (!el) return;
+    var shown = el.getAttribute('data-n'), n = +shown.replace(/,/g, ''), dec = (shown.split('.')[1] || '').length, commas = shown.indexOf(',') > -1,
+      pre = el.getAttribute('data-pre'), post = el.getAttribute('data-post'), wait = delay === undefined ? ms('--sf-dur-base') : delay, dur = ms('--sf-dur-light');
+    function at(v) { return pre + (dec ? v.toFixed(dec) : commas ? Math.round(v).toLocaleString('en-GB') : String(Math.round(v))) + post; }
+    el.textContent = pre + shown + post; el.style.minWidth = el.getBoundingClientRect().width + 'px'; el.textContent = at(0);   // the box as wide as the final figure ("%" is wider than a ch)
+    var clock = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: dur, delay: wait, fill: 'both' });
+    (function frame() {
+      if (!el.isConnected) return;
+      var p = Math.max(0, Math.min(1, (clock.currentTime - wait) / dur));
+      el.textContent = at(n * (1 - Math.pow(1 - p, 3)));   // ease out: quick, then settling on the figure
+      if (clock.playState !== 'finished') requestAnimationFrame(frame); else el.textContent = pre + shown + post;
+    })();
+  }
+
   return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms,
-    hold: hold, loops: loops, again: again, keep: keep, get held() { return isHeld; } };
+    hold: hold, loops: loops, again: again, keep: keep, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
 })();

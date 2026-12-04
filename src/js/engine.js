@@ -251,11 +251,12 @@ SF.engine = (function () {
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request quote': 70, 'trait heading': 40, 'panel heading': 40, statement: 142,
     scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
     'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20,
-    'note text': 26, 'folder text': 22, 'mail sender': 20, 'mail subject': 32, 'clue label': 32, 'clue line': 110, 'hint place': 24, 'decoy line': 40, 'answer': 12 };   // the clue hunt (T09)
+    'note text': 26, 'folder text': 22, 'mail sender': 20, 'mail subject': 32, 'clue label': 32, 'clue line': 110, 'hint place': 24, 'decoy line': 40, 'answer': 12,   // the clue hunt (T09)
+    'case heading': 30, 'case point': 52, 'figure': 16, 'figure label': 36, 'case lesson': 116, principle: 60, 'case question': 36, 'teller line': 60, 'case label': 40 };   // the case study (T10)
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
-    arr(sc.vo).forEach(function (l) { if (!l) return; if (l.lesson) add('lesson', l.lesson.text); if (l.bubble) add('speech bubble', l.text); if (l.tag) { add('name tag', l.tag.name); add('name tag role', l.tag.role); } if (l.fact) add('fact', l.fact.text);
+    arr(sc.vo).forEach(function (l) { if (!l) return; if (l.lesson) add('lesson', l.lesson.text); if (l.bubble) add('speech bubble', l.text); if (l.tag) { add('name tag', l.tag.name); add('name tag role', l.tag.role); } arr(l.tags).forEach(function (t) { if (t) { add('name tag', t.name); add('name tag role', t.role); } }); if (l.fact) add('fact', l.fact.text);
       (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { if (g) add('trait heading', g.label); arr(g && g.items).forEach(function (t) { add('trait', t && typeof t === 'object' ? t.text : t); }); });
       if (l.inbox) add('panel heading', l.inbox.head); });
     arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('pause step', r.pause); add('check step', r.check); add('ask step', r.ask); arr(r.quote).forEach(function (q) { add('request quote', q); }); });
@@ -266,7 +267,9 @@ SF.engine = (function () {
     if (sc.fact) add('fact', sc.fact.text);
     if (sc.whyNot && typeof sc.whyNot === 'object') Object.keys(sc.whyNot).forEach(function (k) { add('why-not line', sc.whyNot[k]); }); add('bridge', sc.bridge);
     arr(sc.people).forEach(function (x) { if (!x) return; add('person name', x.name); add('person role', x.role); });
-    if (sc.moment) add('moment label', sc.moment.label); if (typeof sc.lesson === 'string') add('lesson', sc.lesson);   // Chapter 5: the moment marker, the reflection's lesson (SC-12, SC-13)
+    if (sc.template === 'case') { add('case heading', sc.heading); arr(sc.points).forEach(function (p) { add('case point', p && p.text); }); if (sc.figure) { add('figure', sc.figure.value); add('figure label', sc.figure.label); }
+      add('case lesson', sc.lesson); add('principle', sc.principle); add('case question', sc.ask); add('case label', sc.lessonHead); add('case label', sc.eyebrow); arr(sc.vo).forEach(function (l) { if (l && l.silent) add('teller line', l.text); }); }
+    if (sc.moment) add('moment label', sc.moment.label); if (typeof sc.lesson === 'string' && sc.template !== 'case') add('lesson', sc.lesson);   // Chapter 5: the moment marker, the reflection's lesson (SC-12, SC-13)
     arr(sc.surfaces).forEach(function (x) { if (!x) return;   // words on a picture's surfaces (SC-11): each surface is a fixed design size, so its words have room for these lengths only
       if (x.kind === 'record') { add('record title', x.title); add('record name', x.name); arr(x.rows).forEach(function (r) { if (r) { add('record label', r.label); add('record value', r.value); } }); }
       if (x.kind === 'calendar') { add('calendar month', x.month); if (x.note) add('calendar note', x.note.text); }
@@ -291,7 +294,7 @@ SF.engine = (function () {
   function problems(sc) {
     var out = [], tpl = SF.templates[sc.template];
     function stop(t) { out.push({ stop: true, text: t }); } function warn(t) { out.push({ stop: false, text: t }); }
-    function line(l, where) { if (!l || typeof l.text !== 'string' || !l.text.trim() || !l.id) stop(where + ' needs an id and a text'); }
+    function line(l, where) { if (!l || typeof l.text !== 'string' || !l.text.trim() || (l.silent === true ? 'id' in l : !l.id)) stop(where + ' needs an id and a text (a line with no voice: silent, and no id)'); }
     if (!sc.id) stop('no id');
     if (!tpl) { stop('no template "' + sc.template + '"'); return out; }
     if (typeof sc.chapter === 'number' ? !COURSE.chapters[sc.chapter - 1] : !section(sc.chapter)) stop('chapter ' + sc.chapter + ' is not in the chapter list or the sections');
