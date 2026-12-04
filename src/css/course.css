@@ -857,7 +857,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
     linear-gradient(90deg, transparent 10%, var(--sf-border-subtle) 10% 70%, transparent 70%) 0 52% / 100% 6% no-repeat, linear-gradient(90deg, transparent 10%, var(--sf-signal) 10% 62%, transparent 62%) 0 68% / 100% 7% no-repeat, var(--sf-bg-surface); }
 .t-strip__n { position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sf-radius-pill); background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font: 800 12px/1 var(--font-sans); }
 .t-strip__tie { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; }
-.t-reflect__lesson { position: absolute; z-index: var(--sf-z-overlay); left: 50%; bottom: 24%; translate: -50% 0; width: max-content; max-width: 70%; }
+.t-reflect__lesson { position: absolute; z-index: var(--sf-z-overlay); inset-inline: 0; bottom: 24%; margin-inline: auto; width: max-content; max-width: 70%; }   /* centred by its margins, not a translate: its rise (t-up) moves translate */
 .t-reflect:not(.is-together) .t-strip__tie, .t-reflect:not(.is-together) .t-reflect__lesson { visibility: hidden; }
 @keyframes t-tie { from { scale: 0 1; } to { scale: 1 1; } }
 @media (prefers-reduced-motion: no-preference) {
