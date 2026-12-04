@@ -20,7 +20,7 @@ test.describe('with motion off', () => {
   test.use({ reducedMotion: 'reduce' });
 
   for (const [name, size] of Object.entries(SIZES)) {
-    test(`at ${name}: every marker is a named button on its object, in reading order; the picture is hidden from screen readers and its words are read once; no sideways scroll @CL-01 @CL-06 @CL-07`, async ({ page }) => {
+    test(`at ${name}: every marker is a named button on its object, in reading order; the picture is hidden from screen readers and its words are read once; no sideways scroll; nothing pulses @CL-01 @CL-06 @CL-07 @CL-11`, async ({ page }) => {
       const errors = await open(page, size);
       await goTo(page, 'c5-hunt');
       const r = await page.evaluate(() => {
