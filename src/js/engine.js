@@ -42,12 +42,14 @@ SF.engine = (function () {
   function enter(slow) {
     if (CALM) return;
     var my = ++entering;
-    Array.prototype.forEach.call(main.children, function (c) { if (c.matches('.sf-scene-area, [data-subtitles]') || c.querySelector('.sf-scene-area, [data-subtitles]')) c.classList.add('sf-enter--still'); });
+    Array.prototype.forEach.call(main.children, function (c) {
+      if (c.querySelector('.t-was')) c.classList.add('t-enter--kept');   // same place, later (MO-19): the room never left, so it does not fade in
+      else if (c.matches('.sf-scene-area, [data-subtitles]') || c.querySelector('.sf-scene-area, [data-subtitles]')) c.classList.add('sf-enter--still'); });
     main.classList.add(slow ? 'sf-main--enter-slow' : 'sf-main--enter');
     function done(e) {
       if (e && e.target.parentNode !== main) return;   // a fade inside a block is the block's own
       main.removeEventListener('animationend', done); if (my !== entering) return;
-      main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still'), function (c) { c.classList.remove('sf-enter--still'); });
+      main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still, .t-enter--kept'), function (c) { c.classList.remove('sf-enter--still', 't-enter--kept'); });
     }
     main.addEventListener('animationend', done); setTimeout(done, 1000);
   }
@@ -140,6 +142,7 @@ SF.engine = (function () {
     moved = Date.now() + (HOLD ? 400 : 0);   // a double click on Next or Back moves one screen only
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
+    var from = screens()[cur], kept = Math.abs(i - cur) === 1 && samePlace(from, screens()[i]) ? SF.motion.keep(main) : null;   // MO-19
     SF.audio.stop();
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
@@ -213,11 +216,18 @@ SF.engine = (function () {
       part = sc.chapter; report(sc); main.innerHTML = '<h1 class="sf-h2">' + h(sc.title || title) + '</h1>'; complete(i, true); SF.chrome.syncPause(); SF.state.save(); focusMain(); return;
     }
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
+    if (kept) kept.into(main);
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
     if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
+  }
+  /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
+     picture, crop and cut, not held nearer (a zoom is another view of the room), and no moving patch (MO-13 keeps its own clock). */
+  function samePlace(a, b) {
+    return !!(a && b && a.template === 'scene' && b.template === 'scene' && a.bg && a.bg === b.bg && (a.crop || '') === (b.crop || '') && !a.zoom && !b.zoom && !a.detail && !b.detail &&
+      JSON.stringify(a.cut || null) === JSON.stringify(b.cut || null));
   }
   function complete(i, quiet) {
     if (i !== cur) return;

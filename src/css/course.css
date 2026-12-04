@@ -874,3 +874,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-reflect .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); }
   .t-reflect .sf-lesson__text { font-size: 20px; }
 }
+
+/* Same place, later (MO-19; motion.js keep()): the last scene's picture, laid over the new one in the same room while it dissolves. Under what
+   the narration brings, so the new screen's bubble and marker are seen at once. */
+.t-was { position: absolute; inset: 0; z-index: calc(var(--sf-z-overlay) - 1); pointer-events: none; }
+.sf-root .sf-main--enter > .t-enter--kept, .sf-root .sf-main--enter-slow > .t-enter--kept { animation: none; }   /* the room never left: no page fade-in for it (engine.js enter()) */

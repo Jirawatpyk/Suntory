@@ -258,6 +258,46 @@ SF.motion = (function () {
     });
   }
 
+  /* Same place, later (MO-19; decided 4 Dec 2026 after a side-by-side GIF): between two scenes in the same picture one after the other, the
+     room stays where it is and only what changed dissolves (the person, her shadow, the grade), over sf-dur-story + sf-dur-base. keep(main)
+     copies those parts as they are now, before the next screen is drawn; into(main) lays the copy over the new picture, puts the new picture
+     at rest at once (no push or settle, no slide: they would play again in a room that never left), carries the drifting clouds on from where
+     they were, and fades the copy out while the new parts fade in (out in-out, in ease-out, so she never looks thin half way). The room
+     itself is never copied: two full layered pictures at once were 10 fps where the browser draws without a graphics card (verify,
+     4 Dec 2026). What the narration brings (bubbles, cards) is not carried: the new screen's own come with its lines. The copy is hidden
+     from screen readers with the rest of the picture. Nothing waits for it: focus and the narration are live at once. */
+  function settled(el, keepTime) {
+    el.getAnimations({ subtree: true }).forEach(function (a) {
+      var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null, tg = a.effect && a.effect.target;
+      if (!t || (tg && tg.closest && tg.closest('.t-beat'))) return;
+      try { if (t.iterations === Infinity) { if (keepTime !== null) a.currentTime = keepTime; } else a.finish(); } catch (e) { /* gone with its element */ }
+    });
+  }
+  function keep(main) {
+    var pic = on() && main.querySelector('.t-scene .sf-scene'); if (!pic) return null;
+    var loop = pic.getAnimations({ subtree: true }).filter(function (a) { var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); return t && t.iterations === Infinity; })[0];
+    var at = loop ? loop.currentTime : null, since = performance.now(), copy = document.createElement('div');
+    copy.className = 't-was'; copy.setAttribute('aria-hidden', 'true');
+    var CHANGES = '.t-cast, .sf-scene__contact, .t-grade';
+    [].forEach.call(pic.children, function (c) {   // as they look now: a move pressed during a dissolve copies both, each at its opacity of the moment
+      if (!c.matches(CHANGES + ', .t-was')) return;
+      var k = c.cloneNode(true); k.style.opacity = getComputedStyle(c).opacity; copy.appendChild(k); });
+    return {
+      into: function (main2) {
+        var next = main2.querySelector('.t-scene .sf-scene'); if (!next) return;
+        next.appendChild(copy);
+        var now = at === null ? null : at + performance.now() - since;
+        settled(copy, now); settled(next, now);
+        var dur = ms('--sf-dur-story') + ms('--sf-dur-base');
+        /* the person comes in on ease-out, so she never looks thin half way; the grade on the copy's own curve, so the two inks add up to a
+           steady change and the room never dips darker than where it ends (ui review, 4 Dec 2026: 5 levels below its end on 2 to 3) */
+        [].forEach.call(next.children, function (c) { if (c !== copy && c.matches(CHANGES)) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: token(c.matches('.t-grade') ? '--sf-ease-in-out' : '--sf-ease-out') }); });
+        var fade = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: token('--sf-ease-in-out') });
+        fade.onfinish = fade.oncancel = function () { copy.remove(); };   // a new screen is never held (AU-15); Pause during the dissolve holds it with the rest (hold())
+      }
+    };
+  }
+
   return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms,
-    hold: hold, loops: loops, again: again, get held() { return isHeld; } };
+    hold: hold, loops: loops, again: again, keep: keep, get held() { return isHeld; } };
 })();

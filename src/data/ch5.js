@@ -3,7 +3,9 @@
    Pictures: the office (BG-01, as Chapter 4) and Erica's desk (BG-02), each in three depths made from DxT's segments (tools/scene-layers.py,
    tools/layers/*.json; MO-16); the office's clouds drift without end (MO-17). Erica: E-01 and the phone pose (Chapter 4), E-04 to E-06 (DxT,
    4 Dec 2026; faces to be confirmed, MO-07). The picture darkens a step each moment (SC-12). Every on-screen word that is not a VO line is a DxT
-   draft: the moment marker, the supplier record, the calendar. To cut a screen's parallax, leave out its layers: the picture is then flat and still, with the band of light
+   draft: the moment marker, the supplier record, the calendar.
+   Scenes 1 to 3 are one room, one moment after another: Erica stands where she stood (her feet at 51.4% of the picture, and at the same
+   place in the upright and phone cuts), so only her pose, the marker and the grade change as one dissolves into the next (MO-19). To cut a screen's parallax, leave out its layers: the picture is then flat and still, with the band of light
    of other scenes, and an office scene loses its drifting clouds with them (the words on surfaces stay, on the flat picture). */
 (function () {
   var OFFICE = 'media/img/bg-ap-desk.webp', DESK = 'media/img/bg-clue-desk.webp';
@@ -26,15 +28,15 @@
       alt: 'Erica at her desk, holding an invoice.',
       vo: [{ id: 'C5-01', speaker: 'Erica', text: 'This one’s from Kestrel Supplies. I’ll process it personally.', bubble: { left: 59, top: 10, side: 'left', upright: { left: 66, top: 12 } } }] },
     { id: 'c5-scene-2', template: 'scene', title: 'Moment 2', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(2), grade: 1,
-      cast: [{ img: E01, left: 40, bottom: 2, height: 88, shadow: { left: 38, width: 16 }, cut: { upright: 45 } }],
+      cast: [{ img: E01, left: 45.8, bottom: 2, height: 88, shadow: { left: 44, width: 16 }, cut: { upright: 52.8, phone: 48.5 } }],
       alt: 'Erica beside her desk, a folder in her hand.',
       vo: [
         { id: 'C5-02', speaker: 'Colleague', text: 'Kestrel again? That’s the third invoice this month.', bubble: { left: 74, top: 3, upright: { left: 66, top: 3 } } },
-        { id: 'C5-03', speaker: 'Erica', text: 'They’re very reliable.', bubble: { left: 52, top: 12, side: 'left', upright: { left: 58, top: 14 } } }] },
+        { id: 'C5-03', speaker: 'Erica', text: 'They’re very reliable.', bubble: { left: 59, top: 12, side: 'left', upright: { left: 66, top: 12 } } }] },
     { id: 'c5-scene-3', template: 'scene', title: 'Moment 3', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(3), grade: 2,
-      cast: [{ img: E02, left: 44, bottom: 2, height: 88, shadow: { left: 42, width: 16 }, cut: { upright: 50 } }],
+      cast: [{ img: E02, left: 45.8, bottom: 2, height: 88, shadow: { left: 44, width: 16 }, cut: { upright: 55.7, phone: 50.5 } }],
       alt: 'Erica on her mobile phone, one hand on her hip.',
-      vo: [{ id: 'C5-04', speaker: 'Erica', text: 'Kestrel need paying today, or they’ll stop work. I’ll release it now.', bubble: { left: 56, top: 9, side: 'left', upright: { left: 62, top: 12 } } }] },
+      vo: [{ id: 'C5-04', speaker: 'Erica', text: 'Kestrel need paying today, or they’ll stop work. I’ll release it now.', bubble: { left: 59, top: 9, side: 'left', upright: { left: 66, top: 12 } } }] },
     { id: 'c5-scene-4', template: 'scene', title: 'Moment 4', bg: DESK, size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(4), grade: 3,
       zoom: { x: 56.5, y: 38, s: 1.9, phone: { x: 57, y: 30, s: 2.2 } },   // close on Erica's screen
       surfaces: [{ kind: 'record', layer: 'near', w: 520, h: 310, quad: [[962, 207], [1478, 196], [1470, 512], [948, 500]],
