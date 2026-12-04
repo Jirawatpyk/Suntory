@@ -843,6 +843,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-scene .t-layer--far  { animation: t-px-l-far  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
   .sf-motion .t-scene .t-layer--mid  { animation: t-px-l-mid  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
   .sf-motion .t-scene .t-layer--near { animation: t-px-l-near calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-scene.t-scene--depth .sf-scene::after { content: none; }   /* no band of light across a picture in depths: seven such screens in a row (Chapter 5), its own settling, and a picture that darkens (decided 4 Dec 2026); the chapter opening keeps its band (MO-08) */
   .sf-motion .t-scene .t-clouds { animation: t-cloud calc(7.5 * var(--sf-dur-sway)) linear infinite; }   /* 60 s a crossing; linear, as wind carries them: the Style guide has no linear easing token (every sf-ease-* would make them stop and start once a minute) */
 }
 

@@ -30,7 +30,7 @@
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
         '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') +
           SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') + '<p>' + h(line.speaker) + ': ' + h(line.text) + '</p></div>' +
-        '<div class="sf-scene-area t-scene t-reflect" aria-hidden="true"><div class="sf-scene">' + SF.surface.plate(sc) +
+        '<div class="sf-scene-area t-scene t-reflect' + (sc.layers ? ' t-scene--depth' : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.surface.plate(sc) +
           (sc.grade ? '<div class="t-grade" style="--grade:' + sc.grade + '"></div>' : '') +
           '<ol class="t-strip" data-theme="light">' + sc.frames.map(function (f, k) {
             return '<li style="--r:' + k + '"><span class="t-strip__pic" style="background-image:url(' + h(SF.asset(f.bg)) + ');background-position:' + h(f.pos) + '">' +

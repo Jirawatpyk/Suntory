@@ -30,6 +30,7 @@ test.describe('with motion', () => {
     const list = await page.evaluate(`(${depthAnims})()`);
     expect(list.map(a => a.name).sort()).toEqual(['t-px-l-far', 't-px-l-mid', 't-px-l-near', 't-px-scale']);
     expect(list.every(a => a.end > 0 && a.end <= 4900), JSON.stringify(list)).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-scene .sf-scene'), '::after').content)).toBe('none');   // no band of light here (MO-16)
     expect(await page.evaluate(() => [...document.querySelectorAll('.t-layer img')].map(i => i.naturalWidth + '×' + i.naturalHeight))).toEqual(['2128×912', '2128×912', '2128×912']);   // each layer is the picture's size
     await page.waitForFunction(() => [...document.querySelectorAll('.t-plate, .t-layer')].flatMap(el => el.getAnimations()).every(a => a.playState === 'finished'), null, { timeout: 8000 });
     const rest = await page.evaluate(() => ({ plate: getComputedStyle(document.querySelector('.t-plate')).scale, layers: [...document.querySelectorAll('.t-layer')].map(l => getComputedStyle(l).translate) }));
