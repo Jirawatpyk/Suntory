@@ -61,7 +61,7 @@ SF.chrome = (function () {
   }
 
   /* ---------- dialogs (native <dialog>: the browser handles Esc, the focus trap and returning focus) ---------- */
-  var held = false, musicHeld = false;   // the narration (or, with no narration playing, the music) was paused by a dialog, not by the learner
+  var held = false, musicHeld = false, motionHeld = false;   // the narration (or, with no narration playing, the music) was paused by a dialog, not by the learner
   /* Two kinds (Style guide Dialog, v2.4): a question (Leave course, Start over) carries its title in the body and answers it with its buttons;
      a panel (Help, Chapters) is given `title`: the title and a ✕ named "Close" share a head that stays put while the body scrolls, and the ✕
      takes the focus. A panel may have no button row. */
@@ -74,11 +74,15 @@ SF.chrome = (function () {
     overlay.appendChild(d);
     /* The narration waits while a dialog is open, so nothing is spoken (and Next does not open) behind it. */
     if (SF.audio.playing && !SF.audio.paused) { SF.audio.toggle(); held = true; }
-    else if (SF.music && !SF.music.state.paused) { SF.music.pause(true); musicHeld = true; }   /* no narration to hold: the music waits too (AU-21) */
+    else {
+      if (SF.music && !SF.music.state.paused) { SF.music.pause(true); musicHeld = true; }   /* no narration to hold: the music waits too (AU-21) */
+      if (SF.motion && !SF.motion.held && !SF.audio.paused) { SF.motion.hold(true); motionHeld = true; }   /* and the screen's motion (AU-21) */
+    }
     d.addEventListener('close', function () {
       d.remove();
       setTimeout(function () { if (musicHeld && !document.querySelector('dialog[open]')) { musicHeld = false; if (SF.music.state.paused && !SF.audio.paused) SF.music.pause(false); } }, 0);
       setTimeout(function () { if (held && !document.querySelector('dialog[open]')) { held = false; if (SF.audio.playing && SF.audio.paused) SF.audio.toggle(); } }, 0);   // a new screen has already started its own narration
+      setTimeout(function () { if (motionHeld && !document.querySelector('dialog[open]')) { motionHeld = false; if (SF.motion.held && !SF.audio.paused) { SF.motion.hold(false); syncPause(); } } }, 0);   // the screen's motion goes on, unless the learner paused
       // a dialog opened from another dialog has lost its opener: send focus to the header instead of the page body
       if (d.hasAttribute('data-moved')) return;   // the action that closed it has already put focus on the new screen's heading
       setTimeout(function () { if (!document.querySelector('dialog[open]') && (!document.activeElement || document.activeElement === document.body)) { /* only when focus was lost: a new screen may already have put it on its heading */ var b = hdr.querySelector('button'); if (b && !hdr.hidden) b.focus(); } }, 0);
@@ -101,8 +105,8 @@ SF.chrome = (function () {
     d.querySelector('[data-leave]').addEventListener('click', function () { d.close(); openLeave(); });
   }
   function openHelp() {
-    var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Hear the narration again. Your answers stay as they are.'],
-      ['pause', 'Pause', 'Stops the voice-over and music.'], ['volume-2', 'Sound', 'Mute turns all sound off and subtitles on, and they stay on until you unmute.'],
+    var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Play this screen again from the start. Your answers stay as they are.'],
+      ['pause', 'Pause', 'Stops everything that is playing: the voice-over, music and motion.'], ['volume-2', 'Sound', 'Mute turns all sound off and subtitles on, and they stay on until you unmute.'],
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
       ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : 'Saves your place. Next time you start where you left off.']];
     /* Style guide HelpDialog v2.4: the controls three to a row (two on a tablet, one on a phone), then Background music beside Using a keyboard
@@ -164,8 +168,8 @@ SF.chrome = (function () {
       ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     } else {
       ftr.className = 'sf-footer';
-      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay narration" data-act="replay">' + ic('rotate-ccw') + '</button>' +
-        '<button type="button" class="sf-icon-btn" aria-label="Pause narration" data-act="pause">' + ic('pause') + '</button>' +
+      ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay" data-act="replay">' + ic('rotate-ccw') + '</button>' +
+        '<button type="button" class="sf-icon-btn" aria-label="Pause" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
         '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs"' + (SF.state.muted ? ' aria-disabled="true" aria-describedby="ftr-subs-why" data-tip="' + SUBS_WHY + '"' : '') + '>' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
         '<span id="ftr-subs-why" hidden>' + SUBS_WHY + '.</span>' +   // beside the toggle, not in it, so its name stays "Subtitles"; hidden, so it takes no place in the row
@@ -193,7 +197,9 @@ SF.chrome = (function () {
     else if (act === 'back') SF.engine.back();
     else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce(SUBS_WHY + '.'); b.classList.remove('is-tip-off'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
     else if (act === 'replay') A.replay();
-    else if (act === 'pause') { if (A.playing) A.toggle(); else A.replay(); }   // after the last line, Play starts the narration again
+    else if (act === 'pause') {   // Pause and Play hold and free the whole screen (AU-03); after the last line, Play starts the narration again, or frees a held screen (AU-27)
+      var M = SF.motion;
+      if (A.playing) A.toggle(); else if (M && M.held) { M.hold(false); if (SF.music) SF.music.pause(false); syncPause(); } else if (M && M.loops()) { M.hold(true); if (SF.music) SF.music.pause(true); syncPause(); } else A.replay(); }   // the music holds with the screen (AU-21)
     else if (act === 'mute') {
       S.muted = !S.muted; if (S.muted) S.subtitles = true; A.setMuted(S.muted);
       b.setAttribute('aria-pressed', String(S.muted)); b.setAttribute('data-tip', S.muted ? 'Unmute' : 'Mute'); b.innerHTML = ic(S.muted ? 'volume-x' : 'volume-2');
@@ -223,15 +229,23 @@ SF.chrome = (function () {
   function onTipFocus(e) { var b = e.target; if (b.classList && b.classList.contains('is-tip-off') && b.matches(':focus-visible')) b.classList.remove('is-tip-off'); }
   /* Replay and Pause/Play follow the narration (Style guide, IconButton: Pause/Play swaps its icon and its label; no aria-pressed).
      Speaking: Pause. Paused, or finished: Play. A screen with no narration: both are unavailable. Called by SF.audio whenever its state changes. */
+  /* The screen changes under the button: a request opened, a motion that never ends starting or stopping. Read the button again on the next
+     frame, so Pause, Play or unavailable always matches what is on the screen (AU-27). */
+  var syncSoon = 0;
+  function laterSync() { if (!syncSoon) syncSoon = requestAnimationFrame(function () { syncSoon = 0; syncPause(); }); }
   function syncPause() {
     /* the footer's controls, and on course home the hero's own (AU-26) */
     [ftr, main && main.querySelector('.sf-hero__player')].forEach(function (box) {
       if (!box) return;
       var b = box.querySelector('[data-act="pause"]'), r = box.querySelector('[data-act="replay"]'), A = SF.audio; if (!b) return;
-      var none = !A.hasLines, play = A.paused || !A.playing, was = b.getAttribute('data-icon');
+      /* After the last line the button is Play (it plays the narration again), unless something on the screen still moves without end:
+         then it stays Pause and holds the screen still, and Play lets it go on (AU-27). */
+      var M = SF.motion, moving = !A.playing && !!M && M.loops(), stillNow = !A.playing && !!M && M.held;
+      var none = !A.hasLines && !moving && !stillNow, play = A.playing ? A.paused : (stillNow || !moving), was = b.getAttribute('data-icon');
       if (was !== (play ? 'play' : 'pause')) { b.innerHTML = ic(play ? 'play' : 'pause'); b.setAttribute('data-icon', play ? 'play' : 'pause'); }
-      b.setAttribute('aria-label', play ? 'Play narration' : 'Pause narration');
-      [b, r].forEach(function (x) { if (!x) return; if (none) x.setAttribute('aria-disabled', 'true'); else x.removeAttribute('aria-disabled'); });
+      b.setAttribute('aria-label', play ? 'Play' : 'Pause');
+      if (none) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      if (r) { if (!A.hasLines) r.setAttribute('aria-disabled', 'true'); else r.removeAttribute('aria-disabled'); }   // Replay needs lines to replay (AU-07)
     });
   }
 
@@ -333,6 +347,7 @@ SF.chrome = (function () {
   return {
     init: function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
+      ['click', 'animationstart', 'animationcancel', 'animationend'].forEach(function (t) { main.addEventListener(t, laterSync, true); });   // the button follows the screen (laterSync)
       document.addEventListener('click', onAction);
       document.addEventListener('keydown', onTipKey); document.addEventListener('pointerdown', onTipPress, true);
       document.addEventListener('focusout', onTipLeave); document.addEventListener('focusin', onTipFocus); document.addEventListener('mouseout', onTipLeave);

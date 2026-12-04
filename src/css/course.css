@@ -607,6 +607,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    Every rule here sits under prefers-reduced-motion: no-preference and the class sf-motion, which src/js/motion.js sets on <html> only when
    motion is wanted (not under reduced motion, not in the tests' fast mode); without it every screen is exactly as built (MO-02).
    The delays are the board's timeline, counted from the screen opening (the page fade, SH-33, takes its first 0.3 s or so). */
+/* Pause holds the whole screen (AU-03): motion.js hold() stops what is running; a motion that would start while held waits here too */
+.sf-held #main *, .sf-held #main *::before, .sf-held #main *::after { animation-play-state: paused !important; }
 @keyframes t-rise  { from { opacity: 0; translate: 0 6%; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-up    { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-word  { from { opacity: 0; translate: 0 .35em; } to { opacity: 1; translate: 0 0; } }
