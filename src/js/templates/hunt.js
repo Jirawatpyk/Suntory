@@ -125,14 +125,19 @@
         if (card) side.insertAdjacentHTML('beforeend', card);
         var hunt = ctx.main.querySelector('.t-hunt'); hunt.classList.toggle('has-side', !!side.innerHTML); hunt.classList.toggle('has-ask', !!ask);
         [slot, tool].forEach(function (el) { var b = el && el.querySelector('[data-hint]'); if (b) b.hidden = n === N; });   // nothing left to hint at
-        cover();
+        return cover();
       }
       /* Where the card or the question lies over the picture (a desktop), a marker under it cannot be seen or pressed: it is taken out of the
-         Tab order and the accessibility tree until the panel moves off it (inert), so focus never lands where it cannot be seen. */
+         Tab order and the accessibility tree until the panel moves off it (inert), so focus never lands where it cannot be seen. If the marker
+         that has focus goes under it (the one just pressed, or a resize), focus moves to the panel, which is read on focus. Returns true then. */
       function cover() {
-        var over = getComputedStyle(side).position === 'absolute' && side.innerHTML, r = over && side.getBoundingClientRect();
+        var over = getComputedStyle(side).position === 'absolute' && side.innerHTML, r = over && side.getBoundingClientRect(), lost = false;
         [].forEach.call(ctx.main.querySelectorAll('.t-hunt__pic .t-hot'), function (t) { var b = t.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-          var under = !!over && x > r.left - 22 && x < r.right + 22 && y > r.top - 22 && y < r.bottom + 22; if (under) t.setAttribute('inert', ''); else t.removeAttribute('inert'); });
+          var under = !!over && x > r.left - 22 && x < r.right + 22 && y > r.top - 22 && y < r.bottom + 22;
+          if (under && t.contains(document.activeElement)) lost = true;
+          if (under) t.setAttribute('inert', ''); else t.removeAttribute('inert'); });
+        var to = lost && side.firstElementChild; if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
+        return !!to;
       }
       window.addEventListener('resize', function again() { if (!side.isConnected) { window.removeEventListener('resize', again); return; } cover(); });
       function save() { ctx.answer = sc.clues.map(function (c) { return found[c.key] ? '1' : '0'; }).join('') + ':' + (answer || ''); }
@@ -141,9 +146,10 @@
         if (isClue(c)) found[c.key] = true;
         if (hinted === c.key) hinted = null;
         var all6 = first && count() === N;
-        open = all6 ? null : c; draw(); if (first) save();   // at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
+        open = all6 ? null : c; var moved = draw(); if (first) save();   // at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
         var words = isClue(c) ? [fill(W.badge, { n: sc.clues.indexOf(c) + 1 }), c.label, c.text, W.principle + ' ' + c.principle] : [W.decoy, c.text];
-        if (all6) { words.push(W.all, sc.question); ctx.status(W.then); }   // the question is said as it appears, and the footer says what is left (a11y review)
+        if (all6) { words.push(W.all); if (!moved) words.push(sc.question); ctx.status(W.then); }   // the question is said as it appears (or read on focus), and the footer says what is left (a11y review)
+        if (moved && !all6) return;   // the pressed marker went under the panel: focus is on the card, which is read there, once
         SF.chrome.announce(words.join('. ').replace(/\.\./g, '.').replace(/\?\./g, '?'));   // the card's words, through the course's one live region; focus stays on the marker
         if (window.matchMedia('(max-width: 1023px)').matches) SF.chrome.show(side);   // under the picture: brought into view as far as needed
       }
@@ -175,6 +181,7 @@
       view.addEventListener('focusin', function (e) { if (e.target.matches('.sf-hotspot')) pan(e.target, false); });   // a marker reached by Tab
       draw();
       if (answer) ctx.done(true);
+      else if (count() === N) ctx.status(W.then);   // reopened at six of six, not yet answered
     }
   };
 })();

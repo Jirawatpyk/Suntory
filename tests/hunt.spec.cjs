@@ -36,7 +36,7 @@ test.describe('with motion off', () => {
         return { n: all.length, keys: new Set(all.map(b => b.dataset.k)).size, names: all.every(b => /^Possible clue: /.test(b.getAttribute('aria-label'))), small: all.filter(b => b.getBoundingClientRect().width < 43.5).length,
           off: Math.max(...off), mails: run.length === 3 && run[2] - run[0] === 2 && tab.filter(m => m !== null).join() === '0,1,2', sorted: order.every((o, k) => !k || o[0] > order[k - 1][0] || (o[0] === order[k - 1][0] && o[1] >= order[k - 1][1])),
           hidden: document.querySelector('.t-hunt__plate').getAttribute('aria-hidden'), said: document.querySelector('#main > .sf-visually-hidden + .sf-visually-hidden').textContent,
-          mailList: getComputedStyle(document.querySelector('.t-hunt__mail')).display, side: document.documentElement.scrollWidth - innerWidth };
+          mailList: getComputedStyle(document.querySelector('.t-hunt__mail')).display, mailSaid: getComputedStyle(document.querySelector('.t-said--mail')).display, side: document.documentElement.scrollWidth - innerWidth };
       });
       expect(r.n, name).toBe(10);   // six clues and four decoys, each once on the screen
       expect(r.keys).toBe(10);
@@ -49,6 +49,7 @@ test.describe('with motion off', () => {
       expect(r.said).toContain('On screen: Erica’s inbox on her screen');
       expect(r.said).toContain('On screen: The wall calendar for December 2026');
       expect(r.mailList).toBe(name === 'desktop' ? 'none' : 'flex');
+      expect(r.mailSaid, 'the inbox’s sentence is read only where its list is not shown').toBe(name === 'desktop' ? 'block' : 'none');
       expect(r.side).toBe(0);
       expect(await page.evaluate(() => getComputedStyle(document.querySelector('.sf-hotspot'), '::after').animationName)).toBe('none');   // CL-11
       expect(errors).toEqual([]);
@@ -135,6 +136,8 @@ test.describe('with motion off', () => {
     await expect(page.locator('#live')).toContainText('All six clues found. Would you raise a concern?');   // the question is said as it appears
     await expect(page.locator('#ftr-status')).toHaveText('Answer the question to continue.');
     expect(await page.locator('.t-hunt__side .sf-clue-card').count()).toBe(0);   // the sixth card closes: the question takes its place
+    await page.reload(); await page.locator('#gate-go').click(); await page.locator('.t-ask').waitFor();
+    await expect(page.locator('#ftr-status')).toHaveText('Answer the question to continue.');   // reopened at six of six, not yet answered
     await page.locator('.sf-vote__btn[data-a="n"]').click();
     const r = await page.evaluate(() => ({ disabled: [...document.querySelectorAll('.sf-vote__btn')].every(b => b.disabled), pressed: document.querySelector('.sf-vote__btn[data-a="n"]').getAttribute('aria-pressed'),
       state: document.querySelector('.sf-vote__btn[data-a="n"]').dataset.state, expected: document.querySelector('.sf-vote__btn[data-a="y"]').classList.contains('is-expected'),
@@ -170,9 +173,17 @@ test.describe('with motion off', () => {
       r = await look(); expect(r, 'six of six').toMatchObject({ overlap: 0, under: 0, scroll: 0, clipped: 0 });
       expect(r.n).toBeGreaterThanOrEqual(8);   // at most a couple taken out under the question
       await page.evaluate(() => { window.__ask = document.querySelector('.t-ask'); });
-      const decoy = page.locator('.sf-hotspot[data-k="mug"]:visible');
-      await decoy.click();
-      expect(await page.evaluate(() => [window.__ask === document.querySelector('.t-ask'), [...document.querySelector('.t-hunt__side').children].map(c => c.classList[0])])).toEqual([true, ['t-ask', 'sf-clue-card']]);   // the question stays, first; the decoy's card under it
+      let moved = 0;
+      for (const d of await page.evaluate(() => COURSE.screens.find(s => s.id === 'c5-hunt').decoys.map(x => x.key))) {
+        const b = page.locator(`.sf-hotspot[data-k="${d}"]:visible`);
+        if (!(await b.count()) || await b.evaluate(x => !!x.closest('[inert]'))) continue;
+        await b.focus(); await page.keyboard.press('Enter');
+        const f = await page.evaluate(() => { const a = document.activeElement; return { lost: a === document.body || !!a.closest('[inert]'), onPanel: !!a.closest('.t-hunt__side') }; });
+        expect(f.lost, `focus after pressing ${d}`).toBe(false);   // a marker that goes under its own card hands focus to the card
+        if (f.onPanel) moved++;
+      }
+      if (w === 1280 && h === 720) expect(moved, 'the desk phone goes under the question and its card').toBeGreaterThanOrEqual(1);
+      expect(await page.evaluate(() => [window.__ask === document.querySelector('.t-ask'), [...document.querySelector('.t-hunt__side').children].map(c => c.classList[0])])).toEqual([true, ['t-ask', 'sf-clue-card']]);   // the question stays, first, never drawn again; a decoy's card under it
       await page.locator('.sf-vote__btn[data-a="n"]').click();
       const seen = await page.evaluate(() => { const box = document.querySelector('.t-hunt__side').getBoundingClientRect(), se = document.scrollingElement;
         const inside = el => { const q = el.getBoundingClientRect(); return q.top >= box.top - 1 && q.bottom <= box.bottom + 1; };
