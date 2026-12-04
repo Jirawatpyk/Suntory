@@ -279,7 +279,9 @@ SF.motion = (function () {
     var at = loop ? loop.currentTime : null, since = performance.now(), copy = document.createElement('div');
     copy.className = 't-was'; copy.setAttribute('aria-hidden', 'true');
     var CHANGES = '.t-cast, .sf-scene__contact, .t-grade';
-    [].forEach.call(pic.children, function (c) { if (c.matches(CHANGES)) copy.appendChild(c.cloneNode(true)); });
+    [].forEach.call(pic.children, function (c) {   // as they look now: a move pressed during a dissolve copies both, each at its opacity of the moment
+      if (!c.matches(CHANGES + ', .t-was')) return;
+      var k = c.cloneNode(true); k.style.opacity = getComputedStyle(c).opacity; copy.appendChild(k); });
     return {
       into: function (main2) {
         var next = main2.querySelector('.t-scene .sf-scene'); if (!next) return;

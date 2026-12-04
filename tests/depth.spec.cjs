@@ -108,6 +108,13 @@ test.describe('with motion', () => {
     expect(await page.evaluate(() => { const w = document.querySelector('#main .t-was'); return w && w.getAnimations().map(a => a.playState).join(); })).toBe('paused');
     await page.click('#ftr [data-act="pause"]');
     await page.waitForTimeout(1200);
+    await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450);   // pressed again during the dissolve: the person is copied as she looks, not at full strength
+    const again = await page.evaluate(() => new Promise(r => { document.querySelector('#ftr [data-act="next"]').click();
+      requestAnimationFrame(() => { const w = document.querySelector('#main .t-was'); r(w ? [...w.children].map(c => +getComputedStyle(c).opacity) : null); }); }));
+    expect(again && again.length).toBeGreaterThan(0);
+    expect(again.some(o => o < 0.99), JSON.stringify(again)).toBe(true);
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => __course.engine.go(0));   // back to the start of the course, then to moment 3 by a jump (not a neighbour)
     await page.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c5-scene-3')));   // a jump of two: the page transition
     expect(await page.evaluate(() => !!document.querySelector('#main .t-was'))).toBe(false);
     await page.waitForTimeout(800);
