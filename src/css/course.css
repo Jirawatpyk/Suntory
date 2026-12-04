@@ -814,6 +814,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-note span { display: block; font-size: 12.5px; line-height: 1.05; font-weight: 800; font-style: italic; color: var(--sf-fg-accent); rotate: -4deg; }
 /* The office's clouds drift behind the window frames without end (MO-17): a copy one window-width (span) to the left makes the loop seamless.
    In the picture's own pixels, so the window is the same width in every cut. The footer's Pause holds them (AU-27). */
+.t-pix--sky { clip-path: inset(0 calc(99% - var(--span)) 0 0); }   /* only the window is drawn again as they move: 21 fps without it where the browser draws without a graphics card, 59 with it (verify, 4 Dec 2026) */
 .t-clouds { position: absolute; inset: 0; }
 .t-clouds > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .t-clouds > .t-clouds__wrap { translate: calc(-1 * var(--span)) 0; }

@@ -106,9 +106,9 @@ SF.surface = (function () {
     var L = sc.layers, by = { mid: '', near: '' };
     (sc.surfaces || []).forEach(function (s) { by[L ? s.layer : 'near'] += html(s); });
     var img = function (src, cls) { return SF.img(src, sc.crop, 'sf-scene__bg' + (cls ? ' ' + cls : '')); };
-    var pix = function (inner, cls) { return inner ? '<div class="t-pix ' + cls + '">' + inner + '</div>' : ''; };
+    var pix = function (inner, cls, style) { return inner ? '<div class="t-pix ' + cls + '"' + (style ? ' style="' + style + '"' : '') + '>' + inner + '</div>' : ''; };
     var inner = !L ? img(sc.bg) + pix(by.near + by.mid, 't-pix--words') : DEPTHS.map(function (d) {
-      var sky = d === 'far' && L.clouds ? pix('<div class="t-clouds" style="--span:' + L.clouds.span + '%"><img src="' + h(SF.asset(L.clouds.img)) + '" alt=""><img class="t-clouds__wrap" src="' + h(SF.asset(L.clouds.img)) + '" alt=""></div>', 't-pix--sky') + img(L.clouds.front) : '';
+      var sky = d === 'far' && L.clouds ? pix('<div class="t-clouds"><img src="' + h(SF.asset(L.clouds.img)) + '" alt=""><img class="t-clouds__wrap" src="' + h(SF.asset(L.clouds.img)) + '" alt=""></div>', 't-pix--sky', '--span:' + L.clouds.span + '%') + img(L.clouds.front) : '';
       return '<div class="t-layer t-layer--' + d + '">' + img(L[d]) + sky + pix(by[d] || '', 't-pix--words') + '</div>'; }).join('');
     var z = sc.zoom, zp = z && z.phone;
     var zs = z ? ' style="--zx:' + z.x + '%;--zy:' + z.y + '%;--zs:' + z.s + (zp ? ';--zx-p:' + zp.x + '%;--zy-p:' + zp.y + '%;--zs-p:' + zp.s : '') + '"' : '';

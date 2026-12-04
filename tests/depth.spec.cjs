@@ -91,6 +91,9 @@ test.describe('with motion off', () => {
 
   for (const [name, size] of Object.entries(SIZES)) {
     test(`at ${name}: the words land on their surfaces' corners; nothing moves, and the rest frame is the plate at 103% @SC-11 @MO-16 @MO-17 @MO-02`, async ({ page }) => {
+      /* Playwright's WebKit for Windows draws matrix3d without its perspective (the far corners spread by up to 200 px); WebKit on Linux, as in CI,
+         and Safari draw it as Chromium and Firefox do (checked 4 Dec 2026 in the CI image) */
+      test.skip(test.info().project.name === 'webkit' && process.platform === 'win32', 'WebKit for Windows flattens 3D transforms; CI checks WebKit on Linux');
       const errors = await open(page, size, 'fast=1');
       let seen = 0;
       for (const id of ['c5-scene-4', 'c5-scene-6', 'c5-reflect']) {
