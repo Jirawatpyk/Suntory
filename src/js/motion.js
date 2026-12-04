@@ -289,7 +289,9 @@ SF.motion = (function () {
         var now = at === null ? null : at + performance.now() - since;
         settled(copy, now); settled(next, now);
         var dur = ms('--sf-dur-story') + ms('--sf-dur-base');
-        [].forEach.call(next.children, function (c) { if (c !== copy && c.matches(CHANGES)) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: token('--sf-ease-out') }); });
+        /* the person comes in on ease-out, so she never looks thin half way; the grade on the copy's own curve, so the two inks add up to a
+           steady change and the room never dips darker than where it ends (ui review, 4 Dec 2026: 5 levels below its end on 2 to 3) */
+        [].forEach.call(next.children, function (c) { if (c !== copy && c.matches(CHANGES)) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: token(c.matches('.t-grade') ? '--sf-ease-in-out' : '--sf-ease-out') }); });
         var fade = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: token('--sf-ease-in-out') });
         fade.onfinish = fade.oncancel = function () { copy.remove(); };   // a new screen is never held (AU-15); Pause during the dissolve holds it with the rest (hold())
       }
