@@ -173,7 +173,7 @@ test('[SC-11] [SC-12] [SC-13] [MO-16] a picture in depths: a surface out of the 
   s6.surfaces = [Object.assign({}, s6.surfaces[0], { cols: [0, 51, 112], note: { text: 'x', col: 9, row: 0 } })];
   s1.detail = { clip: 'media/video/x', x: 1, y: 1, w: 2, h: 2 }; s1.grade = 7;
   c.by('c5-scene-2').moment = { n: 7, of: 6, label: 'Moment 7 of 6' };
-  r.frames[0] = { who: 7 }; r.frames[1] = { pos: '50% 50%' };
+  r.frames[0].pos = '78% 60%; color: red'; r.frames[1].pos = '780% 60%';
   const list = c.check();
   expect(has(list, 'c5-scene-4', /quad must be four corners/, true)).toBe(true);
   expect(has(list, 'c5-scene-4', /kind must be one of/, true)).toBe(true);

@@ -58,7 +58,8 @@
         { id: 'C5-09', speaker: 'Erica', text: 'Maybe next month. There’s too much to do.', bubble: { left: 57, top: 10, side: 'left', upright: { left: 58, top: 14 } } }] },
     { id: 'c5-reflect', template: 'reflect', title: 'Each moment looked normal', bg: DESK, size: DESK_SIZE, layers: DESK_LAYERS, surfaces: [CALENDAR], grade: 6,
       alt: 'The six moments side by side over Erica’s desk, joined by a line.',
-      frames: [{ who: E04 }, { who: E01 }, { who: E02 }, { screen: true }, { who: E05 }, { who: E06 }],
+      frames: [{ bg: OFFICE, who: E04, pos: '78% 60%' }, { bg: OFFICE, who: E01, pos: '72% 55%' }, { bg: OFFICE, who: E02, pos: '75% 55%' },
+        { bg: DESK, screen: true, pos: '56% 38%' }, { bg: OFFICE, who: E05, pos: '78% 60%' }, { bg: DESK, who: E06, pos: '12% 30%' }],
       vo: [{ id: 'C5-10', speaker: 'Narrator', text: 'Each moment, on its own, looked normal. Together, they’re worth a closer look.' }],
       lesson: 'Together, they’re worth a closer look.' },
     /* The clue hunt (T09) and its debrief come next (their own pull request). Their placeholders already have the ids and the lines the

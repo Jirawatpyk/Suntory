@@ -853,8 +853,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
    ties them and the card rises. The frames paint in the light register: they are small photographs. ---------- */
 .t-strip { position: absolute; z-index: var(--sf-z-overlay); left: 4%; right: 4%; top: 9%; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sf-space-2) 1.6%; }
 .t-strip li { position: relative; }
-.t-strip__pic { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--sf-radius-md); border: 1px solid var(--sf-border-subtle); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); }   /* a plain card with an edge, the person alone on it (user, 4 Dec 2026) */
-.t-strip__pic img { position: absolute; bottom: -70%; left: 50%; height: 165%; translate: -50% 0; }   /* her face in the middle of the card */
+.t-strip__pic { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--sf-radius-md); border: 3px solid var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); background-size: 260% auto; }   /* each moment's own picture with a white edge (user, 4 Dec 2026) */
+.t-strip__pic img { position: absolute; bottom: -62%; left: 50%; height: 150%; translate: -50% 0; }   /* her face in the middle of the frame, her head clear of its top */
 .t-strip__screen { position: absolute; inset: 18% 22%; border-radius: 3px;
   background: linear-gradient(var(--sf-bg-inverse) 0 16%, transparent 16%), linear-gradient(90deg, transparent 10%, var(--sf-fg-muted) 10% 55%, transparent 55%) 0 32% / 100% 7% no-repeat,
     linear-gradient(90deg, transparent 10%, var(--sf-border-subtle) 10% 70%, transparent 70%) 0 52% / 100% 6% no-repeat, linear-gradient(90deg, transparent 10%, var(--sf-signal) 10% 62%, transparent 62%) 0 68% / 100% 7% no-repeat, var(--sf-bg-surface); }
