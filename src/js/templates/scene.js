@@ -120,7 +120,7 @@
       /* SC-12: the grade lies over the picture and the people, under what the narration brings; the moment marker sits on the picture. Both static. */
       if (sc.grade) inScene += '<div class="t-grade" style="--grade:' + sc.grade + '"></div>';
       if (sc.moment) { var dots = ''; for (var k = 1; k <= sc.moment.of; k++) dots += '<span' + (k < sc.moment.n ? ' class="is-done"' : k === sc.moment.n ? ' class="is-current"' : '') + '></span>';
-        inScene += '<div class="t-moment"><span class="t-moment__dots">' + dots + '</span>' + h(sc.moment.label) + '</div>'; }
+        inScene += '<div class="sf-badge sf-badge--tag t-moment"><span class="t-moment__dots">' + dots + '</span>' + h(sc.moment.label) + '</div>'; }
       var plated = !!(sc.layers || sc.surfaces || sc.zoom);
       var panels = '', told = [], stacked = {};   // stacked: the lines whose lesson card has traits under it, in one column (SC-07)
       lines.forEach(function (l, i) { if (under(l)) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description

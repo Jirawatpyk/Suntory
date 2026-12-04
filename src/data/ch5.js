@@ -16,7 +16,7 @@
   function moment(n) { return { n: n, of: 6, label: 'Moment ' + n + ' of 6' }; }
   /* the wall calendar of BG-02 (its printed grid: the header band, then five weeks) */
   var CALENDAR = { kind: 'calendar', layer: 'mid', w: 420, h: 400, quad: [[63, 142], [467, 183], [467, 478], [65, 498]],
-    month: 'December 2026', days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], first: 1, count: 31, before: 30,
+    month: 'December 2026', days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], first: 1, count: 31,
     cols: [0, 51, 112, 174, 239, 301, 364, 420], rows: [38, 129, 220, 309, 400, 470], note: { text: 'Leave left: 20 days', col: 4, row: 4 },
     said: 'The wall calendar for December 2026, with a note in pen: Leave left: 20 days.' };
   COURSE.built[5] = [
@@ -35,7 +35,7 @@
       alt: 'Erica on her mobile phone, one hand on her hip.',
       vo: [{ id: 'C5-04', speaker: 'Erica', text: 'Kestrel need paying today, or they’ll stop work. I’ll release it now.', bubble: { left: 56, top: 9, side: 'left', upright: { left: 62, top: 12 } } }] },
     { id: 'c5-scene-4', template: 'scene', title: 'Moment 4', bg: DESK, size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(4), grade: 3,
-      zoom: { x: 56.5, y: 38, s: 1.9, phone: { x: 57, y: 30, s: 1.6 } },   // close on Erica's screen
+      zoom: { x: 56.5, y: 38, s: 1.9, phone: { x: 57, y: 30, s: 2.2 } },   // close on Erica's screen
       surfaces: [{ kind: 'record', layer: 'near', w: 520, h: 310, quad: [[962, 207], [1478, 196], [1470, 512], [948, 500]],
         title: 'Supplier record', name: 'Kestrel Supplies',
         rows: [{ label: 'Bank account', value: '•••• 4417', mark: 'old' }, { label: 'New account', value: '•••• 9032', mark: 'new' },
@@ -51,12 +51,12 @@
         { id: 'C5-07', speaker: 'Erica', text: 'No need. Kestrel always gives us the best price.', bubble: { left: 58, top: 12, side: 'left', upright: { left: 64, top: 14 } } }] },
     { id: 'c5-scene-6', template: 'scene', title: 'Moment 6', bg: DESK, crop: '0% 50%', size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(6), grade: 5,
       surfaces: [CALENDAR],
-      cast: [{ img: E06, left: 36, bottom: -80, height: 172, cut: { upright: 50 } }],   // nearer: from the waist up
+      cast: [{ img: E06, left: 36, bottom: -80, height: 172, cut: { upright: 78 } }],   // nearer: from the waist up; on an upright tablet at the right, clear of the calendar's note
       alt: 'Erica at her desk beside the wall calendar, laughing tiredly.',
       vo: [
-        { id: 'C5-08', speaker: 'Manager', text: 'Erica, you’ve still got twenty days of leave. Take a break.', bubble: { left: 72, top: 3, upright: { left: 64, top: 3 } } },
-        { id: 'C5-09', speaker: 'Erica', text: 'Maybe next month. There’s too much to do.', bubble: { left: 57, top: 10, side: 'left', upright: { left: 58, top: 14 } } }] },
-    { id: 'c5-reflect', template: 'reflect', title: 'Each moment looked normal', bg: DESK, size: DESK_SIZE, layers: DESK_LAYERS, surfaces: [CALENDAR], grade: 6,
+        { id: 'C5-08', speaker: 'Manager', text: 'Erica, you’ve still got twenty days of leave. Take a break.', bubble: { left: 72, top: 3, upright: { left: 4, top: 66 } } },
+        { id: 'C5-09', speaker: 'Erica', text: 'Maybe next month. There’s too much to do.', bubble: { left: 57, top: 10, side: 'left', upright: { left: 4, top: 66 } } }] },
+    { id: 'c5-reflect', template: 'reflect', title: 'Each moment looked normal', bg: DESK, crop: '0% 50%', size: DESK_SIZE, layers: DESK_LAYERS, surfaces: [CALENDAR], grade: 6,
       alt: 'The six moments side by side over Erica’s desk, joined by a line.',
       frames: [{ bg: OFFICE, who: E04, pos: '78% 60%' }, { bg: OFFICE, who: E01, pos: '72% 55%' }, { bg: OFFICE, who: E02, pos: '75% 55%' },
         { bg: DESK, screen: true, pos: '56% 38%' }, { bg: OFFICE, who: E05, pos: '78% 60%' }, { bg: DESK, who: E06, pos: '12% 30%' }],

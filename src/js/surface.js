@@ -13,9 +13,9 @@
                picture's pixels (top left, top right, bottom right, bottom left), on the depth it belongs to ('mid' or 'near'; a flat
                picture takes them all). said: the same words as one sentence for the screen's hidden description (SC-03).
                kind 'record' { title, name, rows: [{ label, value, mark: 'old' | 'new' | 'none' }] }: a record on a screen; an old value is struck out
-               kind 'calendar' { month, days: [7], first, count, before, cols: [8 x], rows: [6 y], note: { text, col, row } }: printed into the
+               kind 'calendar' { month, days: [7], first, count, cols: [8 x], rows: [6 y], note: { text, col, row } }: printed into the
                  picture's own grid (cols and rows: its lines in the design's pixels); first: the weekday column of the 1st; count: days
-                 in the month; before: days in the month before
+                 in the month (the cells outside it stay blank)
                kind 'note' and 'folder' { text }: written in pen on a sticky note, in marker on a folder
      zoom      optional: { x, y, s, phone: { x, y, s } } the picture held nearer, about x% y%, s times (on a phone, phone)
    Where words cannot look part of the picture, they do not go on it (decided 4 Dec 2026).
@@ -53,9 +53,8 @@ SF.surface = (function () {
     var out = '<b class="t-cal__month">' + h(s.month) + '</b>', r, c;
     s.days.forEach(function (d, i) { out += '<span class="t-cal__day" style="left:' + (s.cols[i] + 6) + 'px;top:10px">' + h(d) + '</span>'; });
     for (r = 0; r < 5; r++) for (c = 0; c < 7; c++) {
-      var n = r * 7 + c - s.first + 1, other = n < 1 || n > s.count;   // the day in this cell; outside 1..count, the last or the next month's
-      out += '<span class="t-cal__n' + (other ? ' is-other' : '') + (c > 4 ? ' is-weekend' : '') + '" style="left:' + (s.cols[c] + 7) + 'px;top:' + (s.rows[r] + 6) + 'px">' +
-        (n < 1 ? s.before + n : n > s.count ? n - s.count : n) + '</span>';
+      var n = r * 7 + c - s.first + 1;   // the day in this cell; a cell outside the month stays blank, so a note can be written there
+      if (n >= 1 && n <= s.count) out += '<span class="t-cal__n' + (c > 4 ? ' is-weekend' : '') + '" style="left:' + (s.cols[c] + 7) + 'px;top:' + (s.rows[r] + 6) + 'px">' + n + '</span>';
     }
     if (s.note) out += '<span class="t-cal__pen" style="left:' + (s.cols[s.note.col] + 6) + 'px;top:' + (s.rows[s.note.row] + 30) + 'px">' + h(s.note.text) + '</span>';
     return out;
@@ -95,7 +94,7 @@ SF.surface = (function () {
       if (s.kind === 'calendar') {
         var lines = function (a, len) { return Array.isArray(a) && a.length === len && a.every(n); };
         if (typeof s.month !== 'string' || !Array.isArray(s.days) || s.days.length !== 7 || !lines(s.cols, 8) || !lines(s.rows, 6)) stop(w + ': a calendar needs month, 7 days, 8 cols and 6 rows');
-        if (!n(s.first) || s.first < 0 || s.first > 6 || !n(s.count) || s.count < 28 || s.count > 31 || !n(s.before) || s.before < 28 || s.before > 31) stop(w + ': first 0 to 6, count and before 28 to 31');
+        if (!n(s.first) || s.first < 0 || s.first > 6 || !n(s.count) || s.count < 28 || s.count > 31) stop(w + ': first 0 to 6, count 28 to 31');
         if (s.note !== undefined && (!s.note || typeof s.note.text !== 'string' || !n(s.note.col) || s.note.col < 0 || s.note.col > 6 || !n(s.note.row) || s.note.row < 0 || s.note.row > 4)) stop(w + '.note must be { text, col 0 to 6, row 0 to 4 }'); }
       if ((s.kind === 'note' || s.kind === 'folder') && typeof s.text !== 'string') stop(w + ' needs its text');
     });

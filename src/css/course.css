@@ -806,7 +806,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-cal__day { font-size: 15px; font-weight: 700; color: var(--sf-fg-muted); }
 .t-cal__n { font-size: 19px; font-weight: 600; color: color-mix(in srgb, var(--sf-fg-default) 80%, var(--sf-bg-surface)); }
 .t-cal__n.is-weekend { color: color-mix(in srgb, var(--sf-story-urgent) 55%, var(--sf-fg-muted)); }
-.t-cal__n.is-other { color: color-mix(in srgb, var(--sf-fg-muted) 45%, var(--sf-bg-surface)); }
 .t-cal__pen { white-space: nowrap; font-size: 19px; font-weight: 700; font-style: italic; color: var(--sf-fg-accent); rotate: -2deg; }
 /* a folder written on in marker, a sticky note in pen */
 .t-folder { display: flex; align-items: center; justify-content: center; }
@@ -824,14 +823,12 @@ html:not(.sf-motion) video.t-patch { display: none; }
   background: radial-gradient(ellipse 75% 85% at 50% 45%, transparent 45%, color-mix(in srgb, var(--sf-marker-bg) calc(var(--grade, 0) * 11%), transparent) 100%),
               color-mix(in srgb, var(--sf-marker-bg) calc(var(--grade, 0) * 3.6%), transparent); }
 /* The moment marker (SC-12): which of the six moments this is; its words are also in the hidden description */
-.t-moment { position: absolute; z-index: var(--sf-z-overlay); left: var(--sf-space-4); top: var(--sf-space-3); display: inline-flex; align-items: center; gap: var(--sf-space-2);
-  padding: 6px var(--sf-space-3) 6px 10px; border-radius: var(--sf-radius-pill); background: color-mix(in srgb, var(--sf-bg-surface) 88%, transparent); color: var(--sf-fg-default);
-  font: 700 13px/1.3 var(--font-sans); box-shadow: var(--sf-shadow-sm); }
+.t-moment { position: absolute; z-index: var(--sf-z-overlay); left: var(--sf-space-4); top: var(--sf-space-3); gap: var(--sf-space-2); box-shadow: var(--sf-shadow-sm); }   /* the Style guide's tag badge (sf-badge--tag), lifted off the picture */
 .t-moment__dots { display: inline-flex; gap: var(--sf-space-1); }
 .t-moment__dots > span { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--sf-border-control); }
 .t-moment__dots > .is-done { background: var(--sf-border-control); }
 .t-moment__dots > .is-current { background: var(--sf-signal); border-color: var(--sf-signal-edge); }
-@media (max-width: 767px) { .t-moment { left: var(--sf-space-2); top: var(--sf-space-2); padding: var(--sf-space-1) 10px var(--sf-space-1) var(--sf-space-2); font-size: 12px; } }
+@media (max-width: 767px) { .t-moment { left: auto; right: var(--sf-space-2); top: var(--sf-space-2); } }   /* top right on a phone: on the small picture the top left is the calendar's month (c5-scene-6; ui review, 4 Dec 2026) */
 /* Motion (MO-16): the plate settles from 105% to 103% while each depth slides by its own amount (about 1%) and they meet at rest by 4.9 s;
    a flat plate pushes in as a flat picture does (MO-14). The clouds cross the window once a minute. */
 @keyframes t-px-scale  { from { scale: 1.05; } to { scale: 1.03; } }
@@ -869,9 +866,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-reflect.is-together .t-reflect__lesson { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) var(--sf-dur-base) backwards; }
 }
 @media (max-width: 767px) {
-  .t-reflect .sf-scene { aspect-ratio: 3 / 4; }
+  .t-reflect .sf-scene { aspect-ratio: 1 / 1; }   /* the picture and its subtitle between the header and the footer at 390 × 664 (ui review, 4 Dec 2026) */
   .t-strip { top: 5%; grid-template-columns: repeat(3, 1fr); }
-  .t-reflect__lesson { top: 50%; bottom: auto; max-width: 92%; }
+  .t-reflect__lesson { top: auto; bottom: var(--sf-space-3); max-width: 92%; }
   .t-reflect .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); }
   .t-reflect .sf-lesson__text { font-size: 20px; }
 }
