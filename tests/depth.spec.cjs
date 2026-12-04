@@ -133,6 +133,9 @@ test.describe('with motion off', () => {
     expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: Erica’s screen shows the supplier record for Kestrel Supplies.');
     await goTo(page, 'c5-scene-6');
     expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: The wall calendar for December 2026, with a note in pen: Leave left: 20 days.');
+    await goTo(page, 'c5-reflect');   // the reflection reads its picture's surfaces too
+    expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: The wall calendar for December 2026');
+    await goTo(page, 'c5-scene-6');
     const dark = await page.evaluate(() => getComputedStyle(document.querySelector('.t-grade')).backgroundImage);
     expect(dark).toMatch(/radial-gradient/);
     expect(errors).toEqual([]);

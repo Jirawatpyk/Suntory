@@ -845,12 +845,12 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-scene .t-layer--far  { animation: t-px-l-far  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
   .sf-motion .t-scene .t-layer--mid  { animation: t-px-l-mid  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
   .sf-motion .t-scene .t-layer--near { animation: t-px-l-near calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
-  .sf-motion .t-scene .t-clouds { animation: t-cloud calc(7.5 * var(--sf-dur-sway)) linear infinite; }   /* 60 s a crossing */
+  .sf-motion .t-scene .t-clouds { animation: t-cloud calc(7.5 * var(--sf-dur-sway)) linear infinite; }   /* 60 s a crossing; linear, as wind carries them: the Style guide has no linear easing token (every sf-ease-* would make them stop and start once a minute) */
 }
 
 /* ---------- Reflection (Chapter 5, c5-reflect; reflect.js; spec SC-13). The six moments arrive in turn over the desk; with the lesson a line
    ties them and the card rises. The frames paint in the light register: they are small photographs. ---------- */
-.t-strip { position: absolute; z-index: var(--sf-z-overlay); left: 4%; right: 4%; top: 9%; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.6%; }
+.t-strip { position: absolute; z-index: var(--sf-z-overlay); left: 4%; right: 4%; top: 9%; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sf-space-2) 1.6%; }
 .t-strip li { position: relative; }
 .t-strip__pic { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--sf-radius-md); background-size: 260% auto; }   /* no frame: the moments lie on the picture, not pinned over it (user, 4 Dec 2026) */
 .t-strip__pic img { position: absolute; bottom: -62%; left: 50%; height: 150%; translate: -50% 0; }   /* her face in the middle of the frame, her head clear of its top */
@@ -858,7 +858,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   background: linear-gradient(var(--sf-bg-inverse) 0 16%, transparent 16%), linear-gradient(90deg, transparent 10%, var(--sf-fg-muted) 10% 55%, transparent 55%) 0 32% / 100% 7% no-repeat,
     linear-gradient(90deg, transparent 10%, var(--sf-border-subtle) 10% 70%, transparent 70%) 0 52% / 100% 6% no-repeat, linear-gradient(90deg, transparent 10%, var(--sf-signal) 10% 62%, transparent 62%) 0 68% / 100% 7% no-repeat, var(--sf-bg-surface); }
 .t-strip__n { position: absolute; left: 6px; top: 6px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--sf-radius-pill); background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font: 800 12px/1 var(--font-sans); }
-.t-strip__tie { grid-column: 1 / -1; height: 5px; margin-top: var(--sf-space-1); border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; }
+.t-strip__tie { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; }
 .t-reflect__lesson { position: absolute; z-index: var(--sf-z-overlay); left: 50%; bottom: 24%; translate: -50% 0; width: max-content; max-width: 70%; }
 .t-reflect:not(.is-together) .t-strip__tie, .t-reflect:not(.is-together) .t-reflect__lesson { visibility: hidden; }
 @keyframes t-tie { from { scale: 0 1; } to { scale: 1 1; } }
@@ -869,7 +869,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 }
 @media (max-width: 767px) {
   .t-reflect .sf-scene { aspect-ratio: 3 / 4; }
-  .t-strip { top: 5%; grid-template-columns: repeat(3, 1fr); row-gap: 6%; }
+  .t-strip { top: 5%; grid-template-columns: repeat(3, 1fr); }
   .t-reflect__lesson { top: 50%; bottom: auto; max-width: 92%; }
   .t-reflect .sf-lesson { padding: var(--sf-space-4) var(--sf-space-5); }
   .t-reflect .sf-lesson__text { font-size: 20px; }
