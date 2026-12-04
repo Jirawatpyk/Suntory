@@ -125,6 +125,11 @@ SF.surface = (function () {
     return '<div class="t-plate' + (L ? ' t-plate--layers' : '') + '" data-theme="light"><div class="t-zoom' + (z ? ' t-zoom--on' : '') + '" data-w="' + sc.size[0] + '" data-h="' + sc.size[1] + '"' + zs + '>' + inner + '</div></div>';
   }
   function said(sc) { return (sc.surfaces || []).map(function (s) { return s.said; }); }
+  /* A moment's small picture (the reflection's frames, the debrief's cards): its picture at pos, and its person or a screen. Decorative. */
+  function frame(f) {
+    return '<span class="t-strip__pic" style="background-image:url(' + h(SF.asset(f.bg)) + ');background-position:' + h(f.pos) + '">' +
+      (f.who ? '<img src="' + h(SF.asset(f.who)) + '" alt="">' : '<i class="t-strip__screen"></i>') + '</span>';
+  }
 
   /* A picture-pixel layer (.t-pix) is scaled and moved as object-fit: cover puts the picture in its box (at the picture's own object-position,
      which a cut may change: an upright tablet centres it), so a point of the picture and the same point of the layer are one. */
@@ -142,5 +147,5 @@ SF.surface = (function () {
       if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!z.isConnected) { ro.disconnect(); return; } place(); }); ro.observe(z); }
     });
   }
-  return { check: check, plate: plate, said: said, point: point, fit: fit, MAIL: MAIL };
+  return { check: check, plate: plate, said: said, frame: frame, point: point, fit: fit, MAIL: MAIL };
 })();

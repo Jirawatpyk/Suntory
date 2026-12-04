@@ -81,7 +81,7 @@
           '<div class="t-hunt__side"></div></div>';
       SF.surface.fit(ctx.main);
       var side = ctx.main.querySelector('.t-hunt__side'), line = ctx.main.querySelector('.t-hintline');
-      var hintBtn = function (cls) { return '<button type="button" class="sf-btn sf-btn--hint sf-btn--sm t-hintbtn ' + cls + '" data-hint>' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' ' + h(W.hint) + '</button>'; };
+      var hintBtn = function (cls) { return '<button type="button" class="sf-btn sf-btn--hint sf-btn--sm t-hintbtn ' + cls + '" data-hint>' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' <span class="t-hintbtn__label">' + h(W.hint) + '</span></button>'; };
       var dots = ''; for (var k = 0; k < N; k++) dots += '<span></span>';
       var slot = ctx.slot('<div class="sf-clue-counter" role="status"><span>' + h(W.counter) + '</span><span class="sf-clue-counter__dots" aria-hidden="true">' + dots + '</span><span class="t-count"></span></div>' + hintBtn('t-hintbtn--phone'));
       var tool = ctx.tool(hintBtn('t-hintbtn--wide'));

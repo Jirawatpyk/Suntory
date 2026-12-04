@@ -107,7 +107,8 @@
         yours: ', your answer', expected: ', the expected answer', notExpected: ', not the expected answer' } },
     /* The debrief (ClueDebrief): every warning sign again with the principle it bypassed (from the hunt's own data), the ACFE figure, and the
        three other signs C5-13 names, as the Narrator says them. */
-    { id: 'c5-debrief', template: 'debrief', title: 'What you found', hunt: 'c5-hunt', sign: 'Warning sign {n}', principle: 'Principle bypassed:', moreTitle: 'Other things you might notice',
+    { id: 'c5-debrief', template: 'debrief', title: 'What you found', hunt: 'c5-hunt', frames: 'c5-reflect',   // each card with its moment's picture, as the reflection showed them (user, 4 Dec 2026)
+      sign: 'Warning sign {n}', principle: 'Principle bypassed:', moreTitle: 'Other things you might notice',
       fact: { figure: '84%', text: 'of fraudsters showed at least one behavioural red flag.', source: 'Occupational Fraud 2026: A Report to the Nations' },
       more: ['A sudden change in lifestyle', 'Round-dollar invoices', 'Manual journal entries near month-end'],
       vo: [

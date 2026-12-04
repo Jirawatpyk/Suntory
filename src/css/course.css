@@ -289,16 +289,26 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
   .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
 }
-/* A screen's status in the header (the clue counter and Show a hint, T09) where one row cannot hold it (a phone, and an upright tablet up to
-   860 px wide): Chapters and Help, then the name with the control beside it, then the status on a row of its own */
-@media (max-width: 860px) {
-  .sf-header.has-slot { height: auto; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
-  .sf-header.has-slot > [data-act="help"] { margin-left: auto; }
-  .sf-header.has-slot .sf-header__title { order: 3; flex: 1 1 calc(100% - 170px); }   /* too wide to join Chapters and Help, narrow enough to leave Show a hint room beside it */
+/* A screen's things in the header (the clue counter with Show a hint, T09; the moment marker, SC-12) where one row cannot hold them: on a
+   phone, and up to 860 px wide when the slot holds a control. Chapters and Help, then the name with what fits beside it, then a status
+   (role="status") on a row of its own (the layout the user kept, 4 Dec 2026, over one with Show a hint beside Help) */
+@media (max-width: 767px) {
+  .sf-header.has-slot { flex-wrap: wrap; }
+  .sf-header.has-slot .sf-header__title { order: 3; flex: 1 1 calc(100% - 170px); }   /* too wide to join Chapters and Help, narrow enough to leave room beside it */
   .sf-header.has-slot > .sf-header__slot { display: contents; }
   .sf-header.has-slot > .sf-header__slot > * { order: 4; }
-  .sf-header.has-slot > .sf-header__slot > [role="status"] { order: 5; }
-  .sf-header.has-slot > .sf-header__slot > .sf-clue-counter { flex: 0 0 auto; margin-right: auto; }
+  .sf-header.has-slot > .sf-header__slot > [role="status"] { order: 5; flex: 0 0 auto; margin-right: auto; }
+  .sf-header .t-moment__dots { display: none; }   /* beside the name: the words carry the number, as the counter's do */
+}
+@media (min-width: 768px) and (max-width: 860px) {
+  .sf-header.has-slot:has(> .sf-header__slot button) { height: auto; min-height: 60px; padding-block: 10px; flex-wrap: wrap; }
+  .sf-header.has-slot:has(> .sf-header__slot button) > [data-act="help"] { margin-left: auto; }
+  .sf-header.has-slot:has(> .sf-header__slot button) .sf-header__title { order: 3; flex: 1 1 calc(100% - 170px); }
+  .sf-header.has-slot:has(> .sf-header__slot button) > .sf-header__slot { display: contents; }
+  .sf-header.has-slot:has(> .sf-header__slot button) > .sf-header__slot > * { order: 4; }
+  .sf-header.has-slot:has(> .sf-header__slot button) > .sf-header__slot > [role="status"] { order: 5; flex: 0 0 auto; margin-right: auto; }
+}
+}
 }
 /* The header's slot and the footer's tool, lent to a screen (chrome.js slot(), tool()): empty, they take no room */
 .sf-header__slot { display: flex; align-items: center; gap: var(--sf-space-3); }
@@ -791,7 +801,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 /* The plate carries the picture and everything painted on it; a zoom holds it nearer (scene 4: the screen). The plate paints in the light
    register (data-theme="light"): the picture is a photograph in both themes. */
 .t-plate { position: absolute; inset: 0; z-index: var(--sf-z-scene); }
-.sf-root .t-plate[data-theme], .sf-root .t-strip[data-theme] { background-color: transparent; }   /* the Style guide paints every data-theme box with the page colour: here only the tokens are wanted */
+.sf-root .t-plate[data-theme], .sf-root .t-strip[data-theme], .sf-root .t-clue__pic[data-theme] { background-color: transparent; }   /* the Style guide paints every data-theme box with the page colour: here only the tokens are wanted */
 .t-plate--layers { scale: 1.03; }   /* the rest frame: the layers' slides never show an edge */
 .t-zoom { position: absolute; inset: 0; }
 .t-zoom--on { transform-origin: var(--zx) var(--zy); scale: var(--zs); }
@@ -844,12 +854,12 @@ html:not(.sf-motion) video.t-patch { display: none; }
   background: radial-gradient(ellipse 75% 85% at 50% 45%, transparent 45%, color-mix(in srgb, var(--sf-marker-bg) calc(var(--grade, 0) * 11%), transparent) 100%),
               color-mix(in srgb, var(--sf-marker-bg) calc(var(--grade, 0) * 3.6%), transparent); }
 /* The moment marker (SC-12): which of the six moments this is; its words are also in the hidden description */
-.t-moment { position: absolute; z-index: var(--sf-z-overlay); left: var(--sf-space-4); top: var(--sf-space-3); gap: var(--sf-space-2); box-shadow: var(--sf-shadow-sm); }   /* the Style guide's tag badge (sf-badge--tag), lifted off the picture */
-.t-moment__dots { display: inline-flex; gap: var(--sf-space-1); }
-.t-moment__dots > span { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--sf-border-control); }
+.t-moment { display: inline-flex; align-items: center; gap: var(--sf-space-3); padding: 8px 14px 8px 16px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-canvas);
+  font-size: 14px; font-weight: 700; white-space: nowrap; }   /* in the header, the clue counter's pill (ClueCounter): progress in one place through the chapter */
+.t-moment__dots { display: flex; gap: 6px; }
+.t-moment__dots > span { width: 14px; height: 14px; border-radius: var(--sf-radius-pill); border: var(--sf-stroke) solid var(--sf-border-control); }
 .t-moment__dots > .is-done { background: var(--sf-border-control); }
 .t-moment__dots > .is-current { background: var(--sf-signal); border-color: var(--sf-signal-edge); }
-@media (max-width: 767px) { .t-moment { left: auto; right: var(--sf-space-2); top: var(--sf-space-2); } }   /* top right on a phone: on the small picture the top left is the calendar's month (c5-scene-6; ui review, 4 Dec 2026) */
 /* Motion (MO-16): the plate settles from 105% to 103% while each depth slides by its own amount (about 1%) and they meet at rest by 4.9 s;
    a flat plate pushes in as a flat picture does (MO-14). The clouds cross the window once a minute. */
 @keyframes t-px-scale  { from { scale: 1.05; } to { scale: 1.03; } }
@@ -906,7 +916,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-hintline:empty { display: none; }
 .t-hintline { position: absolute; z-index: var(--sf-z-overlay); top: var(--sf-space-3); left: var(--sf-space-3); margin: 0; }   /* over the picture's top left, so a hint never moves the picture */
 .t-hunt { position: relative; display: flex; flex-direction: column; gap: var(--sf-space-3); width: 100%; }
-.t-hunt__wrap { position: relative; width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 64px) * 2128 / 912)); margin-inline: auto; }   /* the subtitle lies over its foot, as on a scene */
+.t-hunt__wrap { position: relative; width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 64px - 84px) * 2128 / 912)); margin-inline: auto; }   /* room for the subtitle under it (two lines) */
+.t-hunt__wrap > .sf-subtitle { position: static; transform: none; align-self: center; max-width: 100%; }   /* under the picture, not over it: over its foot it would cover a marker (sizes.spec, 4 Dec 2026) */
 .t-hunt__pic { aspect-ratio: 2128 / 912; width: 100%; }
 .t-hunt__panbox { position: relative; }   /* the desk and its pan cue (a phone) */
 .t-hunt__plate { position: absolute; inset: 0; }
@@ -942,8 +953,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
     border-radius: 0 var(--sf-radius-xl) var(--sf-radius-xl) 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sf-marker-bg) 55%, transparent)); color: var(--sf-marker-ring); }
 }
 
-/* ---------- Clue debrief (Chapter 5, c5-debrief; debrief.js; spec CL-12). Compact, as on the board: the heading and the figure, the six cards
-   and the three other signs fit one window down to 1024 × 700 with the subtitle under them. ---------- */
+/* ---------- Clue debrief (Chapter 5, c5-debrief; debrief.js; spec CL-12). Each warning sign beside its moment's small picture, as the
+   reflection showed them (user, 4 Dec 2026), in two columns; compact, so the heading and the figure, the six cards and the three other signs
+   fit one desktop window with the subtitle under them, down to 1280 × 620. ---------- */
 .t-main--debrief { overflow-y: auto; }
 .t-debrief { width: min(100%, 1120px); margin-inline: auto; }
 .t-debrief .sf-debrief { gap: var(--sf-space-3); }
@@ -954,6 +966,11 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-debrief .sf-debrief__grid { gap: 10px; }
 .t-debrief .sf-debrief__grid .sf-clue-card { padding: 10px 14px; gap: var(--sf-space-1); }
 .t-debrief .sf-clue-card__principle { padding-top: 6px; }
+.t-clue--pic { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start; }
+.t-clue--pic > .t-clue__pic { grid-row: 1 / span 3; align-self: center; }
+.t-clue--pic > :not(.t-clue__pic) { grid-column: 2; }
+.t-clue--pic > .sf-badge { justify-self: start; }
+.t-clue__pic .t-strip__pic { border-width: 2px; box-shadow: var(--sf-shadow-sm); }
 .t-debrief .sf-debrief__more { padding: var(--sf-space-3) var(--sf-space-5); }
 .t-debrief .sf-debrief__more > h2 { margin: 0; }
 @media (prefers-reduced-motion: no-preference) { .sf-motion .t-debrief .sf-debrief__grid > li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r) * var(--sf-step-item)) backwards; } }
@@ -962,7 +979,20 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-debrief .sf-debrief { gap: var(--sf-space-2); }
   .t-debrief__fact { flex: 0 1 640px; max-width: 640px; padding-block: var(--sf-space-1); }   /* its words on two lines down to 1024 px */
   .t-debrief__fact .sf-fact__figure { font-size: 36px; }
-  .t-debrief .sf-debrief__grid .sf-clue-card { padding-block: var(--sf-space-2); }
+  .t-debrief .sf-debrief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-debrief .sf-debrief__grid { gap: var(--sf-space-2); }
+  .t-debrief .sf-debrief__grid .sf-clue-card { padding-block: var(--sf-space-1); }
+  .t-debrief .sf-clue-card__principle { padding-top: var(--sf-space-1); }
+  .t-debrief .sf-debrief__more { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: var(--sf-space-6); padding-block: var(--sf-space-2); }   /* the three other signs beside their heading */
   .t-debrief .sf-debrief__more ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: var(--sf-space-8); }
 }
-@media (min-width: 768px) and (max-width: 1023px) { .t-debrief .sf-debrief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A short desktop window (down to 1280 × 620): smaller pictures, the badge beside the warning sign, the other signs beside their heading */
+@media (min-width: 768px) and (max-height: 700px) {
+  .t-clue--pic { grid-template-columns: 56px auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: center; }
+  .t-clue--pic > .t-clue__pic { grid-row: 1 / span 2; }
+  .t-clue--pic > .sf-badge { grid-column: 2; grid-row: 1; }
+  .t-clue--pic > .sf-clue-card__title { grid-column: 3; grid-row: 1; }
+  .t-clue--pic > .sf-clue-card__principle { grid-column: 2 / span 2; grid-row: 2; }
+  .t-debrief .sf-clue-card__title { font-size: 15px; }
+  .t-debrief__fact .sf-fact__figure { font-size: 30px; }
+}

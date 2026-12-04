@@ -203,8 +203,9 @@ test.describe('with motion off', () => {
       const m = await page.evaluate(() => ({ text: document.querySelector('.t-moment').textContent, dots: document.querySelectorAll('.t-moment__dots > span').length,
         done: document.querySelectorAll('.t-moment__dots > .is-done').length, current: [...document.querySelectorAll('.t-moment__dots > span')].findIndex(s => s.classList.contains('is-current')),
         grade: document.querySelector('.t-grade') ? +document.querySelector('.t-grade').style.getPropertyValue('--grade') : 0,
-        first: document.querySelector('#main .sf-visually-hidden + .sf-visually-hidden p').textContent, hidden: document.querySelector('.t-scene').getAttribute('aria-hidden') }));
-      expect(m, id).toEqual({ text: 'Moment ' + (k + 1) + ' of 6', dots: 6, done: k, current: k, grade: k, first: 'Moment ' + (k + 1) + ' of 6.', hidden: 'true' });
+        first: document.querySelector('#main .sf-visually-hidden + .sf-visually-hidden p').textContent, hidden: document.querySelector('.t-scene').getAttribute('aria-hidden'),
+        inHeader: !!document.querySelector('#hdr .t-moment'), markerHidden: document.querySelector('.t-moment').getAttribute('aria-hidden') }));
+      expect(m, id).toEqual({ text: 'Moment ' + (k + 1) + ' of 6', dots: 6, done: k, current: k, grade: k, first: 'Moment ' + (k + 1) + ' of 6.', hidden: 'true', inHeader: true, markerHidden: 'true' });
     }
     await goTo(page, 'c5-scene-4');
     expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: Erica’s screen shows the supplier record for Kestrel Supplies.');

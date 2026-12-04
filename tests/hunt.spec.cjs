@@ -139,8 +139,8 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const [w, h, cols] of [[1280, 720, 3], [1024, 700, 3], [768, 1024, 2], [390, 664, 1]]) {
-    test(`the debrief at ${w}×${h}: heading, the figure and its source, the six warning signs from the hunt in order, the three other signs; ${cols} column(s)${w >= 1024 ? '; it fits the window' : ''} @CL-12`, async ({ page }) => {
+  for (const [w, h, cols] of [[1280, 720, 2], [1280, 620, 2], [1024, 700, 2], [768, 1024, 2], [390, 664, 1]]) {
+    test(`the debrief at ${w}×${h}: heading, the figure and its source, the six warning signs from the hunt in order, each with its moment's picture, the three other signs; ${cols} column(s)${w >= 1024 ? '; it fits the window' : ''} @CL-12`, async ({ page }) => {
       const errors = await open(page, { width: w, height: h });
       await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); });
       await goTo(page, 'c5-debrief');
@@ -148,13 +148,13 @@ test.describe('with motion off', () => {
         return { h1: document.querySelector('#main h1').textContent, focus: document.activeElement.tagName, fact: document.querySelector('.sf-fact').innerText.replace(/\s+/g, ' ').trim(),
           titles: [...document.querySelectorAll('.sf-debrief__grid .sf-clue-card__title')].map(e => e.textContent), want: hunt.clues.map(c => c.label),
           badges: [...document.querySelectorAll('.sf-debrief__grid .sf-badge')].map(e => e.textContent), more: [...document.querySelectorAll('.sf-debrief__more li')].map(e => e.textContent),
-          cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, lines: COURSE.screens.find(s => s.id === 'c5-debrief').vo.map(l => l.id) }; });
+          pics: [...document.querySelectorAll('.sf-debrief__grid .t-clue__pic[aria-hidden="true"] .t-strip__pic')].length, cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, lines: COURSE.screens.find(s => s.id === 'c5-debrief').vo.map(l => l.id) }; });
       expect(r.h1).toBe('What you found'); expect(r.focus).toBe('H1');
       expect(r.fact).toBe('84% of fraudsters showed at least one behavioural red flag. Source: ACFE, Occupational Fraud 2026: A Report to the Nations');
       expect(r.titles).toEqual(r.want); expect(r.titles).toHaveLength(6);
       expect(r.badges).toEqual(['Warning sign 1', 'Warning sign 2', 'Warning sign 3', 'Warning sign 4', 'Warning sign 5', 'Warning sign 6']);
       expect(r.more).toEqual(['A sudden change in lifestyle', 'Round-dollar invoices', 'Manual journal entries near month-end']);
-      expect(r.cols).toBe(cols); expect(r.lines).toEqual(['C5-12', 'C5-13']);
+      expect(r.pics).toBe(6); expect(r.cols).toBe(cols); expect(r.lines).toEqual(['C5-12', 'C5-13']);
       if (w >= 1024) { await page.waitForTimeout(200); expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0); }
       expect(errors).toEqual([]);
     });
