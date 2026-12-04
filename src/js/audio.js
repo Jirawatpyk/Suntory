@@ -85,6 +85,8 @@ SF.audio = (function () {
     if (mode === 'timer' && elapsed >= total) nextLine();
   }
   function nextLine() { idx++; playLine(); }
+  /* a window that crosses the phone width mid-line: the cue is sent again, so a line with no voice moves into or out of the subtitle place (AU-28) */
+  if (PHONE.addEventListener) PHONE.addEventListener('change', function () { cueIdx = -1; });
   function playLine() {
     clear();
     if (idx >= queue.length) { playing = false; paused = false; if (SF.music) SF.music.duck(false); SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) { cb(); SF.chrome.syncPause(); } return; }   // read again once the screen has drawn its end: a motion that never ends may start there (AU-27)   // onEnd runs once: Replay afterwards only replays

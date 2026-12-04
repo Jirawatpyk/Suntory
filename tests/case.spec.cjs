@@ -135,7 +135,25 @@ test.describe('with motion off', () => {
     await page.setViewportSize(SIZES.phone); await page.evaluate(() => __course.audio.replay()); await page.waitForTimeout(400);
     const p = await page.evaluate(() => (document.querySelector('.sf-subtitle') || {}).innerText || '');
     expect(p).toContain('Jamie'); expect(p).toContain('In procurement, the risk is a supplier who always wins.');
-    expect(await page.locator('.t-case__quote').isVisible()).toBe(false);
+    expect(await page.locator('.t-case__quote').evaluate(q => q.getBoundingClientRect().width)).toBeLessThanOrEqual(1);   // kept for screen readers only
+  });
+
+  test('on a phone with Subtitles off, Jamie\'s line shows beside her face; with them on it is kept for screen readers only @CA-05 @AU-28', async ({ page }) => {
+    await open(page, SIZES.phone); await hold(page); await goTo(page, 'c6-case-2'); await line(page, 0, 0);
+    const q = () => page.locator('.t-case__quote').evaluate(e => ({ w: Math.round(e.getBoundingClientRect().width), read: e.textContent.trim() }));
+    let r = await q(); expect(r.w).toBeLessThanOrEqual(1); expect(r.read).toContain('a supplier who always wins');
+    await page.locator('[data-act="subs"]').click();   // Subtitles off
+    r = await q(); expect(r.w).toBeGreaterThan(100);
+  });
+
+  test('Replay takes the card back to the question, and the items arrive again with their words @CA-03', async ({ page }) => {
+    await open(page, SIZES.desktop); await hold(page); await goTo(page, 'c6-case-1');
+    await line(page, 0, 1); await line(page, 1, 1); await line(page, 2, 1);
+    expect(await seen(page)).toMatchObject({ points: [true, true, true], figure: true, ask: false, answer: true });
+    await line(page, 0, 0);   // Replay: the first line again
+    expect(await seen(page)).toMatchObject({ points: [false, false, false], figure: false, ask: true, answer: false, ring: true });
+    await line(page, 1, 1);
+    expect(await seen(page)).toMatchObject({ points: [true, true, true], figure: true, ask: true });
   });
 });
 
@@ -161,7 +179,7 @@ test.describe('with motion on', () => {
     expect(await page.evaluate(() => (document.querySelector('#main .t-countup') || document.querySelector('#main .t-case__fig strong')).textContent)).toBe('S$ 6,000');   // at once: no count
   });
 
-  test('the bridge: the three talk once, a clip of the whole picture laid on it, then it holds its last frame; or the still stays @CA-01 @MO-13', async ({ page }) => {
+  test('the bridge: the three talk once, a clip of the whole picture laid on it, then it holds its last frame, at its own 6 s, with no push-in; or the still stays @CA-01 @MO-13', async ({ page }) => {
     await open(page, SIZES.desktop, '');
     await goTo(page, 'c6-bridge');
     const plays = await page.evaluate(() => new Promise(done => {
@@ -180,14 +198,15 @@ test.describe('with motion on', () => {
       return { fit: Math.max(Math.abs(a.left - left), Math.abs(a.top - top), Math.abs(a.width - w), Math.abs(a.height - h)), muted: v.muted, hidden: !!v.closest('[aria-hidden="true"]'), mask: getComputedStyle(v).maskImage || getComputedStyle(v).webkitMaskImage, dur: v.duration }; });
     expect(r.fit).toBeLessThanOrEqual(1.5); expect(r.muted).toBe(true); expect(r.hidden).toBe(true);
     expect(r.mask).toBe('none');   // no soft edge: the still would show through
-    expect(r.dur).toBeLessThanOrEqual(4.85);
+    expect(await page.evaluate(() => [document.querySelector('video.t-patch').getAnimations().filter(a => a instanceof CSSAnimation).length, document.querySelector('.sf-scene__bg').getAnimations().filter(a => a instanceof CSSAnimation).length])).toEqual([0, 0]);   // the clip is the motion: no push-in as well
+    expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);   // its own speed (the user's choice, 4 Dec 2026)
     // its end, sought to just before it (a slow runner's decoding speed does not decide the test): it stays, on its last frame
     await page.evaluate(() => { const v = document.querySelector('video.t-patch'); v.currentTime = v.duration - 0.2; });
     await page.waitForFunction(() => { const v = document.querySelector('video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 4000 });
     await page.waitForTimeout(600);
     const end = await page.evaluate(() => { const v = document.querySelector('video.t-patch'); return v && { near: v.duration - v.currentTime, seen: getComputedStyle(v).opacity }; });
     expect(end).not.toBeNull(); expect(end.near).toBeLessThan(0.3); expect(end.seen).toBe('1');
-    await page.waitForTimeout(5000);   // and by the clock it is stopped: nothing moves after 5 s
+    await page.waitForTimeout(6000);   // and by the clock it is stopped, half a second after its length at the latest
     expect(await page.evaluate(() => document.querySelector('video.t-patch').paused)).toBe(true);
   });
 

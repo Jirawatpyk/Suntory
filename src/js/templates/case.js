@@ -74,8 +74,11 @@
         if (past(sc.figure.at)) show(fig, now);
         if (i > sc.lessonAt || (i === sc.lessonAt && f >= (sc.lessonFrom ? SF.words.startOf(sc.lessonFrom, sc.vo[i].text) : 0))) { if (!root.classList.contains('is-lesson')) { root.classList.add('is-lesson'); if (!now) show(root.querySelector('.t-case__answer')); } }
       }
+      /* Replay (the first line again, once the narration has gone on): the card goes back to its start and everything arrives again (CA-03) */
+      var went = false;
+      function again() { root.classList.remove('is-lesson', 'is-quoted', 'is-speaking'); [].forEach.call(root.querySelectorAll('.is-on'), function (el) { el.classList.remove('is-on'); }); }
       if (ctx.seen) { at(sc.vo.length, 1, true); root.classList.remove('is-speaking'); }
-      return { onLine: function (_, i) { at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
+      return { onLine: function (_, i) { if (i === 0 && went) again(); if (i > 0) went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
     }
   };
 })();

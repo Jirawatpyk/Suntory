@@ -745,6 +745,7 @@ html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so noth
     -webkit-mask-image: radial-gradient(ellipse 50% 88% at 50% 88%, black 60%, transparent 100%), linear-gradient(to top, transparent, black 18%); -webkit-mask-composite: source-in;
     mask-image: radial-gradient(ellipse 50% 88% at 50% 88%, black 60%, transparent 100%), linear-gradient(to top, transparent, black 18%); mask-composite: intersect; }
   .sf-motion .sf-scene > video.t-patch--whole { -webkit-mask-image: none; mask-image: none; }   /* a clip of the whole picture: no soft edge, or the still would show through it (MO-13) */
+  .sf-motion .t-scene .sf-scene:has(> video.t-patch--whole) > .sf-scene__bg, .sf-motion .t-scene .sf-scene > video.t-patch.t-patch--whole { animation: none; }   /* a clip of the whole picture is the picture's motion: no push-in as well (user, 4 Dec 2026: the clip looked zoomed) */
   .sf-motion .sf-scene > video.t-patch.is-on { opacity: 1; transition: opacity var(--sf-dur-base) var(--sf-ease-out); }   /* it comes in softly, so the clip's slightly softer picture does not change in one frame */
   .sf-motion .sf-scene > video.t-patch.is-gone { opacity: 0; transition: opacity var(--sf-dur-light) var(--sf-ease-in-out); }
 }
@@ -1088,7 +1089,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-case__plate { position: relative; inset: auto; aspect-ratio: 21 / 9; border-radius: var(--sf-radius-lg); }
   .t-case__lead { position: static; }
   .t-case__face { width: 56px; height: 56px; }
-  .t-case__quote { display: none; }   /* a line with no voice is in the subtitle place on a phone (AU-28) */
+  /* a line with no voice is in the subtitle place on a phone (AU-28), so its bubble is kept only for screen readers; with Subtitles off it shows here */
+  .t-case__quote { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; box-shadow: none; }
+  html:has([data-act="subs"][aria-pressed="false"]) .t-case__quote { position: static; width: auto; height: auto; padding: 14px 16px; overflow: visible; clip-path: none; white-space: normal; box-shadow: var(--sf-shadow-md); }
   .t-case__card { padding: var(--sf-space-4); }
   .t-case__lesson { display: block; }
   .t-case__pt:not(.is-on), .t-case__fig:not(.is-on), .t-case:not(.is-lesson) .t-case__answer, .t-case.is-lesson .t-case__ask { display: none; }
@@ -1105,7 +1108,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
      name (it slides out from the face), then the question; while the teller speaks, the face comes a little nearer as it is ringed */
   .sf-motion .t-case__title { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(2 * var(--sf-step-item)) backwards; }
   .sf-motion .t-case__where { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(3 * var(--sf-step-item)) backwards; }
-  .sf-motion .t-case__face { animation: t-pop var(--sf-dur-arrive) var(--sf-ease-pop) calc(4 * var(--sf-step-item)) backwards; transition: scale var(--sf-dur-slow) var(--sf-ease-pop), box-shadow var(--sf-dur-base) var(--sf-ease-out); }
+  .sf-motion .t-case__face { animation: t-up var(--sf-dur-arrive) var(--sf-ease-pop) calc(4 * var(--sf-step-item)) backwards;   /* it rises with a little overshoot (translate), leaving scale to the speaking zoom */
+    transition: scale var(--sf-dur-slow) var(--sf-ease-pop), box-shadow var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-case__told { animation: t-slide var(--sf-dur-arrive) var(--sf-ease-out) calc(6 * var(--sf-step-item)) backwards; }
   .sf-motion .t-case__ask { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(7 * var(--sf-step-item)) backwards; }
   .sf-motion .t-case.is-speaking .t-case__face { scale: 1.1; }

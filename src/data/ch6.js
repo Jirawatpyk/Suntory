@@ -15,7 +15,7 @@
   function c(o) { var k, out = {}; for (k in common) out[k] = common[k]; for (k in o) out[k] = o[k]; return out; }
   COURSE.built[6] = [
     /* the bridge: the three talk for a moment (a clip of the whole picture, MO-13, held on its last frame; the user chose it over depth,
-       4 Dec 2026). DxT's Grok clip of BR-01, 6 s, played at 1.26 times, so 4.8 s, silent; the still is its first frame. */
+       4 Dec 2026). DxT's Grok clip of BR-01, 6 s at its own speed (the user's choice over 4.8 s; Pause holds it), silent; the still is its first frame. */
     { id: 'c6-bridge', template: 'scene', title: 'Three more stories', bg: 'media/img/br01.webp', crop: '22% 50%',
       detail: { clip: 'media/video/br01-talk', x: 0, y: 0, w: 1440, h: 608, hold: true },
       alt: 'Ryan, Jamie and Alex stand together in the open-plan office, talking.',
