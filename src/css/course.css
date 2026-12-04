@@ -747,3 +747,24 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-scene--cut-phone .t-cast { animation-name: t-slide, t-breath; } .sf-motion .t-scene--cut-phone .t-cast--r-phone { animation-name: t-slide-r, t-breath; } }
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 899.02px) {
   .sf-motion .t-scene--cut-up .t-cast { animation-name: t-slide, t-breath; } .sf-motion .t-scene--cut-up .t-cast--r-up { animation-name: t-slide-r, t-breath; } }
+
+/* The inbox and a concept screen (MO-15; board "Motion", row 6). The inbox's requests arrive one after another and the open request's pane
+   rises after them; the ready-to-open dot pulses as the Style guide has it (kept without end, decided 4 Dec 2026). The fraud triangle's idea
+   cards arrive in turn as the screen opens, and each one's words rise as the narration fills it (several at once on a return: in turn).
+   Nothing moves once the learner is reading a request or its feedback. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Only the request rows move, 0.2 s apart (chosen 4 Dec 2026): not the heading (it takes focus as the screen opens), not the pane (its
+     buttons can take focus at once on a return, and on a phone it is moved into the list as a request opens and carries the docked
+     subtitle; a11y review, 4 Dec 2026). The row itself, not its list item, so the pane beside it on a phone is never carried. */
+  .sf-motion .t-inbox .sf-mailrow { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r, 0) * 2 * var(--sf-step-item)) backwards; }
+  .sf-motion .t-inbox .sf-mailrow:focus { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* focused while arriving: in place at once */
+  .sf-motion .t-concept .sf-idea { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r, 0) * var(--sf-step-item)) backwards; }
+  .sf-motion .t-concept .sf-idea.is-arriving > * { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }   /* with its narration cue */
+  .sf-motion .t-concept .sf-ideas.is-together .sf-idea.is-arriving > * { animation-delay: calc(var(--r, 0) * 3 * var(--sf-step-item)); }   /* several at once: in turn, 0.3 s apart so the order of the three sides is seen (chosen 4 Dec 2026) */
+}
+/* Where the ideas show one at a time (the Style guide's one-column view, below 1000 px or a tall 1000-1023 px window): a card is shown
+   as its line plays, so only its words rise, with the line, and no card waits empty for a stagger (ui review, 4 Dec 2026) */
+@media (prefers-reduced-motion: no-preference) and (max-width: 999px), (prefers-reduced-motion: no-preference) and (max-width: 1023px) and (min-height: 800.02px) {
+  .sf-motion .t-concept .sf-idea { animation: none; }
+  .sf-motion .t-concept .sf-ideas.is-together .sf-idea.is-arriving > * { animation-delay: 0s; }
+}

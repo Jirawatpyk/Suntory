@@ -71,6 +71,7 @@
         '<div class="sf-mailpane" id="ib-pane"><article class="sf-mail" aria-labelledby="ib-m"></article><div class="t-inbox__fb" id="ib-fb"></div><div data-subtitles></div></div></div>';
       var box = ctx.main.querySelector('.t-inbox'), rows = [].slice.call(ctx.main.querySelectorAll('.sf-mailrow')), paneEl = ctx.main.querySelector('.sf-mailpane'),
           mail = paneEl.querySelector('.sf-mail'), fb = paneEl.querySelector('.t-inbox__fb'), phone = window.matchMedia('(max-width: 767px)');
+      SF.motion.index(box.querySelector('.sf-maillist'), 'li');   // MO-15: the requests arrive in turn
 
       /* The request that may be opened next: the first one not decided, once the feedback before it has been heard. */
       function next() { var f = firstOpen(); return ready && f > -1 && f !== pane && decided(pane) ? f : -1; }

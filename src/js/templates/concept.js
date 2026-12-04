@@ -75,10 +75,14 @@
       var $ = function (q) { return [].slice.call(ctx.main.querySelectorAll(q)); }, box = ctx.main.querySelector('.t-concept'), tri = box.querySelector('.sf-triangle'),
           paths = $('.sf-triangle__side'), names = $('.sf-triangle__label'), pins = $('.sf-triangle__pin'), ideas = $('.sf-idea'), list = box.querySelector('.sf-ideas'),
           card = box.querySelector('.sf-statement'), opts = box.querySelector('.sf-picopts'), btns = $('.sf-picopt'), fb = box.querySelector('.t-concept__fb'), bridge = box.querySelector('.t-concept__bridge');
+      SF.motion.index(list, '.sf-idea');   // MO-15: the idea cards arrive in turn
 
       /* What the screen shows follows from where the narration is: line i, and how far through it (f, 0 to 1). So Replay rebuilds it. */
       function view(i, f, arrive) {
         var asking = i >= ASK, gone = i === ALL && f >= from, hearing = asking && !ready;   // hearing: the question is being spoken; its card waits, unseen but read, until the line ends
+        var together = 0;   // cards filled in one go (a return, a Replay past them): their words rise in turn (MO-15)
+        sides.forEach(function (s, k) { if (k < i && ideas[k].classList.contains('is-waiting')) together++; });
+        list.classList.toggle('is-together', together > 1);
         sides.forEach(function (s, k) {
           var on = k < i;
           paths[k].classList.toggle('is-waiting', !on); paths[k].classList.toggle('is-removed', gone && k === away); names[k].classList.toggle('is-removed', gone && k === away); names[k].classList.toggle('is-waiting', !on); pins[k].classList.toggle('is-waiting', !on); pins[k].classList.toggle('is-removed', gone && k === away);
