@@ -42,12 +42,14 @@ SF.engine = (function () {
   function enter(slow) {
     if (CALM) return;
     var my = ++entering;
-    Array.prototype.forEach.call(main.children, function (c) { if (c.matches('.sf-scene-area, [data-subtitles]') || c.querySelector('.sf-scene-area, [data-subtitles]')) c.classList.add('sf-enter--still'); });
+    Array.prototype.forEach.call(main.children, function (c) {
+      if (c.querySelector('.t-was')) c.classList.add('t-enter--kept');   // same place, later (MO-19): the room never left, so it does not fade in
+      else if (c.matches('.sf-scene-area, [data-subtitles]') || c.querySelector('.sf-scene-area, [data-subtitles]')) c.classList.add('sf-enter--still'); });
     main.classList.add(slow ? 'sf-main--enter-slow' : 'sf-main--enter');
     function done(e) {
       if (e && e.target.parentNode !== main) return;   // a fade inside a block is the block's own
       main.removeEventListener('animationend', done); if (my !== entering) return;
-      main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still'), function (c) { c.classList.remove('sf-enter--still'); });
+      main.classList.remove('sf-main--enter', 'sf-main--enter-slow'); Array.prototype.forEach.call(main.querySelectorAll('.sf-enter--still, .t-enter--kept'), function (c) { c.classList.remove('sf-enter--still', 't-enter--kept'); });
     }
     main.addEventListener('animationend', done); setTimeout(done, 1000);
   }
@@ -222,9 +224,9 @@ SF.engine = (function () {
     SF.state.save(); focusMain();
   }
   /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
-     picture, crop and cut, and not held nearer (a zoom is another view of the room). */
+     picture, crop and cut, not held nearer (a zoom is another view of the room), and no moving patch (MO-13 keeps its own clock). */
   function samePlace(a, b) {
-    return !!(a && b && a.template === 'scene' && b.template === 'scene' && a.bg && a.bg === b.bg && (a.crop || '') === (b.crop || '') && !a.zoom && !b.zoom &&
+    return !!(a && b && a.template === 'scene' && b.template === 'scene' && a.bg && a.bg === b.bg && (a.crop || '') === (b.crop || '') && !a.zoom && !b.zoom && !a.detail && !b.detail &&
       JSON.stringify(a.cut || null) === JSON.stringify(b.cut || null));
   }
   function complete(i, quiet) {

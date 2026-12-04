@@ -93,12 +93,13 @@ test.describe('with motion', () => {
         const was = document.querySelector('#main .t-scene .sf-scene > .t-was'), pic = document.querySelector('#main .t-scene .sf-scene');
         const open = [...pic.querySelectorAll('.t-plate, .t-layer, .t-cast')].filter(e => !e.closest('.t-was')).flatMap(e => e.getAnimations()).filter(a => a.playState !== 'finished').map(a => a.animationName);
         const cloud = [...pic.querySelectorAll('.t-clouds')].filter(e => !e.closest('.t-was')).flatMap(e => e.getAnimations())[0];
-        r({ id: COURSE.screens[__course.engine.current].id, was: !!was, fading: was ? was.getAnimations().map(a => a.playState).join() : '', copyBeats: was ? was.querySelectorAll('.t-beat, .sf-subtitle, .t-moment').length : -1,
+        const area = document.querySelector('#main .sf-scene-area'), block = [...document.getElementById('main').children].find(c => c.contains(area));
+        r({ id: COURSE.screens[__course.engine.current].id, was: !!was, opacity: getComputedStyle(block).opacity, fading: was ? was.getAnimations().map(a => a.playState).join() : '', copyBeats: was ? was.querySelectorAll('.t-beat, .sf-subtitle, .t-moment').length : -1,
           open, cloud: cloud ? Math.round(cloud.currentTime) : null, focus: document.activeElement.tagName });
       }));
     }, act);
     const to2 = await step('next');
-    expect(to2, JSON.stringify(to2)).toMatchObject({ id: 'c5-scene-2', was: true, fading: 'running', copyBeats: 0, open: [], focus: 'H1' });
+    expect(to2, JSON.stringify(to2)).toMatchObject({ id: 'c5-scene-2', was: true, opacity: '1', fading: 'running', copyBeats: 0, open: [], focus: 'H1' });   // the room never fades out or in
     expect(to2.cloud).toBeGreaterThanOrEqual(before);   // carried on, not from the start
     await page.waitForFunction(() => !document.querySelector('#main .t-was'), null, { timeout: 3000 });   // gone after the dissolve
     const back = await step('back');
@@ -113,6 +114,7 @@ test.describe('with motion', () => {
     const to4 = await step('next');
     expect(to4.id).toBe('c5-scene-4');
     expect(to4.was).toBe(false);
+    expect(to4.opacity).not.toBe('1');   // another place: the page fades in (SH-33)
     expect(to4.open.length).toBeGreaterThan(0);   // another place: its layers settle
     expect(errors).toEqual([]);
   });
