@@ -285,7 +285,7 @@ test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from t
       await held(p, 'c3-bridge'); await step(p, 0); await step(p, 0, 1); const k = await cue(p, 0, -1);
       const at = `${w} × ${hgt} spacing ${when}: `;
       let calm = true; const settle = async why => { if (calm && !await settled(p)) { calm = false; bad.push(at + 'did not settle ' + why); } };   // once it has not, the page reads on without waiting, so the test ends and says so
-      if (when === 'late') { await settle('before the spacing came'); await p.addStyleTag({ content: SPACING }); }
+      if (when === 'late') { await p.waitForTimeout(60); await p.addStyleTag({ content: SPACING }); }   // soon after the card, maybe while the course is still deciding: a time to act, not to read
       await settle('at the start of the line');
       for (let c = 0; c < k; c++) {
         await cue(p, 0, c); await settle('at cue ' + c); cues++;
