@@ -708,3 +708,16 @@ html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so noth
   .sf-motion .t-who__pic video.t-portrait.is-on { opacity: 1; }
   .sf-motion .t-who__pic img.t-still { opacity: 0; }
 }
+
+/* Chapter 3's desk (MO-13; board "Motion", row 5; motion.js patch()). Only the steam over the cup moves: a small clip of that part of the
+   picture, placed in the picture's own pixels, its edges melting into the still (the clip is a touch softer than the still). It is seen
+   once it has a frame on the screen, plays one round and fades out, so the desk is still for the rest of the screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .sf-scene > video.t-patch { position: absolute; z-index: var(--sf-z-scene, 0); pointer-events: none; opacity: 0; object-fit: fill;
+    /* soft on every side, the bottom too, where the patch crosses the cup's rim (ui review, 4 Dec 2026: the clip's rim is not quite the still's) */
+    -webkit-mask-image: radial-gradient(ellipse 50% 88% at 50% 88%, black 60%, transparent 100%), linear-gradient(to top, transparent, black 18%); -webkit-mask-composite: source-in;
+    mask-image: radial-gradient(ellipse 50% 88% at 50% 88%, black 60%, transparent 100%), linear-gradient(to top, transparent, black 18%); mask-composite: intersect; }
+  .sf-motion .sf-scene > video.t-patch.is-on { opacity: 1; transition: opacity var(--sf-dur-base) var(--sf-ease-out); }   /* it comes in softly, so the clip's slightly softer picture does not change in one frame */
+  .sf-motion .sf-scene > video.t-patch.is-gone { opacity: 0; transition: opacity var(--sf-dur-light) var(--sf-ease-in-out); }
+}
+html:not(.sf-motion) video.t-patch { display: none; }

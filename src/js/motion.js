@@ -63,14 +63,18 @@ SF.motion = (function () {
      One of the two is seen, never both in turn: the clip's pose is not quite the still's (course home: the folder is held higher), so a
      swap after the still had shown would jump. Both wait unseen (t-pending) until the clip has a frame or the cut-off passes; then the one
      chosen rises into place (t-shown). Where it loads at once, as from a package, that is the screen's own timing. */
-  /* What every clip over its still shares: a silent video, hidden from screen readers and out of the Tab order, placed after the still
-     and kept framed to it as the still's box changes (o: src, ratio, scale, lift, as for clip() below). Returns { v, fit, ro }. */
-  function video(img, o, cls) {
+  function silent(src, cls) {   // a silent clip, hidden from screen readers and out of the Tab order
     var v = document.createElement('video');
     v.className = cls;
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-    v.src = SF.asset(o.src);
+    v.src = SF.asset(src);
+    return v;
+  }
+  /* What every clip over its still shares: a silent video placed after the still and kept framed to it as the still's box changes
+     (o: src, ratio, scale, lift, as for clip() below). Returns { v, fit, ro }. */
+  function video(img, o, cls) {
+    var v = silent(o.src, cls);
     img.parentNode.insertBefore(v, img.nextSibling);
     function fit() {
       if (!v.isConnected) { ro && ro.disconnect(); return; }
@@ -148,9 +152,55 @@ SF.motion = (function () {
       stop: function () { if (dead) return; v.pause(); hide(); try { v.currentTime = 0; } catch (e) {} }
     };
   }
+  /* A small moving detail on a scene's picture (MO-13; Chapter 3's steam over the mug): a clip of that part of the picture laid over it, in
+     the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it (a push-in on the picture must move the patch with it: push .sf-scene, not the picture alone). o: { clip (path without extension, as
+     portrait()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
+     fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen. Returns the video, or null where
+     nothing would play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is. */
+  function patch(img, o) {
+    if (!img || !on() || !window.HTMLVideoElement) return null;
+    var src = source(o.clip); if (!src) return null;
+    var v = silent(src, 't-patch');
+    img.parentNode.insertBefore(v, img.nextSibling);
+    function place() {
+      if (!v.isConnected) { if (ro) ro.disconnect(); return; }
+      var W = img.clientWidth, H = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight; if (!W || !H || !nw || !nh) return;
+      if (o.x + o.w > nw || o.y + o.h > nh) { if (window.console) console.warn('detail patch lies outside the picture (' + nw + ' x ' + nh + ')'); v.remove(); if (ro) ro.disconnect(); return; }   // a typing slip in the data
+      /* object-fit: cover, at the picture's object-position (its crop), from the picture's own box in its parent */
+      var k = Math.max(W / nw, H / nh), pos = (getComputedStyle(img).objectPosition || '50% 50%').split(' ');
+      var at = function (p, free) { return /%$/.test(p) ? free * parseFloat(p) / 100 : parseFloat(p) || 0; };
+      var ox = img.offsetLeft + at(pos[0], W - nw * k), oy = img.offsetTop + at(pos[1] || pos[0], H - nh * k);
+      v.style.left = (ox + o.x * k).toFixed(2) + 'px'; v.style.top = (oy + o.y * k).toFixed(2) + 'px';
+      v.style.width = (o.w * k).toFixed(2) + 'px'; v.style.height = (o.h * k).toFixed(2) + 'px';
+    }
+    var ro = window.ResizeObserver ? new ResizeObserver(place) : null;
+    if (ro) ro.observe(img);
+    img.addEventListener('load', place);
+    place();
+    /* it thins out over its last sf-dur-light (it would otherwise stop with the steam still thick), and goes when it ends */
+    function fade() { if (v.duration && v.currentTime >= v.duration - ms('--sf-dur-light') / 1000) v.classList.add('is-gone'); }
+    function gone() { v.classList.add('is-gone'); v.remove(); if (ro) ro.disconnect(); }
+    v.addEventListener('timeupdate', fade);
+    function shown() { if (v.isConnected && !v.paused) { place(); v.classList.add('is-on'); } }
+    v.addEventListener('playing', function () {
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(shown); });
+      else requestAnimationFrame(function () { requestAnimationFrame(shown); });
+    }, { once: true });
+    v.addEventListener('ended', gone, { once: true });
+    v.addEventListener('error', function () { v.remove(); if (ro) ro.disconnect(); }, { once: true });
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    /* no frame on the screen within 1 s (a slow or failing load, as over an LMS's network): it goes, so its 4 s round never runs past 5 s
+       from the screen opening (MO-01) */
+    setTimeout(function () { if (!v.classList.contains('is-on')) { v.remove(); if (ro) ro.disconnect(); } }, 1000);
+    /* and by the clock, whatever the clip does (it may stall, or be paused and resumed): thinning out from 3.5 s and gone at 4.9 s from
+       the screen opening, so nothing on the screen moves past 5 s (MO-01; a11y review, 4 Dec 2026) */
+    setTimeout(function () { v.classList.add('is-gone'); }, 5000 - 100 - ms('--sf-dur-light'));
+    setTimeout(function () { if (v.isConnected) gone(); }, 4900);
+    return v;
+  }
   /* A design token's value as the stylesheet has it (a duration in ms with ms(), an easing as written), for motion started by script. */
   function token(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function ms(name) { var v = token(name), n = parseFloat(v) || 0; return /[^m]s$/.test(v) ? n * 1000 : n; }   // '450ms' or '0.45s'
 
-  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, source: source, token: token, ms: ms };
+  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms };
 })();
