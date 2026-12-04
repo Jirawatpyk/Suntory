@@ -309,12 +309,12 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
     check('[CT-04] Back shows a hover on the white bar; pressed Mute and Subtitles show a hover too, in ink, not the pale fill'); }
   { const tip = (a) => p.evaluate((a) => { const e = document.querySelector('[data-act="' + a + '"]'), c = getComputedStyle(e, '::after'), r = e.getBoundingClientRect(); return c.content.replace(/"/g, '') + '|' + c.opacity + '|' + c.visibility; }, a);
     await p.mouse.move(5, 300); await p.waitForTimeout(300); assert.equal((await tip('replay')).split('|')[2], 'hidden');
-    await p.hover('[data-act="replay"]'); await p.waitForTimeout(800); assert.equal(await tip('replay'), 'Replay narration|1|visible');
+    await p.hover('[data-act="replay"]'); await p.waitForTimeout(800); assert.equal(await tip('replay'), 'Replay|1|visible');
     await p.hover('[data-act="mute"]'); await p.waitForTimeout(800); assert.equal(await tip('mute'), 'Unmute|1|visible'); await p.click('[data-act="mute"]'); assert.equal((await tip('mute')).split('|')[0], 'Mute');
     await p.hover('[data-act="help"]'); await p.waitForTimeout(800); assert.equal(await tip('help'), 'Help|1|visible');
     await p.mouse.move(5, 300); await p.keyboard.press('Tab'); const f = await p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e, '::after'); return e.classList.contains('sf-icon-btn') ? c.visibility : 'n/a'; }); assert.ok(f === 'visible' || f === 'n/a');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    check('[CT-03] icon buttons show a tooltip with their own name on hover (Replay narration, Unmute/Mute, Help); it adds no scroll'); }
+    check('[CT-03] icon buttons show a tooltip with their own name on hover (Replay, Unmute/Mute, Help); it adds no scroll'); }
   { await p.click('[data-act="mute"]'); await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelector('#ftr [data-act="subs"][aria-disabled="true"]'));
     assert.equal(await why(), 'Subtitles stay on while sound is muted.');
     check('[AU-13] a screen that opens muted: the locked Subtitles toggle has its reason as its description, so a screen reader hears it on focus, before any press'); }

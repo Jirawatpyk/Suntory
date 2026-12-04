@@ -51,6 +51,7 @@ SF.audio = (function () {
   }
   function stopClock() { if (ticker) { clearInterval(ticker); ticker = null; } }
   function clear() { gen++; stopClock(); if (el) { el.pause(); el.onended = el.onerror = null; } }
+  function still(v) { if (SF.motion && SF.motion.hold) SF.motion.hold(v); }   // the screen holds with the narration (AU-03) and goes on with it
   function toTimer() { mode = 'timer'; total = duration(queue[idx].text); elapsed = 0; last = Date.now(); }
   /* Start (or resume) the sound for the current line. `my` names this start: an answer that arrives after the line was replayed,
      replaced or stopped is ignored. A play() cut short by our own pause (AbortError) is not a failure; anything else falls back to the timer and tells the learner. */
@@ -86,7 +87,7 @@ SF.audio = (function () {
   function nextLine() { idx++; playLine(); }
   function playLine() {
     clear();
-    if (idx >= queue.length) { playing = false; paused = false; if (SF.music) SF.music.duck(false); SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) cb(); return; }   // onEnd runs once: Replay afterwards only replays
+    if (idx >= queue.length) { playing = false; paused = false; if (SF.music) SF.music.duck(false); SF.chrome.rest(); var cb = opts.onEnd; opts.onEnd = null; SF.chrome.syncPause(); if (cb) { cb(); SF.chrome.syncPause(); } return; }   // read again once the screen has drawn its end: a motion that never ends may start there (AU-27)   // onEnd runs once: Replay afterwards only replays
     var line = queue[idx]; if (SF.music) SF.music.duck(true);   // the music is lowered under the voice (AU-20)
     /* a phone has room for about 36 characters a line: shorter cues keep it to 2 lines, 3 at most (AU-08) */
     cues = split(line.text, PHONE.matches ? CUE_PHONE : CUE_MAX); cueIdx = -1; marks = points(line);
@@ -105,14 +106,15 @@ SF.audio = (function () {
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
     cues: split, warp: warp,
     /* lines: [{ id, speaker, text }]. o.onLine(line, i) when a line starts; o.onProgress(line, i, 0..1) while it plays; o.onEnd after the last line. */
-    play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; if (SF.music) SF.music.pause(false); playLine(); SF.chrome.syncPause(); },
+    play: function (lines, o) { clear(); queue = lines || []; idx = 0; opts = o || {}; paused = false; playing = true; if (SF.music) SF.music.pause(false); still(false); playLine(); SF.chrome.syncPause(); },
     /* The lines are there to play, but nothing plays: Play and Replay start them (course home after the welcome has been heard, AU-26). */
-    ready: function (lines) { clear(); queue = lines || []; idx = 0; opts = {}; paused = false; playing = false; SF.chrome.syncPause(); },
-    replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; if (SF.music) SF.music.pause(false); playLine(); SF.chrome.syncPause(); },
-    stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; if (SF.music) { SF.music.duck(false); SF.music.pause(false); } SF.chrome.subtitle(null); SF.chrome.syncPause(); },
+    ready: function (lines) { clear(); queue = lines || []; idx = 0; opts = {}; paused = false; playing = false; still(false); SF.chrome.syncPause(); },
+    replay: function () { if (!queue.length) return; idx = 0; paused = false; playing = true; if (SF.music) SF.music.pause(false); still(false); if (SF.motion && SF.motion.again) SF.motion.again(); playLine(); SF.chrome.syncPause(); },   // the whole screen's timeline again: the narration and the picture's opening motion (AU-04)
+    stop: function () { clear(); queue = []; opts = {}; playing = false; paused = false; if (SF.music) { SF.music.duck(false); SF.music.pause(false); } still(false); SF.chrome.subtitle(null); SF.chrome.syncPause(); },
     toggle: function () {
       if (!playing) return paused;
       paused = !paused; if (SF.music) SF.music.pause(paused);   // Pause holds the music and the ambient sound too (AU-21)
+      still(paused);   // and the whole screen: every motion and clip waits at its frame (AU-03)
       if (mode === 'audio') { if (paused) el.pause(); else sound(gen, false); } else last = Date.now();
       SF.chrome.syncPause();
       return paused;
