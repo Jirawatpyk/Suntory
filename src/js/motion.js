@@ -258,6 +258,38 @@ SF.motion = (function () {
     });
   }
 
+  /* Same place, later (MO-19; decided 4 Dec 2026 after a side-by-side GIF): between two scenes in the same picture one after the other, the
+     room stays where it is and only what changed dissolves (the person, the grade), over sf-dur-story + sf-dur-base. keep(main) takes the
+     picture as it is now, before the next screen is drawn; into(main) lays that copy over the new picture, puts the new picture at rest at
+     once (no push or settle, no slide: they would play again in a room that never left), carries the drifting clouds on from where they
+     were, and fades the copy away. What the narration brings (bubbles, cards) is not carried: the new screen's own come with its lines.
+     The copy is hidden from screen readers with the rest of the picture. Nothing waits for it: focus and the narration are live at once. */
+  function settled(el, keepTime) {
+    el.getAnimations({ subtree: true }).forEach(function (a) {
+      var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null, tg = a.effect && a.effect.target;
+      if (!t || (tg && tg.closest && tg.closest('.t-beat'))) return;
+      try { if (t.iterations === Infinity) { if (keepTime !== null) a.currentTime = keepTime; } else a.finish(); } catch (e) { /* gone with its element */ }
+    });
+  }
+  function keep(main) {
+    var pic = on() && main.querySelector('.t-scene .sf-scene'); if (!pic) return null;
+    var loop = pic.getAnimations({ subtree: true }).filter(function (a) { var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); return t && t.iterations === Infinity; })[0];
+    var at = loop ? loop.currentTime : null, since = performance.now(), copy = document.createElement('div');
+    copy.className = 't-was'; copy.setAttribute('aria-hidden', 'true');
+    [].forEach.call(pic.children, function (c) { if (!c.matches('.t-beat, .t-moment, .sf-subtitle')) copy.appendChild(c.cloneNode(true)); });
+    return {
+      into: function (main2) {
+        var next = main2.querySelector('.t-scene .sf-scene'); if (!next) return;
+        next.appendChild(copy);
+        var now = at === null ? null : at + performance.now() - since;
+        settled(copy, now); settled(next, now);
+        var fade = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms('--sf-dur-story') + ms('--sf-dur-base'), easing: token('--sf-ease-in-out') });
+        fade.onfinish = fade.oncancel = function () { copy.remove(); };
+        if (isHeld) fade.pause();
+      }
+    };
+  }
+
   return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms,
-    hold: hold, loops: loops, again: again, get held() { return isHeld; } };
+    hold: hold, loops: loops, again: again, keep: keep, get held() { return isHeld; } };
 })();

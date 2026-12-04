@@ -81,6 +81,42 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('same place, later: from moment 1 to 2 and back the room stays, the last picture dissolves away and the new one is at rest at once; a new place, as 3 to 4, has the page transition @MO-19 @MO-17', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-scene-4') + 1; });
+    await goTo(page, 'c5-scene-1');
+    await page.waitForTimeout(1500);
+    const before = (await page.evaluate(`(${clouds})()`))[0].t;
+    const step = act => page.evaluate(act => {   // press, then read on the next frame: the copy, the new picture's opening motion, the clouds
+      document.querySelector('#ftr [data-act="' + act + '"]').click();
+      return new Promise(r => requestAnimationFrame(() => {
+        const was = document.querySelector('#main .t-scene .sf-scene > .t-was'), pic = document.querySelector('#main .t-scene .sf-scene');
+        const open = [...pic.querySelectorAll('.t-plate, .t-layer, .t-cast')].filter(e => !e.closest('.t-was')).flatMap(e => e.getAnimations()).filter(a => a.playState !== 'finished').map(a => a.animationName);
+        const cloud = [...pic.querySelectorAll('.t-clouds')].filter(e => !e.closest('.t-was')).flatMap(e => e.getAnimations())[0];
+        r({ id: COURSE.screens[__course.engine.current].id, was: !!was, fading: was ? was.getAnimations().map(a => a.playState).join() : '', copyBeats: was ? was.querySelectorAll('.t-beat, .sf-subtitle, .t-moment').length : -1,
+          open, cloud: cloud ? Math.round(cloud.currentTime) : null, focus: document.activeElement.tagName });
+      }));
+    }, act);
+    const to2 = await step('next');
+    expect(to2, JSON.stringify(to2)).toMatchObject({ id: 'c5-scene-2', was: true, fading: 'running', copyBeats: 0, open: [], focus: 'H1' });
+    expect(to2.cloud).toBeGreaterThanOrEqual(before);   // carried on, not from the start
+    await page.waitForFunction(() => !document.querySelector('#main .t-was'), null, { timeout: 3000 });   // gone after the dissolve
+    const back = await step('back');
+    expect(back, JSON.stringify(back)).toMatchObject({ id: 'c5-scene-1', was: true, open: [] });
+    await page.click('#ftr [data-act="pause"]'); await frames(page);   // Pause holds the dissolve (AU-03)
+    expect(await page.evaluate(() => { const w = document.querySelector('#main .t-was'); return w && w.getAnimations().map(a => a.playState).join(); })).toBe('paused');
+    await page.click('#ftr [data-act="pause"]');
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c5-scene-3')));   // a jump of two: the page transition
+    expect(await page.evaluate(() => !!document.querySelector('#main .t-was'))).toBe(false);
+    await page.waitForTimeout(800);
+    const to4 = await step('next');
+    expect(to4.id).toBe('c5-scene-4');
+    expect(to4.was).toBe(false);
+    expect(to4.open.length).toBeGreaterThan(0);   // another place: its layers settle
+    expect(errors).toEqual([]);
+  });
+
   test('a screen whose parallax is cut (no layers) is a flat picture with its band of light, and its words still land on their corners @MO-16 @SC-11 @MO-14', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     let seen = 0;
@@ -140,6 +176,16 @@ test.describe('with motion off', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test('with motion off, moment 1 to 2 has the page transition, no dissolve @MO-19 @MO-02', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-scene-3'); });
+    await goTo(page, 'c5-scene-1');
+    await page.waitForTimeout(600);   // past the guard against a double press
+    const r = await page.evaluate(() => { document.querySelector('#ftr [data-act="next"]').click(); return [COURSE.screens[__course.engine.current].id, !!document.querySelector('#main .t-was')]; });
+    expect(r).toEqual(['c5-scene-2', false]);
+    expect(errors).toEqual([]);
+  });
 
   test('each moment has its marker, read first, and a grade one step darker than the last; the screen\'s words are read @SC-12 @SC-11 @SC-03', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, 'fast=1');

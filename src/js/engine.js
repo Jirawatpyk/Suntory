@@ -140,6 +140,7 @@ SF.engine = (function () {
     moved = Date.now() + (HOLD ? 400 : 0);   // a double click on Next or Back moves one screen only
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
+    var from = screens()[cur], kept = Math.abs(i - cur) === 1 && samePlace(from, screens()[i]) ? SF.motion.keep(main) : null;   // MO-19
     SF.audio.stop();
     cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
@@ -213,11 +214,18 @@ SF.engine = (function () {
       part = sc.chapter; report(sc); main.innerHTML = '<h1 class="sf-h2">' + h(sc.title || title) + '</h1>'; complete(i, true); SF.chrome.syncPause(); SF.state.save(); focusMain(); return;
     }
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
+    if (kept) kept.into(main);
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
     if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
+  }
+  /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
+     picture, crop and cut, and not held nearer (a zoom is another view of the room). */
+  function samePlace(a, b) {
+    return !!(a && b && a.template === 'scene' && b.template === 'scene' && a.bg && a.bg === b.bg && (a.crop || '') === (b.crop || '') && !a.zoom && !b.zoom &&
+      JSON.stringify(a.cut || null) === JSON.stringify(b.cut || null));
   }
   function complete(i, quiet) {
     if (i !== cur) return;
