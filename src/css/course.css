@@ -919,10 +919,11 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-hunt__wrap { position: relative; width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 64px - 84px) * 2128 / 912)); margin-inline: auto; }   /* room for the subtitle under it (two lines) */
 .t-hunt__wrap > .sf-subtitle { position: static; transform: none; align-self: center; max-width: 100%; }   /* under the picture, not over it: over its foot it would cover a marker (sizes.spec, 4 Dec 2026) */
 .t-hunt__pic { aspect-ratio: 2128 / 912; width: 100%; }
+.t-hunt__stage { position: relative; }   /* the picture and the side panel over it (a desktop) or under it */
 .t-hunt__panbox { position: relative; }   /* the desk and its pan cue (a phone) */
 .t-hunt__plate { position: absolute; inset: 0; }
 .t-hot { translate: -50% -50%; line-height: 0; }
-.t-hunt__side { position: absolute; z-index: var(--sf-z-overlay); top: var(--sf-space-3); right: var(--sf-space-3); width: 320px; max-height: calc(100% - 2 * var(--sf-space-3)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.t-hunt__side { position: absolute; z-index: var(--sf-z-overlay); top: var(--sf-space-3); right: var(--sf-space-3); width: 300px; max-height: calc(100% - 2 * var(--sf-space-3)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sf-space-3); }   /* the Style guide's place (ClueCard: top right, 300 px); the email markers sit left of the screen so it never covers them */
 .t-hunt__side:empty { display: none; }
 .t-hunt__side > .sf-clue-card { width: auto; }
 .t-ask { display: flex; flex-direction: column; gap: var(--sf-space-3); padding: var(--sf-space-4) var(--sf-space-5); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
@@ -940,6 +941,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-hot--mail { display: none; }
   .t-hunt__mail { display: flex; }
   .t-hunt__wrap { width: 100%; }
+  .t-hunt__stage { display: flex; flex-direction: column; gap: var(--sf-space-3); }   /* the card under the picture, a gap between */
   .t-hunt__side { position: static; width: auto; max-height: none; overflow: visible; }
   .t-hunt__side > .sf-clue-card, .t-ask { box-shadow: none; border: 1px solid var(--sf-border-subtle); }
 }

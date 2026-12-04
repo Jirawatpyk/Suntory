@@ -25,7 +25,7 @@ test.describe('with motion off', () => {
       await goTo(page, 'c5-hunt');
       const r = await page.evaluate(() => {
         const sc = COURSE.screens.find(s => s.id === 'c5-hunt'), pic = document.querySelector('.t-hunt__pic').getBoundingClientRect(), mail = sc.surfaces.find(s => s.kind === 'mail');
-        const want = c => { if (c.mail === undefined) return [c.x, c.y]; const M = SF.surface.MAIL, p = SF.surface.point(mail, mail.w - 42, M.bar + M.row * c.mail + M.row / 2); return [p[0] / sc.size[0] * 100, p[1] / sc.size[1] * 100]; };
+        const want = c => { if (c.mail === undefined) return [c.x, c.y]; const M = SF.surface.MAIL, p = SF.surface.point(mail, -30, M.bar + M.row * c.mail + M.row / 2); return [p[0] / sc.size[0] * 100, p[1] / sc.size[1] * 100]; };
         const onPic = [...document.querySelectorAll('.t-hunt__pic .sf-hotspot')].filter(b => b.getClientRects().length);
         const off = onPic.map(b => { const c = sc.clues.concat(sc.decoys).find(x => x.key === b.dataset.k), w = want(c), r = b.getBoundingClientRect();
           return Math.hypot(r.left + r.width / 2 - (pic.left + w[0] / 100 * pic.width), r.top + r.height / 2 - (pic.top + w[1] / 100 * pic.height)); });
@@ -64,8 +64,10 @@ test.describe('with motion off', () => {
     expect(r).toMatchObject({ focus: 'quote', label: 'Clue found: No competitive quotations. Show the clue again', found: true, same: true, dots: 1 });
     await expect(page.locator('#live')).toContainText('No competitive quotations');
     expect(await counter(page)).toBe('Clues 1 / 6 clues found');
+    await page.evaluate(() => { window.__said = 0; new MutationObserver(() => window.__said++).observe(document.querySelector('#hdr .sf-clue-counter'), { childList: true, subtree: true, characterData: true }); });
     await press(page, 'mug');
     expect(await page.textContent('.t-hunt__side')).toContain('Nothing unusual here');
+    expect(await page.evaluate(() => window.__said)).toBe(0);   // the counter's live text is not rewritten when the count stays (not read again)
     expect(await counter(page)).toBe('Clues 1 / 6 clues found');   // a decoy never counts
     expect(await page.locator(`${visible}[data-k="mug"]`).getAttribute('aria-label')).toBe('Possible clue: the mug');
     await press(page, 'quote');   // a found clue opens its card again; still one found
@@ -132,7 +134,7 @@ test.describe('with motion off', () => {
       hidden: document.querySelector('.sf-vote__btn[data-a="n"] .sf-visually-hidden').textContent, focus: document.activeElement.classList.contains('sf-feedback'), saved: __course.state.data.a['c5-hunt'],
       next: document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled') }));
     expect(r).toEqual({ disabled: true, pressed: 'true', state: 'incorrect', expected: true, hidden: ', your answer, not the expected answer', focus: true, saved: '111111:n', next: null });
-    await expect(page.locator('#live')).toContainText('Many people wait for proof');
+    await expect(page.locator('#live')).toHaveText('You can continue.');   // the feedback is read on focus, once; then Next is said to be open
     await page.reload(); await page.locator('#gate-go').click(); await page.locator('.t-hunt').waitFor();
     expect(await counter(page)).toBe('Clues 6 / 6 clues found');
     expect(await page.evaluate(() => [document.querySelector('.sf-vote__btn[data-a="n"]').getAttribute('aria-pressed'), !!document.querySelector('.t-ask .sf-feedback'), document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled')])).toEqual(['true', true, null]);

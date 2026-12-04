@@ -25,7 +25,7 @@
   /* where a marker sits, in % of the picture: its own place, or by its mail row on the screen in the picture */
   function spot(sc, c) {
     if (c.mail === undefined) return { l: c.x, t: c.y };
-    var m = mailOf(sc), M = SF.surface.MAIL, p = SF.surface.point(m, m.w - 42, M.bar + M.row * c.mail + M.row / 2);
+    var m = mailOf(sc), M = SF.surface.MAIL, p = SF.surface.point(m, -30, M.bar + M.row * c.mail + M.row / 2);   // on the monitor's frame, just left of its row: clear of the card top right
     return { l: p[0] / sc.size[0] * 100, t: p[1] / sc.size[1] * 100 };
   }
   function read(v, n) { var m = /^([01]*):([a-z]?)$/.exec(String(v || '')); return { found: m ? m[1].slice(0, n) : '', answer: m ? m[2] : '' }; }
@@ -70,15 +70,15 @@
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
         '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') +
           sc.vo.map(function (l) { return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>'; }).join('') + '</div>' +
-        '<div class="t-hunt"><div class="sf-scene-area t-hunt__wrap"><p class="sf-hint t-hintline" role="status"></p><div class="t-hunt__panbox"><div class="t-hunt__view"><div class="sf-scene t-hunt__pic">' +
+        '<div class="t-hunt"><div class="sf-scene-area t-hunt__wrap"><p class="sf-hint t-hintline" role="status"></p><div class="t-hunt__stage"><div class="t-hunt__panbox"><div class="t-hunt__view"><div class="sf-scene t-hunt__pic">' +
             '<div class="t-hunt__plate" aria-hidden="true">' + SF.surface.plate(sc) + '</div>' +
             onPic.map(function (c) { var p = at[c.key];
               return '<span class="sf-scene__layer t-hot' + (c.mail !== undefined ? ' t-hot--mail' : '') + '" style="left:' + p.l.toFixed(2) + '%;top:' + p.t.toFixed(2) + '%">' + button(c) + '</span>'; }).join('') +
-          '</div></div><span class="t-pan" aria-hidden="true">' + SF.icon('chevron-right', 'sf-icon') + '</span></div></div>' +
+          '</div></div><span class="t-pan" aria-hidden="true">' + SF.icon('chevron-right', 'sf-icon') + '</span></div><div class="t-hunt__side"></div></div></div>' +
           (mail ? '<ul class="t-hunt__mail">' + mail.rows.map(function (r, k) { var c = all.filter(function (x) { return x.mail === k; })[0];
             return '<li class="sf-inbox-item' + (c ? ' sf-inbox-item--clue' : '') + '"><span class="sf-avatar" aria-hidden="true">' + h(r.from.charAt(0)) + '</span><span class="sf-inbox-item__from"><span>' + h(r.from) + '</span><span>' + h(r.time) + '</span></span>' +
               '<span class="sf-inbox-item__subject">' + h(r.subject) + '</span>' + (c ? button(c) : '') + '</li>'; }).join('') + '</ul>' : '') +
-          '<div class="t-hunt__side"></div></div>';
+          '</div>';
       SF.surface.fit(ctx.main);
       var side = ctx.main.querySelector('.t-hunt__side'), line = ctx.main.querySelector('.t-hintline');
       var hintBtn = function (cls) { return '<button type="button" class="sf-btn sf-btn--hint sf-btn--sm t-hintbtn ' + cls + '" data-hint>' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' <span class="t-hintbtn__label">' + h(W.hint) + '</span></button>'; };
@@ -102,9 +102,10 @@
           (mine ? '<div class="sf-feedback sf-feedback--' + (mine.right ? 'correct' : 'incorrect') + '" tabindex="-1"><div class="sf-feedback__head">' + SF.icon(mine.right ? 'check' : 'info') + ' ' + h(mine.right ? W.right : W.wrong) + '</div><p class="sf-feedback__body">' + h(mine.feedback) + '</p></div>' : '') + '</section>';
       }
       /* Everything that changes is changed in place: a marker keeps focus, the counter its live node (CL-04, CL-05). */
+      var shown = -1;   // the count the counter says: its live text changes only with it, so it is not read again on every press
       function draw() {
         var n = count();
-        if (slot) { slot.querySelector('.t-count').innerHTML = h(n + ' / ' + N) + '<span class="sf-visually-hidden"> ' + h(W.of) + '</span>';
+        if (slot && n !== shown) { shown = n; slot.querySelector('.t-count').innerHTML = h(n + ' / ' + N) + '<span class="sf-visually-hidden"> ' + h(W.of) + '</span>';
           [].forEach.call(slot.querySelectorAll('.sf-clue-counter__dots > span'), function (d, k) { d.classList.toggle('is-found', !!found[sc.clues[k].key]); }); }
         [].forEach.call(ctx.main.querySelectorAll('.sf-hotspot[data-k]'), function (b) { var c = byKey(b.getAttribute('data-k')), f = isClue(c) && found[c.key];
           b.classList.toggle('is-found', !!f); b.classList.toggle('is-hinted', hinted === c.key); b.setAttribute('aria-label', label(c));
@@ -143,8 +144,9 @@
       ctx.main.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-hotspot[data-k]'); if (b) { find(byKey(b.getAttribute('data-k'))); return; }
         var a = e.target.closest('.sf-vote__btn'); if (a && !answer) {
-          answer = a.getAttribute('data-a'); open = null; save(); draw(); ctx.done();
-          var fb = side.querySelector('.sf-feedback'); if (fb) { fb.focus({ preventScroll: false }); SF.chrome.announce(fb.textContent); }
+          answer = a.getAttribute('data-a'); open = null; save(); draw();
+          var fb = side.querySelector('.sf-feedback'); if (fb) fb.focus({ preventScroll: false });   // read on focus, once
+          ctx.done();   // then "You can continue." through the live region
         }
       });
       [slot, tool].forEach(function (el) { if (el) el.addEventListener('click', function (e) { if (e.target.closest('[data-hint]')) hint(); }); });
