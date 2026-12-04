@@ -81,7 +81,7 @@
       if (ctx.seen) { at(sc.vo.length, 1, true); root.classList.remove('is-speaking'); }
       /* a line with no voice is read out once where no subtitle carries it (a desktop, or Subtitles off): focus starts at the card's heading,
          after the teller in reading order (a11y review, 4 Dec 2026) */
-      function voiceless(line) { if (line.silent && (!PHONE.matches || !SF.state.subtitles)) SF.chrome.announce(line.speaker + ': ' + line.text); }
+      function voiceless(line) { var q = root.querySelector('.t-case__quote'); if (line.silent && q && q.offsetWidth > 1) SF.chrome.announce(line.speaker + ': ' + line.text); }   // its bubble is shown: no subtitle carries it (on a phone with Subtitles on the bubble is 1 px, kept for screen readers, and the subtitle carries it)
       return { onLine: function (line, i) { if (i === 0 && went) again(); if (i > 0) went = true; at(i, 0); voiceless(line); }, onProgress: function (_, i, f) { at(i, f); } };
     }
   };
