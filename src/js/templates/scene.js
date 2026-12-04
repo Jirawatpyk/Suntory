@@ -105,7 +105,11 @@
       (sc.cast || []).forEach(function (c) {
         var cut = c.cut ? (c.cut.phone !== undefined ? ';--c-phone:' + c.cut.phone + '%' : '') + (c.cut.upright !== undefined ? ';--c-up:' + c.cut.upright + '%' : '') : '';
         if (c.shadow) inScene += '<span class="sf-scene__contact t-contact" style="--sl:' + c.shadow.left + '%;--sw:' + c.shadow.width + '%"></span>';
-        inScene += '<img class="sf-scene__character t-cast" src="' + SF.asset(c.img) + '" alt="" style="--cl:' + c.left + '%;--cb:' + (c.bottom || 0) + '%;--ch:' + c.height + '%' + cut + '">';
+        /* MO-14: the side each person slides in from, in each cut (where they stand there), and where they breathe from: the foot of what is
+           seen, not the foot of a picture that runs below the scene (c4-trust) */
+        var right = (c.left > 50 ? ' t-cast--r' : '') + (c.cut && c.cut.upright > 50 ? ' t-cast--r-up' : '') + (c.cut && c.cut.phone > 50 ? ' t-cast--r-phone' : '');
+        var foot = c.bottom < 0 ? ';--cfoot:' + +((c.height + c.bottom) / c.height * 100).toFixed(2) + '%' : '';
+        inScene += '<img class="sf-scene__character t-cast' + right + '" src="' + SF.asset(c.img) + '" alt="" style="--cl:' + c.left + '%;--cb:' + (c.bottom || 0) + '%;--ch:' + c.height + '%' + cut + foot + '">';
       });
       var panels = '', told = [], stacked = {};   // stacked: the lines whose lesson card has traits under it, in one column (SC-07)
       lines.forEach(function (l, i) { if (under(l)) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description
