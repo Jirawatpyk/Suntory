@@ -73,9 +73,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # The @playwright/test suite (tests/) in Chromium, in two shards side by side, so the run takes about half as long as one job did.
+  # The @playwright/test suite (tests/) in Chromium, in three shards side by side (two left the second at about 7 min on 3 Dec 2026, the slowest job of the run).
   playwright-test-shard:
-    name: playwright-test (shard ${{ matrix.shard }} of 2)
+    name: playwright-test (shard ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -94,8 +94,8 @@ jobs:
           node-version: 22
       - name: Install the test packages
         run: npm install --no-audit --no-fund
-      - name: The @playwright/test suite, Chromium, shard ${{ matrix.shard }} of 2
-        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/2
+      - name: The @playwright/test suite, Chromium, shard ${{ matrix.shard }} of 3
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/3
       - name: Keep the @playwright/test report when it fails (screenshots, videos, traces)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -106,14 +106,14 @@ jobs:
             test-results/
           retention-days: 14
 
-  # One check with the old name, green only when both shards are, so a rule or a habit that waits for "playwright-test" still works.
+  # One check with the old name, green only when every shard is, so a rule or a habit that waits for "playwright-test" still works.
   playwright-test:
     needs: playwright-test-shard
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Both Chromium shards passed
+      - name: Every Chromium shard passed
         run: test "${{ needs.playwright-test-shard.result }}" = success
 
   # The same tests in Firefox and in WebKit (the engine of Safari), required like Chromium since 1 Dec 2026 (spec/behaviour.md, SH-21).
