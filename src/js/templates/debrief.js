@@ -1,0 +1,33 @@
+/* Clue debrief (Chapter 5, c5-debrief; Style guide: ClueDebrief, FactCallout; spec CL-12). The end of the clue hunt: every warning sign
+   again, each with the Chapter 3 principle it bypassed, in the order the moments showed them, then "other things you might notice". The
+   cards come from the hunt's own data (hunt: its screen id), so a label or a principle is written once. Plays its lines (C5-12, C5-13).
+
+   Data: { id, template: 'debrief', title, hunt,                        // title: the screen's heading ("What you found")
+           sign, principle, moreTitle,                                // "Warning sign {n}", the principle's lead-in, the heading over `more`
+           fact: { figure, text, source },                            // the ACFE figure (FactCallout; source: the work's title)
+           more: [three items], vo: [lines] } */
+(function () {
+  'use strict';
+  var h = SF.h;
+  function huntOf(sc) { return COURSE.screens.filter(function (s) { return s.id === sc.hunt; })[0]; }
+  SF.templates.debrief = {
+    layout: 'story', mainClass: 't-main--debrief',
+    check: function (sc, stop) {
+      var hunt = huntOf(sc); if (!hunt || hunt.template !== 'hunt' || !Array.isArray(hunt.clues)) stop('hunt must be the id of a clue hunt');
+      ['title', 'sign', 'principle', 'moreTitle'].forEach(function (k) { if (typeof sc[k] !== 'string' || !sc[k]) stop('needs ' + k); });
+      if (!sc.fact || ['figure', 'text', 'source'].some(function (k) { return typeof sc.fact[k] !== 'string'; })) stop('fact must be { figure, text, source }');
+      if (!Array.isArray(sc.more) || !sc.more.length || sc.more.some(function (m) { return typeof m !== 'string'; })) stop('more must be a list of words');
+    },
+    render: function (sc, ctx) {
+      var hunt = huntOf(sc);
+      ctx.main.innerHTML = '<div class="t-debrief"><section class="sf-debrief" aria-labelledby="db-t"><div class="t-debrief__head"><h1 id="db-t" class="sf-h2">' + h(sc.title) + '</h1>' +
+        '<figure class="sf-fact t-debrief__fact"><p class="sf-fact__figure">' + h(sc.fact.figure) + '</p><figcaption><p class="sf-fact__text">' + h(sc.fact.text) + '</p>' +
+          '<p class="sf-fact__source">Source: ACFE, <cite>' + h(sc.fact.source) + '</cite></p></figcaption></figure></div>' +
+        '<ol class="sf-debrief__grid">' + hunt.clues.map(function (c, k) {
+          return '<li style="--r:' + k + '"><div class="sf-clue-card"><span class="sf-badge">' + h(sc.sign.replace('{n}', k + 1)) + '</span><p class="sf-clue-card__title">' + h(c.label) + '</p>' +
+            '<p class="sf-clue-card__principle"><b>' + h(sc.principle) + '</b> ' + h(c.principle) + '</p></div></li>'; }).join('') + '</ol>' +
+        '<div class="sf-debrief__more"><h2 class="sf-eyebrow" id="db-more">' + h(sc.moreTitle) + '</h2><ul aria-labelledby="db-more">' + sc.more.map(function (m) { return '<li>' + h(m) + '</li>'; }).join('') + '</ul></div>' +
+        '</section></div>';
+    }
+  };
+})();

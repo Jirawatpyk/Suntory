@@ -151,7 +151,8 @@ SF.chrome = (function () {
       hdr.innerHTML = '<div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + leaveBtn() + helpBtn();
     } else {
       hdr.className = 'sf-header';
-      hdr.innerHTML = '<button type="button" class="sf-btn sf-btn--quiet sf-btn--sm" data-act="chapters">' + ic('menu') + ' Chapters</button><div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') + helpBtn();
+      hdr.innerHTML = '<button type="button" class="sf-btn sf-btn--quiet sf-btn--sm" data-act="chapters">' + ic('menu') + ' Chapters</button><div class="sf-header__title"><span class="sf-eyebrow">' + o.eyebrow + '</span><strong>' + h(o.title) + '</strong></div>' + (o.right || '') +
+        '<div class="sf-header__slot" id="hdr-slot"></div>' + helpBtn();   // a screen may lend it its status (the clue counter, T09): slot()
     }
     hdr.hidden = false;
   }
@@ -173,10 +174,16 @@ SF.chrome = (function () {
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button>' +
         '<button type="button" class="sf-toggle" aria-pressed="' + SF.state.subtitles + '" data-act="subs"' + (SF.state.muted ? ' aria-disabled="true" aria-describedby="ftr-subs-why" data-tip="' + SUBS_WHY + '"' : '') + '>' + ic('captions') + ' <span class="sf-toggle__label">Subtitles</span></button>' +
         '<span id="ftr-subs-why" hidden>' + SUBS_WHY + '.</span>' +   // beside the toggle, not in it, so its name stays "Subtitles"; hidden, so it takes no place in the row
+        '<span class="sf-footer__tool" id="ftr-tool"></span>' +   // a screen's own control beside the player controls (Show a hint, T09): tool()
         '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     }
     ftr.hidden = false;
   }
+  /* A story screen may put its own status in the header (slot) and one control of its own beside the player controls (tool), as the Style
+     guide places the clue counter and Show a hint (T09). Each is filled once, as the screen opens; the node is lent to the screen, which may
+     change what is inside it, never the header or footer around it (ST-01). An empty one takes no room. */
+  function slot(html) { var s = $('hdr-slot'); if (!s) return null; s.innerHTML = html || ''; hdr.classList.toggle('has-slot', !!html); return s; }
+  function tool(html) { var t = $('ftr-tool'); if (!t) return null; t.innerHTML = html || ''; return t; }
   function setNext(enabled, status) {
     var b = ftr.querySelector('[data-act="next"]'); if (!b) return;
     if (enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
@@ -359,7 +366,7 @@ SF.chrome = (function () {
       main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
         var over = t.getBoundingClientRect().bottom - (s.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, Math.ceil(over)); }); });
     },
-    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
+    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); },
     notice: notice, clearNotice: clearNotice, show: show, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,

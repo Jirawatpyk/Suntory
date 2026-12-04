@@ -65,11 +65,51 @@
         { bg: DESK, screen: true, pos: '56% 38%' }, { bg: OFFICE, who: E05, pos: '78% 60%' }, { bg: DESK, who: E06, pos: '12% 30%' }],
       vo: [{ id: 'C5-10', speaker: 'Narrator', text: 'Each moment, on its own, looked normal. Together, they’re worth a closer look.' }],
       lesson: 'Together, they’re worth a closer look.' },
-    /* The clue hunt (T09) and its debrief come next (their own pull request). Their placeholders already have the ids and the lines the
-       real screens will keep, so progress saved here carries over and every line of the chapter is in the course (AU-10). */
-    { id: 'c5-hunt', template: 'stub', title: 'Find the clues', note: 'The clue hunt goes here (template T09).',
-      vo: [{ id: 'C5-11', speaker: 'Narrator', text: 'Now it’s your turn. Look around Erica’s desk and inbox, and find the clues.' }] },
-    { id: 'c5-debrief', template: 'stub', title: 'What you found', note: 'The debrief goes here (template T09).',
+    /* The clue hunt (T09): Erica's desk, still and flat (no layers: the markers sit on the picture as it is), its words on its surfaces.
+       Six clues, one for each moment's warning sign, in the order the moments showed them; four decoys (board D1, D2). The cards say only
+       what the learner saw: Erica's scheme is revealed in Chapter 8 (user, 4 Dec 2026). Every on-screen word here is a DxT draft except
+       the clue labels and principles (storyboard v5.2) and the question (storyboard v5.2, VO script v1.2). */
+    { id: 'c5-hunt', template: 'hunt', title: 'Find the clues', bg: DESK, size: DESK_SIZE, unlockNext: 'answered', wait: 'Find the six clues, then answer.',
+      alt: 'Erica’s desk: her screen with her inbox, sticky notes, a letter tray, a desk phone, a mug, a notebook and the wall calendar.',
+      surfaces: [CALENDAR,
+        { kind: 'mail', w: 520, h: 310, quad: [[962, 207], [1478, 196], [1470, 512], [948, 500]], title: 'Inbox · Erica',
+          rows: [{ from: 'Kestrel Supplies', time: '09:12', subject: 'New bank details, from today' }, { from: 'Kestrel Supplies', time: 'Yesterday', subject: 'Invoice KS-1043, 3rd this month' },
+            { from: 'Facilities', time: 'Mon', subject: 'Lift maintenance on Friday' }],
+          said: 'Erica’s inbox on her screen: Kestrel Supplies, 09:12, New bank details, from today. Kestrel Supplies, yesterday, Invoice KS-1043, 3rd this month. Facilities, Monday, Lift maintenance on Friday.' },
+        { kind: 'folder', w: 140, h: 58, quad: [[647, 413], [788, 420], [788, 475], [647, 472]], text: 'Quotes: Kestrel only', said: 'A folder in the letter tray, marked: Quotes: Kestrel only.' },
+        { kind: 'note', w: 76, h: 70, quad: [[1031, 526], [1106, 528], [1104, 597], [1030, 595]], text: 'Kestrel – pay TODAY!', said: 'A sticky note on the screen: Kestrel – pay today!' },
+        { kind: 'note', w: 80, h: 72, quad: [[1346, 533], [1427, 537], [1424, 609], [1344, 605]], text: 'KS-1043 – I’ll do it all', said: 'A second sticky note: KS-1043 – I’ll do it all.' }],
+      vo: [{ id: 'C5-11', speaker: 'Narrator', text: 'Now it’s your turn. Look around Erica’s desk and inbox, and find the clues.' }],
+      clues: [
+        { key: 'tray', label: 'I’ll process this personally', x: 65.5, y: 71, place: 'the sticky notes', aria: 'the second sticky note on the screen',
+          text: 'Erica keeps the Kestrel invoice to herself. One person handling every step is a warning sign.', principle: 'Keep incompatible duties separate' },
+        { key: 'mail-3rd', label: 'Same supplier again', mail: 1, place: 'Erica’s inbox', aria: 'an email from Kestrel Supplies about invoice KS-1043',
+          text: 'A third Kestrel invoice this month. A supplier that keeps coming back can hide an undeclared link.', principle: 'Declare conflicts of interest' },
+        { key: 'sticky', label: 'Payments become urgent', x: 46.5, y: 67, place: 'the sticky notes', aria: 'the sticky note on the screen',
+          text: '“Pay today or they stop work.” Urgency was used to skip the usual checks.', principle: 'Respond to pressure appropriately' },
+        { key: 'mail-bank', label: 'Supplier bank details change', mail: 0, place: 'Erica’s inbox', aria: 'an email from Kestrel Supplies about bank details',
+          text: 'Kestrel’s bank account changed by email. Erica updated it herself and never called to verify.', principle: 'Verify important information' },
+        { key: 'quote', label: 'No competitive quotations', x: 25, y: 49, place: 'the letter tray', aria: 'the folder in the letter tray',
+          text: 'One quotation on file. Nobody compared Kestrel’s price with anyone else’s.', principle: 'Follow controls and approval requirements' },
+        { key: 'cal', label: 'Erica refuses annual leave', x: 24.6, y: 34, place: 'the wall calendar', aria: 'the wall calendar',
+          text: 'Twenty days of leave unused. While nobody covers her work, nobody else sees it.', principle: 'Keep incompatible duties separate' }],
+      decoys: [
+        { key: 'phone', x: 76.5, y: 62, aria: 'the desk phone', text: 'An ordinary desk phone.' },
+        { key: 'mug', x: 89, y: 69, aria: 'the mug', text: 'Just Erica’s coffee.' },
+        { key: 'book', x: 79, y: 82, aria: 'the notebook', text: 'Meeting notes. Nothing out of place.' },
+        { key: 'mail-fm', mail: 2, aria: 'an email from Facilities', text: 'A routine notice from Facilities.' }],
+      question: 'Would you raise a concern?',
+      answers: [
+        { key: 'y', label: 'Yes', right: true, feedback: 'Yes. You don’t need proof. Together, these clues are a reasonable concern, and raising one is not an accusation.' },
+        { key: 'n', label: 'Not yet', feedback: 'Many people wait for proof. You don’t need it: a reasonable concern is enough to speak up, and raising one is not an accusation.' }],
+      words: { counter: 'Clues', of: 'clues found', hint: 'Show a hint', hintLine: 'Look near {place}.', possible: 'Possible clue: {what}', found: 'Clue found: {label}. Show the clue again',
+        badge: 'Clue {n} of {of}', decoy: 'Nothing unusual here', principle: 'Principle bypassed:', all: 'All six clues found', right: 'That’s right.', wrong: 'Not quite.',
+        yours: ', your answer', expected: ', the expected answer', notExpected: ', not the expected answer' } },
+    /* The debrief (ClueDebrief): every warning sign again with the principle it bypassed (from the hunt's own data), the ACFE figure, and the
+       three other signs C5-13 names, as the Narrator says them. */
+    { id: 'c5-debrief', template: 'debrief', title: 'What you found', hunt: 'c5-hunt', sign: 'Warning sign {n}', principle: 'Principle bypassed:', moreTitle: 'Other things you might notice',
+      fact: { figure: '84%', text: 'of fraudsters showed at least one behavioural red flag.', source: 'Occupational Fraud 2026: A Report to the Nations' },
+      more: ['A sudden change in lifestyle', 'Round-dollar invoices', 'Manual journal entries near month-end'],
       vo: [
         { id: 'C5-12', speaker: 'Narrator', text: 'You don’t need proof to speak up – only a reasonable concern. Each clue points to a principle from Chapter 3 that was bypassed.' },
         { id: 'C5-13', speaker: 'Narrator', text: 'Most people who commit fraud show at least one behavioural warning sign – like never taking leave. Other things you might notice include a sudden change in lifestyle, round-dollar invoices, and manual journal entries near month-end. A warning sign is a reason to ask questions, not proof of fraud. Consider the circumstances, supporting evidence and any pattern of concerns.' }] }

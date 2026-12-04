@@ -186,6 +186,9 @@ SF.engine = (function () {
          (spec/technical.md, ST-01). header(kind, o) as SF.chrome.setHeader; next(open, text) opens or locks Next with the footer's words. */
       header: function (kind, o) { SF.chrome.setHeader(kind, o); },
       next: function (open, text) { SF.chrome.setNext(open, text); },
+      /* the header's slot and the footer's tool, lent to this screen (chrome.js slot(), tool()): each returns its node, or null once the screen has gone */
+      slot: function (html) { return i === cur ? SF.chrome.slot(html) : null; },
+      tool: function (html) { return i === cur ? SF.chrome.tool(html) : null; },
       focusNext: function () { var b = document.querySelector('#ftr [data-act="next"]'); if (b) b.focus({ preventScroll: true }); },   // a pressed control is now disabled: keep keyboard focus on the way on
       stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
       isCurrent: function () { return cur === i; },

@@ -17,6 +17,8 @@
                  picture's own grid (cols and rows: its lines in the design's pixels); first: the weekday column of the 1st; count: days
                  in the month (the cells outside it stay blank)
                kind 'note' and 'folder' { text }: written in pen on a sticky note, in marker on a folder
+               kind 'mail' { title, rows: [{ from, time, subject }] }: an inbox on a screen, a bar then one row per email (SF.surface.MAIL: the
+                 bar's and a row's height in the design's pixels, for a button placed by a row with point())
      zoom      optional: { x, y, s, phone: { x, y, s } } the picture held nearer, about x% y%, s times (on a phone, phone)
    Where words cannot look part of the picture, they do not go on it (decided 4 Dec 2026).
    The picture always paints in the light register: it is a photograph in both themes, and the words on it are part of it.
@@ -64,8 +66,13 @@ SF.surface = (function () {
       s.rows.map(function (row) { var v = h(row.value);
         return '<dt>' + h(row.label) + '</dt><dd' + (row.mark ? ' class="is-' + row.mark + '"' : '') + '>' + (row.mark === 'old' ? '<s>' + v + '</s>' : v) + '</dd>'; }).join('') + '</dl></div>';
   }
+  var MAIL = { bar: 46, row: 84 };   // course.css .t-screen__bar and .t-minimail li use the same heights
+  function mail(s) {
+    return '<div class="t-screen__bar">' + h(s.title) + '</div><ul class="t-minimail">' + s.rows.map(function (r) {
+      return '<li><span class="t-minimail__from">' + h(r.from) + '<i>' + h(r.time) + '</i></span><span class="t-minimail__sub">' + h(r.subject) + '</span></li>'; }).join('') + '</ul>';
+  }
   function words(s) { return '<span>' + h(s.text) + '</span>'; }
-  var KINDS = { record: { cls: 't-screen', html: record }, calendar: { cls: 't-cal', html: calendar }, note: { cls: 't-note', html: words }, folder: { cls: 't-folder', html: words } };
+  var KINDS = { record: { cls: 't-screen', html: record }, mail: { cls: 't-screen t-screen--mail', html: mail }, calendar: { cls: 't-cal', html: calendar }, note: { cls: 't-note', html: words }, folder: { cls: 't-folder', html: words } };
   function html(s) { var k = KINDS[s.kind];
     return '<div class="t-surf ' + k.cls + '" style="width:' + s.w + 'px;height:' + s.h + 'px;transform:' + matrix(s) + '">' + k.html(s) + '</div>'; }
 
@@ -97,6 +104,9 @@ SF.surface = (function () {
         if (!n(s.first) || s.first < 0 || s.first > 6 || !n(s.count) || s.count < 28 || s.count > 31) stop(w + ': first 0 to 6, count 28 to 31');
         if (s.note !== undefined && (!s.note || typeof s.note.text !== 'string' || !n(s.note.col) || s.note.col < 0 || s.note.col > 6 || !n(s.note.row) || s.note.row < 0 || s.note.row > 4)) stop(w + '.note must be { text, col 0 to 6, row 0 to 4 }'); }
       if ((s.kind === 'note' || s.kind === 'folder') && typeof s.text !== 'string') stop(w + ' needs its text');
+      if (s.kind === 'mail') { if (typeof s.title !== 'string' || !Array.isArray(s.rows) || !s.rows.length) stop(w + ': a mail screen needs title and rows');
+        else s.rows.forEach(function (r, k) { if (!r || ['from', 'time', 'subject'].some(function (f) { return typeof r[f] !== 'string'; })) stop(w + '.rows[' + k + '] must be { from, time, subject }'); });
+        if (n(s.h) && Array.isArray(s.rows) && MAIL.bar + MAIL.row * s.rows.length > s.h) stop(w + ': ' + s.rows.length + ' rows do not fit its height'); }
     });
   }
 
@@ -132,5 +142,5 @@ SF.surface = (function () {
       if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!z.isConnected) { ro.disconnect(); return; } place(); }); ro.observe(z); }
     });
   }
-  return { check: check, plate: plate, said: said, point: point, fit: fit };
+  return { check: check, plate: plate, said: said, point: point, fit: fit, MAIL: MAIL };
 })();

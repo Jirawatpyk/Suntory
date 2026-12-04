@@ -288,7 +288,12 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   /* Story header: Chapters and Help on the first row, the chapter name on its own row (Style guide: the header grows to two rows). */
   .sf-header:not(.sf-header--page) .sf-header__title { order: 3; flex: 1 1 100%; }
   .sf-header:not(.sf-header--page) > [data-act="help"] { margin-left: auto; }
+  .sf-header.has-slot > .sf-header__slot { order: 4; flex: 1 1 100%; }   /* a screen's status (the clue counter and Show a hint) on a row of its own under the name */
 }
+/* The header's slot and the footer's tool, lent to a screen (chrome.js slot(), tool()): empty, they take no room */
+.sf-header__slot { display: flex; align-items: center; gap: var(--sf-space-3); }
+.sf-header__slot:empty, .sf-footer__tool:empty { display: none; }
+.sf-footer__tool { display: inline-flex; }
 
 /* ---------- Screens without a footer, and the phone (UX/UI reviews, 11 Nov) ---------- */
 @media (max-width: 767px) { html { scroll-padding-block: 120px calc(140px + var(--sf-dock-room, 0px)); } }   /* the phone header and footer are taller (two rows each) */
@@ -798,6 +803,11 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-screen dt { color: var(--sf-fg-muted); }
 .t-screen dd { margin: 0; font-weight: 700; }
 .t-screen dd.is-new { justify-self: start; padding: 0 8px; background: var(--sf-bg-highlight); }
+.t-minimail { list-style: none; margin: 0; padding: 0; }   /* rows 84 px high under a 46 px bar: surface.js MAIL places a button by a row */
+.t-minimail li { height: 84px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 84px 0 20px; border-bottom: 1px solid var(--sf-border-subtle); }
+.t-minimail__from { display: flex; justify-content: space-between; font-size: 17px; color: var(--sf-fg-muted); }
+.t-minimail__from i { font-style: normal; }
+.t-minimail__sub { font-size: 21px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-screen dd.is-none { color: var(--sf-fg-default); }   /* the empty Verified by is the sign: as strong as the other values (a11y review, 4 Dec 2026: 4.3 when muted) */
 /* a calendar printed into the picture's own grid; a note on it in pen */
 .t-cal { overflow: visible; }
@@ -879,3 +889,70 @@ html:not(.sf-motion) video.t-patch { display: none; }
    the narration brings, so the new screen's bubble and marker are seen at once. */
 .t-was { position: absolute; inset: 0; z-index: calc(var(--sf-z-overlay) - 1); pointer-events: none; }
 .sf-root .sf-main--enter > .t-enter--kept, .sf-root .sf-main--enter-slow > .t-enter--kept { animation: none; }   /* the room never left: no page fade-in for it (engine.js enter()) */
+
+/* ---------- T09 Clue hunt (Chapter 5, c5-hunt; hunt.js; spec CL-01 to CL-11). Erica's desk at its own shape (2128 × 912), still; the
+   markers on it in % of the picture; the card and the question top right on a desktop and under the picture on a tablet or phone. ---------- */
+.t-main--hunt { display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.t-hintline:empty { display: none; }
+.t-hintline { position: absolute; z-index: var(--sf-z-overlay); top: var(--sf-space-3); left: var(--sf-space-3); margin: 0; }   /* over the picture's top left, so a hint never moves the picture */
+.t-hunt { position: relative; display: flex; flex-direction: column; gap: var(--sf-space-3); width: 100%; }
+.t-hunt__wrap { position: relative; width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 64px) * 2128 / 912)); margin-inline: auto; }   /* the subtitle lies over its foot, as on a scene */
+.t-hunt__pic { aspect-ratio: 2128 / 912; width: 100%; }
+.t-hunt__panbox { position: relative; }   /* the desk and its pan cue (a phone) */
+.t-hunt__plate { position: absolute; inset: 0; }
+.t-hot { translate: -50% -50%; line-height: 0; }
+.t-hunt__side { position: absolute; z-index: var(--sf-z-overlay); top: var(--sf-space-3); right: var(--sf-space-3); width: 320px; max-height: calc(100% - 2 * var(--sf-space-3)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sf-space-3); }
+.t-hunt__side:empty { display: none; }
+.t-hunt__side > .sf-clue-card { width: auto; }
+.t-ask { display: flex; flex-direction: column; gap: var(--sf-space-3); padding: var(--sf-space-4) var(--sf-space-5); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
+.t-ask > .sf-eyebrow, .t-ask > h2 { margin: 0; }
+.t-ask .sf-vote__btn { flex: 1; justify-content: center; white-space: nowrap; }
+.t-hunt__mail { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: var(--sf-space-2); }
+.t-pan { display: none; }
+.t-hintbtn--phone, .t-hintbtn[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .sf-motion .t-hunt__side > * { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; } }
+/* A tablet and a phone: Erica's inbox is a list of its own under the picture (the screen in the picture just shows it); the card and the
+   question go under the picture too */
+@media (max-width: 1023px) {
+  .t-hot--mail { display: none; }
+  .t-hunt__mail { display: flex; }
+  .t-hunt__wrap { width: 100%; }
+  .t-hunt__side { position: static; width: auto; max-height: none; overflow: visible; }
+  .t-hunt__side > .sf-clue-card, .t-ask { box-shadow: none; border: 1px solid var(--sf-border-subtle); }
+}
+/* A phone: the desk is wider than the window and pans sideways in its own box, at a size where every marker keeps its 44 px (board D4);
+   Show a hint sits beside the counter in the header, the footer having no room */
+@media (max-width: 767px) {
+  .t-hunt__view { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--sf-radius-xl); }
+  .t-hintline { position: static; align-self: flex-start; margin-bottom: var(--sf-space-2); }   /* a phone: above the desk, which pans */
+  .t-hunt__view .t-hunt__pic { width: 760px; max-width: none; border-radius: 0; }
+  .t-pan { position: absolute; right: 0; top: 0; bottom: 0; width: 56px; display: grid; place-items: center end; padding-right: var(--sf-space-2); pointer-events: none;
+    border-radius: 0 var(--sf-radius-xl) var(--sf-radius-xl) 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sf-marker-bg) 55%, transparent)); color: var(--sf-marker-ring); }
+  .t-hintbtn--phone:not([hidden]) { display: inline-flex; margin-left: auto; }
+  .sf-footer__tool:has(.t-hintbtn--wide) { display: none; }
+}
+
+/* ---------- Clue debrief (Chapter 5, c5-debrief; debrief.js; spec CL-12). Compact, as on the board: the heading and the figure, the six cards
+   and the three other signs fit one window down to 1024 × 700 with the subtitle under them. ---------- */
+.t-main--debrief { overflow-y: auto; }
+.t-debrief { width: min(100%, 1120px); margin-inline: auto; }
+.t-debrief .sf-debrief { gap: var(--sf-space-3); }
+.t-debrief__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4) var(--sf-space-6); flex-wrap: wrap; }
+.t-debrief__head h1 { margin: 0; }
+.t-debrief__fact { max-width: 520px; padding: var(--sf-space-2) var(--sf-space-4); }
+.t-debrief__fact .sf-fact__figure { font-size: 40px; }
+.t-debrief .sf-debrief__grid { gap: 10px; }
+.t-debrief .sf-debrief__grid .sf-clue-card { padding: 10px 14px; gap: var(--sf-space-1); }
+.t-debrief .sf-clue-card__principle { padding-top: 6px; }
+.t-debrief .sf-debrief__more { padding: var(--sf-space-3) var(--sf-space-5); }
+.t-debrief .sf-debrief__more > h2 { margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .sf-motion .t-debrief .sf-debrief__grid > li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r) * var(--sf-step-item)) backwards; } }
+@media (min-width: 768px) {
+  .sf-main.t-main--debrief { padding-top: var(--sf-space-4); }
+  .t-debrief .sf-debrief { gap: var(--sf-space-2); }
+  .t-debrief__fact { flex: 0 1 640px; max-width: 640px; padding-block: var(--sf-space-1); }   /* its words on two lines down to 1024 px */
+  .t-debrief__fact .sf-fact__figure { font-size: 36px; }
+  .t-debrief .sf-debrief__grid .sf-clue-card { padding-block: var(--sf-space-2); }
+  .t-debrief .sf-debrief__more ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: var(--sf-space-8); }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .t-debrief .sf-debrief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
