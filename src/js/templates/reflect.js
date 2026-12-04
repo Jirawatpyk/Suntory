@@ -33,8 +33,7 @@
         '<div class="sf-scene-area t-scene t-reflect' + (sc.layers ? ' t-scene--depth' : '') + '" aria-hidden="true"><div class="sf-scene">' + SF.surface.plate(sc) +
           (sc.grade ? '<div class="t-grade" style="--grade:' + sc.grade + '"></div>' : '') +
           '<ol class="t-strip" data-theme="light">' + sc.frames.map(function (f, k) {
-            return '<li style="--r:' + k + '"><span class="t-strip__pic" style="background-image:url(' + h(SF.asset(f.bg)) + ');background-position:' + h(f.pos) + '">' +
-              (f.who ? '<img src="' + h(SF.asset(f.who)) + '" alt="">' : '<i class="t-strip__screen"></i>') + '</span><span class="t-strip__n">' + (k + 1) + '</span></li>'; }).join('') +
+            return '<li style="--r:' + k + '">' + SF.surface.frame(f) + '<span class="t-strip__n">' + (k + 1) + '</span></li>'; }).join('') +
             '<li class="t-strip__tie"></li></ol>' +
           '<div class="t-reflect__lesson"><section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(sc.lesson) + '</p></section></div>' +
         '</div></div>';

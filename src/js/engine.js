@@ -186,6 +186,9 @@ SF.engine = (function () {
          (spec/technical.md, ST-01). header(kind, o) as SF.chrome.setHeader; next(open, text) opens or locks Next with the footer's words. */
       header: function (kind, o) { SF.chrome.setHeader(kind, o); },
       next: function (open, text) { SF.chrome.setNext(open, text); },
+      /* the header's slot and the footer's tool, lent to this screen (chrome.js slot(), tool()): each returns its node, or null once the screen has gone */
+      slot: function (html) { return i === cur ? SF.chrome.slot(html) : null; },
+      tool: function (html) { return i === cur ? SF.chrome.tool(html) : null; },
       focusNext: function () { var b = document.querySelector('#ftr [data-act="next"]'); if (b) b.focus({ preventScroll: true }); },   // a pressed control is now disabled: keep keyboard focus on the way on
       stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
       isCurrent: function () { return cur === i; },
@@ -247,7 +250,8 @@ SF.engine = (function () {
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request quote': 70, 'trait heading': 40, 'panel heading': 40, statement: 142,
     scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
-    'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20 };   // the hunt's note and folder get theirs with T09
+    'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20,
+    'note text': 26, 'folder text': 22, 'mail sender': 20, 'mail subject': 32, 'clue label': 32, 'clue line': 110, 'hint place': 24, 'decoy line': 40, 'answer': 12 };   // the clue hunt (T09)
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
@@ -265,7 +269,12 @@ SF.engine = (function () {
     if (sc.moment) add('moment label', sc.moment.label); if (typeof sc.lesson === 'string') add('lesson', sc.lesson);   // Chapter 5: the moment marker, the reflection's lesson (SC-12, SC-13)
     arr(sc.surfaces).forEach(function (x) { if (!x) return;   // words on a picture's surfaces (SC-11): each surface is a fixed design size, so its words have room for these lengths only
       if (x.kind === 'record') { add('record title', x.title); add('record name', x.name); arr(x.rows).forEach(function (r) { if (r) { add('record label', r.label); add('record value', r.value); } }); }
-      if (x.kind === 'calendar') { add('calendar month', x.month); if (x.note) add('calendar note', x.note.text); } });
+      if (x.kind === 'calendar') { add('calendar month', x.month); if (x.note) add('calendar note', x.note.text); }
+      if (x.kind === 'note') add('note text', x.text); if (x.kind === 'folder') add('folder text', x.text);
+      if (x.kind === 'mail') arr(x.rows).forEach(function (r) { if (r) { add('mail sender', r.from); add('mail subject', r.subject); } }); });
+    arr(sc.clues).forEach(function (c) { if (!c) return; add('clue label', c.label); add('clue line', c.text); add('hint place', c.place); });   // the clue hunt (T09)
+    arr(sc.decoys).forEach(function (c) { if (c) add('decoy line', c.text); });
+    arr(sc.answers).forEach(function (a) { if (a) { add('answer', a.label); add('feedback', a.feedback); } });
     return out;
   }
   /* LY-22: a picture's crop is 'x% y%'; the older names (`at`, `bgAt`) are reported, so a screen written the old way is not cut in the middle unnoticed */

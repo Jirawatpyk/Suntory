@@ -119,8 +119,10 @@
       });
       /* SC-12: the grade lies over the picture and the people, under what the narration brings; the moment marker sits on the picture. Both static. */
       if (sc.grade) inScene += '<div class="t-grade" style="--grade:' + sc.grade + '"></div>';
+      /* the moment marker sits in the header, where the clue hunt's counter is (decided 4 Dec 2026): progress in one place through the chapter,
+         nothing over the picture. Its words are read first in the hidden description, so the marker itself is not read twice. */
       if (sc.moment) { var dots = ''; for (var k = 1; k <= sc.moment.of; k++) dots += '<span' + (k < sc.moment.n ? ' class="is-done"' : k === sc.moment.n ? ' class="is-current"' : '') + '></span>';
-        inScene += '<div class="sf-badge sf-badge--tag t-moment"><span class="t-moment__dots">' + dots + '</span>' + h(sc.moment.label) + '</div>'; }
+        ctx.slot('<div class="t-moment" aria-hidden="true"><span class="t-moment__dots">' + dots + '</span>' + h(sc.moment.label) + '</div>'); }
       var plated = !!(sc.layers || sc.surfaces || sc.zoom);
       var panels = '', told = [], stacked = {};   // stacked: the lines whose lesson card has traits under it, in one column (SC-07)
       lines.forEach(function (l, i) { if (under(l)) stacked[stackOf(lines, i)] = true; });   // told: what the requests panel says, for the screen-reader description

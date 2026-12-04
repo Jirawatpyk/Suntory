@@ -1,0 +1,249 @@
+// Chapter 5's clue hunt and debrief (hunt.js, debrief.js; spec CL-01 to CL-12; board "Chapter 5", approved 4 Dec 2026).
+'use strict';
+const { test, expect } = require('@playwright/test');
+const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+
+async function open(page, size, query = 'fast=1') {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, query);
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-hunt'); });
+  return errors;
+}
+const visible = '.sf-hotspot[data-k]:visible';
+const clueKeys = page => page.evaluate(() => COURSE.screens.find(s => s.id === 'c5-hunt').clues.map(c => c.key));
+const counter = page => page.evaluate(() => { const c = document.querySelector('#hdr .sf-clue-counter'); return c && c.innerText.replace(/\s+/g, ' ').trim(); });
+const press = (page, key) => page.locator(`${visible}[data-k="${key}"]`).click();
+
+test.describe('with motion off', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  for (const [name, size] of Object.entries(SIZES)) {
+    test(`at ${name}: every marker is a named button on its object, in reading order; the picture is hidden from screen readers and its words are read once; no sideways scroll; nothing pulses @CL-01 @CL-06 @CL-07 @CL-11`, async ({ page }) => {
+      const errors = await open(page, size);
+      await goTo(page, 'c5-hunt');
+      const r = await page.evaluate(() => {
+        const sc = COURSE.screens.find(s => s.id === 'c5-hunt'), pic = document.querySelector('.t-hunt__pic').getBoundingClientRect(), mail = sc.surfaces.find(s => s.kind === 'mail');
+        const want = c => { if (c.mail === undefined) return [c.x, c.y]; const M = SF.surface.MAIL, p = SF.surface.point(mail, c.mail % 2 ? -155 : -30, M.bar + M.row * c.mail + M.row / 2); return [p[0] / sc.size[0] * 100, p[1] / sc.size[1] * 100]; };
+        const onPic = [...document.querySelectorAll('.t-hunt__pic .sf-hotspot')].filter(b => b.getClientRects().length);
+        const off = onPic.map(b => { const c = sc.clues.concat(sc.decoys).find(x => x.key === b.dataset.k), w = want(c), r = b.getBoundingClientRect();
+          return Math.hypot(r.left + r.width / 2 - (pic.left + w[0] / 100 * pic.width), r.top + r.height / 2 - (pic.top + w[1] / 100 * pic.height)); });
+        const all = [...document.querySelectorAll('.sf-hotspot[data-k]')].filter(b => b.getClientRects().length);
+        const order = onPic.filter(b => !b.closest('.t-hot--mail')).map(b => { const r = b.getBoundingClientRect(); return [Math.floor((r.top + r.height / 2 - pic.top) / pic.height * 5), r.left]; });
+        const tab = [...document.querySelectorAll('.t-hunt__pic .sf-hotspot')].map(b => b.closest('.t-hot--mail') ? sc.clues.concat(sc.decoys).find(x => x.key === b.dataset.k).mail : null);
+        const run = tab.map((m, k) => m === null ? '' : k).filter(x => x !== '');   // the emails' markers: one run in the Tab order, in their rows' order
+        return { n: all.length, keys: new Set(all.map(b => b.dataset.k)).size, names: all.every(b => /^Possible clue: /.test(b.getAttribute('aria-label'))), small: all.filter(b => b.getBoundingClientRect().width < 43.5).length,
+          off: Math.max(...off), mails: run.length === 3 && run[2] - run[0] === 2 && tab.filter(m => m !== null).join() === '0,1,2', sorted: order.every((o, k) => !k || o[0] > order[k - 1][0] || (o[0] === order[k - 1][0] && o[1] >= order[k - 1][1])),
+          hidden: document.querySelector('.t-hunt__plate').getAttribute('aria-hidden'), said: document.querySelector('#main > .sf-visually-hidden + .sf-visually-hidden').textContent,
+          mailList: getComputedStyle(document.querySelector('.t-hunt__mail')).display, mailSaid: getComputedStyle(document.querySelector('.t-said--mail')).display, side: document.documentElement.scrollWidth - innerWidth };
+      });
+      expect(r.n, name).toBe(10);   // six clues and four decoys, each once on the screen
+      expect(r.keys).toBe(10);
+      expect(r.names).toBe(true);
+      expect(r.small).toBe(0);
+      expect(r.off, name).toBeLessThanOrEqual(1);
+      expect(r.sorted, name).toBe(true);
+      expect(r.mails, name).toBe(true);
+      expect(r.hidden).toBe('true');
+      expect(r.said).toContain('On screen: Erica’s inbox on her screen');
+      expect(r.said).toContain('On screen: The wall calendar for December 2026');
+      expect(r.mailList).toBe(name === 'desktop' ? 'none' : 'flex');
+      expect(r.mailSaid, 'the inbox’s sentence is read only where its list is not shown').toBe(name === 'desktop' ? 'block' : 'none');
+      expect(r.side).toBe(0);
+      expect(await page.evaluate(() => getComputedStyle(document.querySelector('.sf-hotspot'), '::after').animationName)).toBe('none');   // CL-11
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('a find: its card, read out through the live region, focus kept; the counter counts clues only, in place; a decoy says nothing unusual @CL-02 @CL-03 @CL-04', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop);
+    await goTo(page, 'c5-hunt');
+    expect(await counter(page)).toBe('Clues 0 / 6 clues found');
+    await page.evaluate(() => { window.__slot = document.querySelector('#hdr .sf-clue-counter'); });
+    await page.locator(`${visible}[data-k="quote"]`).focus(); await page.keyboard.press('Enter');
+    const r = await page.evaluate(() => ({ card: document.querySelector('.t-hunt__side .sf-clue-card').textContent, focus: document.activeElement.dataset.k, label: document.activeElement.getAttribute('aria-label'),
+      found: document.activeElement.classList.contains('is-found'), same: window.__slot === document.querySelector('#hdr .sf-clue-counter'), dots: [...document.querySelectorAll('#hdr .sf-clue-counter__dots > .is-found')].length }));
+    expect(r.card).toContain('Warning sign 5'); expect(r.card).toContain('No competitive quotations'); expect(r.card).toContain('Principle bypassed: Follow controls and approval requirements');
+    expect(r).toMatchObject({ focus: 'quote', label: 'Clue found: No competitive quotations. Show the clue again', found: true, same: true, dots: 1 });
+    await expect(page.locator('#live')).toContainText('No competitive quotations');
+    expect(await counter(page)).toBe('Clues 1 / 6 clues found');
+    await page.evaluate(() => { window.__said = 0; new MutationObserver(() => window.__said++).observe(document.querySelector('#hdr .sf-clue-counter'), { childList: true, subtree: true, characterData: true }); });
+    await press(page, 'mug');
+    expect(await page.textContent('.t-hunt__side')).toContain('Nothing unusual here');
+    expect(await page.evaluate(() => window.__said)).toBe(0);   // the counter's live text is not rewritten when the count stays (not read again)
+    expect(await counter(page)).toBe('Clues 1 / 6 clues found');   // a decoy never counts
+    expect(await page.locator(`${visible}[data-k="mug"]`).getAttribute('aria-label')).toBe('Possible clue: the mug');
+    await press(page, 'quote');   // a found clue opens its card again; still one found
+    expect(await counter(page)).toBe('Clues 1 / 6 clues found');
+    expect(await page.locator('.t-hunt__side .sf-clue-card').count()).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('the hint rings the unfound clue nearest the top left, its line shows, it clears on the find and moves on; gone at six of six @CL-05', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop);
+    await goTo(page, 'c5-hunt');
+    const hint = () => page.locator('[data-hint]:visible').click();
+    expect(await page.evaluate(() => { const l = document.querySelector('.t-hintline'); return [l.textContent, getComputedStyle(l).display !== 'none', getComputedStyle(l).visibility]; })).toEqual(['', true, 'visible']);   // empty, yet in the accessibility tree, so its first words are read
+    const ringed = () => page.evaluate(() => [...document.querySelectorAll('.sf-hotspot.is-hinted')].filter(b => b.getClientRects().length).map(b => b.dataset.k));
+    await hint();
+    expect(await ringed()).toEqual(['cal']);   // the calendar: the top row, furthest left
+    await expect(page.locator('.t-hintline')).toHaveText('Look near the wall calendar.');
+    await press(page, 'cal');
+    expect(await ringed()).toEqual([]);
+    await expect(page.locator('.t-hintline')).toHaveText('');
+    await hint(); const second = await ringed();
+    expect(second.length).toBe(1); expect(second[0]).not.toBe('cal');
+    await hint(); expect(await ringed()).toEqual(second);   // pressed again: the same clue until it is found
+    for (const k of await clueKeys(page)) await press(page, k);
+    expect(await page.locator('[data-hint]:visible').count()).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('a phone: the desk pans in its own box; a marker reached by Tab comes into view in it; Erica\'s inbox is a list under the picture; the card under the picture @CL-06 @CL-07', async ({ page }) => {
+    const errors = await open(page, SIZES.phone);
+    await goTo(page, 'c5-hunt');
+    const box = await page.evaluate(() => { const v = document.querySelector('.t-hunt__view'); return [v.scrollWidth, v.clientWidth]; });
+    expect(box[0]).toBeGreaterThan(box[1]);
+    let seen = 0;
+    for (let k = 0; k < 20; k++) {
+      await page.keyboard.press('Tab');
+      const f = await page.evaluate(() => { const b = document.activeElement; if (!b.matches('.t-hunt__pic .sf-hotspot')) return null;
+        const r = b.getBoundingClientRect(), v = document.querySelector('.t-hunt__view').getBoundingClientRect(); return r.left >= v.left - 1 && r.right <= v.right + 1; });
+      if (f === null) continue; expect(f).toBe(true); seen++;
+    }
+    expect(seen).toBeGreaterThanOrEqual(7);   // the markers on the picture (the emails' are in the list)
+    expect(await page.locator('.t-hunt__mail .sf-hotspot').count()).toBe(3);
+    await page.locator('.t-hunt__mail .sf-hotspot[data-k="mail-bank"]').click();
+    const r = await page.evaluate(() => { const c = document.querySelector('.t-hunt__side .sf-clue-card').getBoundingClientRect(), p = document.querySelector('.t-hunt__pic').getBoundingClientRect(); return { below: c.top > p.bottom, side: document.documentElement.scrollWidth - innerWidth }; });
+    expect(r).toEqual({ below: true, side: 0 });
+    expect(errors).toEqual([]);
+  });
+
+  test('the question only at six of six; Next waits for the answer; the answer is final, marked and fed back; finds and answer survive a reload @CL-08 @CL-09 @CL-10', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop);
+    await goTo(page, 'c5-hunt');
+    const keys = await clueKeys(page);
+    await expect(page.locator('#ftr-status')).toHaveText('Find the six clues, then answer.');
+    await press(page, keys[0]); await press(page, keys[1]);
+    await page.reload(); await page.locator('#gate-go').click(); await page.locator('.t-hunt').waitFor();
+    expect(await counter(page)).toBe('Clues 2 / 6 clues found');   // kept
+    for (const k of keys.slice(2, 5)) await press(page, k);
+    expect(await page.locator('.t-ask').count()).toBe(0);   // not before six of six
+    expect(await page.getAttribute('#ftr [data-act="next"]', 'aria-disabled')).toBe('true');
+    await press(page, keys[5]);
+    await expect(page.locator('.t-ask h2')).toHaveText('Would you raise a concern?');
+    await expect(page.locator('#live')).toContainText('All six clues found. Would you raise a concern?');   // the question is said as it appears
+    await expect(page.locator('#ftr-status')).toHaveText('Answer the question to continue.');
+    expect(await page.locator('.t-hunt__side .sf-clue-card').count()).toBe(0);   // the sixth card closes: the question takes its place
+    await page.reload(); await page.locator('#gate-go').click(); await page.locator('.t-ask').waitFor();
+    await expect(page.locator('#ftr-status')).toHaveText('Answer the question to continue.');   // reopened at six of six, not yet answered
+    await page.locator('.sf-vote__btn[data-a="n"]').click();
+    const r = await page.evaluate(() => ({ disabled: [...document.querySelectorAll('.sf-vote__btn')].every(b => b.disabled), pressed: document.querySelector('.sf-vote__btn[data-a="n"]').getAttribute('aria-pressed'),
+      state: document.querySelector('.sf-vote__btn[data-a="n"]').dataset.state, expected: document.querySelector('.sf-vote__btn[data-a="y"]').classList.contains('is-expected'),
+      hidden: document.querySelector('.sf-vote__btn[data-a="n"] .sf-visually-hidden').textContent, focus: document.activeElement.classList.contains('sf-feedback'), saved: __course.state.data.a['c5-hunt'],
+      next: document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled') }));
+    expect(r).toEqual({ disabled: true, pressed: 'true', state: 'incorrect', expected: true, hidden: ', your answer, not the expected answer', focus: true, saved: '111111:n', next: null });
+    await expect(page.locator('#live')).toHaveText('You can continue.');   // the feedback is read on focus, once; then Next is said to be open
+    await page.reload(); await page.locator('#gate-go').click(); await page.locator('.t-hunt').waitFor();
+    expect(await counter(page)).toBe('Clues 6 / 6 clues found');
+    expect(await page.evaluate(() => [document.querySelector('.sf-vote__btn[data-a="n"]').getAttribute('aria-pressed'), !!document.querySelector('.t-ask .sf-feedback'), document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled')])).toEqual(['true', true, null]);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [w, h] of [[1280, 720], [1440, 900], [1024, 700], [1280, 620], [1366, 640]]) {
+    const short = h < 700;
+    test(`a desktop at ${w}×${h}: no two markers overlap, none can be reached under the card or the question, the page never scrolls; ${short ? 'Erica’s inbox and the card in a column beside the picture' : 'the card over the picture’s top right'} @CL-05 @CL-06 @CL-08`, async ({ page }) => {
+      const errors = await open(page, { width: w, height: h });
+      await goTo(page, 'c5-hunt');
+      const look = () => page.evaluate(() => {
+        const side = document.querySelector('.t-hunt__side'), over = getComputedStyle(side).position === 'absolute', s = side.getBoundingClientRect();
+        const live = [...document.querySelectorAll('#main .sf-hotspot')].filter(b => b.getClientRects().length && !b.closest('[inert]')).map(b => b.getBoundingClientRect());
+        let overlap = 0; live.forEach((a, i) => live.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++; }));
+        const under = over && side.innerHTML ? live.filter(a => a.right > s.left && a.left < s.right && a.bottom > s.top && a.top < s.bottom).length : 0;
+        const se = document.scrollingElement;
+        const m = document.querySelector('.t-hunt__mail'), list = getComputedStyle(m).display;
+        return { n: live.length, overlap, under, scroll: se.scrollHeight - se.clientHeight, clipped: side.scrollHeight - side.clientHeight, over, list, intoList: list !== 'none' && side.innerHTML ? Math.max(0, Math.round(Math.min(s.bottom, m.getBoundingClientRect().bottom) - Math.max(s.top, m.getBoundingClientRect().top))) : 0 };
+      });
+      const keys = await clueKeys(page);
+      let r = await look();
+      expect(r.n).toBe(10); expect(r).toMatchObject({ overlap: 0, scroll: 0, over: !short, list: short ? 'flex' : 'none' });
+      for (const k of keys) { await press(page, k); r = await look(); expect(r, `${k}'s card open: whole, over nothing it should not cover`).toMatchObject({ overlap: 0, under: 0, scroll: 0, clipped: 0, intoList: 0 }); }
+      r = await look(); expect(r, 'six of six').toMatchObject({ overlap: 0, under: 0, scroll: 0, clipped: 0 });
+      expect(r.n).toBeGreaterThanOrEqual(8);   // at most a couple taken out under the question
+      await page.evaluate(() => { window.__ask = document.querySelector('.t-ask'); });
+      let moved = 0;
+      for (const d of await page.evaluate(() => COURSE.screens.find(s => s.id === 'c5-hunt').decoys.map(x => x.key))) {
+        const b = page.locator(`.sf-hotspot[data-k="${d}"]:visible`);
+        if (!(await b.count()) || await b.evaluate(x => !!x.closest('[inert]'))) continue;
+        await b.focus(); await page.keyboard.press('Enter');
+        const f = await page.evaluate(() => { const a = document.activeElement; return { lost: a === document.body || !!a.closest('[inert]'), onPanel: !!a.closest('.t-hunt__side') }; });
+        expect(f.lost, `focus after pressing ${d}`).toBe(false);   // a marker that goes under its own card hands focus to the card
+        if (f.onPanel) moved++;
+        expect(await look(), `the question and ${d}'s card: whole, and clear of the inbox`).toMatchObject({ scroll: 0, clipped: 0, intoList: 0 });
+      }
+      if (w === 1280 && h === 720) expect(moved, 'the desk phone goes under the question and its card').toBeGreaterThanOrEqual(1);
+      if (short) for (const k of keys) {   // a found clue opened again under the question: both whole, clear of the inbox
+        await press(page, k); expect(await look(), `the question and ${k}'s card`).toMatchObject({ scroll: 0, clipped: 0, intoList: 0 }); }
+      expect(await page.evaluate(() => [window.__ask === document.querySelector('.t-ask'), [...document.querySelector('.t-hunt__side').children].map(c => c.classList[0])])).toEqual([true, ['t-ask', 'sf-clue-card']]);   // the question stays, first, never drawn again; a decoy's card under it
+      await page.locator('.sf-vote__btn[data-a="n"]').click();
+      const seen = await page.evaluate(() => { const box = document.querySelector('.t-hunt__side').getBoundingClientRect(), se = document.scrollingElement;
+        const inside = el => { const q = el.getBoundingClientRect(); return q.top >= box.top - 1 && q.bottom <= box.bottom + 1; };
+        return { buttons: [...document.querySelectorAll('.sf-vote__btn')].every(inside), feedback: inside(document.querySelector('.t-ask .sf-feedback')), scroll: se.scrollHeight - se.clientHeight }; });
+      expect(seen, 'answered: the answer and its feedback in view together').toEqual({ buttons: true, feedback: true, scroll: 0 });
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const [w, h, cols] of [[1280, 720, 2], [1280, 620, 2], [1024, 700, 2], [768, 1024, 2], [390, 664, 1]]) {
+    test(`the debrief at ${w}×${h}: heading, the figure and its source, the six warning signs from the hunt in order, each with its moment's picture, the three other signs; ${cols} column(s)${w >= 1024 ? '; it fits the window' : ''} @CL-12`, async ({ page }) => {
+      const errors = await open(page, { width: w, height: h });
+      await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); });
+      await goTo(page, 'c5-debrief');
+      const r = await page.evaluate(() => { const hunt = COURSE.screens.find(s => s.id === 'c5-hunt'), g = document.querySelector('.sf-debrief__grid');
+        return { h1: document.querySelector('#main h1').textContent, focus: document.activeElement.tagName, fact: document.querySelector('.sf-fact').innerText.replace(/\s+/g, ' ').trim(),
+          titles: [...document.querySelectorAll('.sf-debrief__grid .sf-clue-card__title')].map(e => e.textContent), want: hunt.clues.map(c => c.label),
+          badges: [...document.querySelectorAll('.sf-debrief__grid .sf-badge')].map(e => e.textContent), more: [...document.querySelectorAll('.sf-debrief__more li')].map(e => e.textContent),
+          pics: [...document.querySelectorAll('.sf-debrief__grid .t-clue__pic[aria-hidden="true"] .t-strip__pic')].length, cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, lines: COURSE.screens.find(s => s.id === 'c5-debrief').vo.map(l => l.id) }; });
+      expect(r.h1).toBe('What you found'); expect(r.focus).toBe('H1');
+      expect(r.fact).toBe('84% of fraudsters showed at least one behavioural red flag. Source: ACFE, Occupational Fraud 2026: A Report to the Nations');
+      expect(r.titles).toEqual(r.want); expect(r.titles).toHaveLength(6);
+      expect(r.badges).toEqual(['Warning sign 1', 'Warning sign 2', 'Warning sign 3', 'Warning sign 4', 'Warning sign 5', 'Warning sign 6']);
+      expect(r.more).toEqual(['A sudden change in lifestyle', 'Round-dollar invoices', 'Manual journal entries near month-end']);
+      expect(r.pics).toBe(6); expect(r.cols).toBe(cols); expect(r.lines).toEqual(['C5-12', 'C5-13']);
+      if (w >= 1024) { await page.waitForTimeout(200); expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0); }
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test('the debrief’s figure counts up to 84% as the screen opens, its words read at once, its box as wide as the figure; Pause holds it @CL-12 @AU-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); });
+    await goTo(page, 'c5-debrief');
+    const read = () => page.evaluate(() => { const f = document.querySelector('.sf-fact__figure'), c = f.querySelector('.t-countup');
+      return { shown: c && c.textContent, hidden: c && c.getAttribute('aria-hidden'), said: f.querySelector('.sf-visually-hidden').textContent, w: c && Math.round(c.getBoundingClientRect().width) }; });
+    await page.waitForFunction(() => { const c = document.querySelector('.t-countup'); return c && /^[1-9]\d?%$/.test(c.textContent) && c.textContent !== '84%'; });   // part way
+    const mid = await read();
+    expect(mid.hidden).toBe('true'); expect(mid.said).toBe('84%');
+    await page.click('#ftr [data-act="pause"]'); await page.waitForTimeout(400);
+    const held = await read(); await page.waitForTimeout(400);
+    expect((await read()).shown).toBe(held.shown);   // held
+    await page.click('#ftr [data-act="pause"]');
+    await page.waitForFunction(() => document.querySelector('.t-countup').textContent === '84%', null, { timeout: 4000 });
+    expect((await read()).w).toBe(mid.w);   // the box never changed width
+    expect(errors).toEqual([]);
+  });
+
+  test('the markers pulse three times as the screen opens; a hinted one pulses again @CL-01 @CL-05', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'c5-hunt');
+    const pulse = k => page.evaluate(k => { const b = [...document.querySelectorAll('.sf-hotspot[data-k="' + k + '"]')].find(x => x.getClientRects().length), s = getComputedStyle(b, '::after'); return [s.animationName, s.animationIterationCount]; }, k);
+    expect(await pulse('mug')).toEqual(['sf-pulse', '3']);
+    await page.locator('[data-hint]:visible').click();
+    expect((await pulse('cal'))[0]).toBe('sf-pulse');
+    expect(errors).toEqual([]);
+  });
+});

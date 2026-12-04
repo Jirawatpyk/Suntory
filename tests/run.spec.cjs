@@ -53,6 +53,9 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
   for (let i = 0; i < 60; i++) {
     if (await p.evaluate(() => __course.engine.current) < 0) break;
     while (await p.locator('#ib-count').count() && !(await p.textContent('#ib-count')).startsWith('All')) { await p.waitForSelector('[data-choice="p"]:not([aria-disabled]), .sf-mailrow.is-next', { timeout: 60000 }); if (await p.locator('[data-choice="p"]:not([aria-disabled])').count()) await p.locator('[data-choice="p"]:not([aria-disabled])').click(); else await p.locator('.sf-mailrow.is-next').click(); }   // the Chapter 3 inbox: decide, then open the next request
+    if (await p.locator('.t-hunt').count() && !(await p.locator('.t-ask .sf-feedback').count())) {   // the Chapter 5 clue hunt: find the six, then answer
+      for (const k of await p.evaluate(() => COURSE.screens[__course.engine.current].clues.map(c => c.key))) await p.locator(`.sf-hotspot[data-k="${k}"]:visible`).click();
+      await p.locator('.t-ask .sf-vote__btn[data-a="y"]').click(); }
     if (await p.locator('.sf-vote__btn:not([disabled])').count()) await p.locator('.sf-vote__btn:not([disabled]):not([aria-disabled])').first().click();   // a Chapter 7 vote
     if (await p.locator('.t-who__card').count()) { await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); if (await p.locator('.t-who__card:not([disabled])').count()) await p.locator('.t-who__card').nth(1).click(); }   // the Chapter 1 choice
     if (await p.locator('.sf-picopt:not([disabled])').count()) await p.locator('.sf-picopt:not([disabled])').nth(1).click();   // the Chapter 2 question (the answers arrive when it has been asked)

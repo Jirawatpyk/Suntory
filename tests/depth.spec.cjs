@@ -49,10 +49,12 @@ test.describe('with motion', () => {
     const rest = await page.evaluate(() => ({ plate: getComputedStyle(document.querySelector('.t-plate')).scale, layers: [...document.querySelectorAll('.t-layer')].map(l => getComputedStyle(l).translate) }));
     expect(rest.plate).toBe('1.03');
     expect(rest.layers.every(t => t === 'none' || /^0(px|%)?( 0(px|%)?)?$/.test(t)), JSON.stringify(rest)).toBe(true);
+    await page.evaluate(() => { window.__replay = performance.now(); });
     await page.click('#ftr [data-act="replay"]');
     await frames(page);
-    const again = await page.evaluate(`(${depthAnims})()`);
-    expect(again.every(a => a.state === 'running' && a.t < 1000), JSON.stringify(again)).toBe(true);
+    const again = await page.evaluate(`({ list: (${depthAnims})(), since: performance.now() - window.__replay })`);
+    expect(again.list.length).toBe(4);
+    expect(again.list.every(a => a.state === 'running' && a.t <= again.since + 50), JSON.stringify(again)).toBe(true);   // begun again at Replay: no older than the time since it was pressed (not a fixed second: a slow machine takes longer to get here)
     expect(errors).toEqual([]);
   });
 
@@ -104,8 +106,10 @@ test.describe('with motion', () => {
     await page.waitForFunction(() => !document.querySelector('#main .t-was'), null, { timeout: 3000 });   // gone after the dissolve
     const back = await step('back');
     expect(back, JSON.stringify(back)).toMatchObject({ id: 'c5-scene-1', was: true, open: [] });
-    await page.click('#ftr [data-act="pause"]'); await frames(page);   // Pause holds the dissolve (AU-03)
-    expect(await page.evaluate(() => { const w = document.querySelector('#main .t-was'); return w && w.getAnimations().map(a => a.playState).join(); })).toBe('paused');
+    /* Pause holds the dissolve (AU-03): pressed and read in the page, at once, so a slow browser cannot let the dissolve end first */
+    expect(await page.evaluate(() => { const w = document.querySelector('#main .t-was'); if (!w) return 'gone before Pause';
+      document.querySelector('#ftr [data-act="pause"]').click();
+      return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(w.isConnected ? w.getAnimations().map(a => a.playState).join() : 'gone')))); })).toBe('paused');
     await page.click('#ftr [data-act="pause"]');
     await page.waitForTimeout(1200);
     await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450);   // pressed again during the dissolve: the person is copied as she looks, not at full strength
@@ -127,6 +131,7 @@ test.describe('with motion', () => {
   });
 
   test('a screen whose parallax is cut (no layers) is a flat picture with its band of light, and its words still land on their corners @MO-16 @SC-11 @MO-14', async ({ page }) => {
+    test.skip(test.info().project.name === 'webkit' && process.platform === 'win32', 'WebKit for Windows flattens 3D transforms (see the corners test below); CI checks WebKit on Linux');
     const errors = await open(page, SIZES.desktop, '');
     let seen = 0;
     for (const id of ['c5-scene-4', 'c5-scene-6']) {
@@ -203,8 +208,9 @@ test.describe('with motion off', () => {
       const m = await page.evaluate(() => ({ text: document.querySelector('.t-moment').textContent, dots: document.querySelectorAll('.t-moment__dots > span').length,
         done: document.querySelectorAll('.t-moment__dots > .is-done').length, current: [...document.querySelectorAll('.t-moment__dots > span')].findIndex(s => s.classList.contains('is-current')),
         grade: document.querySelector('.t-grade') ? +document.querySelector('.t-grade').style.getPropertyValue('--grade') : 0,
-        first: document.querySelector('#main .sf-visually-hidden + .sf-visually-hidden p').textContent, hidden: document.querySelector('.t-scene').getAttribute('aria-hidden') }));
-      expect(m, id).toEqual({ text: 'Moment ' + (k + 1) + ' of 6', dots: 6, done: k, current: k, grade: k, first: 'Moment ' + (k + 1) + ' of 6.', hidden: 'true' });
+        first: document.querySelector('#main .sf-visually-hidden + .sf-visually-hidden p').textContent, hidden: document.querySelector('.t-scene').getAttribute('aria-hidden'),
+        inHeader: !!document.querySelector('#hdr .t-moment'), markerHidden: document.querySelector('.t-moment').getAttribute('aria-hidden') }));
+      expect(m, id).toEqual({ text: 'Moment ' + (k + 1) + ' of 6', dots: 6, done: k, current: k, grade: k, first: 'Moment ' + (k + 1) + ' of 6.', hidden: 'true', inHeader: true, markerHidden: 'true' });
     }
     await goTo(page, 'c5-scene-4');
     expect(await page.textContent('#main .sf-visually-hidden + .sf-visually-hidden')).toContain('On screen: Erica’s screen shows the supplier record for Kestrel Supplies.');
