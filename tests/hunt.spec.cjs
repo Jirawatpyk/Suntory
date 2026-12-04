@@ -162,14 +162,13 @@ test.describe('with motion off', () => {
         let overlap = 0; live.forEach((a, i) => live.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++; }));
         const under = over && side.innerHTML ? live.filter(a => a.right > s.left && a.left < s.right && a.bottom > s.top && a.top < s.bottom).length : 0;
         const se = document.scrollingElement;
-        return { n: live.length, overlap, under, scroll: se.scrollHeight - se.clientHeight, clipped: side.scrollHeight - side.clientHeight, over, list: getComputedStyle(document.querySelector('.t-hunt__mail')).display };
+        const m = document.querySelector('.t-hunt__mail'), list = getComputedStyle(m).display;
+        return { n: live.length, overlap, under, scroll: se.scrollHeight - se.clientHeight, clipped: side.scrollHeight - side.clientHeight, over, list, intoList: list !== 'none' && side.innerHTML ? Math.max(0, Math.round(Math.min(s.bottom, m.getBoundingClientRect().bottom) - Math.max(s.top, m.getBoundingClientRect().top))) : 0 };
       });
       const keys = await clueKeys(page);
       let r = await look();
       expect(r.n).toBe(10); expect(r).toMatchObject({ overlap: 0, scroll: 0, over: !short, list: short ? 'flex' : 'none' });
-      await press(page, keys[0]);
-      r = await look(); expect(r, 'a card open').toMatchObject({ overlap: 0, under: 0, scroll: 0 });
-      for (const k of keys.slice(1)) await press(page, k);
+      for (const k of keys) { await press(page, k); r = await look(); expect(r, `${k}'s card open: whole, over nothing it should not cover`).toMatchObject({ overlap: 0, under: 0, scroll: 0, clipped: 0, intoList: 0 }); }
       r = await look(); expect(r, 'six of six').toMatchObject({ overlap: 0, under: 0, scroll: 0, clipped: 0 });
       expect(r.n).toBeGreaterThanOrEqual(8);   // at most a couple taken out under the question
       await page.evaluate(() => { window.__ask = document.querySelector('.t-ask'); });
@@ -181,8 +180,11 @@ test.describe('with motion off', () => {
         const f = await page.evaluate(() => { const a = document.activeElement; return { lost: a === document.body || !!a.closest('[inert]'), onPanel: !!a.closest('.t-hunt__side') }; });
         expect(f.lost, `focus after pressing ${d}`).toBe(false);   // a marker that goes under its own card hands focus to the card
         if (f.onPanel) moved++;
+        expect(await look(), `the question and ${d}'s card: whole, and clear of the inbox`).toMatchObject({ scroll: 0, clipped: 0, intoList: 0 });
       }
       if (w === 1280 && h === 720) expect(moved, 'the desk phone goes under the question and its card').toBeGreaterThanOrEqual(1);
+      if (short) for (const k of keys) {   // a found clue opened again under the question: both whole, clear of the inbox
+        await press(page, k); expect(await look(), `the question and ${k}'s card`).toMatchObject({ scroll: 0, clipped: 0, intoList: 0 }); }
       expect(await page.evaluate(() => [window.__ask === document.querySelector('.t-ask'), [...document.querySelector('.t-hunt__side').children].map(c => c.classList[0])])).toEqual([true, ['t-ask', 'sf-clue-card']]);   // the question stays, first, never drawn again; a decoy's card under it
       await page.locator('.sf-vote__btn[data-a="n"]').click();
       const seen = await page.evaluate(() => { const box = document.querySelector('.t-hunt__side').getBoundingClientRect(), se = document.scrollingElement;

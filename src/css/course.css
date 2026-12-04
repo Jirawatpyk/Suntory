@@ -958,7 +958,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-hunt__wrap > .sf-subtitle { grid-area: sub; justify-self: center; }
   .t-hot--mail { display: none; }
   .t-hunt__mail { display: flex; grid-area: mail; gap: var(--sf-space-1); }
-  .t-hunt__mail > .sf-inbox-item { grid-template-columns: 1fr; padding: var(--sf-space-2) 66px var(--sf-space-2) var(--sf-space-4); }   /* compact: no avatar, so a subject keeps to one line */
+  .t-hunt__mail > .sf-inbox-item { grid-template-columns: 1fr; padding: var(--sf-space-1) 66px var(--sf-space-1) var(--sf-space-4); min-height: 52px; align-content: center; }   /* compact: no avatar, so a subject keeps to one line */
   .t-hunt__mail > .sf-inbox-item > .sf-avatar { display: none; }
   .t-hunt__mail > .sf-inbox-item > .sf-hotspot { right: 12px; }
   .t-hunt__mail .sf-inbox-item__subject { font-size: 15px; }
@@ -966,7 +966,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
   /* once the question is asked it leads the column, the inbox under it scrolling in what is left: the question, the answer and its feedback
      stay in view together (verify, 4 Dec 2026) */
   .t-hunt.has-ask { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "pic side" "pic mail" "sub mail"; }
-  .t-hunt.has-ask .t-hunt__side { align-self: start; max-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 60px); }
+  .t-hunt.has-ask .t-hunt__side { align-self: start; max-height: 100%; }   /* never past its row into the inbox; it scrolls in itself if a card and the question ever outgrow it */
+  .t-hunt__side > .t-ask { padding: var(--sf-space-3) var(--sf-space-4); gap: var(--sf-space-2); }   /* compact, so the question and a card fit the column together at 1280 × 620 */
   .t-hunt.has-ask .t-hunt__mail { align-self: stretch; min-height: 0; overflow-y: auto; }
   .t-hunt__side > .sf-clue-card, .t-ask { box-shadow: none; border: 1px solid var(--sf-border-subtle); }
 }
