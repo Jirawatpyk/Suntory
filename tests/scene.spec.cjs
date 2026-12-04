@@ -264,6 +264,18 @@ test('smaller pictures (the desktop and tablet sizes of the matrix held wide, an
    inside the picture or under it (a subtitle docked over the foot of the window is left out: the page keeps room to scroll anything out from under
    it, AU-01). Where everything fits (1280 × 720, and the others without the spacing but 900 × 600) nothing moves. */
 const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+/* wait until the scene has settled: whether it went under the picture, the picture, the card, the points, the requests and the subtitle unchanged
+   for three drawn frames and then 200 ms more, longer than the 120 ms the course waits after a size change before it looks again (scene.js soon()).
+   Counted in frames, so a browser that draws nothing for a while under load (WebKit in CI) makes the wait longer instead of beating it; a fixed
+   sleep lost that race, and a cue set every 40 ms kept putting off the course's look until the loop ended (CI runs 47294438038, 47302524250).
+   Bounded: false if it never settles. */
+const settled = p => p.waitForFunction(k => {
+  const s = window.__settle && window.__settle.k === k ? window.__settle : (window.__settle = { k }), t = performance.now();
+  const now = JSON.stringify([!!document.querySelector('.t-scene--under'), ...[...document.querySelectorAll('.sf-scene, .t-beat.is-on .sf-lesson, .t-mail.is-on, .sf-subtitle, .t-trait.is-on, .t-over--traits .sf-traits__label')]
+    .map(e => { const r = e.getBoundingClientRect(); return [e.className, r.left, r.top, r.right, r.bottom].join(); })]);
+  if (now !== s.last) { s.last = now; s.frames = 0; return false; }
+  if (++s.frames === 2) s.at = t;
+  return s.frames >= 3 && t - s.at >= 200; }, Math.random(), { polling: 'raf', timeout: 5000 }).then(() => true, () => false);
 test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from the start: its points clear of the lesson card, the requests and the subtitle at every cue, on the picture where they fit and under it where they do not @SC-07 @LY-07', async ({ browser }) => {
   const errors = [], page = pager(browser, errors), bad = [], where = {}, spill = new Set(); let n = 0, cues = 0;
   for (const [w, hgt] of [[1280, 720], [1366, 640], [1024, 768], [1024, 700], [900, 600]]) {
@@ -271,11 +283,12 @@ test('c3-bridge with the text spacing of WCAG 1.4.12, added late or there from t
       const p = await page({ width: w, height: hgt }, null, { reducedMotion: 'reduce' });
       if (when === 'early') await p.addStyleTag({ content: SPACING });
       await held(p, 'c3-bridge'); await step(p, 0); await step(p, 0, 1); const k = await cue(p, 0, -1);
-      if (when === 'late') { await p.waitForTimeout(60); await p.addStyleTag({ content: SPACING }); }
-      await p.waitForTimeout(250);
       const at = `${w} × ${hgt} spacing ${when}: `;
+      let calm = true; const settle = async why => { if (calm && !await settled(p)) { calm = false; bad.push(at + 'did not settle ' + why); } };   // once it has not, the page reads on without waiting, so the test ends and says so
+      if (when === 'late') { await settle('before the spacing came'); await p.addStyleTag({ content: SPACING }); }
+      await settle('at the start of the line');
       for (let c = 0; c < k; c++) {
-        await cue(p, 0, c); await p.waitForTimeout(40); cues++;
+        await cue(p, 0, c); await settle('at cue ' + c); cues++;
         const m = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
           const one = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? R(e) : null; };
           return { under: !!document.querySelector('.t-scene--under'), card: one('.t-beat.is-on .sf-lesson'), mail: one('.t-mail.is-on'), sub: one('.sf-scene-area > .sf-subtitle:not(.is-docked)'), sc: one('.sf-scene'),
