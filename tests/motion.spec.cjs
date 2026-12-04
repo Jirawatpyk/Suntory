@@ -407,6 +407,7 @@ for (const [name, size] of Object.entries(SIZES)) {
 }
 
 test('Chapter 1: a portrait plays once with the line that introduces its person, one at a time; a greyed card does not play @MO-11', async ({ page }) => {
+  test.setTimeout(60000);
   const errors = await who(page);
   if (!await playable(page)) { await line(page, 1); await stillsOnly(page); test.skip(true, 'this browser plays no clip: the stills stay'); }
   await line(page, 1);   // C1-02, Erica
@@ -423,7 +424,7 @@ test('Chapter 1: a portrait plays once with the line that introduces its person,
   expect(c[0]).toMatchObject({ on: false, still: '1' });
   // its end: sought to just before it, so a slow runner's decoding speed does not decide the test (CI's WebKit plays it slower than real time)
   await page.evaluate(() => { const v = document.querySelector('.t-who__card[data-k="1"] video'); v.currentTime = Math.max(0, v.duration - 0.15); });
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video').ended, null, { timeout: 7000 });
+  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video').ended, null, { timeout: 20000 });   // CI's WebKit, under load, can take seconds to play the last 0.15 s
   c = await page.evaluate(`(${clipsNow})()`);
   expect(c[1]).toMatchObject({ on: false, playing: false, still: '1' });   // ended: the still again
   await line(page, 3);   // C1-04, Jamie
@@ -570,11 +571,12 @@ const patchBox = () => {
 };
 
 for (const [name, size] of [...Object.entries(SIZES), ['small desktop', { width: 1024, height: 700 }]]) {
-  test(`Chapter 3 at ${name}: the steam is laid over the cup in the picture's own pixels @MO-13`, async ({ page, browserName }) => {
+  test(`Chapter 3 at ${name}: the steam is laid over the cup in the picture's own pixels @MO-13`, async ({ page }) => {
+    // The page's timers are held, so the clip's 1 s cut-off (its own test below) cannot take it away on a slow runner before it is measured:
+    // where it sits does not depend on when its first frame comes.
+    await page.clock.install();
     const errors = await desk(page, 'c3-bridge', size);
     const b = await page.evaluate(`(${patchBox})()`);
-    // Playwright's WebKit on Windows has no video decoders: the clip gets no frame and goes at 1 s, leaving the still (checked in the next test)
-    test.skip(!b && browserName === 'webkit' && process.platform === 'win32', 'this WebKit plays no clip');
     expect(b).not.toBeNull();
     expect(b.off, JSON.stringify(b)).toBeLessThanOrEqual(0.5);
     expect(b).toMatchObject({ aria: 'true', tab: -1, muted: true });
