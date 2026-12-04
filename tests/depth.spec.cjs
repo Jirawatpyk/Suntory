@@ -19,6 +19,19 @@ const depthAnims = () => [...document.querySelectorAll('.t-plate, .t-layer')].fl
 const clouds = () => { const a = [...document.querySelectorAll('.t-clouds')].flatMap(el => el.getAnimations());
   return a.map(x => ({ name: x.animationName, state: x.playState, t: Math.round(x.currentTime), n: x.effect.getComputedTiming().iterations })); };
 const label = page => page.getAttribute('#ftr [data-act="pause"]', 'aria-label');
+// each surface of a screen: how far its four drawn corners are from its corners in the picture, in px
+const corners = sid => {
+  const sc = COURSE.screens.find(s => s.id === sid);
+  return [...document.querySelectorAll('.t-surf')].map((el, i) => {
+    const s = sc.surfaces[i], z = el.closest('.t-zoom'), img = (el.closest('.t-layer') || z).querySelector('.sf-scene__bg');
+    const pw = +z.getAttribute('data-w'), ph = +z.getAttribute('data-h'), R = img.getBoundingClientRect(), k = Math.max(R.width / pw, R.height / ph);
+    const op = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const got = [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h]].map(([x, y]) => { const d = document.createElement('i'); d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:0;height:0`;
+      el.appendChild(d); const b = d.getBoundingClientRect(); d.remove(); return [b.left, b.top]; });
+    const want = s.quad.map(([x, y]) => [R.left + (R.width - pw * k) * op[0] + x * k, R.top + (R.height - ph * k) * op[1] + y * k]);
+    return { kind: s.kind, off: Math.max(...got.map((g, j) => Math.hypot(g[0] - want[j][0], g[1] - want[j][1]))) };
+  });
+};
 
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' });
@@ -68,6 +81,22 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a screen whose parallax is cut (no layers) is a flat picture with its band of light, and its words still land on their corners @MO-16 @SC-11 @MO-14', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    let seen = 0;
+    for (const id of ['c5-scene-4', 'c5-scene-6']) {
+      await page.evaluate(sid => { delete COURSE.screens.find(s => s.id === sid).layers; }, id);
+      await goTo(page, id);
+      expect(await page.evaluate(() => [document.querySelectorAll('.t-layer').length, getComputedStyle(document.querySelector('.t-scene .sf-scene'), '::after').animationName]), id).toEqual([0, 't-band']);
+      await page.waitForFunction(() => [...document.querySelectorAll('.t-plate')].flatMap(e => e.getAnimations()).every(a => a.playState === 'finished'), null, { timeout: 8000 });
+      const r = await page.evaluate(corners, id);
+      expect(r.length, id).toBeGreaterThan(0);
+      for (const x of r) { expect(x.off, id + ' ' + x.kind).toBeLessThanOrEqual(1); seen++; }
+    }
+    expect(seen).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
   test('the reflection: the moments arrive, and the tie and the lesson come with the lesson\'s words; Replay unties them @SC-13', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     await goTo(page, 'c5-reflect');
@@ -92,7 +121,7 @@ test.describe('with motion off', () => {
   for (const [name, size] of Object.entries(SIZES)) {
     test(`at ${name}: the words land on their surfaces' corners; nothing moves, and the rest frame is the plate at 103% @SC-11 @MO-16 @MO-17 @MO-02`, async ({ page }) => {
       /* Playwright's WebKit for Windows draws matrix3d without its perspective (the far corners spread by up to 200 px); WebKit on Linux, as in CI,
-         and Safari draw it as Chromium and Firefox do (checked 4 Dec 2026 in the CI image) */
+         draws it as Chromium and Firefox do (checked 4 Dec 2026 in the CI image). Real Safari is not checked here (MO-18, manual). */
       test.skip(test.info().project.name === 'webkit' && process.platform === 'win32', 'WebKit for Windows flattens 3D transforms; CI checks WebKit on Linux');
       const errors = await open(page, size, 'fast=1');
       let seen = 0;
@@ -100,18 +129,7 @@ test.describe('with motion off', () => {
         await goTo(page, id);
         await page.waitForFunction(() => [...document.querySelectorAll('.t-plate img')].every(i => i.complete && i.naturalWidth));
         await page.waitForTimeout(150);   // the picture-pixel layers are placed once the box has its size
-        const r = await page.evaluate(sid => {
-          const sc = COURSE.screens.find(s => s.id === sid);
-          return [...document.querySelectorAll('.t-surf')].map((el, i) => {
-            const s = sc.surfaces[i], z = el.closest('.t-zoom'), img = (el.closest('.t-layer') || z).querySelector('.sf-scene__bg');
-            const pw = +z.getAttribute('data-w'), ph = +z.getAttribute('data-h'), R = img.getBoundingClientRect(), k = Math.max(R.width / pw, R.height / ph);
-            const op = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
-            const got = [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h]].map(([x, y]) => { const d = document.createElement('i'); d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:0;height:0`;
-              el.appendChild(d); const b = d.getBoundingClientRect(); d.remove(); return [b.left, b.top]; });
-            const want = s.quad.map(([x, y]) => [R.left + (R.width - pw * k) * op[0] + x * k, R.top + (R.height - ph * k) * op[1] + y * k]);
-            return { kind: s.kind, off: Math.max(...got.map((g, j) => Math.hypot(g[0] - want[j][0], g[1] - want[j][1]))) };
-          });
-        }, id);
+        const r = await page.evaluate(corners, id);
         expect(r.length, id).toBeGreaterThan(0);
         for (const x of r) { expect(x.off, id + ' ' + x.kind).toBeLessThanOrEqual(1); seen++; }
         const still = await page.evaluate(() => ({ anims: [...document.querySelectorAll('.t-plate, .t-plate *')].flatMap(el => el.getAnimations()).length,

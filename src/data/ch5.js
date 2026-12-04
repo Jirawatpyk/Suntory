@@ -3,7 +3,8 @@
    Pictures: the office (BG-01, as Chapter 4) and Erica's desk (BG-02), each in three depths made from DxT's segments (tools/scene-layers.py,
    tools/layers/*.json; MO-16); the office's clouds drift without end (MO-17). Erica: E-01 and the phone pose (Chapter 4), E-04 to E-06 (DxT,
    4 Dec 2026; faces to be confirmed, MO-07). The picture darkens a step each moment (SC-12). Every on-screen word that is not a VO line is a DxT
-   draft: the moment marker, the supplier record, the calendar. To cut a screen's parallax, leave out its layers: the picture is then flat. */
+   draft: the moment marker, the supplier record, the calendar. To cut a screen's parallax, leave out its layers: the picture is then flat and still, with the band of light
+   of other scenes, and an office scene loses its drifting clouds with them (the words on surfaces stay, on the flat picture). */
 (function () {
   var OFFICE = 'media/img/bg-ap-desk.webp', DESK = 'media/img/bg-clue-desk.webp';
   var E01 = 'media/img/erica-home.webp', E02 = 'media/img/erica-phone.webp';
