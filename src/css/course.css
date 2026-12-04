@@ -976,12 +976,14 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @media (prefers-reduced-motion: no-preference) { .sf-motion .t-debrief .sf-debrief__grid > li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r) * var(--sf-step-item)) backwards; } }
 @media (min-width: 768px) {
   .sf-main.t-main--debrief { padding-top: var(--sf-space-4); }
-  .t-debrief .sf-debrief { gap: var(--sf-space-2); }
+  /* the spacing and the pictures grow with the window's height, so a taller window has air rather than an empty band under the cards */
+  .t-debrief .sf-debrief { gap: clamp(var(--sf-space-2), 1.9vh, var(--sf-space-6)); }
+  .t-debrief .sf-debrief__grid { gap: clamp(var(--sf-space-2), 1.4vh, var(--sf-space-4)) var(--sf-space-3); }
+  .t-clue--pic { grid-template-columns: clamp(64px, 10.5vh, 104px) minmax(0, 1fr); }
   .t-debrief__fact { flex: 0 1 640px; max-width: 640px; padding-block: var(--sf-space-1); }   /* its words on two lines down to 1024 px */
   .t-debrief__fact .sf-fact__figure { font-size: 36px; }
   .t-debrief .sf-debrief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .t-debrief .sf-debrief__grid { gap: var(--sf-space-2); }
-  .t-debrief .sf-debrief__grid .sf-clue-card { padding-block: var(--sf-space-1); }
+  .t-debrief .sf-debrief__grid .sf-clue-card { padding-block: clamp(var(--sf-space-1), 0.9vh, var(--sf-space-3)); }
   .t-debrief .sf-clue-card__principle { padding-top: var(--sf-space-1); }
   .t-debrief .sf-debrief__more { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: var(--sf-space-6); padding-block: var(--sf-space-2); }   /* the three other signs beside their heading */
   .t-debrief .sf-debrief__more ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: var(--sf-space-8); }
