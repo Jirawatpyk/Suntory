@@ -101,10 +101,9 @@
       function resized() { if (!root.isConnected) { removeEventListener('resize', resized); return; } pin(); }   // a phone turned after the choice: the header may stop being pinned
       addEventListener('resize', resized);
 
-      /* What the four show follows a few facts (who is introduced, who has been met, the reveal, the bridge); paint() draws them. When the wide
-         panel changes, swap() draws them at the bottom of a short dip of the four (0.15 s out, 0.3 s in), so no width is animated (only
-         opacity and transform move: the course's motion rule, code review of 5 Dec 2026); paint() can run in any order and the last wins.
-         On a return after choosing (quiet) the end state is drawn at once and nothing is played again. */
+      /* What the four show follows a few facts (who is introduced, who has been met, the reveal, the bridge); paint() draws them, and the
+         tracks ease to their new shares (course.css). On a return after choosing (quiet) the end state is drawn at once and nothing is
+         played again. */
       var curK = -1, met = {}, quiet = pick !== null;
       function paint() {
         root.classList.toggle('has-current', curK >= 0); root.classList.toggle('is-bridge', bridge);
@@ -112,11 +111,7 @@
         if (curK >= 0) tracks(curK); else if (revealed && !bridge) tracks(sc.reveal, '2.2fr', '.7fr'); else tracks(null);
         mark();
       }
-      function swap(then) {
-        var done = function () { paint(); if (then) then(); };
-        if (quiet || !SF.motion.on() || root.classList.contains('is-leaving') || root.classList.contains('is-arriving')) { done(); return; }
-        cue('is-dip'); wait(150, done);
-      }
+      function swap(then) { paint(); if (then) then(); }
       function current(k) { if (k === curK) return; curK = k; if (k >= 0) met[k] = true; swap(); }
       function mark() {
         panels.forEach(function (c, k) {

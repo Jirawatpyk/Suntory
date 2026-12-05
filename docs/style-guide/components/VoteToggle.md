@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796469107-da0e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796473210-f1a0) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # VoteToggle
 
