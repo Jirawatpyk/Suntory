@@ -1,0 +1,16 @@
+{
+  "about": "VS-01, statement 1 (log in as a teammate): your desk, seen from your chair. Near: your hand and phone with the teammate's message, which come nearer (the vote, MO-20). Glow: sf-signal (sun-400), under the near layer.",
+  "master": "../../../Backgrounds/VS-01.jpg",
+  "segments": "../../../Backgrounds/segments VS-01",
+  "out": "../../src/media/img",
+  "prefix": "vs01",
+  "mid": [],
+  "near": [
+    "smartphone.png",
+    "human-hand/human-hand-1.png",
+    "human-hand/human-hand-2.png",
+    "chat-bubble.png",
+    "cartoon-avatar.png"
+  ],
+  "glow": "#ffd84a"
+}

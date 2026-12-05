@@ -1,0 +1,14 @@
+{
+  "about": "VS-04, statement 4 (a festive gift, disclosed): your desk. Near: the gift with its bow and tag. Glow: sf-signal (sun-400), under the near layer.",
+  "master": "../../../Backgrounds/VS-04.jpg",
+  "segments": "../../../Backgrounds/segments VS-04",
+  "out": "../../src/media/img",
+  "prefix": "vs04",
+  "mid": [],
+  "near": [
+    "gift-box.png",
+    "ribbon-bow.png",
+    "gift-tag.png"
+  ],
+  "glow": "#ffd84a"
+}

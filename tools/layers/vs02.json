@@ -1,0 +1,14 @@
+{
+  "about": "VS-02, statement 2 (a family dinner on the company card): the dinner table, seen from your seat. Near: your hand and the blue card going onto the bill (not the family's hands). Glow: sf-signal (sun-400), under the near layer.",
+  "master": "../../../Backgrounds/VS-02-1.jpg",
+  "segments": "../../../Backgrounds/segments VS-02",
+  "out": "../../src/media/img",
+  "prefix": "vs02",
+  "mid": [],
+  "near": [
+    "blue-card.png",
+    "hand/hand-4.png",
+    "hand/hand-5.png"
+  ],
+  "glow": "#ffd84a"
+}
