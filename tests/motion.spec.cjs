@@ -854,7 +854,11 @@ test('Chapter 2: Pause holds the key thing where it is, Play goes on; Replay pla
   const lift = () => page.evaluate(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return a ? [a.playState, Math.round(a.currentTime)] : ['none', 0]; });
   await page.evaluate(() => SF.motion.hold(true));
   await page.waitForFunction(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return !a || a.playState === 'paused'; }, null, { timeout: 5000 });   // a pause takes effect on the next frame
-  const a = await lift(); await page.waitForTimeout(500); const b = await lift();
+  // WebKit reports 'paused' a frame before its clock stops, and on a loaded runner draws no frame for a while: read the held time once it
+  // has stopped moving (two reads 100 ms apart agree, 3 s at most), then again 500 ms later
+  const a = await page.evaluate(async () => { const an = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0], t0 = performance.now(); let last = an.currentTime;
+    for (;;) { await new Promise(r => setTimeout(r, 100)); if (an.currentTime === last || performance.now() - t0 > 3000) return [an.playState, Math.round(an.currentTime)]; last = an.currentTime; } });
+  await page.waitForTimeout(500); const b = await lift();
   expect(a[0]).toBe('paused'); expect(b).toEqual(a);
   await page.evaluate(() => SF.motion.hold(false));
   await page.waitForFunction(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return a && a.playState === 'running'; }, null, { timeout: 5000 });

@@ -213,8 +213,8 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
   await idle(p);
   check('[CB-08 CB-10] on a later visit the answer is marked, the key thing is gone, the why-not line and the bridge are there at once, Next is open at once and the feedback plays again');
   // Replay after the answer: the feedback again, no subtitle, nothing undone
-  await p.click('[data-act="replay"]');   // the feedback, played by the course itself on the later visit above
-  assert.deepEqual(await p.evaluate(() => { const sub = document.querySelector('.sf-subtitle'); return [__course.audio.playing, !sub || sub.hidden, document.querySelector('.t-tri__opt[data-side="r"]').getAttribute('data-state'), document.querySelector('.t-tri').classList.contains('is-paid'), !document.querySelector('.t-tri__bridge').hidden]; }), [true, true, 'incorrect', true, true]);
+  // the feedback, played by the course itself on the later visit above: pressed and read in one step (in the fast mode it is over in moments)
+  assert.deepEqual(await p.evaluate(() => { document.querySelector('[data-act="replay"]').click(); const sub = document.querySelector('.sf-subtitle'); return [__course.audio.playing, !sub || sub.hidden, document.querySelector('.t-tri__opt[data-side="r"]').getAttribute('data-state'), document.querySelector('.t-tri').classList.contains('is-paid'), !document.querySelector('.t-tri__bridge').hidden]; }), [true, true, 'incorrect', true, true]);
   await idle(p);
   check('[CB-14 CB-07 AU-05] Replay after the answer plays the feedback again with no subtitle bar and undoes nothing');
 
@@ -290,6 +290,8 @@ test('under 1024 px: nothing wider than the screen, the picture first, the subti
     await held(q, FORM);
     for (const i of [0, 1, 2, 3, 4]) { await step(q, i); await step(q, i, 1); await q.evaluate((i) => SF.chrome.subtitle(__n.lines[i]), i); await q.waitForTimeout(150);
       const t = await tidy(q); assert.deepEqual([t.side, t.bad], [0, ''], at + ', line ' + (i + 1) + ': ' + JSON.stringify(t));
+      // the subtitle docks on the next frame, and WebKit on a loaded runner can draw none for a while: waited for (5 s at most), not slept on
+      const t0 = Date.now(); while (!(await subIn()) && Date.now() - t0 < 5000) await q.waitForTimeout(50);
       assert.equal(await subIn(), true, at + ': the subtitle is not in view during line ' + (i + 1));
       if (i >= 1 && i <= 3) { const [st, idea] = [await top('.t-tri__stage'), await top('.t-tri__idea.is-on')]; assert.ok(st < idea, at + ': the picture is not above the side\'s words during line ' + (i + 1)); }
       if (phone && w >= 390 && i >= 1 && i <= 3) assert.equal(await q.evaluate(() => { const s = document.querySelector('.sf-subtitle').getBoundingClientRect();

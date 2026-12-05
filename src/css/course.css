@@ -503,6 +503,9 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri[data-hot="p"] .t-tri__tag--p, .t-tri[data-hot="o"] .t-tri__tag--o, .t-tri[data-hot="r"] .t-tri__tag--r { background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); }
 .t-tri--ask .t-tri__stage { grid-column: 1; }
 .t-tri--ask .t-tri__trip { opacity: 1; visibility: visible; }
+/* WebKit (Linux, as in CI) anchors the scroll to what lies under the feedback: when the why-not line arrives the page followed the
+   triangle down and the feedback's top left the window (sizes, 844 × 390). These parts are no anchor, so the feedback stays put (LY-12). */
+.t-tri--ask .t-tri__mid, .t-tri--ask .t-tri__stage { overflow-anchor: none; }
 /* a narrow desktop stage (1024 to about 1225 px wide): as three tall thirds the answers would cut their names and the speech bubble, so
    they lie as rows, as on a phone, each a wide band around its key thing. The build's side-by-side moment (C2-05) stays in thirds: there
    the subtitle lies over the stage's lower edge, which rows would put over the last picture; its names only get tighter (CB-12). */
