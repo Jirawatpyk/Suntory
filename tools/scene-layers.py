@@ -10,7 +10,10 @@ middle and the near depth, and where to write. The script:
    so a few pixels can show when the layers move), mid and near (the master's own pixels where their segments are, transparent elsewhere);
 3. optionally splits the far layer's sky from its clouds (the clouds drift behind the window frames, MO-17): a far layer without
    clouds, the clouds alone, and the far layer's front with a hole where the sky is;
-4. checks that the layers stacked are the master again (the frame at rest), and reports how far any pixel is off.
+4. checks that the layers stacked are the master again (the frame at rest), and reports how far any pixel is off;
+5. optionally ("glow": a colour, "#rrggbb") writes the near layer's glow: its shape in that colour, grown and blurred, so laid under the
+   near layer it shows as light around the thing (Chapter 7's votes, VT-12). An image, not a CSS mask: a mask is fetched under CORS and
+   a course opened from file:// (the tests, a local preview) could not load it.
 Needs numpy and Pillow."""
 import json, os, sys
 import numpy as np
@@ -95,6 +98,11 @@ far = fill(master, known)
 p = cfg['prefix']
 save(master, mid, p + '-mid.webp', 88)
 save(master, near, p + '-near.webp', 90)
+if 'glow' in cfg:
+    rgb = np.array([int(cfg['glow'][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    g = np.asarray(Image.fromarray((np.clip(near, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(18))).astype(np.float32) / 255
+    g = np.asarray(Image.fromarray((np.clip(g * 2.5, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(np.float32) / 255
+    save(np.broadcast_to(rgb, master.shape).copy(), g, p + '-glow.webp', 90)
 if 'clouds' in cfg:
     c = cfg['clouds']
     clouds = mask_of(c['clouds']); sky = mask_of(c['sky']); skyall = np.maximum(sky, clouds)

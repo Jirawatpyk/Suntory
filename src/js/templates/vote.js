@@ -1,6 +1,7 @@
 /* T11 Vote (Style guide 2.13.0: StatementCard, VoteToggle, FeedbackPanel) and the chapter summary (StatementCard). Chapter 7.
    Board "Chapter 7" on the Design canvas, approved 5 Dec 2026 (D1-D8).
-   One statement per screen (on-screen text, not voiced), beside a first-person picture of its situation whose clip plays once and holds.
+   One statement per screen (on-screen text, not voiced), beside a first-person picture of its situation in two depths: the room pushes in
+   slowly and the thing the statement is about comes nearer and glows once (VT-12; changed 5 Dec 2026 from a clip, after a side-by-side GIF).
    The learner votes Acceptable or Not acceptable; the vote is marked at once, and after a beat the feedback slides up under the votes
    and the Narrator reads it. The feedback is the voice-over line, word for word, so no subtitle is shown for it. The card's five steps
    are the learner's own record: a tick where the vote matched, an open ring where it did not. Nothing is scored.
@@ -12,7 +13,11 @@
            vo: { id, speaker, text },          // the feedback line
            principle,                          // one of the nine Chapter 3 principles
            pic, crop, icon,                    // the situation's picture (3:2, first person), its crop (SF.img) and icon
-           clip: { src, w, h },                // optional: a clip of the whole picture (no extension: WebM or MP4), its size in the picture's pixels
+           layers: { far, near, glow, at },    // optional: the picture in two depths (tools/scene-layers.py): far, the room (the near thing's
+                                               // place filled in); near, the thing alone, at the picture's size; glow, its light (the tool's
+                                               // "glow"); at, where it comes nearer from
+                                               // (its transform-origin, "x% y%" of the picture's box as cropped on a desktop: the thing's
+                                               // bottom, or the box's for a thing held up from the lower edge)
            expectedLabel }                     // the tag on the expected answer after a vote that does not match ("Expected")
          { id, template: 'summary', eyebrow, statementLabel, vo: [line],
            parts: [{ text, links: [n, …] }] }  // the closing line as its phrases, in order (their words together are the line); links: the
@@ -28,6 +33,14 @@
   function votesOf(sc) { return COURSE.screens.filter(function (s) { return s.template === 'vote' && s.chapter === sc.chapter; }); }
   function voteOf(ctx, s) { var a = ctx.answerOf(s.id); return a === 'a' || a === 'n' ? a : null; }
   function pic(src, cls, crop) { return src ? '<span class="' + cls + '" aria-hidden="true">' + SF.img(src, crop) + '</span>' : ''; }
+  /* The picture in two depths (MO-16, as in Chapters 5 and 6): stacked at rest they are the picture. Between them, the near thing's glow
+     (its shape in yellow, grown and blurred by the tool), so it shows as light around the thing, never over it; only opacity and transform
+     animate (course.css). */
+  function depth(sc) {
+    var L = sc.layers, one = function (src, cls) {
+      return '<img class="' + cls + '" src="' + h(SF.asset(src)) + '" alt="" style="object-position: ' + h(sc.crop || '50% 50%') + '; transform-origin: ' + h(L.at) + '">'; };
+    return '<span class="t-vote__pic" aria-hidden="true"><span class="t-vote__depth">' + one(L.far, 't-vote__far') + one(L.glow, 't-vote__glow') + one(L.near, 't-vote__near') + '</span></span>';
+  }
   /* The learner's record: one step per statement of the chapter. Voted: a tick where the vote matched, an open ring where it did not
      (not a cross: the record must not read as a tally of failures). The current one is ringed. Decoration: the heading says which it is. */
   function record(set, sc, ctx) {
@@ -42,9 +55,11 @@
     return '<section class="sf-statement"' + (o.labelId ? ' aria-labelledby="' + o.labelId + '"' : '') + '><div class="sf-statement__top">' + (o.icon ? '<span class="sf-statement__icon" aria-hidden="true">' + SF.icon(o.icon) + '</span>' : '') +
       o.label + (o.steps || '') + '</div>' + o.body + '</section>';
   }
-  function checkClip(c, stop) {
-    if (c === undefined) return;
-    if (!c || typeof c.src !== 'string' || !c.src || !(c.w > 0) || !(c.h > 0)) stop('clip must be { src, w, h }, w and h the picture\'s size in pixels');
+  function checkLayers(L, sc, stop) {
+    if (L === undefined) return;
+    if (!L || ['far', 'near', 'glow', 'at'].some(function (k) { return typeof L[k] !== 'string' || !L[k]; })) stop('layers must be { far, near, glow, at }');
+    else if (!sc.pic) stop('layers need their picture (pic): the summary shows it');
+    else if (!/^\d+(\.\d+)?% \d+(\.\d+)?%$/.test(L.at) || L.at.split(' ').some(function (v) { return parseFloat(v) > 100; })) stop('layers.at must be "x% y%" within the picture (0 to 100)');
   }
   SF.templates.vote = {
     layout: 'story', ownAudio: true, mainClass: 't-main--vote',
@@ -52,7 +67,7 @@
       if (sc.expected !== 'a' && sc.expected !== 'n') stop('expected must be a or n');
       if (!sc.statement) stop('no statement'); line(sc.vo, 'the feedback line'); (sc.intro || []).forEach(function (l) { line(l, 'an intro line'); });
       if (SF.assessment.principles.indexOf(sc.principle) < 0) warn('principle is not one of the nine');
-      checkClip(sc.clip, stop); if (sc.clip && !sc.pic) stop('a clip needs its still (pic)');
+      checkLayers(sc.layers, sc, stop); if (sc.clip !== undefined) stop('a vote has no clip: its picture is in depths (layers)');
       if (typeof sc.expectedLabel !== 'string' || !sc.expectedLabel) stop('needs expectedLabel');
     },
     render: function (sc, ctx) {
@@ -60,15 +75,13 @@
           vote = ctx.answer === 'a' || ctx.answer === 'n' ? ctx.answer : null, heard = ctx.answer === 'i', told = !!vote;
 
       /* The instruction's subtitle sits over the picture's lower edge (data-subtitles), as it does on a scene. */
-      ctx.main.innerHTML = '<div class="t-vote' + (sc.pic ? '' : ' t-vote--plain') + (vote ? ' is-voted' : '') + '" data-subtitles>' + pic(sc.pic, 't-vote__pic', sc.crop) + '<div class="t-vote__col">' +
+      ctx.main.innerHTML = '<div class="t-vote' + (sc.pic ? '' : ' t-vote--plain') + (vote ? ' is-voted t-vote--seen' : '') + '" data-subtitles>' + (sc.layers ? depth(sc) : pic(sc.pic, 't-vote__pic', sc.crop)) + '<div class="t-vote__col">' +
         card({ icon: sc.icon, steps: record(set, sc, ctx), label: '<span class="sf-eyebrow" aria-hidden="true">Statement ' + n + ' of ' + set.length + '</span>',
           body: '<h1 id="vt-t" class="sf-statement__text' + (sc.statement.length > 120 ? ' is-long' : '') + '"><span class="sf-visually-hidden">Statement ' + n + ' of ' + set.length + ': </span>' + h(sc.statement) + '</h1>' }) +
         '<div class="sf-vote" role="group" aria-labelledby="vt-t">' + ['a', 'n'].map(function (v) {
           return '<button type="button" class="sf-vote__btn" data-v="' + v + '" aria-pressed="false"><span>' + LABEL[v] + '</span></button>'; }).join('') +
         '</div><div class="t-vote__fb"></div></div></div>';
       var root = ctx.main.querySelector('.t-vote'), group = root.querySelector('.sf-vote'), btns = [].slice.call(group.children), fb = root.querySelector('.t-vote__fb');
-      /* the situation happens: a clip of the whole picture, once, held on its last frame (MO-13); the still where nothing plays */
-      if (sc.clip && sc.pic) SF.motion.patch(root.querySelector('.t-vote__pic img'), { clip: sc.clip.src, x: 0, y: 0, w: sc.clip.w, h: sc.clip.h, hold: true });
 
       function right() { return vote === sc.expected; }
       function draw() {

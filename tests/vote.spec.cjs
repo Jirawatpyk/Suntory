@@ -48,8 +48,8 @@ test('a walk through the five statements and the summary: the instruction first,
   expect((await state(p)).btns).toEqual(['Acceptable|false|false||', 'Not acceptable|false|false||']);
   expect(await p.evaluate(() => { const g = document.querySelector('.sf-vote'); return [g.hidden, g.classList.contains('is-arriving'), g.querySelectorAll('svg').length, g.getBoundingClientRect().height > 40]; })).toEqual([false, false, 0, true]);
   // VT-10: own picture and icon, decoration; VT-11: the record, statement 1 current, nothing voted yet
-  expect(await p.evaluate(() => { const sc = COURSE.built[7].slice(0, 5), t = document.querySelector('.t-vote'), img = t.querySelector('.t-vote__pic img');
-    return { pics: new Set(sc.map(x => x.pic)).size, icons: sc.every(x => !!SF.ICONS[x.icon]) && new Set(sc.map(x => x.icon)).size, src: img.getAttribute('src').split('?')[0] === sc[0].pic, loaded: img.naturalWidth > 0, alt: img.getAttribute('alt'),
+  expect(await p.evaluate(() => { const sc = COURSE.built[7].slice(0, 5), t = document.querySelector('.t-vote'), img = t.querySelector('.t-vote__pic .t-vote__far');
+    return { pics: new Set(sc.map(x => x.pic)).size, icons: sc.every(x => !!SF.ICONS[x.icon]) && new Set(sc.map(x => x.icon)).size, src: img.getAttribute('src').split('?')[0] === sc[0].layers.far, loaded: img.naturalWidth > 0, alt: img.getAttribute('alt'),
       hid: [t.querySelector('.t-vote__pic'), t.querySelector('.sf-statement__icon'), t.querySelector('.t-vote__steps')].every(e => e.getAttribute('aria-hidden') === 'true') }; }))
     .toEqual({ pics: 5, icons: 5, src: true, loaded: true, alt: '', hid: true });
   expect(await steps(p)).toBe('is-current,-,-,-,-');
@@ -176,6 +176,7 @@ test.describe('with motion on, at real timing', () => {
     const errors = [], p = watch(await newPage(browser, { viewport: SIZES.desktop, reducedMotion: 'no-preference' }), errors);
     await p.clock.install();   // the beat on the page's own clock: a slow runner's timing does not decide the test (CI WebKit, --cpus=2)
     await p.goto(courseUrl('')); await p.click('#gate-go');
+    await p.clock.pauseAt(await p.evaluate(() => Date.now() + 1000));   // and the clock held: installed, it still runs with real time, so a loaded runner's own seconds leaked into the beat
     const fb = () => p.evaluate(() => [!!document.querySelector('.t-vote__fb .sf-feedback'), __course.audio.playing]);
     // statement 1 first (a fresh learner): the same screen drawn again within the beat (a quick Back and Next): its feedback plays once, not twice
     await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; });
@@ -202,65 +203,125 @@ test.describe('with motion on, at real timing', () => {
     expect(errors).toEqual([]); await p.close();
   });
 
-  for (const id of ['c7-vote-2', 'c7-intro']) {
-    test(`${id}: a clip of the whole picture laid on the still once it has a frame, held on its last frame at its own 6 s, no push-in under it; or the still stays @VT-12 @MO-13 @MO-08`, async ({ browser, browserName }) => {
-      const errors = [], p = await open(browser, errors, { query: '', motion: 'no-preference' });
-      await go(p, id);
-      const sel = id === 'c7-intro' ? '.t-intro__pic > img' : '.t-vote__pic > img';
-      const plays = await p.evaluate(() => new Promise(done => { const v = document.querySelector('#main video.t-patch'); if (!v) return done(false); if (v.readyState >= 2) return done(true);
-        v.addEventListener('loadeddata', () => done(true)); v.addEventListener('error', () => done(false)); setTimeout(() => done(v.readyState >= 2), 4000); }));
-      if (!plays) {   // a browser that plays neither the WebM nor the MP4 (Playwright's WebKit on Windows): the still is all there is
-        expect(browserName === 'webkit' && process.platform === 'win32', 'only Playwright’s WebKit on Windows may play no clip').toBe(true);
-        expect(await p.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
-        test.skip(true, 'this browser plays no clip: the still stays'); return;
-      }
-      /* laid on once it has a frame on the screen; a clip with none within 1 s is removed and the still stays (MO-13): a loaded runner's WebKit can be that slow */
-      const on = await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return !v ? 'gone' : v.classList.contains('is-on') ? 'on' : null; }, null, { timeout: 4000 }).then(h => h.jsonValue());
-      if (on === 'gone') {
-        expect(browserName, 'only a loaded WebKit has been seen to give no frame within 1 s').toBe('webkit');
-        expect(await p.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
-        await p.close(); test.skip(true, 'the clip had no frame within 1 s, so the still stays'); return;
-      }
-      const r = await p.evaluate((sel) => { const v = document.querySelector('#main video.t-patch'), img = document.querySelector(sel), a = v.getBoundingClientRect(), b = img.getBoundingClientRect(), pos = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
-        const k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k, left = b.left + (b.width - w) * pos[0], top = b.top + (b.height - h) * pos[1];
-        return { fit: Math.max(Math.abs(a.left - left), Math.abs(a.top - top), Math.abs(a.width - w), Math.abs(a.height - h)), muted: v.muted, hidden: !!v.closest('[aria-hidden="true"]'), dur: v.duration, pushes: img.getAnimations().filter(x => x.animationName === 't-push').length, clipAnims: v.getAnimations().filter(x => x instanceof CSSAnimation).length }; }, sel);
-      expect(r.fit).toBeLessThanOrEqual(1.5); expect(r.muted).toBe(true); expect(r.hidden).toBe(true);
-      expect(r.pushes).toBe(0); expect(r.clipAnims).toBe(0);
-      expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);
-      await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); v.currentTime = v.duration - 0.2; });
-      /* it ends, or, where a loaded WebKit stalls after the seek, the clock stops it: 0.5 s past its length from the screen opening at the latest */
-      await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 7000 });
-      await p.waitForTimeout(600);
-      const end = await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return v && { near: v.duration - v.currentTime, seen: getComputedStyle(v).opacity }; });
-      expect(end).not.toBeNull(); expect(end.near).toBeLessThan(0.3); expect(end.seen).toBe('1');
-      expect(errors).toEqual([]); await p.close();
-    });
-  }
+  test('c7-intro: a clip of the whole picture laid on the still once it has a frame, held on its last frame at its own 6 s, no push-in under it; or the still stays @MO-13 @MO-08', async ({ browser, browserName }) => {
+    const errors = [], p = await open(browser, errors, { query: '', motion: 'no-preference' });
+    await go(p, 'c7-intro');
+    const sel = '.t-intro__pic > img';
+    const plays = await p.evaluate(() => new Promise(done => { const v = document.querySelector('#main video.t-patch'); if (!v) return done(false); if (v.readyState >= 2) return done(true);
+      v.addEventListener('loadeddata', () => done(true)); v.addEventListener('error', () => done(false)); setTimeout(() => done(v.readyState >= 2), 4000); }));
+    if (!plays) {   // a browser that plays neither the WebM nor the MP4 (Playwright's WebKit on Windows): the still is all there is
+      expect(browserName === 'webkit' && process.platform === 'win32', 'only Playwright’s WebKit on Windows may play no clip').toBe(true);
+      expect(await p.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
+      test.skip(true, 'this browser plays no clip: the still stays'); return;
+    }
+    /* laid on once it has a frame on the screen; a clip with none within 1 s is removed and the still stays (MO-13): a loaded runner's WebKit can be that slow */
+    const on = await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return !v ? 'gone' : v.classList.contains('is-on') ? 'on' : null; }, null, { timeout: 4000 }).then(h => h.jsonValue());
+    if (on === 'gone') {
+      expect(browserName, 'only a loaded WebKit has been seen to give no frame within 1 s').toBe('webkit');
+      expect(await p.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
+      await p.close(); test.skip(true, 'the clip had no frame within 1 s, so the still stays'); return;
+    }
+    const r = await p.evaluate((sel) => { const v = document.querySelector('#main video.t-patch'), img = document.querySelector(sel), a = v.getBoundingClientRect(), b = img.getBoundingClientRect(), pos = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
+      const k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k, left = b.left + (b.width - w) * pos[0], top = b.top + (b.height - h) * pos[1];
+      return { fit: Math.max(Math.abs(a.left - left), Math.abs(a.top - top), Math.abs(a.width - w), Math.abs(a.height - h)), muted: v.muted, hidden: !!v.closest('[aria-hidden="true"]'), dur: v.duration, pushes: img.getAnimations().filter(x => x.animationName === 't-push').length, clipAnims: v.getAnimations().filter(x => x instanceof CSSAnimation).length }; }, sel);
+    expect(r.fit).toBeLessThanOrEqual(1.5); expect(r.muted).toBe(true); expect(r.hidden).toBe(true);
+    expect(r.pushes).toBe(0); expect(r.clipAnims).toBe(0);
+    expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);
+    await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); v.currentTime = v.duration - 0.2; });
+    /* it ends, or, where a loaded WebKit stalls after the seek, the clock stops it: 0.5 s past its length from the screen opening at the latest */
+    await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 7000 });
+    await p.waitForTimeout(600);
+    const end = await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return v && { near: v.duration - v.currentTime, seen: getComputedStyle(v).opacity }; });
+    expect(end).not.toBeNull(); expect(end.near).toBeLessThan(0.3); expect(end.seen).toBe('1');
+    expect(errors).toEqual([]); await p.close();
+  });
 
-  test('while a clip plays (no narration on the screen) Pause is there and holds it, Play lets it go on; the votes that wait to arrive cannot be reached unseen @VT-12 @AU-27 @VT-02 @SH-18', async ({ browser, browserName }) => {
+  /* the picture's own motion, read from its animations' clocks (seeked, so a slow engine's frame rate does not decide it) */
+  const depthNow = () => { const d = document.querySelector('.t-vote__depth'); if (!d) return null;
+    const of = el => el.getAnimations().map(a => [a.animationName, Math.round(a.effect.getComputedTiming().endTime), a.playState]);
+    return { depth: of(d), far: of(d.querySelector('.t-vote__far')), near: of(d.querySelector('.t-vote__near')), glow: of(d.querySelector('.t-vote__glow')), scale: getComputedStyle(d).scale };
+  };
+  const seekAll = (ms) => { document.querySelector('.t-vote__depth').getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = ms; });
+    const d = document.querySelector('.t-vote__depth'), n = d.querySelector('.t-vote__near'), g = d.querySelector('.t-vote__glow');
+    return { room: getComputedStyle(d).scale, near: getComputedStyle(n).scale, glow: +(+getComputedStyle(g).opacity).toFixed(2) }; };
+
+  test('each statement is in two depths: the room, and the thing it is about at the picture\'s size; laid exactly on each other, hidden from screen readers, no clip @VT-12 @VT-10', async ({ browser }) => {
+    const errors = [], p = await open(browser, errors, { query: '', motion: 'no-preference' });
+    const ids = ['c7-vote-1', 'c7-vote-2', 'c7-vote-3', 'c7-vote-4', 'c7-vote-5'], seen = [];
+    for (const id of ids) {
+      await go(p, id);
+      await p.waitForFunction(() => [...document.querySelectorAll('.t-vote__depth img')].every(i => i.complete && i.naturalWidth > 0));
+      seen.push(await p.evaluate((id) => { const sc = COURSE.screens.find(s => s.id === id), d = document.querySelector('.t-vote__depth'), imgs = [...d.querySelectorAll('img')];
+        /* the layout boxes (before their motion's transforms): the same box, the same crop */
+        const same = imgs.every(i => { const cs = getComputedStyle(i); return i.offsetLeft === 0 && i.offsetTop === 0 && i.offsetWidth === d.offsetWidth && i.offsetHeight === d.offsetHeight && cs.objectPosition === getComputedStyle(imgs[0]).objectPosition && cs.objectFit === 'cover'; });
+        return { id, kinds: imgs.map(i => i.className).join(), srcs: imgs.map(i => i.getAttribute('src').split('?')[0]).join() === [sc.layers.far, sc.layers.glow, sc.layers.near].join(), size: imgs.every(i => i.naturalWidth === 1728 && i.naturalHeight === 1152), same,
+          origin: imgs.slice(1).every(i => i.style.transformOrigin.replace(/ 0px$/, '') === sc.layers.at), hidden: d.closest('[aria-hidden="true"]') !== null && imgs.every(i => i.alt === ''), video: document.querySelectorAll('#main video').length }; }, id));
+    }
+    expect(seen.length).toBe(5);
+    for (const x of seen) expect(x, x.id).toEqual({ id: x.id, kinds: 't-vote__far,t-vote__glow,t-vote__near', srcs: true, size: true, same: true, origin: true, hidden: true, video: 0 });
+    // the data check: a clip on a vote, or layers without their picture or place, stops the screen
+    expect(await p.evaluate(() => { const t = SF.templates.vote, out = [], stop = m => out.push(m), base = COURSE.screens.find(s => s.id === 'c7-vote-2'), noop = () => {};
+      t.check(Object.assign({}, base, { clip: { src: 'x', w: 1, h: 1 } }), stop, noop, noop);
+      t.check(Object.assign({}, base, { layers: { far: 'a', near: 'b', at: '50% 50%' } }), stop, noop, noop);   // no glow
+      t.check(Object.assign({}, base, { layers: Object.assign({}, base.layers, { at: 'bottom' }) }), stop, noop, noop);
+      t.check(Object.assign({}, base, { layers: Object.assign({}, base.layers, { at: '185% 100%' }) }), stop, noop, noop);
+      t.check(base, stop, noop, noop);
+      return out.length; })).toBe(4);
+    expect(errors).toEqual([]); await p.close();
+  });
+
+  test('the picture: the room pushes in to 103% by 4.5 s, the thing comes nearer from 97% and settles by 2.2 s, glows once from 2.3 to 3.7 s, then all is still at rest; a vote lets it finish; a screen voted before opens at rest @VT-12 @MO-01 @MO-16', async ({ browser }) => {
+    const errors = [], p = await open(browser, errors, { query: '', motion: 'no-preference' });
+    await go(p, 'c7-vote-4');
+    const t = await p.evaluate(`(${depthNow})()`);
+    expect(t.depth).toEqual([['t-push', 4500, 'running']]); expect(t.far).toEqual([]);
+    expect(t.near).toEqual([['t-vote-near', 2200, 'running']]);
+    expect(t.glow).toEqual([['t-vote-glow', 3700, 'running']]);
+    expect(Math.max(...[].concat(t.depth, t.near, t.glow).map(a => a[1]))).toBeLessThanOrEqual(5000);   // MO-01: all still within 5 s
+    // a vote while it moves: it goes on (nothing jumps)
+    await p.waitForTimeout(1500); await p.click('[data-v="a"]');
+    expect((await p.evaluate(`(${depthNow})()`)).near.length).toBe(1);
+    // the moments, seeked: the start, the glow at its height, the rest
+    expect(await p.evaluate(`(${seekAll})(200)`)).toEqual({ room: expect.any(String), near: '0.97', glow: 0 });
+    const peak = await p.evaluate(`(${seekAll})(2930)`); expect(peak.near).toBe('1'); expect(peak.glow).toBeGreaterThan(0.9);
+    expect(await p.evaluate(`(${seekAll})(4600)`)).toEqual({ room: '1.03', near: '1', glow: 0 });
+    // voted before: at rest at once, the room at 103%, nothing moving
+    await go(p, 'c7-vote-3'); await go(p, 'c7-vote-4');
+    expect(await p.evaluate(`(${depthNow})()`)).toEqual({ depth: [], far: [], near: [], glow: [], scale: '1.03' });
+    expect(errors).toEqual([]); await p.close();
+  });
+
+  test('Pause holds the picture with the instruction, and Replay plays it again @VT-12 @AU-03 @AU-04', async ({ browser }) => {
+    const errors = [], p = await open(browser, errors, { query: '', motion: 'no-preference' });
+    await go(p, 'c7-vote-1');
+    await p.waitForFunction(() => SF.audio.playing);
+    await p.click('#ftr [data-act="pause"]');
+    const held = await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(document.querySelector('.t-vote__depth').getAnimations({ subtree: true }).map(a => a.playState))))));
+    expect(held.length).toBe(3); expect(new Set(held)).toEqual(new Set(['paused']));
+    await p.click('#ftr [data-act="pause"]');
+    await p.waitForTimeout(2600);
+    expect(await p.evaluate(() => document.querySelector('.t-vote__near').getAnimations()[0].currentTime)).toBeGreaterThan(2000);
+    await p.click('#ftr [data-act="replay"]');
+    expect(await p.evaluate(() => new Promise(r => requestAnimationFrame(() => r(Math.round(document.querySelector('.t-vote__near').getAnimations()[0].currentTime)))))).toBeLessThan(600);
+    expect(errors).toEqual([]); await p.close();
+  });
+
+  test('the votes that wait to arrive cannot be reached unseen @VT-02 @SH-18', async ({ browser }) => {
     const errors = [], p = await open(browser, errors, { query: '', motion: 'no-preference' });
     await go(p, 'c7-vote-3');
     /* the votes of statements 2 to 5 arrive at 1.2 s: until then they are hidden, not merely transparent, so Tab cannot land on them (WCAG 2.4.7) */
     expect(await p.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(b => getComputedStyle(b).visibility))).toEqual(['hidden', 'hidden']);
     await p.keyboard.press('Tab'); expect(await p.evaluate(() => !!document.activeElement.closest('.sf-vote'))).toBe(false);
     await p.waitForTimeout(2000); expect(await p.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(b => getComputedStyle(b).visibility))).toEqual(['visible', 'visible']);
-    await go(p, 'c7-vote-2');
-    const plays = await p.evaluate(() => new Promise(done => { const v = document.querySelector('#main video.t-patch'); if (!v) return done(false); if (!v.paused) return done(true); v.addEventListener('playing', () => done(true)); setTimeout(() => done(!v.paused), 4000); }));
-    if (!plays) { expect(browserName === 'webkit' && process.platform === 'win32', 'only Playwright’s WebKit on Windows may play no clip').toBe(true); test.skip(true, 'this browser plays no clip'); return; }
-    await p.waitForTimeout(300);
-    expect(await p.evaluate(() => { const b = document.querySelector('#ftr [data-act="pause"]'); return [b.getAttribute('aria-disabled'), b.getAttribute('aria-label'), __course.audio.playing]; })).toEqual([null, 'Pause', false]);
-    await p.click('#ftr [data-act="pause"]');
-    const t1 = await p.evaluate(() => [document.querySelector('#main video.t-patch').paused, document.documentElement.classList.contains('sf-held'), document.querySelector('#ftr [data-act="pause"]').getAttribute('aria-label')]);
-    expect(t1).toEqual([true, true, 'Play']);
-    await p.click('#ftr [data-act="pause"]'); await p.waitForTimeout(300);
-    /* Play lets it go on; a clip that a slow engine could not keep playing has given way to its still (motion.patch), which is not held either */
-    expect(await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return [v ? v.paused && !v.ended : false, document.documentElement.classList.contains('sf-held')]; })).toEqual([false, false]);
     expect(errors).toEqual([]); await p.close();
   });
 
-  test('with reduced motion the vote and the opening of Chapter 7 have no clip: the still @VT-12 @MO-02', async ({ browser }) => {
+  test('with reduced motion the opening of Chapter 7 has no clip and the vote\'s picture does not move: the picture, still @VT-12 @MO-02', async ({ browser }) => {
     const errors = [], p = await open(browser, errors, { query: '', motion: 'reduce' });
-    for (const id of ['c7-intro', 'c7-vote-2']) { await go(p, id); await p.waitForTimeout(600); expect(await p.locator('#main video').count(), id).toBe(0); }
+    await go(p, 'c7-intro'); await p.waitForTimeout(600); expect(await p.locator('#main video').count()).toBe(0);
+    await go(p, 'c7-vote-2'); await p.waitForTimeout(300);
+    expect(await p.evaluate(() => { const d = document.querySelector('.t-vote__depth'); return { anims: d.getAnimations({ subtree: true }).length, scale: getComputedStyle(d).scale, glow: getComputedStyle(d.querySelector('.t-vote__glow')).opacity, video: document.querySelectorAll('#main video').length }; }))
+      .toEqual({ anims: 0, scale: '1.03', glow: '0', video: 0 });   // at rest as with motion (MO-16)
     expect(errors).toEqual([]); await p.close();
   });
 });

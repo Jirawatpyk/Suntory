@@ -1,0 +1,13 @@
+{
+  "about": "VS-03, statement 3 (home ink through the office supplier): your desk. Near: the delivered box and its ink cartridge (not the pen). Glow: sf-signal (sun-400), under the near layer.",
+  "master": "../../../Backgrounds/VS-03.jpg",
+  "segments": "../../../Backgrounds/segments VS-03",
+  "out": "../../src/media/img",
+  "prefix": "vs03",
+  "mid": [],
+  "near": [
+    "cardboard-box.png",
+    "black-device/black-device-1.png"
+  ],
+  "glow": "#ffd84a"
+}
