@@ -419,6 +419,11 @@ test('Chapter 1: while a person is introduced their panel widens, then the pictu
   });
   expect(r).toEqual({ pic: ['t-push', 700, 4500], near: ['t-wd-pop', 700, 3100], glow: ['t-wd-glow', 1600, 3000], badge: ['t-wd-swing', 700, 1700], widen: ['grid-template-columns:700'], others: 0, front: 0, peak: 0.8, flat: true });
   await settle(page);
+  // the next person (C1-03, Alex): from the cue on, Erica's badge shows only her name and Alex's the whole card, whatever the panels'
+  // widths on the way (read in the step that starts the line: nothing on a badge changes half way through the widening)
+  const badges = await page.evaluate(() => { __n.o.onLine(__n.lines[2], 2); const b = k => { const p = document.querySelector(`.t-wd__panel[data-k="${k}"]`); return [getComputedStyle(p.querySelector('.t-wd__role')).position, getComputedStyle(p.querySelector('.t-wd__name')).fontSize].join(' '); }; return [b(0), b(1)]; });
+  expect(badges, 'Erica name only, Alex the whole card, at once').toEqual(['absolute 15px', 'static 17px']);
+  await page.evaluate(() => __n.o.onLine(__n.lines[1], 1)); await settle(page);   // back to Erica, at rest
   const rest = await page.evaluate(() => { const p = document.querySelector('.t-wd__panel[data-k="0"]'); return [getComputedStyle(p.querySelector('.t-wd__pic')).scale, getComputedStyle(p.querySelector('.t-wd__near')).scale.replace('none', '1'), getComputedStyle(p.querySelector('.t-wd__glow')).opacity].join(); });
   expect(rest, 'at rest: the picture stays at 103%, the person in place, the glow gone').toBe('1.03,1,0');
   expect(errors).toEqual([]);
@@ -560,6 +565,7 @@ test('Chapter 1: after the reveal has played, Replay does not play it again (the
   await page.locator('.t-wd.is-chosen').waitFor();
   expect((await wd(page)).map(a => a.name).filter(n => /^t-wd-(reveal|glow|pop)$/.test(n))).toEqual([]);
   expect(await page.evaluate(() => document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-revealed'))).toBe(true);
+  expect(await page.evaluate(() => [document.querySelectorAll('.t-wd .t-countup').length, [...document.querySelectorAll('.t-wd__fig')].map(e => e.textContent).join()].join('|')), 'the figure at once, not counted again').toBe('0|12 months,US$104,000');
   expect(errors).toEqual([]);
 });
 

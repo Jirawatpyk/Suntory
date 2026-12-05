@@ -136,11 +136,11 @@
         }
       }
       /* The research figure, once the bridge line has been spoken (GUIDE 04 and 08: reading must not compete with listening). Its two
-         numbers count up; its words stay word for word. */
+         numbers count up (not on a return after choosing: the end state at once, bug hunt of 5 Dec 2026); its words stay word for word. */
       function fact() {
         var f = sc.fact; if (!f || fb.querySelector('.t-wd__fact')) return;
         var parts = f.text.split(/(\d[\d,]*(?:\.\d+)?(?: months)?|US\$[\d,]+)/);
-        fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact t-wd__fact">' + parts.map(function (s, i) { return i % 2 ? '<b class="t-wd__fig">' + SF.motion.countUp.figure(s) + '</b>' : h(s); }).join('') +
+        fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact t-wd__fact">' + parts.map(function (s, i) { return i % 2 ? '<b class="t-wd__fig">' + (quiet ? h(s) : SF.motion.countUp.figure(s)) + '</b>' : h(s); }).join('') +
           ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-wd__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
         [].forEach.call(fb.querySelectorAll('.t-countup'), function (el, i) { SF.motion.countUp.count(el, 300 + i * 500); });
         view();   // on a phone it is below the fold when Next opens

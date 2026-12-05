@@ -683,9 +683,14 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-wd__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; pointer-events: none; }   /* stickers on the badge, never on the picture's corners */
 .t-wd__tags:empty { display: none; }
 .t-wd__it { background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); }
-/* the role shows on every badge while the learner chooses; in a narrow or short dimmed panel only the name (still read in full) */
-@container (max-width: 190px) { .t-wd:not(.is-ask) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .t-wd__card { padding: 7px 12px 6px; } .t-wd__name { font-size: 15px; } .t-wd.is-ask .t-wd__role { font-size: 12px; } .t-wd.is-ask .t-wd__card { padding: 7px 9px 6px; } }
-@container (max-height: 96px) { .t-wd:not(.is-ask) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* the role shows on every badge while the learner chooses; in a narrow or short dimmed panel only the name (still read in full).
+   While a person is introduced the badges follow who it is, not the panel's width, so nothing on a badge changes half way through
+   a widening (bug hunt, 5 Dec 2026): the person introduced has the whole card, every other only the name, from the cue on. */
+@container (max-width: 190px) { .t-wd:not(.is-ask):not(.has-current) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .t-wd:not(.has-current) .t-wd__card { padding: 7px 12px 6px; } .t-wd:not(.has-current) .t-wd__name { font-size: 15px; } .t-wd.is-ask .t-wd__role { font-size: 12px; } .t-wd.is-ask .t-wd__card { padding: 7px 9px 6px; } }
+@container (max-height: 96px) { .t-wd:not(.is-ask):not(.has-current) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__card { padding: 7px 12px 6px; }
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__name { font-size: 15px; }
 
 /* states */
 .t-wd.is-first .t-wd__panel:not(.is-met) .t-wd__badge { opacity: 0; }   /* a badge comes with its person's introduction; unseen, not hidden: its words are the button's name (a11y review) */
@@ -743,10 +748,14 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-wd__panels { grid-template-columns: none; grid-template-rows: var(--tracks, repeat(4, minmax(0, 1fr))); gap: 6px; }
   .t-wd__panel { border-radius: var(--sf-radius-md); }
   .t-wd__pic { --x: 50%; }
-  .t-wd__badge { left: 12px; bottom: auto; top: 50%; translate: 0 -50%; max-width: 46%; }
+  .t-wd__badge { left: 12px; right: 12px; bottom: auto; top: 50%; translate: 0 -50%; width: auto; max-width: none; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px;
+    transform-origin: 40px 50%; }   /* the card at the band's left, its tag at the band's right, on one row (the user, 5 Dec 2026); it swings about the card */
+  .t-wd__tags { order: 1; }   /* after the card: alone, the card stays at the left */
+  .t-wd__card { max-width: 46vw; }
   .t-wd__card { align-items: flex-start; text-align: left; padding: 6px 10px 5px; }
   .t-wd__clip { display: none; }
   .t-wd__name { font-size: 15px; } .t-wd__role { font-size: 12px; }
+  .t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__card { padding: 6px 10px 5px; }
   .t-wd__lens { top: 4px; width: 84px; height: 84px; }
   .t-wd__panel-fb { padding: var(--sf-space-3) var(--sf-space-4); }
   .t-wd__panel-fb .sf-feedback__head { font-size: 16px; } .t-wd__panel-fb .sf-feedback__body { font-size: 15px; line-height: 1.45; }
@@ -759,7 +768,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-wd.is-chosen .t-wd__stage::after { content: ""; position: absolute; left: -16px; right: -16px; top: calc(100% + 8px); height: 46px; background: linear-gradient(var(--sf-bg-canvas) 60%, transparent); pointer-events: none; }
   .t-wd.is-chosen .t-wd__panels { position: relative; z-index: 1; grid-template-rows: none; grid-template-columns: var(--tracks, repeat(4, minmax(0, 1fr))); }
   .t-wd.is-chosen .t-wd__panel { overflow: visible; }
-  .t-wd.is-chosen .t-wd__badge { left: 4px; right: 4px; top: auto; bottom: 4px; width: auto; max-width: none; translate: none; }
+  .t-wd.is-chosen .t-wd__badge { left: 4px; right: 4px; top: auto; bottom: 4px; width: auto; max-width: none; translate: none; flex-direction: column; }
+  .t-wd.is-chosen .t-wd__card { max-width: none; }
   .t-wd.is-chosen .t-wd__card { align-items: center; padding: 2px 4px; border-radius: 6px; }
   .t-wd.is-chosen .t-wd__name { font-size: 12px; }
   .t-wd.is-chosen .t-wd__tags { position: absolute; top: calc(100% + 8px); left: -3px; right: -3px; margin: 0; flex-direction: column; align-items: center; gap: 2px; }   /* pills as wide as their words, centred under the tile, wrapping inside its width */
