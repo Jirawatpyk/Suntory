@@ -826,8 +826,9 @@ test('Chapter 2: a side\'s line opens its picture, which pushes in while its key
   expect(await page.evaluate(`(${spotMotion})('.t-tri__slide.is-play')`)).toEqual(['t-push:0:4500 t-spot-pop:250:2400 t-spot-shade:250:2400 t-spot-glow:2450:1300']);
   await line(page, 2);
   expect(await page.evaluate(() => [...document.querySelectorAll('.t-tri__slide')].map(s => s.classList.contains('is-play') ? 1 : 0).join('')), 'one key thing at a time').toBe('010');
-  await page.waitForTimeout(4600);
-  expect(await page.evaluate(`(${running})()`), 'still by 4.6 s after the line').toEqual([]);
+  // waited for, not slept on: every animation of the line has ended (a slow runner draws late), and none was set to end after 5 s (below)
+  await page.waitForFunction(() => document.querySelector('.t-tri').getAnimations({ subtree: true }).every(a => a.playState !== 'running'), null, { timeout: 15000 });
+  expect(await page.evaluate(`(${running})()`), 'still once the motion of the line has ended').toEqual([]);
   // nothing lasts without end, and nothing ends later than 5 s after its line (read from what is left on the page: the fills of the last side)
   expect(await page.evaluate(() => document.querySelector('.t-tri').getAnimations({ subtree: true }).every(a => a.effect.getComputedTiming().iterations !== Infinity && a.effect.getComputedTiming().endTime <= 5000))).toBe(true);
   expect(errors).toEqual([]);
@@ -839,11 +840,11 @@ test('Chapter 2: Pause holds the key thing where it is, Play goes on; Replay pla
   await page.waitForTimeout(600);
   const lift = () => page.evaluate(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return a ? [a.playState, Math.round(a.currentTime)] : ['none', 0]; });
   await page.evaluate(() => SF.motion.hold(true));
-  await page.waitForTimeout(150);   // a pause takes effect on the next frame
+  await page.waitForFunction(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return !a || a.playState === 'paused'; }, null, { timeout: 5000 });   // a pause takes effect on the next frame
   const a = await lift(); await page.waitForTimeout(500); const b = await lift();
   expect(a[0]).toBe('paused'); expect(b).toEqual(a);
   await page.evaluate(() => SF.motion.hold(false));
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return a && a.playState === 'running'; }, null, { timeout: 5000 });
   expect((await lift())[0]).toBe('running');
   await page.evaluate(() => document.querySelector('.t-tri').getAnimations({ subtree: true }).forEach(x => { try { x.finish(); } catch (e) { /* never ends */ } }));
   const again = await page.evaluate(() => { SF.motion.again(); return ['.t-spot__push', '.t-spot__lift', '.t-spot__glow'].map(q => { const x = document.querySelector('.t-tri__slide.is-play ' + q).getAnimations()[0]; return x ? x.animationName + ':' + (x.playState === 'running' && x.currentTime < 300) : 'none'; }); });

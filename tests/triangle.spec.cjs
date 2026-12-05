@@ -142,10 +142,10 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
   const hear = await p.evaluate(() => { const g = document.querySelector('.t-tri__opts'), bs = [...g.querySelectorAll('.t-tri__opt')]; bs[0].click();
     return { h1: document.querySelector('#main h1').textContent, focus: document.activeElement.tagName, q: document.getElementById('tri-q').textContent, group: g.getAttribute('role') + ' ' + g.getAttribute('aria-labelledby'),
       names: bs.map(b => b.querySelector('.t-tri__plabel').textContent).join(), off: bs.map(b => b.getAttribute('aria-disabled') + ':' + b.getAttribute('aria-describedby')).join(), saved: __course.state.data.a['c2-ask'] || '',
-      sides: [...document.querySelectorAll('.t-tri__bar')].map(b => b.classList.contains('is-on')).join(), radio: getComputedStyle(bs[0].querySelector('.t-tri__radio')).display }; });
-  assert.deepEqual(hear, { h1: 'Which part of the triangle?', focus: 'H1', q: script['C2-06'], group: 'group tri-q', names: '1Pressure,2Opportunity,3Rationalisation', off: 'true:ftr-status,true:ftr-status,true:ftr-status', saved: '', sides: 'true,true,true', radio: 'none' });
+      sides: [...document.querySelectorAll('.t-tri__bar')].map(b => b.classList.contains('is-on')).join(), radio: getComputedStyle(bs[0].querySelector('.t-tri__radio')).display, bar: (() => { SF.chrome.subtitle(__n.lines[0]); const s = document.querySelector('.sf-subtitle'); return !s || s.hidden; })() }; });
+  assert.deepEqual(hear, { h1: 'Which part of the triangle?', focus: 'H1', q: script['C2-06'], group: 'group tri-q', names: '1Pressure,2Opportunity,3Rationalisation', off: 'true:ftr-status,true:ftr-status,true:ftr-status', saved: '', sides: 'true,true,true', radio: 'none', bar: true });
   assert.equal(await status(p), 'Listen, then answer.'); assert.equal(await nextOpen(p), false);
-  check('[CB-04] c2-ask opens with the three pictures as the answers (the same order, numbers and names), the whole triangle and the question card whose heading is C2-06\'s words; while C2-06 is spoken the answers say they are unavailable and why (the footer\'s words) and a press does nothing; Next is locked with "Listen, then answer."');
+  check('[CB-04] c2-ask opens with the three pictures as the answers (the same order, numbers and names), the whole triangle and the question card whose heading is C2-06\'s words, so no subtitle bar repeats the line; while C2-06 is spoken the answers say they are unavailable and why (the footer\'s words) and a press does nothing; Next is locked with "Listen, then answer."');
 
   // ---------- the question has been asked ----------
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; window.__f = document.activeElement; });
@@ -273,12 +273,12 @@ test('two columns: no scroll, nothing cut, every key thing in its picture, from 
     await q.locator('.t-tri__opt[data-side="r"]').click(); await idle(q); await q.waitForTimeout(100);   // Rationalisation: the longest why-not line
     assert.equal(await q.evaluate(() => !document.querySelector('.t-tri__whynot').hidden && !document.querySelector('.t-tri__bridge').hidden), true, at + ': no why-not line or bridge');
     await look('the feedback, the why-not line and the bridge');
-    const cut = spots.filter(s => / alone:/.test(s) ? !/:all$/.test(s) : / answer:/.test(s) ? !/:all$/.test(s) && !(/:mid (\d+)%$/.test(s) && +s.match(/(\d+)%$/)[1] >= 85) : /:out$/.test(s));   // alone: all of it; as an answer: at least 85%; side by side (a narrow third): its middle
+    const cut = spots.filter(s => / alone:/.test(s) ? !/:all$/.test(s) : / answer:/.test(s) ? !/:all$/.test(s) && !(/:mid (\d+)%$/.test(s) && +s.match(/(\d+)%$/)[1] >= 90) : /:out$/.test(s));   // alone: all of it; as an answer: at least 90%; side by side (a narrow third): its middle
     assert.deepEqual(cut, [], at + ': a key thing is cut by its picture: ' + cut.join(' | '));
     assert.ok(spots.length >= 3 + 3 + 9, at + ': too few pictures looked at (' + spots.length + ')');
     await q.close(); }
   assert.equal(n, 6);
-  check('[CB-12 LY-01] at 1280×720, 1280×620, 1366×640, 1200×720, 1024×700 and 1024×768 neither screen scrolls, sideways or down, on any line of the build, while the question is spoken, with the answers, or with the feedback, the why-not line and the bridge; no name is cut or off the screen; every key thing lies inside its picture when it is alone, at least 85% of it as an answer, and its middle side by side; under about 1125 px the answers are rows, and on c2-ask they stand above the subtitle\'s place');
+  check('[CB-12 LY-01] at 1280×720, 1280×620, 1366×640, 1200×720, 1024×700 and 1024×768 neither screen scrolls, sideways or down, on any line of the build, while the question is spoken, with the answers, or with the feedback, the why-not line and the bridge; no name is cut or off the screen; every key thing lies inside its picture when it is alone, at least 90% of it as an answer, and its middle side by side; under about 1225 px the answers are rows');
   assert.equal(checks(), 1); assert.deepEqual(errors, []);
 });
 

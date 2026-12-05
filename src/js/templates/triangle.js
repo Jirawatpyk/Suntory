@@ -171,6 +171,7 @@
 
   function quiz(sc, ctx) {
     var P = parts(ctx), sides = sc.sides, keys = sides.map(function (s) { return s.key; });
+    ctx.main.classList.add('sf-main--worded');   // the question card shows C2-06 word for word, and the feedback its lines: no subtitle bar repeats them (AU-01; the user, 5 Dec 2026)
     var answer = keys.indexOf(ctx.answer) >= 0 ? ctx.answer : null, heard = ctx.answer === 'i', won = keys.indexOf(sc.answer), ready = false,
         payFrom = sc.payoff ? startOf(sc.payoff.from, sc.why.text) : 1, paid = false,
         opts = P.root.querySelector('.t-tri__opts'), btns = P.q('.t-tri__opt'), fb = P.root.querySelector('.t-tri__fb'), bridge = P.root.querySelector('.t-tri__bridge'),
@@ -211,7 +212,7 @@
         b.querySelector('.t-tri__plabel').innerHTML = SF.mark(st) + '<span class="t-tri__optname">' + h(s.name) + '<span class="sf-visually-hidden">, your answer' + (st === 'correct' ? ', correct answer' : ', not correct') + '</span></span>';
         if (mine) b.insertAdjacentHTML('beforeend', '<span class="sf-badge sf-badge--' + st + ' t-tri__you" aria-hidden="true">Your answer</span>');
       });
-      ctx.main.classList.add('sf-main--worded'); P.root.classList.add('is-answered');
+      P.root.classList.add('is-answered');
       fb.hidden = false;
       fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h((ok ? sc.right : sc.wrong).text) + '</div><p class="sf-feedback__body">' + h(sc.why.text) + '</p>' +
         (!ok && sc.whyNot && sc.whyNot[answer] ? '<p class="sf-feedback__body t-tri__whynot" hidden>' + h(sc.whyNot[answer]) + '</p>' : '') +

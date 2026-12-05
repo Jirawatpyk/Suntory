@@ -503,17 +503,14 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri[data-hot="p"] .t-tri__tag--p, .t-tri[data-hot="o"] .t-tri__tag--o, .t-tri[data-hot="r"] .t-tri__tag--r { background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); }
 .t-tri--ask .t-tri__stage { grid-column: 1; }
 .t-tri--ask .t-tri__trip { opacity: 1; visibility: visible; }
-/* a narrow desktop stage (1024 to about 1125 px wide): as three tall thirds the answers would cut their names and the speech bubble, so
+/* a narrow desktop stage (1024 to about 1225 px wide): as three tall thirds the answers would cut their names and the speech bubble, so
    they lie as rows, as on a phone, each a wide band around its key thing. The build's side-by-side moment (C2-05) stays in thirds: there
    the subtitle lies over the stage's lower edge, which rows would put over the last picture; its names only get tighter (CB-12). */
-@media (min-width: 1024px) { @container (max-width: 600px) {
-  .t-tri--ask .t-tri__trip { --tri-sub: 152px; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }   /* the subtitle is narrow here: room for its four lines */
+@media (min-width: 1024px) { @container (max-width: 700px) {
+  .t-tri--ask .t-tri__trip { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
   .t-tri--form .t-tri__plabel { gap: 6px; padding-right: 10px; font-size: 14px; } } }
 
 /* ---------- the subtitle over the picture stage's lower edge ---------- */
-/* the question's answers stand above the subtitle's place, so C2-06's subtitle never lies over an answer (sizes, LY-14) */
-@media (min-width: 1024px) { .t-tri--ask .t-tri__trip { inset: 0 0 var(--tri-sub, 124px) 0; } }
-@media (min-width: 1024px) and (max-height: 719px) { .t-tri--ask { --tri-sub: 116px; } }
 @media (min-width: 1024px) { .t-tri > .sf-subtitle:not(.is-docked) { position: absolute; left: calc((100% - var(--col) - var(--sf-space-6)) / 2); bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 3; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - var(--col) - var(--sf-space-6) - 48px)); margin: 0; } }
 
 /* ---------- short desktop window ---------- */
@@ -621,7 +618,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 }
 
 /* a small drawing (the phone's corner triangle, the answered screen's): numbers and names live elsewhere */
-@container (max-width: 140px) { .t-tri .t-tri__tag { display: none; } .t-tri .t-tri__bar { stroke-width: 18; } }
+@container (max-width: 120px) { .t-tri .t-tri__tag { display: none; } .t-tri .t-tri__bar { stroke-width: 18; } }
 @container (max-width: 220px) { .t-tri .t-tri__tag .t-tri__num, .t-tri .t-tri__tag .sf-mark { width: 20px; height: 20px; font-size: 12px; } .t-tri .t-tri__tag { padding: 2px; } }
 
 /* ---------- T11 Vote and chapter summary (board "Chapter 7", approved 5 Dec 2026; Style guide 2.13.0) ---------- */
