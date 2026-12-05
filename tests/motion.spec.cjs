@@ -402,11 +402,11 @@ for (const [name, size] of Object.entries(SIZES)) {
 test('Chapter 1: while a person is introduced their panel widens, then the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in; only that person moves, all still by 4.5 s @MO-10 @MO-01', async ({ page }) => {
   const errors = await who(page);
   await page.waitForTimeout(1100);   // the shutters are open
-  // C1-02, Erica: her panel widens at once, the tracks easing over 0.7 s, the person at rest meanwhile (read in the step that starts the line)
-  expect(await page.evaluate(() => { __n.o.onLine(__n.lines[1], 1); const n = document.querySelector('.t-wd__panel[data-k="0"] .t-wd__near'), cs = getComputedStyle(n); return [cs.translate, cs.scale].map(v => v.replace(/^0px( 0(px|%))?$/, 'none').replace(/^1$/, 'none')).join(); }), 'the person waits at rest while the panel widens').toBe('none,none');
-  await page.evaluate(() => __n.o.onLine(__n.lines[0], 0));   // back to no one, so the line below starts the widening again
-  expect(await page.evaluate(() => { __n.o.onLine(__n.lines[1], 1); return [document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-current'), document.querySelector('.t-wd__panels').getAnimations().map(a => a.transitionProperty + ':' + a.effect.getComputedTiming().duration).join()].join('|'); }))
-    .toBe('true|grid-template-columns:700');
+  // C1-02, Erica: her panel widens at once, the tracks easing over 0.7 s, and the person waits at rest meanwhile (read in the step that starts the line)
+  expect(await page.evaluate(() => { __n.o.onLine(__n.lines[1], 1); const n = document.querySelector('.t-wd__panel[data-k="0"] .t-wd__near'), cs = getComputedStyle(n);
+    return [document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-current'), document.querySelector('.t-wd__panels').getAnimations().map(a => a.transitionProperty + ':' + Math.round(a.effect.getComputedTiming().duration)).join(),
+      [cs.translate, cs.scale].map(v => v.replace(/^0px( 0(px|%))?$/, 'none').replace(/^1$/, 'none')).join()].join('|'); }), 'wide at once, the person at rest while it widens')
+    .toBe('true|grid-template-columns:700|none,none');
   await page.waitForFunction(() => document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-current'), null, { timeout: 3000 });
   const r = await page.evaluate(() => {
     const p = document.querySelector('.t-wd__panel[data-k="0"]'), one = (sel) => { const a = p.querySelector(sel).getAnimations()[0]; if (!a) return null; const t = a.effect.getComputedTiming(); return [a.animationName, Math.round(t.delay), Math.round(t.endTime)]; };
