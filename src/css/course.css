@@ -419,51 +419,134 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept--done .sf-picopt__you { margin: 0; }
 }
 
-/* ---------- T11 Vote and chapter summary ---------- */
-/* One soft frame fills the screen. Left: the statement card, the two votes, then the feedback, always from the top so nothing jumps
-   when the feedback arrives. Right: the picture of the situation. The summary keeps the frame: closing words left, the recap right. */
-.t-main--vote { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
-.t-vote { position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 560px); align-content: start; padding: var(--sf-space-7) var(--sf-space-12) var(--sf-space-5); border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); overflow: hidden; }
-.t-vote__pic { position: absolute; inset: 0 0 0 auto; width: 44.5%; overflow: hidden; }
-.t-vote__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
-.t-vote__col { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--sf-space-4); }
-.t-vote--plain { justify-content: center; }   /* a statement with no picture: the column sits in the middle */
+/* ---------- T11 Vote and chapter summary (board "Chapter 7", approved 5 Dec 2026; Style guide 2.13.0) ---------- */
+/* The statement's scene on the left, a first-person picture filling the height, and a 470 px column on the right: the statement card,
+   the two votes side by side, then the feedback, always from the top so nothing jumps when it arrives. The pair takes the window's
+   height (no page scroll on a desktop, LY-01); the card grows with a reader's own text spacing (the page then scrolls), never scrolls in itself. */
+.t-main--vote { display: flex; flex-direction: column; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
+.t-vote { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: var(--sf-space-5); width: 100%;
+  min-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 44px); }
+.t-vote__pic { position: relative; overflow: hidden; min-height: 0; border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); }
+.t-vote__pic > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.t-vote__col { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--sf-space-3); min-width: 0; }
+.t-vote--plain { grid-template-columns: minmax(0, 560px); justify-content: center; }   /* a statement with no picture: the column in the middle */
+.t-vote .sf-statement { padding: var(--sf-space-5) var(--sf-space-6); }
+.t-vote .sf-statement__icon { width: 44px; height: 44px; }
+.t-vote .sf-statement__text { text-wrap: pretty; }
 .t-vote .sf-vote:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
+.t-vote__fb:empty { display: none; }
 .t-vote__fb .sf-feedback { box-shadow: var(--sf-shadow-lg); }
-.t-vote > .sf-subtitle { position: absolute; left: 50%; bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
-@media (prefers-reduced-motion: no-preference) { .t-vote__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
-.t-vote--summary { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); column-gap: var(--sf-space-8); align-items: center; align-content: center; padding-block: var(--sf-space-6); }
-.t-vote--summary.t-vote--plain { grid-template-columns: minmax(0, 640px); }
-.t-vote--summary .sf-recap { position: relative; z-index: 1; }
-/* A narrow desktop or a tablet on its side: the summary's two columns share the width, so the five statements stay short. */
-@media (min-width: 768px) and (max-width: 1150px) {
-  .t-vote--summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--sf-space-5); padding-inline: var(--sf-space-6); }
-  .t-vote--summary .sf-recap { gap: 6px; } .t-vote--summary .sf-recap li { grid-template-columns: 64px minmax(0, 1fr); padding: 6px; } .t-vote--summary .sf-recap__pic { width: 64px; height: 52px; }
-  .t-vote--summary .sf-recap__text { font-size: 14px; }
+/* the learner's record: one round step per statement; a tick where the vote matched, an open ring where it did not (not a cross) */
+.t-vote__steps { display: flex; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.t-vote__step { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--sf-radius-pill); background: var(--sf-progress-track); color: var(--sf-on-status); }
+.t-vote__step .sf-icon { width: 14px; height: 14px; stroke-width: 3; }
+.t-vote__step.is-current { background: var(--sf-bg-surface); box-shadow: inset 0 0 0 2px var(--sf-progress-current); }
+.t-vote__step.is-ok { background: var(--sf-correct-fg); }
+.t-vote__step.is-off { background: var(--sf-bg-surface); box-shadow: inset 0 0 0 2px var(--sf-incorrect-fg); }
+.t-vote__step.is-current.is-ok { box-shadow: 0 0 0 2px var(--sf-bg-surface), 0 0 0 3px var(--sf-progress-current); }
+.t-vote__step.is-current.is-off { box-shadow: inset 0 0 0 2px var(--sf-incorrect-fg), 0 0 0 2px var(--sf-bg-surface), 0 0 0 3px var(--sf-progress-current); }
+/* after the vote: the statement steps down a size so the feedback fits under the votes; the picture steps back so the panel leads */
+.t-vote.is-voted .sf-statement__text, .t-vote.is-voted .sf-statement__text.is-long { font-size: 19px; line-height: 1.4; }
+.t-vote.is-voted .t-vote__pic > img, .t-vote.is-voted .t-vote__pic > video { filter: saturate(.8) brightness(.94); }
+/* the expected answer that was not picked: outlined in the correct colour, white inside */
+.t-vote .sf-vote__btn.is-expected { border-color: var(--sf-correct-fg); box-shadow: inset 0 0 0 1px var(--sf-correct-fg); color: var(--sf-correct-fg); background: var(--sf-bg-surface); }
+.t-vote .sf-vote__btn .sf-vote__you { border-radius: var(--sf-radius-pill); font-size: 12px; }
+.t-vote .t-vote__expected { background: var(--sf-correct-fg); color: var(--sf-on-status); }
+/* on a tablet and a desktop the two tags sit on the button's top edge, so the mark and the word keep the whole button (user, 5 Dec 2026) */
+@media (min-width: 768px) {
+  .t-vote .sf-vote__btn.has-you { position: relative; overflow: visible; padding-inline: var(--sf-space-4); }
+  .t-vote .sf-vote__btn .sf-vote__you { position: absolute; top: -10px; right: 14px; margin: 0; padding: 1px 8px; font-size: 11px; line-height: 1.5; box-shadow: 0 0 0 2px var(--sf-bg-canvas); }
+  .t-vote.is-voted .sf-vote { margin-top: 6px; }
 }
-@media (min-width: 768px) { .t-vote .sf-statement__text.is-long { font-size: 22px; } }   /* a statement of more than 120 characters (statement 4 since storyboard v5.2) takes the smaller heading, so its feedback still fits the frame; on a phone (18 px for the others) it takes 16 px, so both votes stay above the footer at 390 × 664 */
+@media (min-width: 1024px) { .t-vote > .sf-subtitle:not(.is-docked) { position: absolute; left: calc((100% - 470px - var(--sf-space-5)) / 2); bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 470px - var(--sf-space-5) - 48px)); margin: 0; } }   /* the instruction's subtitle over the picture's lower edge */
+@media (min-width: 768px) { .t-vote .sf-statement__text.is-long { font-size: 22px; } }   /* a statement of more than 120 characters (statement 4) takes the smaller heading */
 @media (max-width: 767px) { .t-vote .sf-statement__text.is-long { font-size: 16px; } }
+
+/* the summary: the closing line as its phrases, each lit while spoken, with the statements that belong to it as chips */
+.t-vote--summary { grid-template-columns: minmax(0, 860px); justify-content: center; align-content: center; padding: var(--sf-space-5); border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); }
+.t-vote--summary .sf-statement__top .sf-eyebrow { font-size: 14px; }   /* "Chapter 7 in short" at the board's size */
+.t-vote__fb .sf-feedback__body { max-width: 640px; }   /* a line of running text no longer than 640 px (the tablet column is wider) */
+.t-vote__parts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sf-space-2); }
+.t-vote__parts:not(:has(.is-on)) { visibility: hidden; }   /* before the first phrase: no empty list for screen readers */
+.t-vote__part { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sf-space-4); padding: 8px 14px; border-radius: var(--sf-radius-md); }
+.t-vote__part:not(.t-vote__part--lead) { border: 1px solid var(--sf-border-subtle); }
+.t-vote__phrase { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 600; }
+.t-vote__part--lead .t-vote__phrase { font-size: 26px; line-height: 1.3; font-weight: 800; }
+.t-vote__phrase span { background-image: linear-gradient(var(--sf-bg-highlight-soft), var(--sf-bg-highlight-soft)); background-repeat: no-repeat; background-size: 0% 100%; }
+.t-vote__part.is-said .t-vote__phrase span { background-size: 100% 100%; }
+.t-vote--summary .t-vote__part:not(.is-on) { visibility: hidden; opacity: 0; }   /* a phrase not yet spoken keeps its place and is hidden from everyone */
+.t-vote__chips { display: flex; flex-wrap: wrap; gap: var(--sf-space-2); margin: 0; padding: 0; list-style: none; }
+.t-vote__chip { position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.t-vote__chip-pic { display: block; width: 40px; height: 40px; overflow: hidden; border-radius: var(--sf-radius-pill); }
+.t-vote__chip-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.t-vote__chip-icon { position: absolute; left: 28px; top: 28px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); color: var(--sf-fg-accent); box-shadow: var(--sf-shadow-sm); }
+.t-vote__chip-icon .sf-icon { width: 13px; height: 13px; }
+.t-vote__chip .sf-mark { width: 22px; height: 22px; }
+.t-vote__off { flex: none; width: 22px; height: 22px; border-radius: var(--sf-radius-pill); box-shadow: inset 0 0 0 2px var(--sf-incorrect-fg); }
+
+/* a short desktop window (1280 x 620, 1024 x 700): a tighter card, so the longest statement and feedback fit without the page scrolling */
 @media (min-width: 768px) and (max-height: 719px) {
   .t-main--vote { padding-block: var(--sf-space-3); }
-  .t-vote { padding-block: var(--sf-space-4); } .t-vote__col { gap: var(--sf-space-3); }
-  .t-vote .sf-statement { padding-block: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-3); } .t-vote .sf-statement__text { font-size: 22px; }   /* = .sf-h2 */
-  .t-vote .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
-  .t-vote--summary .sf-recap { gap: 4px; } .t-vote--summary .sf-recap li { padding: 5px 6px; } .t-vote--summary .sf-recap__pic { height: 56px; }
+  .t-vote { min-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 24px); }
+  .t-vote .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-2); } .t-vote .sf-statement__text { font-size: 22px; }
+  .t-vote.is-voted .sf-statement__text, .t-vote.is-voted .sf-statement__text.is-long { font-size: 17px; }
+  .t-vote .sf-feedback { padding: var(--sf-space-3) var(--sf-space-5); gap: var(--sf-space-2); } .t-vote .sf-feedback__body { font-size: 14px; line-height: 1.45; }
+  .t-vote--summary { padding: var(--sf-space-3); } .t-vote--summary .sf-statement { gap: var(--sf-space-2); }
+  .t-vote__parts { gap: 6px; } .t-vote__part { padding: 6px 12px; } .t-vote__phrase { font-size: 16px; } .t-vote__part--lead .t-vote__phrase { font-size: 22px; }
+  .t-vote__chip { padding: 3px 10px 3px 3px; font-size: 13px; } .t-vote__chip-pic { width: 34px; height: 34px; } .t-vote__chip-icon { left: 22px; top: 22px; } .t-vote__chip .sf-mark, .t-vote__off { width: 20px; height: 20px; }
 }
+/* a tablet and a narrow desktop: the picture is a band on top, the column under it */
+@media (max-width: 1023px) {
+  .t-vote { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 0; }
+  .t-vote__pic { aspect-ratio: 16 / 9; }
+  .t-vote__col { justify-content: flex-start; }
+  .t-vote__part { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-2); }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .t-vote > .sf-subtitle:not(.is-docked) { position: absolute; left: 50%; top: calc((100vw - 2 * var(--sf-space-10)) * 9 / 16 - 72px); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; } }   /* a tablet: over the picture band's lower edge */
 /* A very short window: nothing is laid over the statement; the subtitle is in the flow and docks at the bottom of the window. */
-@media (max-height: 430px) { .t-vote > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); grid-column: 1 / -1; } }
-@media (max-width: 767px) and (max-height: 600px) { .t-vote .t-vote__pic { height: 84px; } .t-vote .t-vote__pic + .t-vote__col > .sf-statement { margin-top: -36px; } }   /* a small phone: a lower band, so the statement and its two votes fit */
-@media (max-width: 767px) and (max-height: 430px), (max-width: 339px) and (max-height: 600px) { .t-vote .t-vote__pic { display: none; } .t-vote .t-vote__pic + .t-vote__col > .sf-statement { margin-top: 0; } }   /* a phone on its side, a very small phone: the statement comes first */
+@media (max-height: 430px) { .t-vote > .sf-subtitle:not(.is-docked) { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); grid-column: 1 / -1; } }
 @media (max-width: 767px) {   /* phone: the picture is a band, the card overlaps it, the two votes stack so neither label wraps */
   .t-main--vote { display: block; padding: var(--sf-space-4); }
-  .t-vote { display: flex; flex-direction: column; gap: var(--sf-space-4); padding: 0; border-radius: 0; background: transparent; overflow: visible; }
-  .t-vote__pic { position: static; width: 100%; height: 136px; border-radius: var(--sf-radius-lg); }
-  .t-vote__pic img { object-position: center 64%; }
-  .t-vote__pic + .t-vote__col > .sf-statement { margin: -44px var(--sf-space-3) 0; }
+  .t-vote { display: flex; flex-direction: column; gap: 0; min-height: 0; }
+  .t-vote__pic { aspect-ratio: auto; height: 150px; border-radius: var(--sf-radius-lg); }
+  .t-vote__pic + .t-vote__col { margin-top: -28px; padding: 0 var(--sf-space-2); }
+  .t-vote .sf-statement { padding: var(--sf-space-4); gap: var(--sf-space-2); }
+  .t-vote .sf-statement__icon { width: 36px; height: 36px; }
+  .t-vote__step { width: 18px; height: 18px; } .t-vote__step .sf-icon { width: 11px; height: 11px; }
+  .t-vote.is-voted .sf-statement__text, .t-vote.is-voted .sf-statement__text.is-long { font-size: 16px; }
   .t-vote .sf-vote:not([hidden]) { grid-template-columns: 1fr; }
-  .t-vote > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; }
+  .t-vote > .sf-subtitle:not(.is-docked) { position: static; transform: none; width: auto; max-width: none; margin-top: var(--sf-space-3); }
+  .t-vote--summary { padding: 0; background: none; border-radius: 0; }
+  .t-vote--summary .sf-statement { padding: var(--sf-space-4) var(--sf-space-3); }
+  .t-vote__part { padding: 8px; } .t-vote__phrase { font-size: 16px; } .t-vote__part--lead .t-vote__phrase { font-size: 20px; }
+  .t-vote__chip { gap: 6px; padding: 3px 8px 3px 3px; font-size: 12px; } .t-vote__chip-pic { width: 28px; height: 28px; } .t-vote__chip-icon { left: 17px; top: 17px; width: 16px; height: 16px; } .t-vote__chip-icon .sf-icon { width: 11px; height: 11px; } .t-vote__chip .sf-mark, .t-vote__off { width: 18px; height: 18px; }
 }
+@media (max-width: 767px) and (max-height: 600px) { .t-vote .t-vote__pic { height: 84px; } }
+@media (max-width: 767px) { .t-vote .sf-statement__top { flex-wrap: wrap; row-gap: var(--sf-space-2); } }   /* a phone (and a reader's own text spacing): the record wraps under the label rather than leave the card
+@media (max-width: 359px) { .t-vote__steps { gap: 4px; } .t-vote__step { width: 16px; height: 16px; } }   /* a very narrow phone: the record wraps under the label rather than widen the page */   /* a small phone: a lower band, so the statement and its two votes fit */
+@media (max-width: 767px) and (max-height: 430px), (max-width: 339px) and (max-height: 600px) { .t-vote .t-vote__pic { display: none; } .t-vote .t-vote__pic + .t-vote__col { margin-top: 0; } }   /* a phone on its side, a very small phone: the statement comes first */
 @media (min-width: 480px) and (max-width: 767px) { .t-main--vote .t-vote .sf-vote:not([hidden]) { grid-template-columns: 1fr 1fr; } }   /* a phone on its side: the two votes fit side by side */
+/* T11 motion (medium; MO-01: settled within 5 s, the clip at its own 6 s held by Pause; nothing with reduced motion) */
+@keyframes t-vote-up { from { translate: 0 16px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes t-vote-in { from { translate: 0 16px; opacity: 0; visibility: hidden; } to { translate: 0 0; opacity: 1; visibility: visible; } }   /* a control that waits to arrive: hidden while it waits, so it cannot be reached unseen (WCAG 2.4.7) */
+@keyframes t-vote-pop { from { scale: .4; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes t-vote-press { 40% { scale: .96; } to { scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-vote:not(.is-voted) .sf-statement { animation: t-vote-up var(--sf-dur-arrive) var(--sf-ease-out) .1s backwards; }
+  .sf-motion .t-vote:not(.is-voted) .t-vote__step.is-current { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .5s backwards; }
+  .sf-motion .t-vote .sf-vote.is-arriving .sf-vote__btn { animation: t-vote-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-vote .sf-vote.is-arriving .sf-vote__btn + .sf-vote__btn { animation-delay: var(--sf-step-item); }
+  .sf-motion .t-vote:not(.is-voted) .sf-vote:not([hidden]):not(.is-arriving) .sf-vote__btn { animation: t-vote-in var(--sf-dur-arrive) var(--sf-ease-out) 1.2s backwards; }   /* statements 2 to 5: after the statement's words */
+  .sf-motion .t-vote .sf-vote__btn[data-drawn] { animation: t-vote-press var(--sf-dur-base) var(--sf-ease-out); }
+  .sf-motion .t-vote .sf-vote__btn[data-drawn] .sf-mark, .sf-motion .t-vote .sf-vote__btn[data-drawn] .sf-vote__you { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .1s backwards; }
+  .sf-motion .t-vote .sf-vote__btn.is-expected .sf-mark, .sf-motion .t-vote .sf-vote__btn.is-expected .sf-vote__you { animation-delay: .45s; }
+  .sf-motion .t-vote.is-voted .t-vote__step.is-current { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .25s backwards; }
+  .sf-motion .t-vote__fb > * { animation: t-vote-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-vote__fb .sf-feedback__principle span { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .7s backwards; }
+  .sf-motion .t-vote--summary .t-vote__part.is-on { animation: t-vote-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-vote--summary .t-vote__part.is-on .t-vote__chip { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .35s backwards; }
+  .sf-motion .t-vote--summary .t-vote__part.is-on .t-vote__chip + .t-vote__chip { animation-delay: .47s; }
+}
 
 
 
@@ -750,6 +833,13 @@ html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so noth
   .sf-motion .sf-scene > video.t-patch.is-gone { opacity: 0; transition: opacity var(--sf-dur-light) var(--sf-ease-in-out); }
 }
 html:not(.sf-motion) video.t-patch { display: none; }
+/* a clip of the whole picture on the vote's scene and on an opening (Chapter 7, MO-13): placed on the still's box by motion.patch(), seen once it has
+   a frame, held on its last frame; no push-in under it, and none on the clip */
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion :is(.t-vote__pic, .t-intro__pic) > video.t-patch { position: absolute; z-index: 0; pointer-events: none; opacity: 0; object-fit: fill; }
+  .sf-motion :is(.t-vote__pic, .t-intro__pic) > video.t-patch.is-on { opacity: 1; transition: opacity var(--sf-dur-base) var(--sf-ease-out); }
+  .sf-motion .t-intro__pic.has-clip > img:first-child { animation: t-fade var(--sf-dur-light) var(--sf-ease-out) backwards; }
+}
 
 /* Story scenes (T03; MO-14; board "Motion", row 6). The picture pushes in slowly to 103% and rests, with one band of light across it;
    the steam patch (MO-13) takes the same push about the picture's centre (motion.js patch()). People slide in from their side, then

@@ -6,7 +6,10 @@
    aria-label, as words split into inline blocks can lose their spaces in a screen reader's name where a line wraps. */
 SF.templates.intro = {
   layout: 'story', mainClass: 't-main--intro',
-  check: function (sc, stop) { var ch = COURSE.chapters[sc.chapter - 1]; if (!ch) return; if (!ch.title || !ch.min) stop('the chapter needs a title and its minutes'); },
+  check: function (sc, stop) {
+    var ch = COURSE.chapters[sc.chapter - 1]; if (!ch) return; if (!ch.title || !ch.min) stop('the chapter needs a title and its minutes');
+    if (ch.clip !== undefined && (!ch.img || !ch.clip || typeof ch.clip.src !== 'string' || !(ch.clip.w > 0) || !(ch.clip.h > 0))) stop('clip must be { src, w, h } on a chapter with a picture');
+  },
   render: function (sc, ctx) {
     var ch = COURSE.chapters[sc.chapter - 1], h = SF.h;
     ctx.main.innerHTML = '<div class="t-intro' + (ch.img ? ' t-intro--pic' : '') + '">' +
@@ -15,5 +18,11 @@ SF.templates.intro = {
       '<span class="sf-chapter-intro__num" aria-hidden="true">' + ch.n + '</span><span class="sf-eyebrow">Chapter ' + ch.n + ' of ' + COURSE.chapters.length + '</span>' +
       '<h1 id="ci-t" class="sf-h1"' + (SF.motion.on() ? ' aria-label="' + h(ch.title) + '"' : '') + '>' + SF.motion.words(ch.title) + '</h1>' + (ch.intro ? '<p class="sf-lead t-intro__lead">' + h(ch.intro) + '</p>' : '') +
       '<div class="sf-chapter-intro__meta"><span class="sf-badge sf-badge--tag">' + SF.icon('clock', 'sf-icon sf-icon--sm') + ' ' + ch.min + ' min</span></div></section></div>';
+    /* clip: { src, w, h } (optional): a clip of the whole picture, laid on it once and held on its last frame, in place of the push (MO-13,
+       MO-08; Chapter 7, the user's clip, 5 Dec 2026); w and h are the picture's size in pixels. Where nothing plays, the still and its push stay. */
+    if (ch.img && ch.clip) {
+      var still = ctx.main.querySelector('.t-intro__pic > img');
+      if (SF.motion.patch(still, { clip: ch.clip.src, x: 0, y: 0, w: ch.clip.w, h: ch.clip.h, hold: true })) still.parentNode.classList.add('has-clip');
+    }
   }
 };

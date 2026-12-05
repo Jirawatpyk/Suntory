@@ -185,6 +185,7 @@ SF.motion = (function () {
     function fade() { if (v.duration && v.currentTime >= v.duration - ms('--sf-dur-light') / 1000) v.classList.add('is-gone'); }
     function gone() { v.classList.add('is-gone'); v.remove(); if (ro) ro.disconnect(); }
     if (!o.hold) v.addEventListener('timeupdate', fade);
+    else ['playing', 'pause', 'ended'].forEach(function (e) { v.addEventListener(e, function () { if (SF.chrome && SF.chrome.syncPause) SF.chrome.syncPause(); }); });   // the footer's Pause is there while a clip of the whole picture plays (loops())
     function shown() { if (v.isConnected && !v.paused) { place(); v.classList.add('is-on'); } }
     v.addEventListener('playing', function () {
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(shown); });
@@ -248,9 +249,12 @@ SF.motion = (function () {
     }
     return isHeld;
   }
-  /* Something on the screen moves without end (the inbox's ready-to-open dot, a scene's clouds): then Pause stays Pause after the narration
-     has finished, and holds the screen still (AU-27). The start gate's wave has its own button (MO-09). */
+  /* Something on the screen moves without end (the inbox's ready-to-open dot, a scene's clouds), or a clip of the whole picture is still
+     playing its 6 s (Chapter 6's bridge, Chapter 7's clips: longer than 5 s, so Pause must be able to stop it, WCAG 2.2.2, a11y review of
+     5 Dec 2026): then Pause stays Pause after the narration has finished (or where there is none), and holds the screen still (AU-27). The
+     start gate's wave has its own button (MO-09). */
   function loops() {
+    if ([].some.call(document.querySelectorAll('#main video.t-patch--whole'), function (v) { return !v.paused && !v.ended; })) return true;
     return screenMotions().some(function (a) {
       var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
       return !!t && t.iterations === Infinity && a.playState !== 'finished' && a.playState !== 'idle';

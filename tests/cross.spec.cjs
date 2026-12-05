@@ -44,10 +44,12 @@ test('the only live region is the fixed one (and the notice row): subtitles are 
   assert.deepEqual(errors, []); await p.close();
 });
 
-test('with reduced motion the vote feedback appears without animation; without it, it fades in @SH-29 @SH-18', async ({ browser }) => {
+test('with reduced motion the vote feedback appears without animation; without it, it slides up after the beat @SH-29 @SH-18 @VT-04', async ({ browser }) => {
   const errors = [];
-  const anim = async (motion) => { const p = await open(browser, errors, 'fast=1', { ctx: { reducedMotion: motion } }); await go(p, 'c7-vote-2'); await idle(p);
-    await p.click('[data-v="a"]'); const n = await p.evaluate(() => document.getAnimations().filter(a => a.animationName === 'sf-fade-in' && a.effect && a.effect.target && a.effect.target.closest('.t-vote__fb')).length); await p.close(); return n; };
+  /* real timing (the fast mode has no motion at all, MO-02): the feedback arrives after the 0.9 s beat; its arrival is counted as it plays */
+  const anim = async (motion) => { const p = await open(browser, errors, '', { ctx: { reducedMotion: motion } }); await go(p, 'c7-vote-2'); await idle(p);
+    await p.locator('[data-v="a"]').click(); await p.waitForSelector('.t-vote__fb .sf-feedback');
+    const n = await p.evaluate(() => document.getAnimations().filter(a => a.animationName === 't-vote-up' && a.effect && a.effect.target && a.effect.target.closest('.t-vote__fb')).length); await p.close(); return n; };
   assert.equal(await anim('reduce'), 0); assert.ok(await anim('no-preference') > 0);
   assert.deepEqual(errors, []);
 });
