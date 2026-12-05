@@ -152,11 +152,11 @@
         if (j === sc.vo.length - 1 && !bridge) { reveal(); bridge = true; swap(); }   // they all look normal: the four come back
         view();
       }
-      /* the reveal's motion ends with its class once played (2.4 s), so a Replay, which restarts the picture's motions with the narration from
+      /* the reveal's motion ends with its class once played (by 3.1 s), so a Replay, which restarts the picture's motions with the narration from
          C1-07, does not play the reveal again a line before the name (code review, 5 Dec 2026); at rest the revealed person stays nearer */
       function reveal() {
         if (revealed) return; revealed = true;
-        swap(function () { if (quiet) return; root.classList.add('is-revealing'); wait(2500, function () { root.classList.remove('is-revealing'); }); });
+        swap(function () { if (quiet) return; root.classList.add('is-revealing'); wait(3200, function () { root.classList.remove('is-revealing'); }); });
       }
       /* a new line (and the figure) is brought into view: on a phone the panel grows below the fold, with no subtitle bar */
       function view() { wait(500, function () { var box = fb.firstChild; if (box && box.isConnected) SF.chrome.show(box, box.lastElementChild || box); }); }   // after the line's fade-in; held by Pause

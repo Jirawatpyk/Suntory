@@ -799,11 +799,12 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
      focus are never held unseen (as motion.hold() ends a control's arrival); what follows waits for Play. */
   .sf-held #main .t-wd.is-first .t-wd__frame::before, .sf-held #main .t-wd.is-first .t-wd__frame::after,
   .sf-held #main .t-wd.is-leaving .t-wd__stage, .sf-held #main .t-wd.is-arriving .t-wd__stage { animation-play-state: running !important; }
-  /* the person introduced: the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in on its clip */
-  .sf-motion .t-wd__panel.is-current .t-wd__pic { animation: t-push var(--sf-dur-drift) var(--sf-ease-out) both; }
-  .sf-motion .t-wd__panel.is-current .t-wd__near { animation: t-wd-pop 2400ms var(--sf-ease-out) both; }
-  .sf-motion .t-wd__panel.is-current .t-wd__glow { animation: t-wd-glow var(--sf-dur-light) var(--sf-ease-in-out) 900ms both; }
-  .sf-motion .t-wd.is-first .t-wd__panel.is-met .t-wd__badge { animation: t-wd-swing 1000ms var(--sf-ease-out) 250ms both; }
+  /* the person introduced, once their panel has widened (sf-dur-story; the user, 5 Dec 2026: the person moved while the panel was still
+     widening): the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in on its clip; all by 4.5 s */
+  .sf-motion .t-wd__panel.is-current .t-wd__pic { animation: t-push calc(var(--sf-dur-drift) - var(--sf-dur-story)) var(--sf-ease-out) var(--sf-dur-story) both; }
+  .sf-motion .t-wd__panel.is-current .t-wd__near { animation: t-wd-pop 2400ms var(--sf-ease-out) var(--sf-dur-story) both; }
+  .sf-motion .t-wd__panel.is-current .t-wd__glow { animation: t-wd-glow var(--sf-dur-light) var(--sf-ease-in-out) calc(var(--sf-dur-story) + 900ms) both; }
+  .sf-motion .t-wd.is-first .t-wd__panel.is-met .t-wd__badge { animation: t-wd-swing 1000ms var(--sf-ease-out) var(--sf-dur-story) both; }
   /* choosing: hover or focus lifts a panel (no tilt) */
   .sf-motion .t-wd.is-ask .t-wd__panel { transition: translate var(--sf-dur-fast) var(--sf-ease-out); }
   .sf-motion .t-wd.is-ask .t-wd__panel:hover { translate: 0 -4px; box-shadow: 0 0 0 3px var(--sf-border-strong), var(--sf-shadow-lg); }
@@ -821,10 +822,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .t-wd.is-sweep .t-wd__mover { animation: t-wd-across 2600ms var(--sf-ease-in-out) both; }
   .sf-motion .t-wd.is-sweep .t-wd__lens { animation: t-wd-bob 2600ms ease-in-out both; }
   .sf-motion .t-wd.is-any .t-wd__badge { animation: t-wd-hop 800ms var(--sf-ease-out) both; }
-  /* the reveal, on the name: the person comes nearer still, one glow, the badge pops */
-  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__near { animation: t-wd-reveal 2400ms var(--sf-ease-out) both; }
-  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__glow { animation: t-wd-glow var(--sf-dur-light) var(--sf-ease-in-out) 700ms both; }
-  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__it { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) 400ms backwards; }
+  /* the reveal, on the name, once the panel has widened: the person comes nearer still, one glow, the badge pops */
+  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__near { animation: t-wd-reveal 2400ms var(--sf-ease-out) var(--sf-dur-story) both; }
+  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__glow { animation: t-wd-glow var(--sf-dur-light) var(--sf-ease-in-out) calc(var(--sf-dur-story) + 700ms) both; }
+  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__it { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) var(--sf-dur-story) backwards; }
 }
 @media (max-width: 767px) { .sf-motion .t-wd.is-chosen.is-any .t-wd__badge { animation: none; } }   /* a tile's badge sits still: the lift is for the bands */
 /* Course home: the colleagues' faces (head and shoulders of their cut-outs, as on the Chapter 1 cards) */

@@ -399,7 +399,7 @@ for (const [name, size] of Object.entries(SIZES)) {
   });
 }
 
-test('Chapter 1: while a person is introduced their panel widens, the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in; only that person moves, all still by 4.5 s @MO-10 @MO-01', async ({ page }) => {
+test('Chapter 1: while a person is introduced their panel widens, then the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in; only that person moves, all still by 4.5 s @MO-10 @MO-01', async ({ page }) => {
   const errors = await who(page);
   await page.waitForTimeout(1100);   // the shutters are open
   // C1-02, Erica: her panel widens at once, the tracks easing over 0.7 s (read in the step that starts the line)
@@ -415,7 +415,7 @@ test('Chapter 1: while a person is introduced their panel widens, the picture pu
       front: p.querySelector('.t-wd__front').getAnimations().length, peak: Math.max(...p.querySelector('.t-wd__glow').getAnimations()[0].effect.getKeyframes().map(k => +k.opacity)),
       flat: !/rotate|perspective|3d|matrix|skew/.test(kf('.t-wd__pic') + kf('.t-wd__near')) };
   });
-  expect(r).toEqual({ pic: ['t-push', 0, 4500], near: ['t-wd-pop', 0, 2400], glow: ['t-wd-glow', 900, 2300], badge: ['t-wd-swing', 250, 1250], widen: ['grid-template-columns:700'], others: 0, front: 0, peak: 0.8, flat: true });
+  expect(r).toEqual({ pic: ['t-push', 700, 4500], near: ['t-wd-pop', 700, 3100], glow: ['t-wd-glow', 1600, 3000], badge: ['t-wd-swing', 700, 1700], widen: ['grid-template-columns:700'], others: 0, front: 0, peak: 0.8, flat: true });
   await settle(page);
   const rest = await page.evaluate(() => { const p = document.querySelector('.t-wd__panel[data-k="0"]'); return [getComputedStyle(p.querySelector('.t-wd__pic')).scale, getComputedStyle(p.querySelector('.t-wd__near')).scale.replace('none', '1'), getComputedStyle(p.querySelector('.t-wd__glow')).opacity].join(); });
   expect(rest, 'at rest: the picture stays at 103%, the person in place, the glow gone').toBe('1.03,1,0');
@@ -482,7 +482,7 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
   // the reveal's parts, from the stylesheet (name, delay and end in ms): a slow engine may have ended the shorter ones before the read
   expect(await page.evaluate(() => ['.t-wd__panel.is-revealed .t-wd__near', '.t-wd__panel.is-revealed .t-wd__glow', '.t-wd__panel.is-revealed .t-wd__it'].map(sel => {
     const cs = getComputedStyle(document.querySelector(sel)), d = Math.round(parseFloat(cs.animationDelay) * 1000); return [cs.animationName, d, d + Math.round(parseFloat(cs.animationDuration) * 1000)].join(':'); })))
-    .toEqual(['t-wd-reveal:0:2400', 't-wd-glow:700:2100', 't-pop:400:800']);
+    .toEqual(['t-wd-reveal:700:3100', 't-wd-glow:1400:2800', 't-pop:700:1100']);   // each once the panel has widened (0.7 s)
   expect(Math.max(...rev.map(a => a.end)), 'the reveal: all still within 5 s (with the others fading and the line fading in)').toBeLessThanOrEqual(5000);
   await settle(page);
   // C1-09: the four ease back to equal widths (read in the step that starts the line)
