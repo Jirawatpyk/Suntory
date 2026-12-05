@@ -236,10 +236,10 @@ test.describe('with motion on', () => {
     for (let k = 1; k < r.length; k++) expect(r[k]).toBeGreaterThanOrEqual(r[k - 1]);   // in order
     expect(Math.max(...r)).toBeLessThanOrEqual(1300);
     await page.waitForTimeout(1400);
-    await line(page, 0, 0.5); await page.waitForTimeout(500);
-    expect(await page.locator('.t-case__face').evaluate(f => getComputedStyle(f).scale)).toBe('1.1');
-    await line(page, 1, 0); await page.waitForTimeout(500);
-    expect(await page.locator('.t-case__face').evaluate(f => getComputedStyle(f).scale)).toMatch(/^(none|1)$/);
+    /* the face's zoom is a transition: wait for where it ends, not a fixed time (CI's WebKit at --cpus=2 is slower than its duration) */
+    const scaleIs = re => page.waitForFunction(re => new RegExp(re).test(getComputedStyle(document.querySelector('.t-case__face')).scale), re, { timeout: 3000 });
+    await line(page, 0, 0.5); await scaleIs('^1\.1$');
+    await line(page, 1, 0); await scaleIs('^(none|1)$');
   });
 
   test('a case picture in depths settles to the picture within 5 s @CA-02', async ({ page }) => {
