@@ -1,8 +1,10 @@
-> Copied from the Style guide design system (version 1796397858-6171) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796437246-a6e6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # RecapList
 
-The situations of a chapter with their answers, one row each. Used on the Chapter 7 summary, beside the StatementCard.
+The situations of a chapter with their answers, one row each.
+
+**Not used since v2.13.0 (5 Dec 2026):** the Chapter 7 summary now shows its closing line as phrases with their statements (see StatementCard, "On the summary"). Kept for a later chapter that needs a plain recap.
 
 ## Markup
 ```html
