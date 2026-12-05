@@ -13,7 +13,9 @@ middle and the near depth, and where to write. The script:
 4. checks that the layers stacked are the master again (the frame at rest), and reports how far any pixel is off;
 5. optionally ("glow": a colour, "#rrggbb") writes the near layer's glow: its shape in that colour, grown and blurred, laid over the
    near layer: it shows as light around the thing, its soft edge lit too, its inside never covered (Chapter 7's votes, VT-12). An image, not a CSS mask: a mask is fetched under CORS and
-   a course opened from file:// (the tests, a local preview) could not load it.
+   a course opened from file:// (the tests, a local preview) could not load it;
+6. optionally ("front": segments) writes a front layer: what stands in front of the near thing (a desk before a person, Chapter 1's
+   working days), cut out of the near and middle layers and stacked over them and over the glow, so the near thing can move behind it.
 Needs numpy and Pillow."""
 import json, os, sys
 import numpy as np
@@ -93,12 +95,15 @@ for x0, y0, x1, y1 in cfg.get('near_boxes', []): near[y0:y1, x0:x1] = 1   # piec
 for b in cfg.get('near_yellow', []):   # a yellow note with no segment: its yellow pixels
     x0, y0, x1, y1 = b; r = master[y0:y1, x0:x1]
     near[y0:y1, x0:x1] = np.maximum(near[y0:y1, x0:x1], ((r[:, :, 0] > 200) & (r[:, :, 2] < 170)).astype(np.float32))
-mid = mask_of(cfg['mid']) * (near < 0.98)   # cut only where the near layer is solid: under its soft edge the middle depth stays, as at rest
+front = mask_of(cfg.get('front', []))
+near = near * (front < 0.98)   # the thing is behind what stands in front of it: cut where the front is solid, as the middle depth is cut under the near
+mid = mask_of(cfg['mid']) * (near < 0.98) * (front < 0.98)   # cut only where the near layer is solid: under its soft edge the middle depth stays, as at rest
 # Grok's segments do not quite touch: a few pixels of each soft edge belong to none of them. Each such gap goes to the nearer layer beside it
 # (near first, then mid), so stacked at rest the layers are the master there too, and the far layer never shows through.
-near = np.maximum(near, ((grow(near, 9) > 0.5) & (np.maximum(near, mid) < 0.5)).astype(np.float32))
-mid = np.maximum(mid, ((grow(mid, 9) > 0.5) & (np.maximum(near, mid) < 0.5)).astype(np.float32))
-nearer = np.maximum(near, mid)
+near = np.maximum(near, ((grow(near, 9) > 0.5) & (np.maximum(np.maximum(near, mid), front) < 0.5)).astype(np.float32))
+mid = np.maximum(mid, ((grow(mid, 9) > 0.5) & (np.maximum(np.maximum(near, mid), front) < 0.5)).astype(np.float32))
+if 'front' in cfg: front = np.maximum(front, ((grow(front, 9) > 0.5) & (np.maximum(np.maximum(near, mid), front) < 0.5)).astype(np.float32))
+nearer = np.maximum(np.maximum(near, mid), front)
 known = (grow(nearer, 5) < 0.02).astype(np.float32)   # no trace of a nearer layer's edge stays behind it
 far = fill(master, known)
 p = cfg['prefix']
@@ -111,6 +116,7 @@ if 'glow' in cfg:
     inner = 1 - grow(1 - np.clip(near, 0, 1), 7)   # the thing's solid inside, short of its soft edge
     g = g * (1 - inner)   # laid over the thing (vote.js), so its soft edge is lit too: under it, the edge's own pixels showed pale or dark round the light; never over its inside (UI review)
     save(np.broadcast_to(rgb, master.shape).copy(), g, p + '-glow.webp', 90)
+if 'front' in cfg: save(master, front, p + '-front.webp', 90)
 if 'clouds' in cfg:
     c = cfg['clouds']
     clouds = mask_of(c['clouds']); sky = mask_of(c['sky']); skyall = np.maximum(sky, clouds)
@@ -124,6 +130,7 @@ if 'clouds' in cfg:
 else:
     save(far, None, p + '-far.webp', 86)
     stack = [Image.open(os.path.join(out, p + n)).convert('RGBA') for n in ['-far.webp', '-mid.webp', '-near.webp']]
+if 'front' in cfg: stack.append(Image.open(os.path.join(out, p + '-front.webp')).convert('RGBA'))
 comp = stack[0]
 for s in stack[1:]: comp.alpha_composite(s)
 d = np.abs(np.asarray(comp.convert('RGB')).astype(int) - master.astype(int))

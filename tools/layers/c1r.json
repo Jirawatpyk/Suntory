@@ -1,0 +1,28 @@
+{
+  "about": "C1-R, Chapter 1 (c1-who): Ryan at his payroll desk. Near: the person, who steps forward when introduced (spot parallax, MO-10). Front: what stands before them, over the person and the glow. Glow: sf-signal (sun-400).",
+  "master": "../../../Backgrounds/C1-R.jpg",
+  "segments": "../../../Backgrounds/segments C1-R",
+  "out": "../../src/media/img",
+  "prefix": "c1r",
+  "mid": [],
+  "near": [
+    "smiling-man.png",
+    "gray-button-up-shirt.png",
+    "mustache.png",
+    "black-hair/black-hair-1.png",
+    "black-belt.png",
+    "wristwatch.png",
+    "yellow-lanyard.png",
+    "white-id-badge.png"
+  ],
+  "glow": "#ffd84a",
+  "front": [
+    "wooden-desk/wooden-desk-1.png",
+    "coffee-mug.png",
+    "headset.png",
+    "computer-monitor/computer-monitor-1.png",
+    "potted-plant/potted-plant-1.png",
+    "potted-plant/potted-plant-2.png",
+    "object.png"
+  ]
+}

@@ -358,25 +358,21 @@ test('reduced motion switched on while the pause button has focus: focus moves t
   expect(errors).toEqual([]);
 });
 
-// Chapter 1 (MO-10 to MO-12). The narration is held: its lines are started by hand (as .claude/skills/verify/course.cjs does), so the
-// intro's cues come when the test says, not after 25 s of real narration.
+// Chapter 1 (MO-10 to MO-12), WorkdayPanels. The narration is held: its lines are started by hand (as .claude/skills/verify/course.cjs
+// does), so the cues come when the test says, not after 25 s of real narration. hold() keeps the next play's lines and hooks; line(i) starts
+// line i; prog(i, p) reports it p of the way through (0 to 1, by words); askNow() ends the introductions.
 const hold = page => page.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
 const line = (page, i) => page.evaluate(i => __n.o.onLine(__n.lines[i], i), i);
-// the intro's end: the question is asked and the choice opens; the slide is paused at its start so the test can read it
-const askNow = page => page.evaluate(() => { __course.audio.play = __course.audio.__play; const cb = __n.o.onEnd; __n.o.onEnd = null; cb(); document.querySelectorAll('.t-who__cards, .t-who__q *').forEach(e => e.getAnimations().forEach(a => a.pause())); });
-const clipsNow = () => [...document.querySelectorAll('.t-who__card')].map(c => { const v = c.querySelector('video'), i = c.querySelector('.t-who__pic img'); return v ? { on: v.classList.contains('is-on'), playing: !v.paused, at: v.currentTime, still: getComputedStyle(i).opacity } : null; });
-// Whether this browser plays the clips at all (Playwright's WebKit on Windows has no video decoders). Where it does not, the stills stay:
-// that is checked, and the checks of playing are skipped.
-const playable = page => page.evaluate(() => new Promise(done => {
-  const v = document.querySelector('.t-who__card video'); if (!v) return done(false);
-  if (v.readyState >= 2) return done(true);
-  v.addEventListener('loadeddata', () => done(true)); v.addEventListener('error', () => done(false)); setTimeout(() => done(v.readyState >= 2), 4000);
-}));
-async function stillsOnly(page) {
-  await page.waitForTimeout(500);
-  const s = await page.evaluate(() => [...document.querySelectorAll('.t-who__pic img')].map(i => getComputedStyle(i).opacity));
-  expect(s).toEqual(['1', '1', '1', '1']);
-}
+const prog = (page, i, p) => page.evaluate(([i, p]) => __n.o.onProgress(__n.lines[i], i, p), [i, p]);
+const askNow = page => page.evaluate(() => { const cb = __n.o.onEnd; __n.o.onEnd = null; cb(); });
+// every animation on Chapter 1's screen that is still to play: its name, the class of what it is on, its delay and its end (ms after its start)
+const wdAnims = () => document.querySelector('.t-wd').getAnimations({ subtree: true }).filter(a => a.playState !== 'finished').map(a => {
+  const t = a.effect.getComputedTiming(), el = a.effect.target;
+  return { name: a.animationName || (a.transitionProperty ? 'transition:' + a.transitionProperty : 'wait'), on: (el.className.baseVal || el.className || el.tagName).toString().split(' ')[0], delay: Math.round(t.delay), end: Math.round(t.endTime) };
+});
+// read in the page (the list above as source text, so no function crosses into it)
+const wd = page => page.evaluate(`(${wdAnims})()`);
+const settle = page => page.evaluate(() => document.querySelector('.t-wd').getAnimations({ subtree: true }).forEach(a => { try { a.finish(); } catch (e) { /* never ends */ } }));
 async function who(page, size = SIZES.desktop) {
   await page.setViewportSize(size);
   const errors = await openCourse(page, '');
@@ -384,118 +380,196 @@ async function who(page, size = SIZES.desktop) {
   await page.locator('#home-t').waitFor();
   await hold(page);
   await goTo(page, 'c1-who');
-  await page.locator('.t-who__card').first().waitFor();
+  await page.locator('.t-wd__panel').first().waitFor();
   return errors;
 }
 
 for (const [name, size] of Object.entries(SIZES)) {
-  test(`Chapter 1 at ${name}: the cards are dealt in turn, in place by 1 s; each clip is framed as its still @MO-10 @MO-11`, async ({ page }) => {
+  test(`Chapter 1 at ${name}: the four open like shutters (two covers part), in turn, by 1.06 s; a panel widening never widens the page @MO-10 @MO-12`, async ({ page }) => {
     const errors = await who(page, size);
-    // read from the stylesheet, not the running animations: a slow engine may have finished the deal before the read
-    const deal = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].map(c => { const cs = getComputedStyle(c), d = Math.round(parseFloat(cs.animationDelay) * 1000), dur = Math.round(parseFloat(cs.animationDuration) * 1000); return [cs.animationName, d, d + dur]; }));
-    expect(deal).toEqual([['t-deal', 0, 700], ['t-deal', 100, 800], ['t-deal', 200, 900], ['t-deal', 300, 1000]]);
-    const wide = await page.evaluate(() => new Promise(done => { const t0 = performance.now(); let most = 0; (function f() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1100) requestAnimationFrame(f); else done(most); })(); }));
-    expect(wide).toBe(0);
-    const fit = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].map(c => {
-      const i = c.querySelector('.t-who__pic img').getBoundingClientRect(), v = c.querySelector('video'); v.style.display = 'block'; const r = v.getBoundingClientRect(); v.style.display = '';   // laid out for the measure (it is out of the page until it plays)
-      return { aria: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted, h: Math.abs(r.height - 0.36 * i.height), w: Math.abs(r.width - r.height), top: Math.abs(r.top - (i.top - 0.02 * i.height)), cx: Math.abs((r.left + r.width / 2) - (i.left + i.width / 2)) };
-    }));
-    expect(fit).toHaveLength(4);
-    for (const f of fit) { expect(f.aria).toBe('true'); expect(f.tab).toBe(-1); expect(f.muted).toBe(true); expect(Math.max(f.h, f.w, f.top, f.cx), JSON.stringify(f)).toBeLessThanOrEqual(0.5); }
+    // read from the stylesheet, not the running animations: a slow engine may have finished them before the read
+    const open = await page.evaluate(() => [...document.querySelectorAll('.t-wd__frame')].map(f => ['::before', '::after'].map(p => { const cs = getComputedStyle(f, p), d = Math.round(parseFloat(cs.animationDelay) * 1000), dur = Math.round(parseFloat(cs.animationDuration) * 1000); return [cs.animationName, d, d + dur].join(':'); }).join(' ')));
+    expect(open).toEqual([0, 120, 240, 360].map(d => `t-wd-shut-up:${d}:${d + 700} t-wd-shut-down:${d}:${d + 700}`));
+    expect(await page.evaluate(() => [...document.querySelectorAll('.t-wd__panel')].map(c => getComputedStyle(c).animationName).join()), 'the panel itself is not animated (no clip)').toBe('none,none,none,none');
+    const widest = () => page.evaluate(() => new Promise(done => { const t0 = performance.now(); let most = 0; (function f() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1100) requestAnimationFrame(f); else done(most); })(); }));
+    expect(await widest(), 'the shutters').toBe(0);
+    await line(page, 4);   // Ryan, the last panel, widens
+    expect(await widest(), 'a panel widening').toBe(0);
     expect(errors).toEqual([]);
   });
 }
 
-test('Chapter 1: a portrait plays once with the line that introduces its person, one at a time; a greyed card does not play @MO-11', async ({ page }) => {
+test('Chapter 1: while a person is introduced their panel widens, then the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in; only that person moves, all still by 4.5 s @MO-10 @MO-01', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1100);   // the shutters are open
+  // C1-02, Erica: her panel widens at once, the tracks easing over 0.7 s, and the person waits at rest meanwhile (read in the step that starts the line)
+  expect(await page.evaluate(() => { __n.o.onLine(__n.lines[1], 1); const n = document.querySelector('.t-wd__panel[data-k="0"] .t-wd__near'), cs = getComputedStyle(n);
+    return [document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-current'), document.querySelector('.t-wd__panels').getAnimations().map(a => a.transitionProperty + ':' + Math.round(a.effect.getComputedTiming().duration)).join(),
+      [cs.translate, cs.scale].map(v => v.replace(/^0px( 0(px|%))?$/, 'none').replace(/^1$/, 'none')).join()].join('|'); }), 'wide at once, the person at rest while it widens')
+    .toBe('true|grid-template-columns:700|none,none');
+  await page.waitForFunction(() => document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-current'), null, { timeout: 3000 });
+  const r = await page.evaluate(() => {
+    const p = document.querySelector('.t-wd__panel[data-k="0"]'), one = (sel) => { const a = p.querySelector(sel).getAnimations()[0]; if (!a) return null; const t = a.effect.getComputedTiming(); return [a.animationName, Math.round(t.delay), Math.round(t.endTime)]; };
+    const kf = (sel) => JSON.stringify(p.querySelector(sel).getAnimations()[0].effect.getKeyframes());
+    return { pic: one('.t-wd__pic'), near: one('.t-wd__near'), glow: one('.t-wd__glow'), badge: one('.t-wd__badge'),
+      widen: (cs => [cs.transitionProperty.split(', ')[0] + ':' + Math.round(parseFloat(cs.transitionDuration) * 1000)])(getComputedStyle(document.querySelector('.t-wd__panels'))),   // from the stylesheet: a slow engine may have ended it before the read
+      others: [...document.querySelectorAll('.t-wd__panel:not([data-k="0"])')].flatMap(c => [...c.querySelectorAll('.t-wd__pic, .t-wd__near, .t-wd__glow, .t-wd__front, .t-wd__person')].flatMap(e => e.getAnimations())).length,
+      front: p.querySelector('.t-wd__front').getAnimations().length, peak: Math.max(...p.querySelector('.t-wd__glow').getAnimations()[0].effect.getKeyframes().map(k => +k.opacity)),
+      flat: !/rotate|perspective|3d|matrix|skew/.test(kf('.t-wd__pic') + kf('.t-wd__near')) };
+  });
+  expect(r).toEqual({ pic: ['t-push', 700, 4500], near: ['t-wd-pop', 700, 3100], glow: ['t-wd-glow', 1600, 3000], badge: ['t-wd-swing', 700, 1700], widen: ['grid-template-columns:700'], others: 0, front: 0, peak: 0.8, flat: true });
+  await settle(page);
+  // the next person (C1-03, Alex): from the cue on, Erica's badge shows only her name and Alex's the whole card, whatever the panels'
+  // widths on the way (read in the step that starts the line: nothing on a badge changes half way through the widening)
+  const badges = await page.evaluate(() => { __n.o.onLine(__n.lines[2], 2); const b = k => { const p = document.querySelector(`.t-wd__panel[data-k="${k}"]`); return [getComputedStyle(p.querySelector('.t-wd__role')).position, getComputedStyle(p.querySelector('.t-wd__name')).fontSize].join(' '); }; return [b(0), b(1)]; });
+  expect(badges, 'Erica name only, Alex the whole card, at once').toEqual(['absolute 15px', 'static 17px']);
+  await page.evaluate(() => __n.o.onLine(__n.lines[1], 1)); await settle(page);   // back to Erica, at rest
+  const rest = await page.evaluate(() => { const p = document.querySelector('.t-wd__panel[data-k="0"]'); return [getComputedStyle(p.querySelector('.t-wd__pic')).scale, getComputedStyle(p.querySelector('.t-wd__near')).scale.replace('none', '1'), getComputedStyle(p.querySelector('.t-wd__glow')).opacity].join(); });
+  expect(rest, 'at rest: the picture stays at 103%, the person in place, the glow gone').toBe('1.03,1,0');
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1: a panel lifts under the pointer or with keyboard focus only once the four can be chosen @MO-11', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1100);
+  await page.mouse.move(5, 700);
+  await page.locator('.t-wd__panel[data-k="2"]').hover({ force: true });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-wd__panel[data-k="2"]')).translate), 'while the four are introduced').toBe('none');
+  await askNow(page); await settle(page);
+  await page.mouse.move(5, 700); await page.locator('.t-wd__panel[data-k="2"]').hover(); await settle(page);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-wd__panel[data-k="2"]')).translate)).toBe('0px -4px');
+  await page.mouse.move(5, 700);
+  for (let i = 0; i < 12 && await page.evaluate(() => !document.activeElement.classList.contains('t-wd__panel')); i++) await page.keyboard.press('Tab');
+  await settle(page);
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement).translate), 'keyboard focus').toBe('0px -4px');
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1: the press, a beat that Pause holds, the four fade out and come back, the lens, the badges lift, the reveal on the name; each still within 5 s of its cue @MO-11 @MO-01 @AU-03', async ({ page }) => {
   test.setTimeout(60000);
   const errors = await who(page);
-  if (!await playable(page)) { await line(page, 1); await stillsOnly(page); test.skip(true, 'this browser plays no clip: the stills stay'); }
-  await line(page, 1);   // C1-02, Erica
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="0"] video.is-on'));
-  let c = await page.evaluate(`(${clipsNow})()`);
-  expect(c.map(x => x.playing)).toEqual([true, false, false, false]);
-  expect(c[0].still).toBe('0');   // the clip is seen, not both
-  expect(await page.evaluate(() => document.querySelector('.t-who__card[data-k="0"] video').duration)).toBeLessThanOrEqual(5);
-  await page.locator('.t-who__card[data-k="2"]').hover();   // greyed: still being introduced
-  await line(page, 2);   // C1-03, Alex: Erica's stops, Alex's plays
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video.is-on'));
-  c = await page.evaluate(`(${clipsNow})()`);
-  expect(c.map(x => x.playing)).toEqual([false, true, false, false]);
-  expect(c[0]).toMatchObject({ on: false, still: '1' });
-  // its end: sought to just before it, so a slow runner's decoding speed does not decide the test (CI's WebKit plays it slower than real time)
-  await page.evaluate(() => { const v = document.querySelector('.t-who__card[data-k="1"] video'); v.currentTime = Math.max(0, v.duration - 0.15); });
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video').ended, null, { timeout: 20000 });   // CI's WebKit, under load, can take seconds to play the last 0.15 s
-  c = await page.evaluate(`(${clipsNow})()`);
-  expect(c[1]).toMatchObject({ on: false, playing: false, still: '1' });   // ended: the still again
-  await line(page, 3);   // C1-04, Jamie
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video.is-on'));
-  await line(page, 0);   // a Replay from the start: the narrator, no one introduced
-  c = await page.evaluate(`(${clipsNow})()`);
-  expect(c.map(x => x.playing || x.on)).toEqual([false, false, false, false]);
+  await page.waitForTimeout(1100);
+  await askNow(page); await settle(page);
+  await page.evaluate(() => { window.__cls = []; const r = document.querySelector('.t-wd'); new MutationObserver(() => __cls.push([performance.now(), r.className])).observe(r, { attributes: true, attributeFilter: ['class'] }); });
+  // the press, and Pause at once: a wait held in its first moments must not end (motion.hold() ends a just-started motion on a control)
+  await page.evaluate(() => { document.querySelector('.t-wd__panel[data-k="2"]').click(); SF.motion.hold(true); });
+  const all = await wd(page);
+  const beat = { ...await page.evaluate(() => { const r = document.querySelector('.t-wd');
+    return { picked: r.classList.contains('is-picked'), chosen: r.classList.contains('is-chosen'), status: document.getElementById('ftr-status').textContent, dimmed: [...document.querySelectorAll('.t-wd__pic')].map(p => getComputedStyle(p, '::after').opacity).join() }; }),
+    waits: all.filter(a => a.name === 'wait').map(a => a.end), tag: all.filter(a => a.on === 'sf-badge').map(a => a.name) };
+  expect(beat).toEqual({ picked: true, chosen: false, status: 'Listen, then continue.', waits: [900], tag: ['t-pop'], dimmed: '0,0,0,0' });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => [...document.querySelector('.t-wd').classList].filter(c => /is-(picked|leaving|chosen)/.test(c)).join()), 'held').toBe('is-picked');
+  await page.evaluate(() => { window.__t0 = performance.now(); SF.motion.hold(false); });
+  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-chosen') && !document.querySelector('.t-wd').classList.contains('is-arriving'), null, { timeout: 5000 });
+  const steps = await page.evaluate(() => { const at = (re, from = 0) => { const x = __cls.find(([t, c]) => t >= from && re.test(c)); return x ? x[0] : NaN; };
+    const leave = at(/is-leaving/, __t0), chosen = at(/is-chosen/, __t0), arrived = __cls.find(([t, c]) => t > chosen && !/is-arriving/.test(c))[0];
+    return { beatLeft: leave - __t0, leave: chosen - leave, arrive: arrived - chosen }; });
+  expect(steps.beatLeft, 'the rest of the beat after Play').toBeLessThan(1100);
+  expect(steps.leave, 'the fade out').toBeGreaterThanOrEqual(150); expect(steps.leave).toBeLessThan(1000);
+  expect(steps.arrive, 'the arrival').toBeGreaterThanOrEqual(580); expect(steps.arrive).toBeLessThan(1400);
+  // the feedback's cues; each one's motions end within 5 s
+  await line(page, 0);   // C1-07: the lens, once the four are in their new place
+  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-sweep'), null, { timeout: 3000 });
+  const lens = (await wd(page)).filter(a => /^t-wd-(show|across|bob)$/.test(a.name)).map(a => a.name + ':' + a.end);
+  expect(lens).toEqual(['t-wd-show:2600', 't-wd-across:2600', 't-wd-bob:2600']);
+  const ANY = await page.evaluate(() => SF.words.startOf('Any of them', __n.lines[0].text));
+  await prog(page, 0, ANY - 0.01);
+  expect(await page.evaluate(() => document.querySelector('.t-wd').classList.contains('is-any'))).toBe(false);
+  await prog(page, 0, ANY);   // "Any of them": the four badges lift together (from the stylesheet: a slow engine may have ended them before the read)
+  expect(await page.evaluate(() => [...document.querySelectorAll('.t-wd__badge')].map(b => { const cs = getComputedStyle(b); return cs.animationName + ':' + Math.round(parseFloat(cs.animationDuration) * 1000); }))).toEqual(Array(4).fill('t-wd-hop:800'));
+  await settle(page);
+  await line(page, 1);
+  const REV = await page.evaluate(() => SF.words.startOf('Erica', __n.lines[1].text));
+  // the name: Erica's panel widens (read in the step that reaches the name), the reveal's motion starts
+  expect(await page.evaluate((rev) => { __n.o.onProgress(__n.lines[1], 1, rev); return document.querySelector('.t-wd__panels').getAnimations().filter(a => a.transitionProperty === 'grid-template-columns').length; }, REV)).toBe(1);
+  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-revealing'), null, { timeout: 3000 });
+  const rev = (await wd(page)).filter(a => a.name !== 'wait');
+  // the reveal's parts, from the stylesheet (name, delay and end in ms): a slow engine may have ended the shorter ones before the read
+  expect(await page.evaluate(() => ['.t-wd__panel.is-revealed .t-wd__near', '.t-wd__panel.is-revealed .t-wd__glow', '.t-wd__panel.is-revealed .t-wd__it'].map(sel => {
+    const cs = getComputedStyle(document.querySelector(sel)), d = Math.round(parseFloat(cs.animationDelay) * 1000); return [cs.animationName, d, d + Math.round(parseFloat(cs.animationDuration) * 1000)].join(':'); })))
+    .toEqual(['t-wd-reveal:700:3100', 't-wd-glow:1400:2800', 't-pop:700:1100']);   // each once the panel has widened (0.7 s)
+  expect(Math.max(...rev.map(a => a.end)), 'the reveal: all still within 5 s (with the others fading and the line fading in)').toBeLessThanOrEqual(5000);
+  await settle(page);
+  // C1-09: the four ease back to equal widths (read in the step that starts the line)
+  expect(await page.evaluate(() => { __n.o.onLine(__n.lines[2], 2); return document.querySelector('.t-wd__panels').getAnimations().filter(a => a.transitionProperty === 'grid-template-columns' && a.playState === 'running').length; })).toBe(1);
+  expect(Math.max(...(await wd(page)).map(a => a.end))).toBeLessThanOrEqual(5000);
+  await settle(page);
+  await askNow(page);   // C1-09 spoken: the figure's numbers count up
+  await page.waitForFunction(() => document.querySelectorAll('.t-wd__fig').length === 2, null, { timeout: 3000 });
+  await page.waitForTimeout(4900);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.t-wd__fig .t-countup')].map(e => e.textContent).join()), 'the numbers counted up to the figure').toBe('12 months,US$104,000');
+  expect((await wd(page)).length, 'everything still within 5 s').toBe(0);
   expect(errors).toEqual([]);
 });
 
-test('Chapter 1: while choosing, a clip plays under the mouse or keyboard focus, one at a time, never on a touch; the choice stops them @MO-11', async ({ page }) => {
+test('Chapter 1: Replay plays the person\'s motion again from its first frame @MO-12 @AU-04', async ({ page }) => {
   const errors = await who(page);
-  if (!await playable(page)) { await askNow(page); await page.locator('.t-who__card[data-k="1"]').hover(); await stillsOnly(page); test.skip(true, 'this browser plays no clip: the stills stay'); }
-  await askNow(page);
-  await page.evaluate(() => document.querySelectorAll('.t-who__cards').forEach(e => e.getAnimations().forEach(a => a.finish())));
-  await page.mouse.move(5, 700);   // the pointer starts off the cards (the gate's Start button was pressed where a card now lies)
-  await page.locator('.t-who__card[data-k="1"]').hover();
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="1"] video.is-on'));
-  await page.locator('.t-who__card[data-k="2"]').hover();
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video.is-on'));
-  let c = await page.evaluate(`(${clipsNow})()`);
-  expect(c.map(x => x.playing)).toEqual([false, false, true, false]);
-  expect(c[1]).toMatchObject({ on: false, at: 0, still: '1' });
-  await page.mouse.move(5, 700);   // the pointer leaves: it stops
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="2"] video').paused);
-  // keyboard: Tab onto a card plays it; Tab on stops it and plays the next
-  for (let i = 0; i < 12 && await page.evaluate(() => !document.activeElement.classList.contains('t-who__card')); i++) await page.keyboard.press('Tab');
-  const k = +(await page.evaluate(() => document.activeElement.getAttribute('data-k')));
-  await page.waitForFunction(k => document.querySelector(`.t-who__card[data-k="${k}"] video.is-on`), k);
-  await page.keyboard.press('Tab');
-  await page.waitForFunction(k => document.querySelector(`.t-who__card[data-k="${k + 1}"] video.is-on`) && document.querySelector(`.t-who__card[data-k="${k}"] video`).paused, k);
-  // a touch on a card does not play it
-  await page.keyboard.press('Shift+Tab'); await page.evaluate(() => document.activeElement.blur());
-  await page.dispatchEvent('.t-who__card[data-k="3"]', 'pointerenter', { pointerType: 'touch' });
-  await page.waitForTimeout(300);
-  expect((await page.evaluate(`(${clipsNow})()`))[3].playing).toBe(false);
-  // the choice: every clip stops, and a chosen (disabled) card no longer plays
-  await page.locator('.t-who__card[data-k="0"]').hover();
-  await page.locator('.t-who__card[data-k="0"]').click();
-  c = await page.evaluate(`(${clipsNow})()`);
-  expect(c.every(x => !x.playing && !x.on)).toBe(true);
-  await page.locator('.t-who__card[data-k="1"]').hover({ force: true });
-  await page.waitForTimeout(300);
-  expect((await page.evaluate(`(${clipsNow})()`)).every(x => !x.playing)).toBe(true);
+  await page.waitForTimeout(1100);
+  await line(page, 1);
+  await page.waitForFunction(() => document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-current'), null, { timeout: 3000 });
+  await settle(page);
+  const r = await page.evaluate(() => { SF.motion.again(); return [...document.querySelectorAll('.t-wd__panel[data-k="0"] .t-wd__pic, .t-wd__panel[data-k="0"] .t-wd__near, .t-wd__panel[data-k="0"] .t-wd__glow')].map(e => { const a = e.getAnimations()[0]; return a ? a.animationName + ':' + (a.playState === 'running' && a.currentTime < 200) : 'none'; }); });   // read in the same step: a loaded runner may be past 200 ms by the next
+  expect(r).toEqual(['t-push:true', 't-wd-pop:true', 't-wd-glow:true']);
   expect(errors).toEqual([]);
 });
 
-test('Chapter 1: the question card opens without a jump: the cards slide down over 0.45 s, the words fade in from half way @MO-12 @MO-01', async ({ page }) => {
+test('Chapter 1: Pause in the middle of the shutters or of a widening holds the screen with the four in sight; Play goes on @MO-11 @MO-12 @AU-03', async ({ page }) => {
   const errors = await who(page);
-  await page.waitForTimeout(1100);   // the deal is over
-  const before = await page.evaluate(() => document.querySelector('.t-who__cards').getBoundingClientRect().top);
-  await askNow(page);
-  const r = await page.evaluate(before => {
-    const g = document.querySelector('.t-who__cards'), slide = g.getAnimations(), words = [...document.querySelectorAll('.t-who__q .sf-statement__top, .t-who__q .sf-statement__text')].map(e => e.getAnimations()[0]);
-    const t = slide[0].effect.getComputedTiming(), at = ms => { slide[0].currentTime = ms; return g.getBoundingClientRect().top; };
-    const start = at(0), mid = at(100);
-    const w = words.map(a => { const x = a.effect.getComputedTiming(); return [x.delay, x.duration, a.effect.getKeyframes().map(k => k.opacity)]; });
-    slide.concat(words).forEach(a => a.finish());
-    return { n: slide.length, dur: t.duration, start: Math.round(start - before), mid: [before, g.getBoundingClientRect().top].every(y => Math.abs(mid - y) > 1) && mid > before && mid < g.getBoundingClientRect().top, end: g.getBoundingClientRect().top, translate: getComputedStyle(g).translate, w, solid: getComputedStyle(document.querySelector('.t-who__q')).opacity };
-  }, before);
-  expect(r.n).toBe(1);
-  expect(r.dur).toBe(450);
-  expect(r.start).toBe(0);   // the cards start where they were
-  expect(r.mid).toBe(true);   // and are between the two places at 0.1 s
-  expect(r.translate).toBe('none');   // settled: nothing left moved
-  expect(r.w).toEqual([[225, 240, ['0', '1']], [225, 240, ['0', '1']]]);
-  expect(r.solid).toBe('1');   // the card itself does not fade
+  await page.waitForTimeout(300);   // mid-shutter for the later panels
+  await page.evaluate(() => SF.motion.hold(true));
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => { const f = document.querySelector('.t-wd__panel[data-k="3"] .t-wd__frame'); return document.getAnimations().filter(a => a.effect.target === f && a.effect.pseudoElement).map(a => a.playState).join(); }), 'held: the covers have parted').toBe('finished,finished');
+  await page.evaluate(() => SF.motion.hold(false));
+  await page.evaluate(() => __n.o.onLine(__n.lines[1], 1));
+  await page.waitForTimeout(150);   // mid-widening (0.7 s)
+  const held = await page.evaluate(() => { SF.motion.hold(true); return document.querySelector('.t-wd__panels').getAnimations().map(a => a.playState).join(); });
+  await page.waitForTimeout(700);
+  const after = await page.evaluate(() => [getComputedStyle(document.querySelector('.t-wd__panels')).opacity, document.querySelector('.t-wd__panels').getAnimations().map(a => a.playState).join()].join('|'));
+  // held: the widening stops where it is, or (under 10% eased, as motion.hold() treats a control's arrival) ends at once; the four stay in sight
+  expect(held).toMatch(/^(paused)?$/);
+  expect(after, 'the four in sight while held').toBe('1|' + held);
+  await page.evaluate(() => SF.motion.hold(false));
+  await page.waitForFunction(() => !document.querySelector('.t-wd__panels').getAnimations().length, null, { timeout: 3000 });   // and goes on to its end
   expect(errors).toEqual([]);
 });
 
-test('reduced motion and the fast mode: Chapter 1 as built, no clips, no deal, no slide @MO-10 @MO-11 @MO-12 @MO-02', async ({ browser }) => {
+test('Chapter 1: a panel focused while the four are opening is open at once, and is not opened again when focus leaves @MO-12 @MO-04', async ({ page }) => {
+  const errors = await who(page);
+  // Ryan's opens last (0.36 s delay): focused at once, its covers have parted
+  const k = await page.evaluate(() => { const p = document.querySelector('.t-wd__panel[data-k="3"]'); p.focus(); const f = p.querySelector('.t-wd__frame');
+    return { delays: ['::before', '::after'].map(x => parseFloat(getComputedStyle(f, x).animationDelay)), covers: document.getAnimations().filter(a => a.effect.target === f && a.effect.pseudoElement).map(a => a.playState) }; });
+  expect(Math.max(...k.delays), 'its delay is in the past').toBeLessThan(-4);
+  expect(k.covers).toEqual(['finished', 'finished']);
+  await page.waitForTimeout(1100);   // the others have opened
+  await page.evaluate(() => document.querySelector('.t-wd__panel[data-k="3"]').blur());
+  expect(await page.evaluate(() => { const f = document.querySelector('.t-wd__panel[data-k="3"] .t-wd__frame'); return document.getAnimations().filter(a => a.effect.target === f && a.playState === 'running').length; }), 'not opened again: still open').toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1: after the reveal has played, Replay does not play it again (the narration restarts a line before the name) @MO-12 @MO-11 @AU-04', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1100);
+  await askNow(page); await settle(page);
+  await page.locator('.t-wd__panel[data-k="1"]').click();
+  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-chosen'), null, { timeout: 5000 });
+  await line(page, 0); await line(page, 1); await prog(page, 1, 1);
+  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-revealing'), null, { timeout: 3000 });
+  await page.waitForFunction(() => !document.querySelector('.t-wd').classList.contains('is-revealing'), null, { timeout: 5000 });   // ended with its motion
+  const r = await page.evaluate(() => { SF.motion.again(); const p = document.querySelector('.t-wd__panel[data-k="0"]');
+    return { running: [...p.querySelectorAll('.t-wd__near, .t-wd__glow')].flatMap(e => e.getAnimations()).filter(a => a.playState === 'running').map(a => a.animationName), scale: getComputedStyle(p.querySelector('.t-wd__near')).scale }; });
+  expect(r).toEqual({ running: [], scale: '1.03' });   // at rest, the revealed person stays nearer
+  // a return after choosing: the end state at once, nothing played again (a11y review)
+  await page.evaluate(() => { __course.audio.play = __course.audio.__play; __course.engine.go(__course.engine.current); });
+  await page.locator('.t-wd.is-chosen').waitFor();
+  expect((await wd(page)).map(a => a.name).filter(n => /^t-wd-(reveal|glow|pop)$/.test(n))).toEqual([]);
+  expect(await page.evaluate(() => document.querySelector('.t-wd__panel[data-k="0"]').classList.contains('is-revealed'))).toBe(true);
+  expect(await page.evaluate(() => [document.querySelectorAll('.t-wd .t-countup').length, [...document.querySelectorAll('.t-wd__fig')].map(e => e.textContent).join()].join('|')), 'the figure at once, not counted again').toBe('0|12 months,US$104,000');
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and the fast mode: Chapter 1 arrives at once, every state in its place, nothing moves @MO-12 @MO-02', async ({ browser }) => {
   for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
     const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
     const page = await context.newPage();
@@ -504,48 +578,39 @@ test('reduced motion and the fast mode: Chapter 1 as built, no clips, no deal, n
     await page.locator('#home-t').waitFor();
     await hold(page);
     await goTo(page, 'c1-who');
-    await page.locator('.t-who__card').first().waitFor();
-    await line(page, 1);
-    await askNow(page);
-    const r = await page.evaluate(() => ({ videos: document.querySelectorAll('video').length, anims: [...document.querySelectorAll('.t-who__cards, .t-who__card, .t-who__q *')].flatMap(e => e.getAnimations().filter(a => !(a instanceof CSSTransition)).map(a => a.animationName || 'script')) }));   // colour transitions (the Style guide's states) are not motion
-    expect(r, query || 'reduce').toEqual({ videos: 0, anims: [] });
+    await page.locator('.t-wd__panel').first().waitFor();
+    const moved = [];
+    const look = async (when) => { const a = (await wd(page)).map(x => x.name); if (a.length) moved.push(when + ': ' + a.join()); };
+    await look('opened');
+    await line(page, 1); await look('introduced');
+    await askNow(page); await look('asked');
+    await page.locator('.t-wd__panel[data-k="1"]').click();
+    expect(await page.evaluate(() => document.querySelector('.t-wd').className), 'the feedback at once').toContain('is-chosen');
+    await look('chosen');
+    await line(page, 0); await prog(page, 0, 1); await look('C1-07');
+    await line(page, 1); await prog(page, 1, 1); await look('the reveal');
+    await line(page, 2); await askNow(page); await look('the figure');
+    expect(moved, query || 'reduce').toEqual([]);
+    expect(await page.evaluate(() => [getComputedStyle(document.querySelector('.t-wd__pic')).scale, [...document.querySelectorAll('.t-wd__fig')].map(e => e.textContent).join()].join('|'))).toBe('1.03|12 months,US$104,000');
     expect(errors).toEqual([]);
     await context.close();
   }
 });
 
-test('Chapter 1: a browser that cannot play WebM (Safari) is given the MP4 of each portrait; one that plays neither keeps the stills @MO-11', async ({ page }) => {
+test('a browser that cannot play WebM (Safari) is given the MP4 of a clip; one that plays neither is given none @MO-13', async ({ page }) => {
   await page.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = function (t) { return /mp4/.test(t) && window.__mp4 ? 'probably' : ''; }; });
-  const errors = await who(page);
-  const r = await page.evaluate(() => { const none = SF.motion.source('media/video/erica-idle'); window.__mp4 = true; return { none, mp4: SF.motion.source('media/video/erica-idle'), kept: SF.motion.source('media/video/erica-home.webm'), videos: document.querySelectorAll('.t-who__card video').length }; });
-  expect(r).toEqual({ none: null, mp4: 'media/video/erica-idle.mp4', kept: 'media/video/erica-home.webm', videos: 0 });   // the page opened with neither playable: no clip, the stills
+  const errors = await openCourse(page, '');
+  const r = await page.evaluate(() => { const none = SF.motion.source('media/video/desk-steam'); window.__mp4 = true; return { none, mp4: SF.motion.source('media/video/desk-steam'), kept: SF.motion.source('media/video/desk-steam.webm') }; });
+  expect(r).toEqual({ none: null, mp4: 'media/video/desk-steam.mp4', kept: 'media/video/desk-steam.webm' });
   expect(errors).toEqual([]);
 });
 
-test('an arrival ended by focus is not played again when focus leaves: Chapter 1 cards and course home rows @MO-10 @MO-04', async ({ page }) => {
-  const errors = await who(page);
-  await page.waitForTimeout(1200);   // the deal is over
-  await askNow(page);
-  await page.evaluate(() => document.querySelectorAll('.t-who__cards, .t-who__q *').forEach(e => e.getAnimations().forEach(a => a.finish())));
-  for (let i = 0; i < 12 && await page.evaluate(() => !document.activeElement.classList.contains('t-who__card')); i++) await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');   // focus moves on from two cards
-  const dealing = await page.evaluate(() => [...document.querySelectorAll('.t-who__card')].flatMap(c => c.getAnimations().filter(a => a.animationName === 't-deal' && a.playState === 'running')).length);
-  expect(dealing).toBe(0);
-  await page.evaluate(() => __course.engine.home());
-  await page.locator('#home-t').waitFor();
+test('an arrival ended by focus is not played again when focus leaves: course home rows @MO-04', async ({ page }) => {
+  const errors = await home(page);
   await page.waitForTimeout(2000);   // home has arrived
   for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
   const again = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && /^t-(in-left|up|pop)$/.test(a.animationName)).length);
   expect(again).toBe(0);
-  expect(errors).toEqual([]);
-});
-
-test('Chapter 1 in the dark register: no clip, the stills stay (the clips carry the light ground) @MO-11', async ({ page }) => {
-  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-theme', 'dark')));
-  const errors = await who(page);
-  await line(page, 1);
-  await stillsOnly(page);
-  expect(await page.evaluate(() => document.querySelectorAll('.t-who__pic video').length)).toBe(0);
   expect(errors).toEqual([]);
 });
 

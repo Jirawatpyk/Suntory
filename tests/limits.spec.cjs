@@ -57,7 +57,7 @@ for (const [w, h, desk] of SIZES) {
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-who__name, .t-who__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0]);
@@ -76,7 +76,7 @@ for (const [w, h, desk] of SIZES) {
       await go(id); const before = await measure(id); assert.equal(before.id, id, 'did not reach ' + id);
       if (act === 'concept') { await p.waitForSelector('.sf-picopt:not([disabled])'); await p.locator('.sf-picopt[data-side="p"]').click(); }
       if (act === 'inbox') for (let k = 0; k < 3; k++) { await p.waitForSelector('[data-choice="a"]:not([aria-disabled])'); await p.locator('[data-choice="a"]').click(); await p.waitForFunction(() => !__course.audio.playing); if (k < 2) await p.click('[data-row="' + (k + 1) + '"]'); }
-      if (act === 'who') { await p.waitForSelector('.t-who__card:not([aria-disabled])'); await p.locator('.t-who__card').nth(3).click(); }
+      if (act === 'who') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(3).click(); }
       if (act === 'vote') await p.locator('.sf-vote__btn[data-v="n"]').click();
       if (act === 'question' || act === 'message') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
       if (act === 'review') { await p.click('[data-do="review"]'); await p.waitForTimeout(150); }

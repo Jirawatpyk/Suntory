@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796449998-7530) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796477745-a062) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # StatementCard
 
@@ -31,7 +31,7 @@ A white card that carries one statement: an icon, a label, optional progress ste
 
 ## On the summary (v2.13.0)
 The label is the screen's `<h1>` ("Chapter 7 in short"). The closing line (C7-07) follows as its phrases, in its own order, one row each: the first sentence as the lead (`sf-title` size), then each later phrase at 18px / 1.45 / 600 (16px on a phone) in a row with a `sf-border-subtle` edge. Words are never added or cut: the rows together are the line, word for word.
-- The phrase the Narrator is speaking is lit (`sf-bg-highlight-soft` under its words), and only that one: the light moves on with the line (board "Chapter 7"). No animated sweep (motion moves only opacity and transform). On a phone the phrase being spoken is brought into view.
+- The phrase the Narrator is speaking is lit (`sf-bg-highlight-soft` under its words), and only that one: the light moves on with the line (board "Chapter 7"). No animated sweep: the light moves from phrase to phrase. On a phone the phrase being spoken is brought into view.
 - Beside a phrase (under it on a tablet and a phone) sit the statements that belong to it, as chips: the statement's picture in a 40px circle (36px in a short window, 28px on a phone) with its icon in a small disc on its edge, "Statement N", and the learner's mark: a tick when the vote matched, an open ring when it did not, with hidden words (", your vote matched" / ", your vote did not match"). Which statement goes with which phrase is the course's data (a DxT draft for Chapter 7).
 - The phrases arrive as they are spoken (the `sf-fade-in` move, 16px); the chips pop in 0.12 s apart. On a return visit everything is there at once. No subtitle bar: the lit phrase is it.
 - This replaces the RecapList on the Chapter 7 summary.

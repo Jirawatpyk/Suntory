@@ -638,80 +638,206 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-concept .sf-picopt__pic { height: 96px; }
 }
 
-/* ===== T07 Character choice (Chapter 1). Board row T07, option A (approved 1 Dec 2026): four in a row from 1024 px, two by two under it;
-   on a phone the pictures are short (head and shoulders) so the question and the four cards fit 390 × 664. ===== */
-.t-main--who { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
-.t-who { display: flex; flex-direction: column; gap: var(--sf-space-4); width: 100%; max-width: 1120px; margin: 0 auto; }
-.t-who__q { padding: var(--sf-space-4) var(--sf-space-5); }
-.t-who__q .sf-statement__text { font-size: 22px; }
-.t-who__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sf-space-4); }
-.t-who__card { position: relative; min-width: 0; cursor: pointer; font: inherit; }   /* the card is the Style guide's CharacterChoice (sf-character); the course adds a place for its tags */
-.t-who__card[aria-disabled="true"], .t-who__card:disabled { cursor: default; }
-/* while the people are introduced the cards wait, faded, except the one being introduced */
-.t-who__card[aria-disabled="true"]:not(.is-current) .t-who__pic { opacity: var(--sf-opacity-faded); }   /* the picture fades; the words keep their contrast (1.4.3) */
-.t-who__pic { position: relative; display: block; aspect-ratio: auto; height: 230px; overflow: hidden; }
-.t-who__pic img { position: absolute; left: 50%; top: 6%; height: 300%; width: auto; max-width: none; transform: translateX(-50%); }   /* a cut-out of the whole figure: its top third (head and shoulders) fills the card's height, whatever that height is */
-.t-who__pic .sf-avatar { position: absolute; left: 50%; bottom: 24%; margin: 0; transform: translateX(-50%); }   /* no picture yet: the person's initial */
-.t-who__words { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 12px; }
-.t-who__name { font-weight: 800; font-size: 18px; }
-.t-who__role { font-size: 14px; color: var(--sf-fg-muted); line-height: 1.35; }
-.t-who__words { position: relative; }
-.t-who__tags { position: absolute; left: 10px; right: 10px; bottom: calc(100% + 8px); display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }   /* on the foot of the picture, below the face, adding no height (review of the Chapter 1 build, 2 Dec 2026) */
-.t-who__tags:empty { display: none; }
-.t-who__fb:empty { display: none; }
-@media (prefers-reduced-motion: no-preference) { .t-who__panel, .t-who__panel .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }   /* the panel fades in once; each later line fades in on its own */
-/* after the choice the pictures are shorter, so the panel fits under the cards on a desktop with no scrolling */
-@media (min-width: 1024px) { .t-who.is-chosen .t-who__pic { height: 118px; } .t-who.is-chosen .t-who__pic img { height: 345%; top: 4%; } .t-who.is-chosen .t-who__q { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__top { display: none; } .t-who.is-chosen { gap: var(--sf-space-3); } }
-@media (min-width: 1024px) and (max-height: 719px) { .t-who.is-chosen .t-who__pic { height: clamp(64px, calc(100vh - 546px), 110px); } .t-who.is-chosen .t-who__panel { padding-block: var(--sf-space-3); } .t-who.is-chosen .t-who__q .sf-statement__text { font-size: 18px; } }
-@media (prefers-reduced-motion: no-preference) { .t-who__pic { transition: height var(--sf-dur-base) var(--sf-ease-out); } }
-/* tablet: two by two with tall pictures */
-@media (max-width: 1023px) { .t-main--who { padding-inline: var(--sf-space-6); } .t-who__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-who__pic { height: 215px; } }
-/* a short desktop or landscape window: shorter pictures so the four and the question fit */
-@media (min-width: 1024px) and (max-height: 719px) { .t-main--who { padding-block: var(--sf-space-3); } .t-who { gap: var(--sf-space-3); } .t-who__pic { height: 170px; } .t-who__q { padding-block: var(--sf-space-3); } }
-@media (min-width: 768px) and (max-width: 1023px) and (max-height: 900px) { .t-who__pic { height: 130px; } }
-@media (min-width: 768px) and (max-width: 1023px) { .t-who.is-chosen .t-who__pic { height: 70px; } .t-who.is-chosen .t-who__pic img { height: 420%; top: 5%; } }   /* the panel with the ACFE line still fits 768 × 1024 (board "Chapter 1", 2 Dec 2026) */
-/* phone: two by two, head and shoulders, the question without its "Question" row */
+/* ===== T07 Who do you think it is? (Chapter 1): WorkdayPanels (board "Chapter 1 (redesign)", approved 5 Dec 2026; character.js; CC-01 to
+   CC-07, MO-10 to MO-12). Four panels, one person's working day each: side by side on a desktop and a tablet, bands on a phone; after the
+   choice they go to the left of the feedback panel (desktop), above it (tablet), or into a row of tiles pinned under the header (phone). ===== */
+.t-main--wd { display: flex; padding: var(--sf-space-4) var(--sf-space-10); --wd-chrome: calc(var(--sf-header-h) + var(--sf-footer-h)); }
+.t-wd { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 0fr; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "top fb" "stage fb" "sub fb"; row-gap: var(--sf-space-3);
+  height: calc(min(100dvh, var(--sf-stage-h)) - var(--wd-chrome) - 2 * var(--sf-space-4)); min-height: 400px; }   /* the page never scrolls on a desktop (CC-06) */
+.t-wd__top { grid-area: top; display: flex; align-items: baseline; gap: var(--sf-space-3); min-height: 30px; }
+.t-wd__lead { color: var(--sf-fg-accent); font-weight: 800; letter-spacing: .06em; }
+.t-wd__q { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--sf-fg-default); }
+.t-wd.is-first .t-wd__q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the question waits until it is asked; it stays the heading (CC-01) */
+.t-wd:not(.is-first) .t-wd__lead { display: none; }
+.t-wd__stage { grid-area: stage; position: relative; min-height: 0; }
+.t-wd__sub { grid-area: sub; min-height: 64px; display: flex; }   /* the subtitle's own place, kept while the four are introduced so nothing moves when a line ends */
+.t-wd__sub > .sf-subtitle { margin: 0 auto; }
+.t-wd__fb { grid-area: fb; min-width: 0; min-height: 0; align-self: start; max-height: 100%; display: flex; }
+.t-wd__fb:empty { display: none; }
+
+/* the panels: a grid track per person (--tracks, set by script): equal, or the one in focus wider */
+.t-wd__panels { display: grid; grid-template-columns: var(--tracks, repeat(4, minmax(0, 1fr))); gap: 10px; height: 100%; }
+.t-wd__panel { position: relative; min-width: 0; min-height: 0; overflow: hidden; isolation: isolate; container-type: size; border: 0; padding: 0; margin: 0;
+  border-radius: var(--sf-radius-lg); background: var(--sf-bg-soft); color: inherit; font: inherit; text-align: left; cursor: default; }
+/* the picture in depths (as the vote's, VT-12): each layer the picture's size, laid over the last, framed on the person */
+.t-wd__frame { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }   /* clips the picture's push, so the panel itself never overflows */
+.t-wd__pic { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; transform-origin: var(--x, 50%) 8%; }   /* the push keeps the top of the head in the panel */
+.t-wd__pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--x, 50%) 22%; }
+.t-wd__pic::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--sf-marker-bg); opacity: 0; pointer-events: none; }   /* the scrim that dims a panel */
+.t-wd__near { position: absolute; inset: 0; transform-origin: var(--x, 50%) 35%; }
+.t-wd__near > .t-wd__glow { opacity: 0; mix-blend-mode: screen; }   /* light round the person, over their soft edge, unseen at rest */
+.t-wd__front { z-index: 1; }   /* what stands in front of the person (a desk): they move behind it */
+.t-wd .t-wd__panel.is-met .t-wd__pic, .t-wd.is-met-all .t-wd__pic { scale: 1.03; }   /* after the flat push, with motion or without (as MO-16) */
+.t-wd .t-wd__panel.is-revealed .t-wd__near { scale: 1.03; }
+
+/* the ID badge (IdBadge): a card on a small yellow clip, at the foot of the panel; it hangs from its clip */
+.t-wd__badge { position: absolute; left: 50%; bottom: 14px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 13px; translate: -50% 0; transform-origin: 50% 0;
+  width: max-content; max-width: calc(100% - 20px); pointer-events: none; }
+.t-wd__clip { position: absolute; z-index: 1; left: 50%; top: -7px; translate: -50% 0; width: 22px; height: 12px; border-radius: 6px 6px 3px 3px; background: var(--sf-signal); border: 2px solid var(--sf-signal-edge); }
+.t-wd__card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; max-width: 100%; padding: 9px 14px 8px; border-radius: 10px; background: var(--sf-bg-surface);
+  box-shadow: var(--sf-shadow-md); text-align: center; color: var(--sf-fg-default); }
+.t-wd__name { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.t-wd__role { font-size: 12.5px; line-height: 1.3; color: var(--sf-fg-muted); }
+.t-wd__dept { display: block; }   /* the department on its own line: no dangling separator (design critique) */
+.t-wd__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; pointer-events: none; }   /* stickers on the badge, never on the picture's corners */
+.t-wd__tags:empty { display: none; }
+.t-wd__it { background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); }
+/* the role shows on every badge while the learner chooses; in a narrow or short dimmed panel only the name (still read in full).
+   While a person is introduced the badges follow who it is, not the panel's width, so nothing on a badge changes half way through
+   a widening (bug hunt, 5 Dec 2026): the person introduced has the whole card, every other only the name, from the cue on. */
+@container (max-width: 190px) { .t-wd:not(.is-ask):not(.has-current) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .t-wd:not(.has-current) .t-wd__card { padding: 7px 12px 6px; } .t-wd:not(.has-current) .t-wd__name { font-size: 15px; } .t-wd.is-ask .t-wd__role { font-size: 12px; } .t-wd.is-ask .t-wd__card { padding: 7px 9px 6px; } }
+@container (max-height: 96px) { .t-wd:not(.is-ask):not(.has-current) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__card { padding: 7px 12px 6px; }
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__name { font-size: 15px; }
+
+/* states */
+.t-wd.is-first .t-wd__panel:not(.is-met) .t-wd__badge { opacity: 0; }   /* a badge comes with its person's introduction; unseen, not hidden: its words are the button's name (a11y review) */
+.t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__pic::after { opacity: .38; }
+.t-wd .t-wd__panel.is-faded .t-wd__pic::after { opacity: .45; }
+.t-wd .t-wd__panel.is-revealed { box-shadow: 0 0 0 3px var(--sf-signal), 0 0 0 5px var(--sf-signal-edge); }   /* the reveal ring, yellow with its ink edge */
+.t-wd.is-ask .t-wd__panel { cursor: pointer; }
+.t-wd.is-ask .t-wd__panel:hover { box-shadow: 0 0 0 3px var(--sf-border-strong); }
+.t-wd .t-wd__panel:focus-visible { outline: var(--sf-focus-width) solid var(--sf-focus-outline); outline-offset: var(--sf-focus-offset);
+  box-shadow: 0 0 0 calc(var(--sf-focus-offset) + var(--sf-focus-width) + var(--sf-focus-halo-width)) var(--sf-focus-halo); }
+.t-wd.is-picked .t-wd__panel[aria-pressed="true"] { translate: 0 -4px; box-shadow: var(--sf-shadow-lg); }   /* the beat after the press: your choice lifts */
+.t-wd .t-wd__panel[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--sf-border-strong); pointer-events: none; }   /* your choice: a ring inside its edge, over the picture (an outline lay under it: UI review) */
+
+/* the lens (C1-07): a magnifying glass that passes once over the four and finds nothing */
+.t-wd__sweep { position: absolute; inset: 0; z-index: 4; overflow: hidden; visibility: hidden; border-radius: var(--sf-radius-lg); pointer-events: none; }
+.t-wd__mover { position: absolute; inset: 0; }
+.t-wd__lens { position: absolute; left: 0; top: 30%; width: 128px; height: 128px; translate: -64% 0; color: var(--sf-marker-ring);
+  filter: drop-shadow(0 0 1.5px var(--sf-marker-bg)) drop-shadow(0 0 1px var(--sf-marker-bg)) drop-shadow(var(--sf-shadow-marker)); }   /* white with an ink edge, readable on any picture */
+.t-wd__lens svg { width: 100%; height: 100%; stroke-width: 2.2; }
+
+/* after the choice: the question one line across the top, the four on the left, the feedback panel on the right */
+.t-wd.is-chosen { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: var(--sf-space-6); grid-template-areas: "top top" "stage fb" "stage fb"; }
+.t-wd.is-chosen .t-wd__sub { display: none; }
+.t-wd.is-chosen .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still read as part of the name */
+.t-wd.is-chosen .t-wd__card { padding: 7px 12px 6px; }
+.t-wd.is-chosen .t-wd__name { font-size: 15px; }
+.t-wd__panel-fb { width: 100%; max-height: 100%; overflow: auto; }
+.t-wd__fact { padding-top: var(--sf-space-3); border-top: 1px solid var(--sf-border-on-inverse); }
+.t-wd__fact cite { font-style: italic; }
+.t-wd__fig { color: var(--sf-fg-on-inverse-label); font-size: 17px; font-weight: 800; }
+@media (min-width: 1200px) and (min-height: 700px) {   /* a wide desktop: the panel's type larger, so it fills its column (design critique); never at 1024, where it would scroll inside */
+  .sf-root .t-wd .t-wd__panel-fb { padding: var(--sf-space-6); gap: var(--sf-space-4); }
+  .sf-root .t-wd .t-wd__panel-fb .sf-feedback__head { font-size: 22px; }
+  .sf-root .t-wd .t-wd__panel-fb .sf-feedback__body { font-size: 18px; line-height: 1.55; max-width: none; }
+  .t-wd__fact { font-size: 14px; } .t-wd__fig { font-size: 19px; }
+}
+
+/* a tablet: the panel under the four, which take the height left over */
+@media (max-width: 1023px) {
+  .t-main--wd { padding-inline: var(--sf-space-6); }
+  .t-wd { height: calc(100dvh - var(--wd-chrome) - 2 * var(--sf-space-4)); }
+  .t-wd.is-chosen { height: auto; min-height: calc(100dvh - var(--wd-chrome) - 2 * var(--sf-space-4)); grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(clamp(150px, 30dvh, 320px), 1fr) auto; grid-template-areas: "top" "stage" "fb"; row-gap: var(--sf-space-4); align-content: start; }
+  .t-wd.is-chosen .t-wd__fb { overflow: visible; }
+  .t-wd.is-chosen .t-wd__panel-fb { height: auto; }
+}
+
+/* a phone: four bands; after the choice a row of tiles pinned under the header, their tags as pills under them */
 @media (max-width: 767px) {
-  .t-main--who { display: block; padding: var(--sf-space-3) var(--sf-space-4); }
-  .t-who { gap: var(--sf-space-3); }
-  .t-who__q { padding: 10px 14px; } .t-who__q .sf-statement__top { display: none; } .t-who__q .sf-statement__text { font-size: 16px; }
-  .t-who__cards { gap: var(--sf-space-3); }
-  .t-who__pic { height: 72px; } .t-who__pic img { height: 380%; top: 5%; }
-  .t-who__words { padding: 8px 10px 10px; } .t-who__name { font-size: 16px; } .t-who__role { font-size: 13px; }
+  .t-main--wd { padding: 10px var(--sf-space-4); --wd-chrome: 214px; }   /* the phone's two-row header and its player */
+  .t-wd { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "stage" "sub" "fb"; row-gap: var(--sf-space-2); min-height: 360px; height: calc(100dvh - var(--wd-chrome) - 20px); }   /* a short phone (or one on its side, 640 × 360) scrolls rather than squeezing the four to nothing */
+  .t-wd__q { font-size: 18px; }
+  .t-wd__sub { min-height: 70px; align-items: flex-start; }
+  .t-wd__sub > .sf-subtitle { margin: 0; width: 100%; }
+  .t-wd__panels { grid-template-columns: none; grid-template-rows: var(--tracks, repeat(4, minmax(0, 1fr))); gap: 6px; }
+  .t-wd__panel { border-radius: var(--sf-radius-md); }
+  .t-wd__pic { --x: 50%; }
+  .t-wd__badge { left: 12px; right: 12px; bottom: auto; top: 50%; translate: 0 -50%; width: auto; max-width: none; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px;
+    transform-origin: 40px 50%; }   /* the card at the band's left, its tag at the band's right, on one row (the user, 5 Dec 2026); it swings about the card */
+  .t-wd__tags { order: 1; }   /* after the card: alone, the card stays at the left */
+  .t-wd__card { max-width: 46vw; }
+  .t-wd__card { align-items: flex-start; text-align: left; padding: 6px 10px 5px; }
+  .t-wd__clip { display: none; }
+  .t-wd__name { font-size: 15px; } .t-wd__role { font-size: 12px; }
+  .t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__card { padding: 6px 10px 5px; }
+  .t-wd__lens { top: 4px; width: 84px; height: 84px; }
+  .t-wd__panel-fb { padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-wd__panel-fb .sf-feedback__head { font-size: 16px; } .t-wd__panel-fb .sf-feedback__body { font-size: 15px; line-height: 1.45; }
+  .t-wd__cite { display: none; }   /* the source keeps its name and its numbers; the report's title waits for a wider screen */
+  .t-wd.is-chosen { height: auto; grid-template-rows: 84px minmax(0, 1fr); grid-template-areas: "stage" "fb"; row-gap: 46px; padding-top: 4px; }
+  .t-wd.is-chosen .t-wd__top { position: absolute; min-height: 0; }   /* only the hidden heading is left in it */
+  .t-wd.is-chosen .t-wd__q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .t-wd.is-chosen .t-wd__stage { position: sticky; top: calc(var(--wd-hdr, 115px) + 6px); z-index: 5; }   /* the four stay in sight while the panel scrolls under them: the reveal is seen with its words */
+  .t-wd.is-chosen .t-wd__stage::before { content: ""; position: absolute; inset: -6px -16px -8px; z-index: -1; background: var(--sf-bg-canvas); }
+  .t-wd.is-chosen .t-wd__stage::after { content: ""; position: absolute; left: -16px; right: -16px; top: calc(100% + 8px); height: 46px; background: linear-gradient(var(--sf-bg-canvas) 60%, transparent); pointer-events: none; }
+  .t-wd.is-chosen .t-wd__panels { position: relative; z-index: 1; grid-template-rows: none; grid-template-columns: var(--tracks, repeat(4, minmax(0, 1fr))); }
+  .t-wd.is-chosen .t-wd__panel { overflow: visible; }
+  .t-wd.is-chosen .t-wd__badge { left: 4px; right: 4px; top: auto; bottom: 4px; width: auto; max-width: none; translate: none; flex-direction: column; }
+  .t-wd.is-chosen .t-wd__card { max-width: none; }
+  .t-wd.is-chosen .t-wd__card { align-items: center; padding: 2px 4px; border-radius: 6px; }
+  .t-wd.is-chosen .t-wd__name { font-size: 12px; }
+  .t-wd.is-chosen .t-wd__tags { position: absolute; top: calc(100% + 8px); left: -3px; right: -3px; margin: 0; flex-direction: column; align-items: center; gap: 2px; }   /* pills as wide as their words, centred under the tile, wrapping inside its width */
+  .t-wd.is-chosen .t-wd__tags .sf-badge { max-width: 100%; padding: 1px 7px; font-size: 12px; line-height: 1.25; text-align: center; white-space: normal; }
 }
-/* Board "Chapter 1" (approved 2 Dec 2026). On a desktop the subtitle sits in the slot of the concept and the vote: its bottom edge 44px above
-   the main area's (CC-07), while the question is still a strip, marked by t-main--strip on the main area (a replay later keeps the bar in the flow, under the full card). While the four are introduced the question card is a strip with the screen's lead; it becomes the full card when the
-   question has been asked (CC-01). */
-@media (min-width: 1024px) {
-  .t-main--who { position: relative; }
-  .t-main--who.t-main--strip > .sf-subtitle { position: absolute; left: 50%; bottom: calc(var(--sf-space-5) + var(--sf-space-6)); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
+
+/* Motion (medium; MO-01: each still within 5 s of its cue; nothing with reduced motion; Pause holds it, Replay plays it again). */
+@keyframes t-wd-leave { to { opacity: 0; } }
+@keyframes t-wd-arrive { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-wd-shut-up { from { translate: 0 0; } to { translate: 0 -101%; } }   /* the shutters' two covers part, up and down (transform only) */
+@keyframes t-wd-shut-down { from { translate: 0 0; } to { translate: 0 101%; } }
+@keyframes t-wd-pop { 0% { translate: 0 0; scale: 1; } 45% { translate: 0 -.6%; scale: 1.02; } 100% { translate: 0 0; scale: 1; } }   /* from rest: it waits for the panel (delay, fill both), so its first frame is the person at rest */
+@keyframes t-wd-reveal { 0% { translate: 0 0; scale: 1; } 40% { translate: 0 -.6%; scale: 1.05; } 100% { translate: 0 0; scale: 1.03; } }
+@keyframes t-wd-glow { 0% { opacity: 0; } 35% { opacity: .8; } 100% { opacity: 0; } }   /* 80% at its brightest (user, 5 Dec 2026) */
+@keyframes t-wd-swing { 0% { opacity: 0; rotate: -16deg; translate: -50% -14px; } 28% { opacity: 1; rotate: 9deg; translate: -50% 0; } 50% { rotate: -4.5deg; } 70% { rotate: 2deg; } 86% { rotate: -.8deg; } 100% { rotate: 0deg; translate: -50% 0; } }
+@keyframes t-wd-hop { 0%, 100% { translate: -50% 0; scale: 1; } 35% { translate: -50% -16px; scale: 1.06; } 65% { translate: -50% 3px; scale: 1; } }
+@keyframes t-wd-show { 0% { visibility: visible; opacity: 0; } 10%, 88% { visibility: visible; opacity: 1; } 100% { visibility: visible; opacity: 0; } }
+@keyframes t-wd-across { from { translate: 0 0; } to { translate: 100% 0; } }
+@keyframes t-wd-bob { 0% { translate: -64% 0; } 25% { translate: -64% -16px; } 50% { translate: -64% 14px; } 75% { translate: -64% -8px; } 100% { translate: -64% 0; } }
+@media (max-width: 767px) {   /* a phone's badge sits at the band's middle on its left: its swing and its lift keep that place */
+  @keyframes t-wd-swing { 0% { opacity: 0; rotate: -10deg; translate: 0 -50%; } 30% { opacity: 1; rotate: 6deg; } 55% { rotate: -3deg; } 78% { rotate: 1deg; } 100% { rotate: 0deg; translate: 0 -50%; } }
+  @keyframes t-wd-hop { 0%, 100% { translate: 0 -50%; } 35% { translate: 0 calc(-50% - 8px); } 65% { translate: 0 calc(-50% + 2px); } }
 }
-@media (prefers-reduced-motion: no-preference) { .t-who__q.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
-/* After the choice, on a desktop: the feedback in two columns (C1-07 on the left, C1-08 and C1-09 on the right), each at a reading width,
-   so the panel uses the whole row instead of leaving its right half empty */
-@media (min-width: 1024px) {
-  .t-who__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sf-space-8); align-content: start; }
-  .t-who__panel .sf-feedback__head { grid-column: 1 / -1; }
-  .t-who__panel .sf-feedback__body { grid-column: 2; }
-  .t-who__panel .sf-feedback__body:first-of-type { grid-column: 1; grid-row: 2 / span 2; }
-  .t-who__panel:has(.sf-feedback__fact) .sf-feedback__body:first-of-type { grid-row: 2; }
-  .t-who__panel .sf-feedback__fact { grid-column: 1; grid-row: 3; align-self: end; }   /* the ACFE line under C1-07, beside C1-09: the panel keeps its height (CC-06) */   /* (a first line with no text after its heading is hidden, never removed, so this stays C1-07) */
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-wd__pic::after { transition: opacity var(--sf-dur-slow) var(--sf-ease-out); }
+  /* arrival: the four open like shutters, from the middle, in turn: two covers of the page's ground part, inside the frame that clips them */
+  .sf-motion .t-wd.is-first .t-wd__frame::before, .sf-motion .t-wd.is-first .t-wd__frame::after { content: ""; position: absolute; left: 0; right: 0; height: 50.5%; z-index: 5;
+    background: var(--sf-bg-canvas); animation: t-wd-shut-up var(--sf-dur-story) var(--sf-ease-out) calc(var(--r, 0) * 120ms) both; pointer-events: none; }
+  .sf-motion .t-wd.is-first .t-wd__frame::before { top: 0; }
+  .sf-motion .t-wd.is-first .t-wd__frame::after { bottom: 0; animation-name: t-wd-shut-down; }
+  .sf-motion .t-wd.is-first .t-wd__panel:focus .t-wd__frame::before, .sf-motion .t-wd.is-first .t-wd__panel:focus .t-wd__frame::after { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* focused while opening: open at once, and not opened again when focus leaves (MO-04, as course home's) */
+  /* the wide panel changes (an introduction, the reveal, the four back to equal): the tracks ease to their new shares (board "Chapter 1
+     (redesign)"; a property other than opacity and transform, so measured as .claude/rules/css.md asks: about 59 fps with the CPU slowed 6 times) */
+  .sf-motion .t-wd__panels { transition: grid-template-columns var(--sf-dur-story) var(--sf-ease-in-out), grid-template-rows var(--sf-dur-story) var(--sf-ease-in-out); }
+  .sf-motion .t-wd.is-arriving .t-wd__panels { transition: none; }   /* the step aside places them at once, under its fade */
+  /* What hides the four for a moment (the covers, the step aside) finishes even while Pause holds the screen: four buttons that can take
+     focus are never held unseen (as motion.hold() ends a control's arrival); what follows waits for Play. */
+  .sf-held #main .t-wd.is-first .t-wd__frame::before, .sf-held #main .t-wd.is-first .t-wd__frame::after,
+  .sf-held #main .t-wd.is-leaving .t-wd__stage, .sf-held #main .t-wd.is-arriving .t-wd__stage { animation-play-state: running !important; }
+  /* the person introduced, once their panel has widened (sf-dur-story; the user, 5 Dec 2026: the person moved while the panel was still
+     widening): the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in on its clip; all by 4.5 s */
+  .sf-motion .t-wd__panel.is-current .t-wd__pic { animation: t-push calc(var(--sf-dur-drift) - var(--sf-dur-story)) var(--sf-ease-out) var(--sf-dur-story) both; }
+  .sf-motion .t-wd__panel.is-current .t-wd__near { animation: t-wd-pop 2400ms var(--sf-ease-out) var(--sf-dur-story) both; }
+  .sf-motion .t-wd__panel.is-current .t-wd__glow { animation: t-wd-glow var(--sf-dur-light) var(--sf-ease-in-out) calc(var(--sf-dur-story) + 900ms) both; }
+  .sf-motion .t-wd.is-first .t-wd__panel.is-met .t-wd__badge { animation: t-wd-swing 1000ms var(--sf-ease-out) var(--sf-dur-story) both; }
+  /* choosing: hover or focus lifts a panel (no tilt) */
+  .sf-motion .t-wd.is-ask .t-wd__panel { transition: translate var(--sf-dur-fast) var(--sf-ease-out); }
+  .sf-motion .t-wd.is-ask .t-wd__panel:hover { translate: 0 -4px; box-shadow: 0 0 0 3px var(--sf-border-strong), var(--sf-shadow-lg); }
+  .sf-motion .t-wd.is-ask .t-wd__panel:focus-visible { translate: 0 -4px; }
+  .sf-motion .t-wd.is-ask .t-wd__q .t-word { display: inline-block; animation: t-word var(--sf-dur-word) var(--sf-ease-out) calc(var(--i, 0) * var(--sf-step-word)) backwards; }
+  /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
+  .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
+  .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
+  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-wd-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
+  .sf-motion .t-wd.is-arriving .t-wd__stage { animation: t-wd-arrive 380ms var(--sf-ease-out) both; }
+  .sf-motion .t-wd__panel-fb { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) 300ms backwards; }
+  .sf-motion .t-wd__panel-fb .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
+  /* "you can't tell by looking": the lens passes over all four, once; "any of them could be the one": the four badges lift together */
+  .sf-motion .t-wd.is-sweep .t-wd__sweep { animation: t-wd-show 2600ms linear both; }
+  .sf-motion .t-wd.is-sweep .t-wd__mover { animation: t-wd-across 2600ms var(--sf-ease-in-out) both; }
+  .sf-motion .t-wd.is-sweep .t-wd__lens { animation: t-wd-bob 2600ms ease-in-out both; }
+  .sf-motion .t-wd.is-any .t-wd__badge { animation: t-wd-hop 800ms var(--sf-ease-out) both; }
+  /* the reveal, on the name, once the panel has widened: the person comes nearer still, one glow, the badge pops */
+  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__near { animation: t-wd-reveal 2400ms var(--sf-ease-out) var(--sf-dur-story) both; }
+  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__glow { animation: t-wd-glow var(--sf-dur-light) var(--sf-ease-in-out) calc(var(--sf-dur-story) + 700ms) both; }
+  .sf-motion .t-wd.is-revealing .t-wd__panel.is-revealed .t-wd__it { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) var(--sf-dur-story) backwards; }
 }
-/* After the choice, on a phone: the four cards become small chips (face, name, and the words "Your choice" / "It was Erica"), so the
-   cards and the whole panel fit the window together and the learner sees both the reveal and the feedback */
-@media (max-width: 767px) {
-  .t-who.is-chosen .t-who__q, .t-who.is-chosen .t-who__role { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }   /* out of sight, still read: the question stays the page's heading and focus target, the role stays in each card's name */
-  .t-who.is-chosen .t-who__cards { gap: var(--sf-space-2); }
-  .t-who.is-chosen .t-who__card { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 8px; min-height: 56px; }
-  .t-who.is-chosen .t-who__pic { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 50%; }
-  .t-who.is-chosen .t-who__pic img { height: 380%; top: 4%; }
-  .t-who.is-chosen .t-who__tags { position: static; }
-  .t-who.is-chosen .t-who__words { padding: 0; align-self: end; } .t-who.is-chosen .t-who__name { font-size: 15px; line-height: 1.2; }
-  .t-who__panel .t-who__cite { display: none; }   /* a phone: the source keeps its name and its numbers; the report's title waits for a wider screen */
-  .t-who.is-chosen .t-who__tags { min-width: 0; } .t-who.is-chosen .t-who__tags .sf-badge { font-size: 11px; padding: 1px 7px; white-space: normal; max-width: 100%; }
-  .t-who.is-chosen .t-who__panel { padding: var(--sf-space-3) var(--sf-space-4); }
-  .t-who.is-chosen .t-who__panel .sf-feedback__head { font-size: 16px; } .t-who.is-chosen .t-who__panel .sf-feedback__body { font-size: 15px; line-height: 1.45; }
-}
+@media (max-width: 767px) { .sf-motion .t-wd.is-chosen.is-any .t-wd__badge { animation: none; } }   /* a tile's badge sits still: the lift is for the bands */
 /* Course home: the colleagues' faces (head and shoulders of their cut-outs, as on the Chapter 1 cards) */
 .sf-hero__cast .sf-avatar--pic { position: relative; overflow: hidden; background: var(--sf-bg-surface); border-color: var(--sf-bg-surface); }
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
@@ -720,8 +846,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 
 /* ---------- Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-07; Style guide 2.6.0, Motion) ----------
    One medium level on every screen: a screen arrives in order, is in place within about 1.5 s, then rests; every motion has ended within
-   5 s of its screen opening, or of the narration cue it waits for (WCAG 2.2.2). Only opacity and transform move: the transform as its own
-   properties (translate, scale), so a motion never replaces a transform the Style guide sets (on a phone Erica is centred with one).
+   5 s of its screen opening, or of the narration cue it waits for (WCAG 2.2.2). Any property may move (.claude/rules/css.md: one other than
+   opacity and transform is measured with tools/motion-fps.cjs); a transform moves as its own properties (translate, scale), so a motion never replaces a
+   transform the Style guide sets (on a phone Erica is centred with one).
    Every rule here sits under prefers-reduced-motion: no-preference and the class sf-motion, which src/js/motion.js sets on <html> only when
    motion is wanted (not under reduced motion, not in the tests' fast mode); without it every screen is exactly as built (MO-02).
    The delays are the board's timeline, counted from the screen opening (the page fade, SH-33, takes its first 0.3 s or so). */
@@ -813,21 +940,6 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
   .sf-motion .t-gate.is-still > .sf-wave path { animation-play-state: paused; }
 }
 html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so nothing to stop */
-
-/* Chapter 1, the four colleagues (MO-10 to MO-12; board "Motion", rows 3 and 4; character.js).
-   The cards are dealt in turn: each turns in softly from 40° on its upright axis and rises 24 px (the course's only 3D, once), in
-   sf-dur-story, sf-step-item after the one before, so all four are in place at 1 s. A card that takes focus while it is still arriving is
-   put in place at once (WCAG 2.4.7). Each portrait's clip lies over its still, square, framed by script (motion.js portrait()); it is
-   seen only while it plays, and its sides fade into the card's ground as the still's do. The question's growth is script (unstrip()). */
-@keyframes t-deal { 0% { opacity: 0; rotate: y 40deg; translate: 0 24px; } 50% { opacity: 1; } 100% { opacity: 1; rotate: y 0deg; translate: 0 0; } }
-@media (prefers-reduced-motion: no-preference) {
-  .sf-motion .t-who__cards { perspective: 1000px; }
-  .sf-motion .t-who__card { transform-origin: 50% 100%; animation: t-deal var(--sf-dur-story) var(--sf-ease-out) calc(var(--r, 0) * var(--sf-step-item)) backwards; }
-  .sf-motion .t-who__card:focus { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* as course home's: ended at once, and not dealt again when focus leaves (a11y review, 3 Dec 2026) */
-  .sf-motion .t-who__pic video.t-portrait { position: absolute; opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); }
-  .sf-motion .t-who__pic video.t-portrait.is-on { opacity: 1; }
-  .sf-motion .t-who__pic img.t-still { opacity: 0; }
-}
 
 /* Chapter 3's desk (MO-13; board "Motion", row 5; motion.js patch()). Only the steam over the cup moves: a small clip of that part of the
    picture, placed in the picture's own pixels, its edges melting into the still (the clip is a touch softer than the still). It is seen

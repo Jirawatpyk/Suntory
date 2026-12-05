@@ -1,22 +1,24 @@
 /* Chapter 1 · Fraud Isn’t Always Obvious. Lines: VO script v1.2 (C1-01 to C1-09), word for word. Names and roles: storyboard v5.2 (names set by Suntory on 24 Nov 2026).
-   One screen, template T07 (board row T07, option A, approved by Tao on 1 Dec 2026). Jamie has no voice of her own: the Narrator introduces her (C1-04).
-   Pictures: cut-outs of the whole figure on a clear ground (Erica: asset E-01); the card shows the top of the figure, head and shoulders, at every size. Alex, Jamie and Ryan: their Grok masters (characters B to D, prompts G1-A, G1-J, G1-R, 1 Dec 2026), cut out.
-   Clips (board "Motion", row 3, 3 Dec 2026): each portrait's idle take (Grok, made from the still; 6.04 s sped to 4.58 s, so it ends
-   within 5 s), framed as the still: the clip's square is 0.36 of the still's height, its top 0.02 of that height above the still's. DxT to check the faces (MO-07). */
+   One screen, template T07 (character.js): the four colleagues' working days side by side (board "Chapter 1 (redesign)" on the Design canvas, approved
+   5 Dec 2026, D1 to D8). Jamie has no voice of her own: the Narrator introduces her (C1-04).
+   Pictures (DxT, Grok, 5 Dec 2026; prompts in docs/pictures-ch1.md): C1-E Erica at her finance desk (remade standing, D8: the first had her seated
+   and typing beside an in-tray, a tell), C1-A Alex in a customer's shop, C1-J Jamie at the procurement table, C1-R Ryan at his payroll desk. Each in
+   depths from DxT's Grok segments (tools/layers/c1{e,a,j,r}.json): the room, the person, their glow, and what stands in front of them (none for Alex);
+   x: where the person stands, % across. pic: the face course home shows beside Erica (engine.js cast()), so home and Chapter 1 show the same people. */
 (function () {
   var N = 'Narrator';
   COURSE.built[1] = [
     { id: 'c1-who', template: 'character', title: 'Who do you think it is?', unlockNext: 'answered',
       question: 'One of these four people is committing fraud. Who do you think it is?',
-      /* Board "Chapter 1" (approved 2 Dec 2026). DxT drafts, on screen only, not spoken: the strip while the four are introduced, the badge of
-         the person revealed, and the research figure the storyboard cites, shown with C1-09 (Suntory to confirm the figures). */
+      /* DxT drafts, on screen only, not spoken (board "Chapter 1", 2 Dec 2026): the strip while the four are introduced, the badge of the person
+         revealed, and the research figure the storyboard cites, shown once C1-09 has been spoken (Suntory to confirm the figures). */
       lead: 'Meet four colleagues', revealBadge: 'Her story follows',
       fact: { text: 'Half ran 12 months or more before being found. Median loss: US$104,000.', source: 'ACFE', cite: 'Occupational Fraud 2026: A Report to the Nations', note: '2,402 cases in 143 countries and territories' },
       people: [
-        { name: 'Erica', role: 'Senior Accounts Officer · Finance', pic: 'media/img/erica-home.webp', clip: { src: 'media/video/erica-idle', scale: 0.36, lift: 0.02 } },
-        { name: 'Alex', role: 'Key Account Manager · Sales', pic: 'media/img/alex-home.webp', clip: { src: 'media/video/alex-idle', scale: 0.36, lift: 0.02 } },
-        { name: 'Jamie', role: 'Procurement Executive · Procurement', pic: 'media/img/jamie-home.webp', clip: { src: 'media/video/jamie-idle', scale: 0.36, lift: 0.02 } },
-        { name: 'Ryan', role: 'Payroll Executive · People and Culture', pic: 'media/img/ryan-home.webp', clip: { src: 'media/video/ryan-idle', scale: 0.36, lift: 0.02 } }
+        { name: 'Erica', role: 'Senior Accounts Officer · Finance', pic: 'media/img/erica-home.webp', scene: { far: 'media/img/c1e-far.webp', near: 'media/img/c1e-near.webp', glow: 'media/img/c1e-glow.webp', front: 'media/img/c1e-front.webp', x: 49 } },
+        { name: 'Alex', role: 'Key Account Manager · Sales', pic: 'media/img/alex-home.webp', scene: { far: 'media/img/c1a-far.webp', near: 'media/img/c1a-near.webp', glow: 'media/img/c1a-glow.webp', x: 52 } },
+        { name: 'Jamie', role: 'Procurement Executive · Procurement', pic: 'media/img/jamie-home.webp', scene: { far: 'media/img/c1j-far.webp', near: 'media/img/c1j-near.webp', glow: 'media/img/c1j-glow.webp', front: 'media/img/c1j-front.webp', x: 47 } },
+        { name: 'Ryan', role: 'Payroll Executive · People and Culture', pic: 'media/img/ryan-home.webp', scene: { far: 'media/img/c1r-far.webp', near: 'media/img/c1r-near.webp', glow: 'media/img/c1r-glow.webp', front: 'media/img/c1r-front.webp', x: 50 } }
       ],
       intro: [
         { id: 'C1-01', speaker: N, text: 'Four colleagues. Four ordinary working days. Let’s meet them.' },

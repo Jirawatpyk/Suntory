@@ -1,0 +1,21 @@
+{
+  "about": "C1-A, Chapter 1 (c1-who): Alex visiting a customer's shop. Near: the person, who steps forward when introduced (spot parallax, MO-10). Front: what stands before them, over the person and the glow. Glow: sf-signal (sun-400).",
+  "master": "../../../Backgrounds/C1-A.jpg",
+  "segments": "../../../Backgrounds/segments C1-A",
+  "out": "../../src/media/img",
+  "prefix": "c1a",
+  "mid": [],
+  "near": [
+    "store-employee/store-employee-1.png",
+    "tablet-computer.png",
+    "beard.png",
+    "black-hair/black-hair-3.png",
+    "yellow-lanyard.png",
+    "id-badge.png",
+    "brown-belt.png",
+    "dark-pants/dark-pants-2.png",
+    "dark-pants/dark-pants-3.png",
+    "blue-button-down-shirt/blue-button-down-shirt-1.png"
+  ],
+  "glow": "#ffd84a"
+}
