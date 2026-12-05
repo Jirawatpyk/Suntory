@@ -429,6 +429,16 @@ test('Chapter 1: while a person is introduced their panel widens, then the pictu
   expect(errors).toEqual([]);
 });
 
+test('Chapter 1, first visit: the question arrives word by word when it is asked, not unseen at the opening @MO-10 @MO-03', async ({ page }) => {
+  const errors = await who(page);
+  await page.waitForTimeout(1600);   // longer than any word's arrival at the opening
+  const words = await page.evaluate(() => { const cb = __n.o.onEnd; __n.o.onEnd = null; cb();
+    return [...document.querySelectorAll('.t-wd__q .t-word')].map(w => w.getAnimations().filter(a => a.animationName === 't-word' && a.playState === 'running').length); });
+  expect(words.length).toBeGreaterThan(5);
+  expect(words.every(n => n === 1), 'every word arrives now').toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Chapter 1: a panel lifts under the pointer or with keyboard focus only once the four can be chosen @MO-11', async ({ page }) => {
   const errors = await who(page);
   await page.waitForTimeout(1100);

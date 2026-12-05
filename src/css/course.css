@@ -820,6 +820,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .t-wd.is-ask .t-wd__panel:hover { translate: 0 -4px; box-shadow: 0 0 0 3px var(--sf-border-strong), var(--sf-shadow-lg); }
   .sf-motion .t-wd.is-ask .t-wd__panel:focus-visible { translate: 0 -4px; }
   .sf-motion .t-wd.is-ask .t-wd__q .t-word { display: inline-block; animation: t-word var(--sf-dur-word) var(--sf-ease-out) calc(var(--i, 0) * var(--sf-step-word)) backwards; }
+  .sf-motion .t-wd.is-first .t-wd__q .t-word { animation: none; }   /* first visit: the words wait while the question is out of sight, so they arrive word by word when it is asked (the course's heading arrival had already played them, unseen: bug hunt, 5 Dec 2026) */
   /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
