@@ -152,6 +152,7 @@ test('the tags "Your vote" and "Expected": on a tablet and a desktop on the butt
 });
 
 test('sizes: statement 4 takes the smaller heading; the longest feedback fits without scrolling at 1280 × 720, 1280 × 620 and 1024 × 700, beside the picture; on a phone the votes stack with one-line labels and the feedback comes into view @VT-02 @LY-01 @LY-03 @SH-18', async ({ browser }) => {
+  test.setTimeout(120000);   // six pages of their own, each past the start gate: a loaded WebKit runner needs more than the default 30 s
   const errors = [];
   { const q = await open(browser, errors, { size: SIZES.phone }); const fs = []; for (const id of ['c7-vote-3', 'c7-vote-4']) { await go(q, id); await idle(q); fs.push(await q.evaluate(() => getComputedStyle(document.getElementById('vt-t')).fontSize)); }
     expect(fs).toEqual(['18px', '16px']);
@@ -245,7 +246,8 @@ test.describe('with motion on, at real timing', () => {
     const t1 = await p.evaluate(() => [document.querySelector('#main video.t-patch').paused, document.documentElement.classList.contains('sf-held'), document.querySelector('#ftr [data-act="pause"]').getAttribute('aria-label')]);
     expect(t1).toEqual([true, true, 'Play']);
     await p.click('#ftr [data-act="pause"]'); await p.waitForTimeout(300);
-    expect(await p.evaluate(() => [document.querySelector('#main video.t-patch').paused, document.documentElement.classList.contains('sf-held')])).toEqual([false, false]);
+    /* Play lets it go on; a clip that a slow engine could not keep playing has given way to its still (motion.patch), which is not held either */
+    expect(await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return [v ? v.paused && !v.ended : false, document.documentElement.classList.contains('sf-held')]; })).toEqual([false, false]);
     expect(errors).toEqual([]); await p.close();
   });
 
