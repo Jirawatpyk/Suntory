@@ -178,7 +178,8 @@ test.describe('with motion on', () => {
     const r0 = await page.evaluate(([f]) => { __n.o.onProgress(__n.lines[1], 1, f); const c = document.querySelector('.t-countup'); return { text: c.textContent, hidden: c.getAttribute('aria-hidden'), said: c.nextElementSibling.textContent }; }, [at + 0.01]);
     expect(r0.hidden).toBe('true'); expect(r0.said).toBe('S$ 6,000');
     expect(r0.text).not.toBe('S$ 6,000');
-    await page.evaluate(() => { SF.motion.hold(true); });
+    /* the figure's text follows its clock one frame behind: once Pause has stopped the clock, give it two frames to show where it stopped */
+    await page.evaluate(() => new Promise(done => { SF.motion.hold(true); requestAnimationFrame(() => requestAnimationFrame(done)); }));
     const held = await page.locator('.t-countup').textContent(); await page.waitForTimeout(700);
     expect(await page.locator('.t-countup').textContent()).toBe(held);
     await page.evaluate(() => { SF.motion.hold(false); });
