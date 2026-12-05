@@ -224,7 +224,7 @@
       btns.forEach(function (b) { if (!answer) { b.removeAttribute('aria-disabled'); b.removeAttribute('aria-describedby'); } });   // until now the footer said why ("Listen, then answer.")
       if (!ctx.seen && !answer) ctx.status(PROMPT);
       var hover = window.matchMedia && window.matchMedia('(hover: hover)').matches,   // a tap leaves :hover and focus behind; only a real pointer or the keyboard counts
-          rest = (hover && opts.querySelector('.t-tri__opt:hover')) || opts.querySelector('.t-tri__opt:focus-visible');
+          rest = opts.querySelector('.t-tri__opt:focus-visible') || (hover && opts.querySelector('.t-tri__opt:hover'));   // the focus ring wins: the preview is on the answer it marks
       if (rest) hot(rest.getAttribute('data-side'));   // a pointer or keyboard focus already resting on an answer shows its side taken away now, not only once it moves
       if (arrive) SF.chrome.show(P.root.querySelector('.t-tri__q'), opts);
     }

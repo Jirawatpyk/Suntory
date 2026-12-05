@@ -149,7 +149,7 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
 
   // ---------- the question has been asked ----------
   // focus already resting on an answer while C2-06 is spoken shows nothing yet; its side is taken away as soon as the answers open
-  await p.mouse.move(1, 1);   // the start gate's click left the pointer over an answer, and a resting pointer would win
+  // the start gate's click left the pointer resting over an answer (Opportunity at this size): the keyboard focus wins over it
   await p.focus('.t-tri__opt[data-side="o"]'); await p.keyboard.press('Tab');   // keyboard focus (:focus-visible) on Rationalisation
   assert.deepEqual(await p.evaluate(() => [document.activeElement.getAttribute('data-side'), document.querySelector('.t-tri').getAttribute('data-hot')]), ['r', '']);
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; window.__f = document.activeElement; });
