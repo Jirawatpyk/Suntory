@@ -385,7 +385,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri__trip { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; opacity: 0; visibility: hidden; }
 .t-tri.is-all .t-tri__trip { opacity: 1; visibility: visible; }
 .t-tri--form.is-hero .t-tri__trip { opacity: .38; visibility: visible; }
-.t-tri--form.is-hero .t-tri__plabel, .t-tri--form.is-hero .t-spot__box { visibility: hidden; }
+.t-tri--form:not(.is-all) .t-tri__plabel, .t-tri--form.is-hero .t-spot__box { visibility: hidden; }   /* the labels belong to C2-05: not seen at C2-01, nor while the faint three fade out */
 .t-tri__panel { position: relative; overflow: hidden; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--sf-bg-soft); font: inherit; color: inherit; text-align: left; }
 .t-tri__panel .t-spot__say, .t-tri__panel .t-spot__boxname { display: none; }
 .t-tri__plabel { position: absolute; z-index: 3; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); font-size: 15px; font-weight: 800; line-height: 1.2; }
@@ -552,7 +552,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   /* form: the triangle is small, on the picture's lower left corner; the side's words under the picture */
   .t-tri--form .t-tri__col { display: contents; }
   .t-tri--form .t-tri__ghost { position: relative; z-index: 3; width: 112px; margin: calc(-112px * 330 / 400 - var(--sf-space-4) - 10px) 0 0 10px; padding: 6px; border-radius: var(--sf-radius-md); background: color-mix(in srgb, var(--sf-bg-surface) 92%, transparent); box-shadow: var(--sf-shadow-sm); order: 1; }
-  .t-tri--form.is-hero .t-tri__ghost { background: none; box-shadow: none; }
+  .t-tri--form.is-hero .t-tri__ghost { background-color: transparent; box-shadow: 0 0 0 transparent; }
   .t-tri--form .t-tri__word { font-size: 13px; }
   .t-tri--form.is-all .t-tri__ghost { margin: 0 auto; width: 150px; order: 2; }
   .t-tri--form .t-tri__plabel { padding: 3px; font-size: 13px; } .t-tri--form .t-tri__plabel .t-tri__optname { display: none; }
@@ -612,9 +612,12 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .t-tri--form .t-tri__tag--p { transition-delay: .7s, .7s, 0s, 0s; }
   .sf-motion .t-tri__chip, .sf-motion .t-spot__quote { transition: opacity var(--sf-dur-base) var(--sf-ease-out), translate var(--sf-dur-word) var(--sf-ease-out); }
   .sf-motion .t-tri__idea.is-on { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri--form .t-tri__idea[data-side="p"].is-on { animation-delay: .45s; }   /* Pressure's words wait for the fly, so the triangle does not pass over them (recheck, 6 Dec 2026) */
   .sf-motion .t-tri.is-all .t-tri__recap li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
   .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(2) { animation-delay: .1s; } .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(3) { animation-delay: .2s; }
-  .sf-motion .t-tri--form.is-all .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  @media (max-width: 767px) { .sf-motion .t-tri--form:not(.is-hero) .t-tri__ghost { transition: background-color var(--sf-dur-base) var(--sf-ease-out) .5s, box-shadow var(--sf-dur-base) var(--sf-ease-out) .5s; } }   /* a phone: the small triangle's backing comes as it lands, not as an empty box before it (recheck, 6 Dec 2026) */
+  .sf-motion .t-tri--form .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s linear var(--sf-dur-story); }   /* the faint three of C2-01 fade as the first picture comes in, no empty stage between (recheck, 6 Dec 2026) */
+  .sf-motion .t-tri--form.is-hero .t-tri__trip, .sf-motion .t-tri--form.is-all .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s; }
   .sf-motion .t-tri--form.is-all .t-tri__panel { animation: t-tri-in var(--sf-dur-story) var(--sf-ease-out) backwards; }
   .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(2) { animation-delay: .12s; } .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(3) { animation-delay: .24s; }
   .sf-motion .t-tri__panel { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
