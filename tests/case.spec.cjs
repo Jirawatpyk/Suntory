@@ -189,7 +189,7 @@ test.describe('with motion on', () => {
     expect(await page.evaluate(() => (document.querySelector('#main .t-countup') || document.querySelector('#main .t-case__fig strong')).textContent)).toBe('S$ 6,000');   // at once: no count
   });
 
-  test('the bridge: the three talk once, a clip of the whole picture laid on it, then it holds its last frame, at its own speed, with no push-in; or the still stays @CA-01 @MO-13', async ({ page }) => {
+  test('the bridge: the three talk once, a clip of the whole picture laid on it, then it holds its last frame, at its own speed, with no push-in; or the still stays @CA-01 @MO-13', async ({ page, browserName }) => {
     await open(page, SIZES.desktop, '');
     await goTo(page, 'c6-bridge');
     const plays = await page.evaluate(() => new Promise(done => {
@@ -201,7 +201,13 @@ test.describe('with motion on', () => {
       expect(await page.locator('.sf-scene__bg').evaluate(i => getComputedStyle(i).opacity)).toBe('1');
       test.skip(true, 'this browser plays no clip: the still stays'); return;
     }
-    await page.waitForFunction(() => { const v = document.querySelector('video.t-patch'); return v && v.classList.contains('is-on'); }, null, { timeout: 4000 });
+    /* laid on once it has a frame on the screen; a clip with none within 1 s is removed and the still stays (MO-13): a loaded runner's WebKit can be that slow */
+    const on = await page.waitForFunction(() => { const v = document.querySelector('video.t-patch'); return !v ? 'gone' : v.classList.contains('is-on') ? 'on' : null; }, null, { timeout: 4000 }).then(h => h.jsonValue());
+    if (on === 'gone') {
+      expect(browserName, 'only a loaded WebKit has been seen to give no frame within 1 s').toBe('webkit');
+      expect(await page.locator('.sf-scene__bg').evaluate(i => getComputedStyle(i).opacity)).toBe('1');
+      test.skip(true, 'the clip had no frame within 1 s, so the still stays'); return;
+    }
     const r = await page.evaluate(() => { const v = document.querySelector('video.t-patch'), img = document.querySelector('.sf-scene__bg'), a = v.getBoundingClientRect(), b = img.getBoundingClientRect();
       /* the picture as it is drawn (object-fit: cover at its crop, 22% 50%): the clip lies exactly on it */
       const k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k, left = b.left + (b.width - w) * 0.22, top = b.top + (b.height - h) * 0.5;
@@ -212,7 +218,8 @@ test.describe('with motion on', () => {
     expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);   // the whole clip at its own speed (the user's choice, 4 Dec 2026)
     // its end, sought to just before it (a slow runner's decoding speed does not decide the test): it stays, on its last frame
     await page.evaluate(() => { const v = document.querySelector('video.t-patch'); v.currentTime = v.duration - 0.2; });
-    await page.waitForFunction(() => { const v = document.querySelector('video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 4000 });
+    /* it ends, or, where a loaded WebKit stalls after the seek, the clock stops it: 0.5 s past its length from the screen opening at the latest */
+    await page.waitForFunction(() => { const v = document.querySelector('video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 7000 });
     await page.waitForTimeout(600);
     const end = await page.evaluate(() => { const v = document.querySelector('video.t-patch'); return v && { near: v.duration - v.currentTime, seen: getComputedStyle(v).opacity }; });
     expect(end).not.toBeNull(); expect(end.near).toBeLessThan(0.3); expect(end.seen).toBe('1');

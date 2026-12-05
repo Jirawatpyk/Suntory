@@ -214,7 +214,13 @@ test.describe('with motion on, at real timing', () => {
         expect(await p.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
         test.skip(true, 'this browser plays no clip: the still stays'); return;
       }
-      await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return v && v.classList.contains('is-on'); }, null, { timeout: 4000 });
+      /* laid on once it has a frame on the screen; a clip with none within 1 s is removed and the still stays (MO-13): a loaded runner's WebKit can be that slow */
+      const on = await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return !v ? 'gone' : v.classList.contains('is-on') ? 'on' : null; }, null, { timeout: 4000 }).then(h => h.jsonValue());
+      if (on === 'gone') {
+        expect(browserName, 'only a loaded WebKit has been seen to give no frame within 1 s').toBe('webkit');
+        expect(await p.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
+        await p.close(); test.skip(true, 'the clip had no frame within 1 s, so the still stays'); return;
+      }
       const r = await p.evaluate((sel) => { const v = document.querySelector('#main video.t-patch'), img = document.querySelector(sel), a = v.getBoundingClientRect(), b = img.getBoundingClientRect(), pos = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
         const k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k, left = b.left + (b.width - w) * pos[0], top = b.top + (b.height - h) * pos[1];
         return { fit: Math.max(Math.abs(a.left - left), Math.abs(a.top - top), Math.abs(a.width - w), Math.abs(a.height - h)), muted: v.muted, hidden: !!v.closest('[aria-hidden="true"]'), dur: v.duration, pushes: img.getAnimations().filter(x => x.animationName === 't-push').length, clipAnims: v.getAnimations().filter(x => x instanceof CSSAnimation).length }; }, sel);
@@ -222,7 +228,8 @@ test.describe('with motion on, at real timing', () => {
       expect(r.pushes).toBe(0); expect(r.clipAnims).toBe(0);
       expect(r.dur).toBeGreaterThan(5.9); expect(r.dur).toBeLessThan(6.2);
       await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); v.currentTime = v.duration - 0.2; });
-      await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 4000 });
+      /* it ends, or, where a loaded WebKit stalls after the seek, the clock stops it: 0.5 s past its length from the screen opening at the latest */
+      await p.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return v && (v.ended || v.paused); }, null, { timeout: 7000 });
       await p.waitForTimeout(600);
       const end = await p.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return v && { near: v.duration - v.currentTime, seen: getComputedStyle(v).opacity }; });
       expect(end).not.toBeNull(); expect(end.near).toBeLessThan(0.3); expect(end.seen).toBe('1');

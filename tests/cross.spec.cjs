@@ -48,8 +48,10 @@ test('with reduced motion the vote feedback appears without animation; without i
   const errors = [];
   /* real timing (the fast mode has no motion at all, MO-02): the feedback arrives after the 0.9 s beat; its arrival is counted as it plays */
   const anim = async (motion) => { const p = await open(browser, errors, '', { ctx: { reducedMotion: motion } }); await go(p, 'c7-vote-2'); await idle(p);
-    await p.locator('[data-v="a"]').click(); await p.waitForSelector('.t-vote__fb .sf-feedback');
-    const n = await p.evaluate(() => document.getAnimations().filter(a => a.animationName === 't-vote-up' && a.effect && a.effect.target && a.effect.target.closest('.t-vote__fb')).length); await p.close(); return n; };
+    /* counted as each starts, not afterwards: on a loaded runner the slide can be over before a later look */
+    await p.evaluate(() => { window.__up = 0; document.addEventListener('animationstart', e => { if (e.animationName === 't-vote-up' && e.target.closest('.t-vote__fb')) window.__up++; }); });
+    await p.locator('[data-v="a"]').click(); await p.waitForSelector('.t-vote__fb .sf-feedback'); await p.waitForTimeout(300);
+    const n = await p.evaluate(() => window.__up); await p.close(); return n; };
   assert.equal(await anim('reduce'), 0); assert.ok(await anim('no-preference') > 0);
   assert.deepEqual(errors, []);
 });
