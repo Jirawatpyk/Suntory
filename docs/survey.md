@@ -12,7 +12,7 @@ Built screens are listed from `src/data/scaffold.js`, which adds a `cN-intro` to
 | --- | --- | --- | --- | --- | --- |
 | 0 Welcome | Course home (VO script only; no storyboard screen) | Start gate and course home, drawn by `src/js/engine.js` (not screens) | – | C0-01 is played nowhere | 0 / 1 |
 | 1 Fraud isn't always obvious | Opening; meet four colleagues; who is the fraudster; reveal Erica, bridge | `c1-intro`, `c1-who` (T07) | – | – | 9 / 9 |
-| 2 Why good people commit fraud | Opening; triangle forms; question; feedback + ACFE figure | `c2-intro` (no picture), `c2-triangle` (T08) | – | Opening picture BG-05 | 9 / 9 |
+| 2 Why good people commit fraud | Opening; triangle forms; question; feedback + ACFE figure | `c2-intro` (no picture), `c2-triangle` and `c2-ask` (T08 `triangle`, redesigned 5 Dec 2026) | – | Opening picture BG-05; FT2-P, FT2-O, FT2-R in depths | 9 / 9 |
 | 3 Review and approval | Opening; bridge and principles; inbox instruction; requests A, B, C; key message; bridge | `c3-intro`, `c3-bridge` (T03), `c3-inbox` (T04), `c3-key` (T03) | – | – | 9 / 9 |
 | 4 Meet Erica | Opening; Erica introduced | `c4-intro`, `c4-meet`, `c4-trust` (T03) | – | – | 5 / 5 |
 | 5 Red flags | Opening; six scenes (5.1–5.6); reflection; clue hunt; "Would you raise a concern?"; debrief | `c5-intro` | `c5-stub` (dummy line X5-01) | 10 beats, template T09, BG-02, Erica poses E-04 to E-06 | 0 / 13 |
@@ -87,7 +87,7 @@ Template IDs from `spec/behaviour.md` §5–6.
 | T05 Question | `question.js` | Assessment | Move `SF.assessment` out (change 2); unused `sample`/`message` |
 | T06 Result | `result.js` | Assessment | Stop changing engine state directly (change 2); unused `from` |
 | T07 Character choice | `character.js` | Ch1 | Done 2 Dec 2026: onto the Style guide's CharacterChoice (change 5), board "Chapter 1"; redesigned 5 Dec 2026 as WorkdayPanels (board "Chapter 1 (redesign)") |
-| T08 Concept (triangle) | `concept.js` | Ch2 | Keep; fixed to exactly three sides by design |
+| T08 Fraud triangle | `triangle.js` (replaced `concept.js`, 5 Dec 2026) | Ch2 | Two screens through `part`; fixed to exactly three sides by design |
 | T11 Vote + summary | `vote.js` | Ch7 | Headings into data (change 3) |
 | Stub | `stub.js` | Ch5, 6, 8, `z-stub` | Remove before Alpha (its own comment) |
 
@@ -105,7 +105,7 @@ Still to build (`spec/behaviour.md` §6):
 | # | Moment | State |
 | --- | --- | --- |
 | 1 | Ch1 who is the fraudster | built (`c1-who`) |
-| 2 | Ch2 triangle question | built (`c2-triangle`) |
+| 2 | Ch2 triangle question | built (`c2-ask`) |
 | 3 | Ch3 Approve or Pause, three requests counted once | built (`c3-inbox`) |
 | 4 | Ch5 clue hunt + "Would you raise a concern?", counted once | not built |
 | 5 | Ch7 vote, five statements counted once | built |

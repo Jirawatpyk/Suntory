@@ -12,7 +12,7 @@ const base = courseUrl();
 const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 664, false]];
 test.describe.configure({ timeout: 180000 });
 /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
-const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', 'concept'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
+const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', ''], ['c2-ask', 'ask'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'inbox'],
   ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review'],
   ['c5-scene-4', ''], ['c5-scene-6', ''], ['c5-reflect', ''], ['c5-hunt', 'hunt'], ['c5-debrief', ''],
   ['c6-bridge', ''], ['c6-case-1', ''], ['c6-case-2', ''], ['c6-case-3', '']];
@@ -37,7 +37,7 @@ for (const [w, h, desk] of SIZES) {
         (sc.requests || []).forEach(r => { fix(r, 'subject', 'request subject'); fix(r, 'from', 'request sender'); r.body = r.body.map(x => pad(x, L['request paragraph'])); fix(r, 'check', 'check step'); fix(r, 'ask', 'ask step'); fix(r, 'pause', 'pause step'); if (r.quote) r.quote = r.quote.map(x => '[' + pad(x.replace(/[[\]]/g, ''), L['request quote'] - 2) + ']');   /* padded without its marks (a copied word would carry one), then marked whole */ if (r.check) r.why = r.vo.text; });
         fix(sc, 'statement', 'statement'); if (sc.message) fix(sc.message, 'text', 'chat message'); fix(sc, 'scenario', 'scenario'); fix(sc, 'question', sc.scenario ? 'question' : 'question alone'); fix(sc, 'review', 'review title');
         if (sc.options) sc.options = sc.options.map(o => pad(o, L.option)); if (typeof sc.feedback === 'string') fix(sc, 'feedback', 'feedback');
-        (sc.sides || []).forEach(x => { fix(x, 'name', 'side name'); fix(x, 'lead', 'lead line'); x.words = x.words.split(' · ').map(t => pad(t, L['key words'])).join(' · '); });
+        (sc.sides || []).forEach(x => { fix(x, 'name', 'side name'); fix(x, 'lead', 'lead line'); x.words = x.words.split(' · ').map(t => pad(t, L[x.inside ? 'bubble quote' : 'key words'])).join(' · '); });
         if (sc.fact) fix(sc.fact, 'text', 'fact');
         if (sc.whyNot) Object.keys(sc.whyNot).forEach(k => fix(sc.whyNot, k, 'why-not line')); fix(sc, 'bridge', 'bridge');
         (sc.people || []).forEach(x => { fix(x, 'name', 'person name'); fix(x, 'role', 'person role'); });
@@ -57,7 +57,7 @@ for (const [w, h, desk] of SIZES) {
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .t-tri__plabel, .t-tri__chip, .t-spot__quote, .t-tri__tag, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0]);
@@ -74,7 +74,7 @@ for (const [w, h, desk] of SIZES) {
       await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(120); };
     for (const [id, act] of CASES) {
       await go(id); const before = await measure(id); assert.equal(before.id, id, 'did not reach ' + id);
-      if (act === 'concept') { await p.waitForSelector('.sf-picopt:not([disabled])'); await p.locator('.sf-picopt[data-side="p"]').click(); }
+      if (act === 'ask') { await p.waitForSelector('.t-tri__opt:not([aria-disabled]):not([disabled])'); await p.locator('.t-tri__opt[data-side="p"]').click(); }
       if (act === 'inbox') for (let k = 0; k < 3; k++) { await p.waitForSelector('[data-choice="a"]:not([aria-disabled])'); await p.locator('[data-choice="a"]').click(); await p.waitForFunction(() => !__course.audio.playing); if (k < 2) await p.click('[data-row="' + (k + 1) + '"]'); }
       if (act === 'who') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(3).click(); }
       if (act === 'vote') await p.locator('.sf-vote__btn[data-v="n"]').click();

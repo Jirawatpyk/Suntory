@@ -775,10 +775,10 @@ test('story scene on an upright tablet: the person slides in from the side they 
   expect(errors).toEqual([]);
 });
 
-// The inbox and the concept screen (MO-15), read from the stylesheet (a slow runner may have finished them before the read).
+// The inbox (MO-15), read from the stylesheet (a slow runner may have finished them before the read).
 const arrivals = sel => [...document.querySelectorAll(sel)].map(el => { const cs = getComputedStyle(el); return [cs.animationName, Math.round(parseFloat(cs.animationDelay) * 1000), Math.round(parseFloat(cs.animationDuration) * 1000)]; });
 for (const [name, size] of Object.entries(SIZES)) {
-  test(`inbox and concept at ${name}: the requests and the idea cards arrive in turn, in place within about 1 s @MO-15`, async ({ page }) => {
+  test(`inbox at ${name}: the requests arrive in turn, in place within about 1 s @MO-15`, async ({ page }) => {
     await page.setViewportSize(size);
     const errors = await openCourse(page, '');
     await page.locator('#gate-go').click();
@@ -790,60 +790,106 @@ for (const [name, size] of Object.entries(SIZES)) {
     expect(rows).toEqual([['t-up', 0, 550], ['t-up', 200, 550], ['t-up', 400, 550]]);   // 0.2 s apart, still by 0.95 s
     // the heading (focused as the screen opens), the list items and the pane (its buttons; on a phone, the docked subtitle) do not move
     expect(await page.evaluate(`(${arrivals})('.t-inbox .t-inbox__head, .t-inbox .sf-maillist > li, .t-inbox .sf-mailpane')`)).toEqual([['none', 0, 0], ['none', 0, 0], ['none', 0, 0], ['none', 0, 0], ['none', 0, 0]]);
-    await goTo(page, 'c2-triangle');
-    await page.locator('.sf-idea').first().waitFor({ state: 'attached' });
-    const ideas = await page.evaluate(`(${arrivals})('.t-concept .sf-idea')`);
-    // the three idea places rise in turn where all three are on screen; in one column (tablet, phone) a card shows with its own line and does not rise as a whole
-    expect(ideas).toEqual(name === 'desktop' ? [['t-up', 0, 550], ['t-up', 100, 550], ['t-up', 200, 550]] : [['none', 0, 0], ['none', 0, 0], ['none', 0, 0]]);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(wide).toBe(0);
     expect(errors).toEqual([]);
   });
 }
 
-test('reduced motion and the fast mode: the inbox and the concept screen as built @MO-15 @MO-02', async ({ browser }) => {
+// Chapter 2 (MO-20): each side's picture, its key thing coming forward. The narration is held (hold()) and its lines are called by hand.
+async function tri(page, id = 'c2-triangle', size = SIZES.desktop) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await hold(page);
+  await page.evaluate(id => { delete __course.state.data.a[id]; }, id);
+  await goTo(page, id);
+  await page.locator('.t-tri').waitFor();
+  return errors;
+}
+/* what moves on a side's picture, from the stylesheet: name:delay:duration (ms) for its push, its key thing, the shadow and the glow */
+const spotMotion = sel => [...document.querySelectorAll(sel)].map(s => ['.t-spot__push', '.t-spot__lift', '.t-spot__shade', '.t-spot__glow'].map(q => { const cs = getComputedStyle(s.querySelector(q));
+  return cs.animationName + ':' + Math.round(parseFloat(cs.animationDelay) * 1000) + ':' + Math.round(parseFloat(cs.animationDuration) * 1000); }).join(' '));
+const running = () => document.querySelector('.t-tri').getAnimations({ subtree: true }).filter(a => a.playState === 'running').map(a => (a.animationName || a.transitionProperty) + '@' + (a.effect.target.className.baseVal || a.effect.target.className).toString().split(' ')[0]);
+
+test('Chapter 2: a side\'s line opens its picture, which pushes in while its key thing alone lifts out and glows once; the triangle moves to its column first; all still within 5 s @MO-20 @MO-01', async ({ page }) => {
+  const errors = await tri(page);
+  expect(await page.evaluate(() => document.querySelector('.t-tri').classList.contains('is-hero'))).toBe(true);
+  await line(page, 0);
+  expect(await page.evaluate(`(${spotMotion})('.t-tri__slide')`), 'nothing plays on C2-01').toEqual(Array(3).fill('none:0:0 none:0:0 none:0:0 none:0:0'));
+  await line(page, 1);
+  const p = await page.evaluate(() => ({ play: [...document.querySelectorAll('.t-tri__slide')].map(s => s.classList.contains('is-play') ? 1 : 0).join(''),
+    home: (cs => cs.animationName + ':' + Math.round(parseFloat(cs.animationDuration) * 1000))(getComputedStyle(document.querySelector('.t-tri__fig'))),
+    bar: getComputedStyle(document.querySelector('.t-tri__bar--p')).transitionDelay.split(',')[0].trim(), tag: getComputedStyle(document.querySelector('.t-tri__tag--p')).transitionDelay.split(',')[0].trim() }));
+  expect(p).toEqual({ play: '100', home: 't-tri-home:700', bar: '0.55s', tag: '0.7s' });   // the side waits for the triangle to reach its column
+  expect(await page.evaluate(`(${spotMotion})('.t-tri__slide.is-play')`)).toEqual(['t-push:0:4500 t-spot-pop:250:2400 t-spot-shade:250:2400 t-spot-glow:2450:1300']);
+  await line(page, 2);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.t-tri__slide')].map(s => s.classList.contains('is-play') ? 1 : 0).join('')), 'one key thing at a time').toBe('010');
+  await page.waitForTimeout(4600);
+  expect(await page.evaluate(`(${running})()`), 'still by 4.6 s after the line').toEqual([]);
+  // nothing lasts without end, and nothing ends later than 5 s after its line (read from what is left on the page: the fills of the last side)
+  expect(await page.evaluate(() => document.querySelector('.t-tri').getAnimations({ subtree: true }).every(a => a.effect.getComputedTiming().iterations !== Infinity && a.effect.getComputedTiming().endTime <= 5000))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 2: Pause holds the key thing where it is, Play goes on; Replay plays the picture\'s motion again @MO-20 @AU-03 @AU-04', async ({ page }) => {
+  const errors = await tri(page);
+  await line(page, 0); await line(page, 1);
+  await page.waitForTimeout(600);
+  const lift = () => page.evaluate(() => { const a = document.querySelector('.t-tri__slide.is-play .t-spot__lift').getAnimations()[0]; return a ? [a.playState, Math.round(a.currentTime)] : ['none', 0]; });
+  await page.evaluate(() => SF.motion.hold(true));
+  await page.waitForTimeout(150);   // a pause takes effect on the next frame
+  const a = await lift(); await page.waitForTimeout(500); const b = await lift();
+  expect(a[0]).toBe('paused'); expect(b).toEqual(a);
+  await page.evaluate(() => SF.motion.hold(false));
+  await page.waitForTimeout(300);
+  expect((await lift())[0]).toBe('running');
+  await page.evaluate(() => document.querySelector('.t-tri').getAnimations({ subtree: true }).forEach(x => { try { x.finish(); } catch (e) { /* never ends */ } }));
+  const again = await page.evaluate(() => { SF.motion.again(); return ['.t-spot__push', '.t-spot__lift', '.t-spot__glow'].map(q => { const x = document.querySelector('.t-tri__slide.is-play ' + q).getAnimations()[0]; return x ? x.animationName + ':' + (x.playState === 'running' && x.currentTime < 300) : 'none'; }); });
+  expect(again).toEqual(['t-push:true', 't-spot-pop:true', 't-spot-glow:true']);
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 2: the payoff lifts the open drawer away once, from its words, and Replay does not play it again; on a later visit it is simply gone @MO-20 @CB-10 @CB-14', async ({ page }) => {
+  const errors = await tri(page, 'c2-ask');
+  await askNow(page);
+  await page.locator('.t-tri__opt[data-side="p"]').click();
+  const at = await page.evaluate(() => { const s = COURSE.screens.find(x => x.id === 'c2-ask'); return SF.words.startOf(s.payoff.from, s.why.text); });
+  await line(page, 1); await prog(page, 1, at - 0.05);
+  expect(await page.evaluate(() => document.querySelector('.t-tri__opt[data-side="o"] .t-spot').className)).not.toMatch(/is-take|is-gone/);
+  await prog(page, 1, at);
+  expect(await page.evaluate(() => { const l = document.querySelector('.t-tri__opt[data-side="o"] .t-spot__lift'), cs = getComputedStyle(l); return [l.closest('.t-spot').classList.contains('is-take'), cs.animationName, Math.round(parseFloat(cs.animationDuration) * 1000)].join(); })).toBe('true,t-spot-take,1400');
+  // Replay after the answer does not play the lifting again (the payoff stays done, CB-10)
+  await page.evaluate(() => document.querySelector('.t-tri__opt[data-side="o"] .t-spot__lift').getAnimations().forEach(a => a.finish()));
+  expect(await page.evaluate(() => { SF.motion.again(); return document.querySelector('.t-tri__opt[data-side="o"] .t-spot__lift').getAnimations().map(a => a.playState).join(); }), 'Replay played the payoff again').toBe('finished');
+  await askNow(page);
+  await page.evaluate(() => __course.engine.go(__course.engine.current));
+  await page.locator('.t-tri').waitFor();
+  expect(await page.evaluate(() => { const l = document.querySelector('.t-tri__opt[data-side="o"] .t-spot__lift'); return [l.closest('.t-spot').classList.contains('is-gone'), getComputedStyle(l).animationName, getComputedStyle(l).opacity].join(); })).toBe('true,none,0');
+  expect(errors).toEqual([]);
+});
+
+test('reduced motion and the fast mode: the inbox and Chapter 2 as built @MO-15 @MO-20 @MO-02', async ({ browser }) => {
+  let n = 0;
   for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
     const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
     const page = await context.newPage();
     const errors = await openCourse(page, query);
     await page.locator('#gate-go').click();
     await page.locator('#home-t').waitFor();
-    for (const [id, sel] of [['c3-inbox', '.sf-mailrow'], ['c2-triangle', '.sf-idea']]) {
-      await goTo(page, id);
-      await page.locator(sel.split(',')[0]).first().waitFor({ state: 'attached' });
-      expect(await page.evaluate(s => [...document.querySelectorAll(s)].map(e => getComputedStyle(e).animationName).filter(n => n !== 'none'), sel), (query || 'reduce') + ' ' + id).toEqual([]);
+    await goTo(page, 'c3-inbox');
+    await page.locator('.sf-mailrow').first().waitFor({ state: 'attached' });
+    expect(await page.evaluate(() => [...document.querySelectorAll('.sf-mailrow')].map(e => getComputedStyle(e).animationName).filter(x => x !== 'none')), (query || 'reduce') + ' c3-inbox').toEqual([]);
+    await hold(page);
+    await goTo(page, 'c2-triangle');
+    await page.locator('.t-tri').waitFor();
+    for (const i of [0, 1, 2, 3, 4]) {
+      await line(page, i); await prog(page, i, 0.9);
+      expect(await page.evaluate(() => document.querySelector('.t-tri').getAnimations({ subtree: true }).map(a => a.animationName || a.transitionProperty)), (query || 'reduce') + ' c2-triangle, line ' + i).toEqual([]); n++;
     }
     expect(errors).toEqual([]);
     await context.close();
   }
-});
-
-test('concept: an idea filled by its own line rises with its cue; several filled at once rise in turn @MO-15', async ({ page }) => {
-  await page.setViewportSize(SIZES.desktop);
-  const errors = await openCourse(page, '');
-  await page.locator('#gate-go').click();
-  await page.locator('#home-t').waitFor();
-  await hold(page);
-  await goTo(page, 'c2-triangle');
-  await page.locator('.sf-idea').first().waitFor({ state: 'attached' });
-  const delays = () => page.evaluate(() => [...document.querySelectorAll('.sf-idea.is-arriving')].map(i => Math.round(parseFloat(getComputedStyle(i.firstElementChild).animationDelay) * 1000)));
-  await page.evaluate(() => __n.o.onLine(__n.lines[2], 2));   // the second side: the first two fill at once (the first had no line of its own yet)
-  expect(await delays()).toEqual([0, 300]);   // several at once: 0.3 s apart
-  await page.evaluate(() => __n.o.onLine(__n.lines[3], 3));   // the third, alone: with its cue
-  expect((await delays()).slice(-1)).toEqual([0]);
-  expect(errors).toEqual([]);
-});
-
-test('concept in one column (tablet, phone): a card shown with its line does not rise as a whole, and its words do not wait @MO-15', async ({ page }) => {
-  await page.setViewportSize(SIZES.tablet);
-  const errors = await openCourse(page, '');
-  await page.locator('#gate-go').click();
-  await page.locator('#home-t').waitFor();
-  await hold(page);
-  await goTo(page, 'c2-triangle');
-  await page.locator('.sf-idea').first().waitFor({ state: 'attached' });
-  await page.evaluate(() => __n.o.onLine(__n.lines[3], 3));   // several at once: in one column only the last shows
-  const r = await page.evaluate(() => { const c = document.querySelector('.sf-idea.is-shown'); return { card: getComputedStyle(c).animationName, words: Math.round(parseFloat(getComputedStyle(c.firstElementChild).animationDelay) * 1000) }; });
-  expect(r).toEqual({ card: 'none', words: 0 });
-  expect(errors).toEqual([]);
+  expect(n).toBe(10);
 });

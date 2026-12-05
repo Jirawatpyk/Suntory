@@ -17,14 +17,14 @@ test('the course checks its data at load and the shipped data has no problem; a 
   await p.goto(base);
   assert.deepEqual(await p.evaluate(() => __course.engine.problems), []); assert.deepEqual(errors, []);
   await p.evaluate(() => { const S = COURSE.screens, by = id => S.find(s => s.id === id);
-    by('c2-triangle').answer = 'x'; by('c3-key').vo[0].text = ''; S.push({ id: 'c7-vote-2', template: 'nothing', chapter: 7, title: 'Twice' }); });
+    by('c2-ask').answer = 'x'; by('c3-key').vo[0].text = ''; S.push({ id: 'c7-vote-2', template: 'nothing', chapter: 7, title: 'Twice' }); });
   /* a screen that cannot be shown: its title, Next open; one with a fault only is shown */
   await p.evaluate(() => { __course.state.data.m = COURSE.screens.length - 1; }); await p.click('#gate-go');
   const shown = await p.evaluate(() => { const keep = console.error; console.error = () => {}; const go = id => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); };
-    go('c2-triangle'); const a = { h1: document.querySelector('#main h1').textContent, tri: !!document.querySelector('.sf-triangle'), next: !document.querySelector('#ftr [data-act="next"]').disabled && document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled') !== 'true', playing: __course.audio.playing, m: __course.state.data.m > __course.engine.current };
+    go('c2-ask'); const a = { h1: document.querySelector('#main h1').textContent, tri: !!document.querySelector('.t-tri'), next: !document.querySelector('#ftr [data-act="next"]').disabled && document.querySelector('#ftr [data-act="next"]').getAttribute('aria-disabled') !== 'true', playing: __course.audio.playing, m: __course.state.data.m > __course.engine.current };
     go('c3-key'); const key = !!document.querySelector('#main .sf-scene'); let unknown = ''; try { __course.state.data.m = COURSE.screens.length - 1; __course.engine.go(COURSE.screens.length - 1); unknown = document.querySelector('#main h1').textContent + '|' + (__course.state.data.m > __course.engine.current); } catch (e) { unknown = 'threw ' + e; }
     __course.audio.stop(); console.error = keep; return { a, key, unknown }; });
-  assert.deepEqual(shown, { a: { h1: 'The fraud triangle', tri: false, next: true, playing: false, m: true }, key: false, unknown: 'Twice|true' }, JSON.stringify(shown));
+  assert.deepEqual(shown, { a: { h1: 'Which part of the triangle?', tri: false, next: true, playing: false, m: true }, key: false, unknown: 'Twice|true' }, JSON.stringify(shown));
   assert.deepEqual(errors, []);
   await p.close();
 });

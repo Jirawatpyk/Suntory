@@ -1,0 +1,12 @@
+{
+  "about": "FT2-P, Chapter 2 (c2-triangle, c2-ask): Pressure, a kitchen table at night. Near: the stack of unopened envelopes, which lifts out and glows once (spot parallax, MO-20). Glow: sf-signal (sun-400). docs/pictures-ch2.md",
+  "master": "../../../Backgrounds/FT2-P.jpg",
+  "segments": "../../../Backgrounds/segments FT2-P",
+  "out": "../../src/media/img",
+  "prefix": "ft2-p",
+  "mid": [],
+  "near": [
+    "stack-of-envelopes.png"
+  ],
+  "glow": "#ffd84a"
+}
