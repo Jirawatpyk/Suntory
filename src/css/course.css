@@ -641,6 +641,19 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-vote .sf-vote:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
 .t-vote__fb:empty { display: none; }
 .t-vote__fb .sf-feedback { box-shadow: var(--sf-shadow-lg); }
+/* a desktop, where the column is centred: the feedback's room is a grid row that opens (0fr to 1fr; eased in the motion block), so the
+   statement and the votes move up with it instead of jumping when the panel arrives (VT-04). The column's gap before it moves inside the
+   row as the panel's own margin (an exception to css.md's gaps-not-margins: a gap outside the row would open at once), so the closed row
+   adds nothing; the row clips only while it opens (is-open, vote.js), so the shadow shows. Open is the base (closed only while :empty), so a
+   browser that cannot ease it still lays the panel out. */
+@media (min-width: 1024px) {
+  .t-vote__fb, .t-vote__fb:empty { display: grid; grid-template-rows: 1fr; margin-top: calc(-1 * var(--sf-space-3)); }
+  .t-vote__fb:empty { grid-template-rows: 0fr; }
+  .t-vote__fbin { min-height: 0; }
+  .t-vote__fb:not(.is-open) > .t-vote__fbin { overflow: hidden; }
+  .t-vote__fb:not(.is-open) .sf-feedback { box-shadow: none; }   /* clipped while it opens: none, then it fades in (motion block) rather than appear in one frame */
+  .t-vote__fbin > .sf-feedback { margin-top: var(--sf-space-3); }
+}
 /* the learner's record: one round step per statement; a tick where the vote matched, an open ring where it did not (not a cross) */
 .t-vote__steps { display: flex; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
 .t-vote__step { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--sf-radius-pill); background: var(--sf-progress-track); color: var(--sf-on-status); }
@@ -650,7 +663,8 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-vote__step.is-off { background: var(--sf-bg-surface); box-shadow: inset 0 0 0 2px var(--sf-incorrect-fg); }
 .t-vote__step.is-current.is-ok { box-shadow: 0 0 0 2px var(--sf-bg-surface), 0 0 0 3px var(--sf-progress-current); }
 .t-vote__step.is-current.is-off { box-shadow: inset 0 0 0 2px var(--sf-incorrect-fg), 0 0 0 2px var(--sf-bg-surface), 0 0 0 3px var(--sf-progress-current); }
-/* after the vote: the statement steps down a size so the feedback fits under the votes; the picture steps back so the panel leads */
+/* after the vote: the statement steps down a size so the feedback fits under the votes; the picture steps back so the panel leads
+   (both eased in the motion block) */
 .t-vote.is-voted .sf-statement__text, .t-vote.is-voted .sf-statement__text.is-long { font-size: 19px; line-height: 1.4; }
 .t-vote.is-voted .t-vote__pic > img, .t-vote.is-voted .t-vote__depth > img:not(.t-vote__glow) { filter: saturate(.8) brightness(.94); }
 /* the expected answer that was not picked: outlined in the correct colour, white inside */
@@ -754,6 +768,13 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .t-vote .sf-vote__btn.is-expected .sf-mark, .sf-motion .t-vote .sf-vote__btn.is-expected .sf-vote__you { animation-delay: .45s; }
   .sf-motion .t-vote.is-voted .t-vote__step.is-current { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .25s backwards; }
   .sf-motion .t-vote__fb > * { animation: t-vote-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  /* the vote eases into its after state (VT-04; any property may move, css.md: these lay out or paint each frame, measured in the PR):
+     the picture loses its colour over 0.7 s; on a desktop the feedback's room opens over 0.55 s, with the panel's rise, so the card moves
+     up with it. The words step down at once, with the button's mark: eased, they re-wrapped two or three times on the way (the user's
+     choice from a side-by-side GIF, 5 Dec 2026). A screen voted before (t-vote--seen) is drawn in its after state, with nothing to ease. */
+  .sf-motion .t-vote:not(.t-vote--seen) .t-vote__pic > img, .sf-motion .t-vote:not(.t-vote--seen) .t-vote__depth > img:not(.t-vote__glow) { transition: filter var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-vote:not(.t-vote--seen) .t-vote__fb { transition: grid-template-rows var(--sf-dur-arrive) var(--sf-ease-out); }
+  .sf-motion .t-vote:not(.t-vote--seen) .t-vote__fb .sf-feedback { transition: box-shadow var(--sf-dur-slow) var(--sf-ease-out); }
   .sf-motion .t-vote__fb .sf-feedback__principle span { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .7s backwards; }
   .sf-motion .t-vote--summary .t-vote__part.is-on { animation: t-vote-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
   .sf-motion .t-vote--summary .t-vote__part.is-on .t-vote__chip { animation: t-vote-pop var(--sf-dur-word) var(--sf-ease-pop) .35s backwards; }
@@ -840,10 +861,11 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-wd { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 0fr; grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: "top fb" "stage fb" "sub fb"; row-gap: var(--sf-space-3);
   height: calc(min(100dvh, var(--sf-stage-h)) - var(--wd-chrome) - 2 * var(--sf-space-4)); min-height: 400px; }   /* the page never scrolls on a desktop (CC-06) */
-.t-wd__top { grid-area: top; display: flex; align-items: baseline; gap: var(--sf-space-3); min-height: 30px; }
+.t-wd__top { grid-area: top; display: grid; align-items: start; min-height: 30px; }
+.t-wd__top > * { grid-area: 1 / 1; }   /* the strip and the question share one place: it is as tall as the question from the start, so nothing moves when it is asked (bug hunt, 5 Dec 2026) */
 .t-wd__lead { color: var(--sf-fg-accent); font-weight: 800; letter-spacing: .06em; }
 .t-wd__q { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--sf-fg-default); }
-.t-wd.is-first .t-wd__q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the question waits until it is asked; it stays the heading (CC-01) */
+.t-wd.is-first .t-wd__q { opacity: 0; }   /* the question waits unseen, in its place, until it is asked; it stays the heading (CC-01) */
 .t-wd:not(.is-first) .t-wd__lead { display: none; }
 .t-wd__stage { grid-area: stage; position: relative; min-height: 0; }
 .t-wd__sub { grid-area: sub; min-height: 64px; display: flex; }   /* the subtitle's own place, kept while the four are introduced so nothing moves when a line ends */
@@ -1015,6 +1037,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .t-wd.is-ask .t-wd__panel:hover { translate: 0 -4px; box-shadow: 0 0 0 3px var(--sf-border-strong), var(--sf-shadow-lg); }
   .sf-motion .t-wd.is-ask .t-wd__panel:focus-visible { translate: 0 -4px; }
   .sf-motion .t-wd.is-ask .t-wd__q .t-word { display: inline-block; animation: t-word var(--sf-dur-word) var(--sf-ease-out) calc(var(--i, 0) * var(--sf-step-word)) backwards; }
+  .sf-motion .t-wd.is-first .t-wd__q .t-word { animation: none; }   /* first visit: the words wait while the question is out of sight, so they arrive word by word when it is asked (the course's heading arrival had already played them, unseen: bug hunt, 5 Dec 2026) */
   /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }

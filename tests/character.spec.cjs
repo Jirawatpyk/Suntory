@@ -32,7 +32,7 @@ test('the four are introduced under the strip; the panels wait; the person intro
   const opened = await page.evaluate(() => {
     const c = document.querySelector('.t-wd__panel'); c.click();
     const h1 = document.querySelector('#main h1'), lead = document.querySelector('.t-wd__lead'), g = document.querySelector('.t-wd__panels');
-    return { saved: __course.state.data.a['c1-who'] || '', h1: h1.getAttribute('aria-label'), words: h1.textContent.replace(/\s+/g, ' ').trim(), h1Seen: h1.getBoundingClientRect().width > 2, focus: document.activeElement === h1,
+    return { saved: __course.state.data.a['c1-who'] || '', h1: h1.getAttribute('aria-label'), words: h1.textContent.replace(/\s+/g, ' ').trim(), h1Seen: getComputedStyle(h1).opacity !== '0', focus: document.activeElement === h1,
       lead: lead.textContent, leadSeen: lead.getBoundingClientRect().width > 2, names: [...document.querySelectorAll('.t-wd__name')].map(e => e.textContent).join(),
       dis: c.getAttribute('aria-disabled'), why: c.getAttribute('aria-describedby'), status: document.getElementById('ftr-status').textContent, group: g.getAttribute('role') + ' ' + g.getAttribute('aria-labelledby'), kind: c.matches('button') };
   });
@@ -55,6 +55,18 @@ test('the four are introduced under the strip; the panels wait; the person intro
   expect(await page.evaluate(() => __course.state.data.a['c1-who'] || '')).toBe('');
   expect(errors).toEqual([]);
 });
+
+for (const [w, h] of [[390, 664], [768, 1024], [1280, 720]]) {
+  test(`${w} × ${h}: the panels do not move when the question is asked; it kept its place while unseen @CC-01 @CC-02`, async ({ page }) => {
+    const errors = await start(page, { width: w, height: h });
+    await hold(page); await goTo(page, ID);
+    const box = () => page.evaluate(() => { const r = document.querySelector('.t-wd__panel').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)].join(); });
+    const before = await box();
+    await end(page);
+    expect(await box(), 'the first panel, before and after the question is asked').toBe(before);
+    expect(errors).toEqual([]);
+  });
+}
 
 test('when C1-06 ends the question comes into sight and the panels open, every badge with name and role; a return before choosing replays nothing @CC-02', async ({ page }) => {
   const errors = await start(page);
@@ -145,9 +157,14 @@ test('a choice made while the introductions are replayed: the wide panel goes, t
   const errors = await start(page);
   await goTo(page, ID); await idle(page);
   expect(await page.evaluate(() => [...document.querySelectorAll('.t-wd__frame, .t-wd__sweep')].every(e => e.getAttribute('aria-hidden') === 'true') && [...document.querySelectorAll('.t-wd__pic img')].every(i => i.alt === ''))).toBe(true);
-  await page.evaluate(() => { SF.audio.toggle(); document.querySelector('[data-act="replay"]').click(); });   // Replay: the introductions again, the four open
-  await page.evaluate(() => __course.audio.playing || SF.audio.toggle());
-  await page.waitForFunction(() => document.querySelector('.t-wd__panel.is-current'), null, { timeout: 10000 });
+  // Replay: the introductions again, the four open. The narration is paused the moment a person is introduced (a line lasts 30 ms here,
+  // so polling for that moment could miss it on a loaded runner)
+  expect(await page.evaluate(() => new Promise((done) => {
+    const obs = new MutationObserver(() => { if (!document.querySelector('.t-wd__panel.is-current')) return; obs.disconnect(); if (__course.audio.playing) __course.audio.toggle(); done(true); });
+    obs.observe(document.querySelector('.t-wd__panels'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.querySelector('[data-act="replay"]').click();
+    setTimeout(() => { obs.disconnect(); done(false); }, 10000);
+  })), 'a person introduced during the Replay').toBe(true);
   await page.evaluate((s) => document.querySelector(s).focus(), panel(3)); await page.keyboard.press('Space');
   expect(await page.evaluate(() => [__course.state.data.a['c1-who'], document.querySelectorAll('.t-wd__panel.is-current').length, document.querySelector('.t-wd').classList.contains('has-current')].join())).toBe('3,0,false');
   expect(errors).toEqual([]);

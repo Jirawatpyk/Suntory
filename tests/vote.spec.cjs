@@ -280,7 +280,7 @@ test.describe('with motion on, at real timing', () => {
     expect(Math.max(...[].concat(t.depth, t.near, t.glow).map(a => a[1]))).toBeLessThanOrEqual(5000);   // MO-01: all still within 5 s
     // a vote while it moves: it goes on (nothing jumps)
     await p.waitForTimeout(1500); await p.click('[data-v="a"]');
-    expect((await p.evaluate(`(${depthNow})()`)).near.length).toBe(1);
+    expect((await p.evaluate(`(${depthNow})()`)).near.filter(a => a[0] === 't-vote-near').length).toBe(1);   // (beside it now, the vote's colour easing, VT-04)
     // the moments, seeked: the start, the glow at its height, the rest
     expect(await p.evaluate(`(${seekAll})(200)`)).toEqual({ room: expect.any(String), near: '0.97', glow: 0 });
     const peak = await p.evaluate(`(${seekAll})(2930)`); expect(peak.near).toBe('1'); expect(peak.glow).toBeGreaterThan(0.9);
@@ -313,6 +313,59 @@ test.describe('with motion on, at real timing', () => {
     expect(await p.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(b => getComputedStyle(b).visibility))).toEqual(['hidden', 'hidden']);
     await p.keyboard.press('Tab'); expect(await p.evaluate(() => !!document.activeElement.closest('.sf-vote'))).toBe(false);
     await p.waitForTimeout(2000); expect(await p.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(b => getComputedStyle(b).visibility))).toEqual(['visible', 'visible']);
+    expect(errors).toEqual([]); await p.close();
+  });
+
+  const top = () => Math.round(document.querySelector('.t-vote .sf-statement').getBoundingClientRect().top);   // the card's top
+  const picEases = () => [...document.querySelectorAll('.t-vote__depth > img:not(.t-vote__glow)')].map(i => i.getAnimations().filter(a => a.transitionProperty === 'filter').length);
+
+  test('the vote eases into its after state: the picture loses its colour over 0.7 s; on a desktop the feedback\'s room opens over 0.55 s, so the card moves up with it instead of jumping; Pause holds it; a return is drawn at rest @VT-04 @VT-12 @MO-01 @AU-03', async ({ browser }) => {
+    test.setTimeout(90000);
+    const errors = [];
+    for (const size of [SIZES.desktop, { width: 1024, height: 700 }]) {
+      const p = await open(browser, errors, { query: '', motion: 'no-preference', size });
+      for (const id of ['c7-vote-2', 'c7-vote-4']) {
+        await go(p, id); await p.locator('.sf-vote__btn[data-v="a"]').waitFor({ state: 'visible' }); await p.waitForTimeout(1400);   // the votes have arrived (1.2 s)
+        await p.click('[data-v="a"]');
+        expect(await p.evaluate(picEases), 'the room and the thing ease to less colour').toEqual([1, 1]);
+        await p.waitForTimeout(600); const before = await p.evaluate(top);   // in the beat: the words have stepped down, no feedback yet
+        /* as the feedback arrives, its room's easing is held and seeked (frames are too few in a headless Firefox or WebKit to follow it live):
+           at its start the card has not moved (before, it leapt 79 px in that frame), half way it is between, and the end is the old end */
+        await p.waitForFunction(() => { const a = document.querySelector('.t-vote__fb').getAnimations().find(x => x.transitionProperty === 'grid-template-rows'); if (!a) return false; a.pause(); a.currentTime = 0; return true; }, null, { polling: 'raf', timeout: 5000 });
+        const at = (f) => p.evaluate(f => { const a = document.querySelector('.t-vote__fb').getAnimations().find(x => x.transitionProperty === 'grid-template-rows'); a.currentTime = f * a.effect.getComputedTiming().duration;
+          return Math.round(document.querySelector('.t-vote .sf-statement').getBoundingClientRect().top); }, f);
+        const start = await at(0), half = await at(0.08);   // early: sf-ease-out has covered most of the way by half its time
+        await p.evaluate(() => document.querySelector('.t-vote__fb').getAnimations().forEach(a => a.finish()));
+        await p.waitForFunction(() => document.querySelector('.t-vote__fb.is-open'), null, { timeout: 3000 }); const end = await p.evaluate(top);
+        expect(await p.evaluate(() => document.querySelector('.t-vote__fb .sf-feedback').getAnimations().filter(a => a.transitionProperty === 'box-shadow').length), 'the panel’s shadow fades in once the row is open, not in one frame').toBe(1);
+        const where = size.width + '×' + size.height + ' ' + id;
+        expect(Math.abs(start - before), where + ': the card has not moved as the feedback arrives').toBeLessThanOrEqual(2);
+        expect(start - end, where + ': the card moves up as the room opens').toBeGreaterThan(40);
+        expect(half < start - 5 && half > end + 5, where + ': early on it is between (' + [start, half, end].join(', ') + ')').toBe(true);
+        expect(await p.evaluate(() => ({ scroll: scrollY, clip: getComputedStyle(document.querySelector('.t-vote__fbin')).overflow, fits: document.querySelector('.t-vote__fb .sf-feedback').getBoundingClientRect().bottom <= document.querySelector('.sf-footer').getBoundingClientRect().top })), where)
+          .toEqual({ scroll: 0, clip: 'visible', fits: true });   // the end as before: nothing scrolled, the panel's shadow not cut
+      }
+      // a screen voted before is drawn in its after state: nothing eases
+      await go(p, 'c7-vote-2'); expect(await p.evaluate(() => [document.querySelector('.t-vote__fb.is-open') !== null, (() => { const fb = document.querySelector('.t-vote__fb'); return fb.getAnimations().filter(a => a.transitionProperty).length; })(), [...document.querySelectorAll('.t-vote__depth > img')].flatMap(i => i.getAnimations()).length])).toEqual([true, 0, 0]);
+      await p.close();
+    }
+    // Pause as the feedback arrives: the room holds, half open, until Play
+    const p = await open(browser, errors, { query: '', motion: 'no-preference' });
+    await go(p, 'c7-vote-3'); await p.locator('.sf-vote__btn[data-v="n"]').waitFor({ state: 'visible' }); await p.waitForTimeout(1400); await p.click('[data-v="n"]');
+    await p.waitForFunction(() => { if (!document.querySelector('.t-vote__fb .sf-feedback')) return false; SF.motion.hold(true); return true; }, null, { polling: 'raf', timeout: 5000 });
+    await p.waitForTimeout(900);
+    expect(await p.evaluate(() => { const fb = document.querySelector('.t-vote__fb'), a = fb.getAnimations().filter(x => x.transitionProperty === 'grid-template-rows'); return [a.map(x => x.playState).join(), fb.classList.contains('is-open')]; })).toEqual(['paused', false]);
+    await p.evaluate(() => SF.motion.hold(false));
+    await p.waitForFunction(() => document.querySelector('.t-vote__fb.is-open'), null, { timeout: 3000 });
+    expect(errors).toEqual([]); await p.close();
+  });
+
+  test('with reduced motion the vote eases nothing: the colour, the room and the card are in their after state at once @VT-04 @MO-02', async ({ browser }) => {
+    const errors = [], p = await open(browser, errors, { query: '', motion: 'reduce' });
+    await go(p, 'c7-vote-2'); await p.locator('.sf-vote__btn[data-v="a"]').waitFor({ state: 'visible' }); await p.click('[data-v="a"]');
+    expect(await p.evaluate(picEases)).toEqual([0, 0]);
+    await p.waitForFunction(() => document.querySelector('.t-vote__fb .sf-feedback'), null, { timeout: 5000 });
+    expect(await p.evaluate(() => [document.querySelector('.t-vote__fb.is-open') !== null, document.querySelector('.t-vote__fb').getAnimations().filter(a => a.transitionProperty).length])).toEqual([true, 0]);
     expect(errors).toEqual([]); await p.close();
   });
 
