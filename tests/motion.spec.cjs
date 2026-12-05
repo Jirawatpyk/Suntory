@@ -461,7 +461,9 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
   const errors = await who(page);
   await page.waitForTimeout(1100);
   await askNow(page); await settle(page);
-  await page.evaluate(() => { window.__cls = []; const r = document.querySelector('.t-wd'); new MutationObserver(() => __cls.push([performance.now(), r.className])).observe(r, { attributes: true, attributeFilter: ['class'] }); });
+  // class changes logged on the wall clock and on the animations' own clock (document.timeline): under load a frame's time lags the wall
+  // clock and the waits run on it, so the steps between two changes are read on the frame clock; the time since Play, on the wall clock
+  await page.evaluate(() => { window.__cls = []; const r = document.querySelector('.t-wd'); new MutationObserver(() => __cls.push([performance.now(), r.className, document.timeline.currentTime])).observe(r, { attributes: true, attributeFilter: ['class'] }); });
   // the press, and Pause at once: a wait held in its first moments must not end (motion.hold() ends a just-started motion on a control)
   await page.evaluate(() => { document.querySelector('.t-wd__panel[data-k="2"]').click(); SF.motion.hold(true); });
   const all = await wd(page);
@@ -474,8 +476,9 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
   await page.evaluate(() => { window.__t0 = performance.now(); SF.motion.hold(false); });
   await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-chosen') && !document.querySelector('.t-wd').classList.contains('is-arriving'), null, { timeout: 5000 });
   const steps = await page.evaluate(() => { const at = (re, from = 0) => { const x = __cls.find(([t, c]) => t >= from && re.test(c)); return x ? x[0] : NaN; };
-    const leave = at(/is-leaving/, __t0), chosen = at(/is-chosen/, __t0), arrived = __cls.find(([t, c]) => t > chosen && !/is-arriving/.test(c))[0];
-    return { beatLeft: leave - __t0, leave: chosen - leave, arrive: arrived - chosen }; });
+    const leave = at(/is-leaving/, __t0), chosen = at(/is-chosen/, __t0), arrived = __cls.find(([t, c]) => t > chosen && !/is-arriving/.test(c));
+    const frame = t => __cls.find(x => x[0] === t)[2];
+    return { beatLeft: leave - __t0, leave: frame(chosen) - frame(leave), arrive: arrived[2] - frame(chosen) }; });
   expect(steps.beatLeft, 'the rest of the beat after Play').toBeLessThan(1100);
   expect(steps.leave, 'the fade out').toBeGreaterThanOrEqual(150); expect(steps.leave).toBeLessThan(1000);
   expect(steps.arrive, 'the arrival').toBeGreaterThanOrEqual(580); expect(steps.arrive).toBeLessThan(1400);
