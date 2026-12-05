@@ -771,7 +771,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @keyframes t-wd-arrive { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-wd-shut-up { from { translate: 0 0; } to { translate: 0 -101%; } }   /* the shutters' two covers part, up and down (transform only) */
 @keyframes t-wd-shut-down { from { translate: 0 0; } to { translate: 0 101%; } }
-@keyframes t-wd-pop { 0% { translate: 0 1.6%; scale: .985; } 45% { translate: 0 -.5%; scale: 1.02; } 100% { translate: 0 0; scale: 1; } }
+@keyframes t-wd-pop { 0% { translate: 0 0; scale: 1; } 45% { translate: 0 -.6%; scale: 1.02; } 100% { translate: 0 0; scale: 1; } }   /* from rest: it waits for the panel (delay, fill both), so its first frame is the person at rest */
 @keyframes t-wd-reveal { 0% { translate: 0 0; scale: 1; } 40% { translate: 0 -.6%; scale: 1.05; } 100% { translate: 0 0; scale: 1.03; } }
 @keyframes t-wd-glow { 0% { opacity: 0; } 35% { opacity: .8; } 100% { opacity: 0; } }   /* 80% at its brightest (user, 5 Dec 2026) */
 @keyframes t-wd-swing { 0% { opacity: 0; rotate: -16deg; translate: -50% -14px; } 28% { opacity: 1; rotate: 9deg; translate: -50% 0; } 50% { rotate: -4.5deg; } 70% { rotate: 2deg; } 86% { rotate: -.8deg; } 100% { rotate: 0deg; translate: -50% 0; } }
