@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796473210-f1a0) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796475672-7d76) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # WorkdayPanels
 
@@ -20,9 +20,9 @@ Four picture panels for the Chapter 1 question "Who do you think it is?", one co
 - **The lens** (C1-07, "you can't tell by looking"): a magnifying glass (Lucide `search`, 128px, 84px on a phone, `sf-marker-ring` with an `sf-marker-bg` edge) passes once over the four, hidden from screen readers.
 - **Motion** (medium; all of it still within 5 s; none under reduced motion; Pause holds it, Replay plays the picture's part again):
   - arrival: the four open like shutters from the middle, in turn: two covers of `sf-bg-canvas` part up and down (`sf-dur-story`, 120ms apart); a panel focused while it is still covered opens at once;
-  - an introduction: the panel widens (`sf-dur-story`, the tracks easing to their new shares), the picture pushes in flat to 103% (`sf-dur-drift`) and stays, the person rises 1.6% and grows to 102%, settling within 2.4s, one `sf-sun-400` glow over them (80% at its brightest, 0.9 to 2.3s, `sf-dur-light`), the badge swings in on its clip; only the person moves on their own, no tilt or 3D;
+  - an introduction: the panel widens (`sf-dur-story`, the tracks easing to their new shares); nothing in the picture moves until it has. Then the picture pushes in flat to 103% (by 4.5s) and stays, the person steps forward from rest (rising 0.6% and growing to 102%) and settles (0.7 to 3.1s), one `sf-sun-400` glow over them (80% at its brightest, 1.6 to 3.0s, `sf-dur-light`), and the badge swings in on its clip (0.7 to 1.7s). Only the person moves on their own; no tilt or 3D;
   - the press: the choice lifts and its tag pops; a beat of 0.9s; the four fade out (0.17s) and rise back in at their new place (0.38s); 0.52s later the lens passes (2.6s);
   - "Any of them": the four badges lift together once (0.8s; not on the phone's tiles);
-  - the reveal: the revealed panel widens; the person comes nearer (to 105%, settling at 103%), one glow, the badge pops; at the last line the four ease back to equal widths.
-- Only opacity and transform move, but for the panels widening: a layout change the board shows as a smooth move, kept as an exception by the course (measured at 55 fps or more with the CPU slowed 6 times). The shutters are covers that part, never a clip; what hides the four for a moment finishes even while Pause holds the screen.
+  - the reveal: the revealed panel widens; once it has, the person comes nearer (to 105%, settling at 103%, 0.7 to 3.1s), one glow (1.4 to 2.8s), the badge pops; at the last line the four ease back to equal widths.
+- The panels widening animates the grid's tracks (a layout property); the course measures such a motion and records the numbers (about 59 fps on a desktop and 60 on a phone with the CPU slowed 6 times). The shutters are covers that part, never a clip; what hides the four for a moment finishes even while Pause holds the screen.
 - Behaviour (locks, focus, what is read out, coming back): the course's `spec/behaviour.md`, section T07 (CC-01 to CC-07) and MO-10 to MO-12. Where the two differ, the spec is right.

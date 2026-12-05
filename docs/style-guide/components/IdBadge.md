@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796473210-f1a0) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796475672-7d76) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # IdBadge
 
@@ -13,5 +13,5 @@ A colleague's ID badge on a picture panel: a white card on a small yellow clip, 
 - Card: `sf-bg-surface`, radius 10px, `sf-shadow-md`, padding 9px 14px 8px; name 17px / 800, `sf-fg-default`; role 12.5px / 1.3, `sf-fg-muted`.
 - Clip: 22 × 12px, `sf-signal` with a 2px `sf-signal-edge` border, overlapping the card's top edge by 5px; not shown on a phone.
 - Smaller where the panel is: in a panel under 190px wide, or under 96px high, outside the choice, the name only (15px), the role still read. After the choice the name only (15px; 12px on a phone's tiles).
-- Motion: it swings in on its clip when its person is introduced (1s, from 0.25s); the four lift together once at "Any of them"; none under reduced motion.
+- Motion: it swings in on its clip when its person is introduced, once their panel has widened (1s, from 0.7s); the four lift together once at "Any of them"; none under reduced motion.
 - Not CharacterTag: that is the name tag beside a character on a story scene (Chapters 4 and 6).

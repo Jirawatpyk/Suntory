@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796473210-f1a0) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796475672-7d76) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # Takeaways
 

@@ -792,7 +792,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .t-wd.is-first .t-wd__frame::after { bottom: 0; animation-name: t-wd-shut-down; }
   .sf-motion .t-wd.is-first .t-wd__panel:focus .t-wd__frame::before, .sf-motion .t-wd.is-first .t-wd__panel:focus .t-wd__frame::after { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* focused while opening: open at once, and not opened again when focus leaves (MO-04, as course home's) */
   /* the wide panel changes (an introduction, the reveal, the four back to equal): the tracks ease to their new shares (board "Chapter 1
-     (redesign)"; measured at 55 fps and more with the CPU slowed 6 times, as .claude/rules/css.md asks of a property other than opacity and transform) */
+     (redesign)"; a property other than opacity and transform, so measured as .claude/rules/css.md asks: about 59 fps with the CPU slowed 6 times) */
   .sf-motion .t-wd__panels { transition: grid-template-columns var(--sf-dur-story) var(--sf-ease-in-out), grid-template-rows var(--sf-dur-story) var(--sf-ease-in-out); }
   .sf-motion .t-wd.is-arriving .t-wd__panels { transition: none; }   /* the step aside places them at once, under its fade */
   /* What hides the four for a moment (the covers, the step aside) finishes even while Pause holds the screen: four buttons that can take
@@ -837,7 +837,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* ---------- Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-07; Style guide 2.6.0, Motion) ----------
    One medium level on every screen: a screen arrives in order, is in place within about 1.5 s, then rests; every motion has ended within
    5 s of its screen opening, or of the narration cue it waits for (WCAG 2.2.2). Any property may move (.claude/rules/css.md: one other than
-   opacity and transform is measured first); a transform moves as its own properties (translate, scale), so a motion never replaces a
+   opacity and transform is measured with tools/motion-fps.cjs); a transform moves as its own properties (translate, scale), so a motion never replaces a
    transform the Style guide sets (on a phone Erica is centred with one).
    Every rule here sits under prefers-reduced-motion: no-preference and the class sf-motion, which src/js/motion.js sets on <html> only when
    motion is wanted (not under reduced motion, not in the tests' fast mode); without it every screen is exactly as built (MO-02).
