@@ -645,10 +645,11 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-wd { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 0fr; grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: "top fb" "stage fb" "sub fb"; row-gap: var(--sf-space-3);
   height: calc(min(100dvh, var(--sf-stage-h)) - var(--wd-chrome) - 2 * var(--sf-space-4)); min-height: 400px; }   /* the page never scrolls on a desktop (CC-06) */
-.t-wd__top { grid-area: top; display: flex; align-items: baseline; gap: var(--sf-space-3); min-height: 30px; }
+.t-wd__top { grid-area: top; display: grid; align-items: start; min-height: 30px; }
+.t-wd__top > * { grid-area: 1 / 1; }   /* the strip and the question share one place: it is as tall as the question from the start, so nothing moves when it is asked (bug hunt, 5 Dec 2026) */
 .t-wd__lead { color: var(--sf-fg-accent); font-weight: 800; letter-spacing: .06em; }
 .t-wd__q { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--sf-fg-default); }
-.t-wd.is-first .t-wd__q { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the question waits until it is asked; it stays the heading (CC-01) */
+.t-wd.is-first .t-wd__q { opacity: 0; }   /* the question waits unseen, in its place, until it is asked; it stays the heading (CC-01) */
 .t-wd:not(.is-first) .t-wd__lead { display: none; }
 .t-wd__stage { grid-area: stage; position: relative; min-height: 0; }
 .t-wd__sub { grid-area: sub; min-height: 64px; display: flex; }   /* the subtitle's own place, kept while the four are introduced so nothing moves when a line ends */
@@ -820,6 +821,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .t-wd.is-ask .t-wd__panel:hover { translate: 0 -4px; box-shadow: 0 0 0 3px var(--sf-border-strong), var(--sf-shadow-lg); }
   .sf-motion .t-wd.is-ask .t-wd__panel:focus-visible { translate: 0 -4px; }
   .sf-motion .t-wd.is-ask .t-wd__q .t-word { display: inline-block; animation: t-word var(--sf-dur-word) var(--sf-ease-out) calc(var(--i, 0) * var(--sf-step-word)) backwards; }
+  .sf-motion .t-wd.is-first .t-wd__q .t-word { animation: none; }   /* first visit: the words wait while the question is out of sight, so they arrive word by word when it is asked (the course's heading arrival had already played them, unseen: bug hunt, 5 Dec 2026) */
   /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
