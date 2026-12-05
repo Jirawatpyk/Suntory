@@ -794,6 +794,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-motion .t-wd.is-first .t-wd__panel:focus .t-wd__frame::before, .sf-motion .t-wd.is-first .t-wd__panel:focus .t-wd__frame::after { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* focused while opening: open at once, and not opened again when focus leaves (MO-04, as course home's) */
   /* the wide panel changes (an introduction, the reveal, the four back to equal): the four dip out and come back at their new widths */
   .sf-motion .t-wd.is-dip .t-wd__panels { animation: t-wd-dip 450ms var(--sf-ease-in-out); }
+  /* What hides the four for a moment (the covers, the dip, the step aside) finishes even while Pause holds the screen: four buttons that
+     can take focus are never held unseen (as motion.hold() ends a control's arrival); what changes at the dip's bottom waits for Play. */
+  .sf-held #main .t-wd.is-first .t-wd__frame::before, .sf-held #main .t-wd.is-first .t-wd__frame::after, .sf-held #main .t-wd.is-dip .t-wd__panels,
+  .sf-held #main .t-wd.is-leaving .t-wd__stage, .sf-held #main .t-wd.is-arriving .t-wd__stage { animation-play-state: running !important; }
   /* the person introduced: the picture pushes in flat, the person steps forward and settles, one glow, the badge swings in on its clip */
   .sf-motion .t-wd__panel.is-current .t-wd__pic { animation: t-push var(--sf-dur-drift) var(--sf-ease-out) both; }
   .sf-motion .t-wd__panel.is-current .t-wd__near { animation: t-wd-pop 2400ms var(--sf-ease-out) both; }
@@ -807,7 +811,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
-  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-wd-leave 170ms var(--sf-ease-in-out) both; }
+  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-wd-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
   .sf-motion .t-wd.is-arriving .t-wd__stage { animation: t-wd-arrive 380ms var(--sf-ease-out) both; }
   .sf-motion .t-wd__panel-fb { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) 300ms backwards; }
   .sf-motion .t-wd__panel-fb .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }

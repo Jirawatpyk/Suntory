@@ -98,6 +98,8 @@
       /* the phone's tiles are pinned under the header; where the header scrolls away (a short window) they are pinned to the top */
       function pin() { root.style.setProperty('--wd-hdr', ctx.stickyHeader() ? '115px' : '-6px'); }
       if (PHONE.addEventListener) PHONE.addEventListener('change', turned);
+      function resized() { if (!root.isConnected) { removeEventListener('resize', resized); return; } pin(); }   // a phone turned after the choice: the header may stop being pinned
+      addEventListener('resize', resized);
 
       /* What the four show follows a few facts (who is introduced, who has been met, the reveal, the bridge); paint() draws them. When the wide
          panel changes, swap() draws them at the bottom of a short dip of the four (0.15 s out, 0.3 s in), so no width is animated (only
