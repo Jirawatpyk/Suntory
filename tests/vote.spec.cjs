@@ -254,11 +254,11 @@ test.describe('with motion on, at real timing', () => {
       seen.push(await p.evaluate((id) => { const sc = COURSE.screens.find(s => s.id === id), d = document.querySelector('.t-vote__depth'), imgs = [...d.querySelectorAll('img')];
         /* the layout boxes (before their motion's transforms): the same box, the same crop */
         const same = imgs.every(i => { const cs = getComputedStyle(i); return i.offsetLeft === 0 && i.offsetTop === 0 && i.offsetWidth === d.offsetWidth && i.offsetHeight === d.offsetHeight && cs.objectPosition === getComputedStyle(imgs[0]).objectPosition && cs.objectFit === 'cover'; });
-        return { id, kinds: imgs.map(i => i.className).join(), srcs: imgs.map(i => i.getAttribute('src').split('?')[0]).join() === [sc.layers.far, sc.layers.glow, sc.layers.near].join(), size: imgs.every(i => i.naturalWidth === 1728 && i.naturalHeight === 1152), same,
+        return { id, kinds: imgs.map(i => i.className).join(), srcs: imgs.map(i => i.getAttribute('src').split('?')[0]).join() === [sc.layers.far, sc.layers.near, sc.layers.glow].join(), size: imgs.every(i => i.naturalWidth === 1728 && i.naturalHeight === 1152), same,
           origin: imgs.slice(1).every(i => i.style.transformOrigin.replace(/ 0px$/, '') === sc.layers.at), hidden: d.closest('[aria-hidden="true"]') !== null && imgs.every(i => i.alt === ''), video: document.querySelectorAll('#main video').length }; }, id));
     }
     expect(seen.length).toBe(5);
-    for (const x of seen) expect(x, x.id).toEqual({ id: x.id, kinds: 't-vote__far,t-vote__glow,t-vote__near', srcs: true, size: true, same: true, origin: true, hidden: true, video: 0 });
+    for (const x of seen) expect(x, x.id).toEqual({ id: x.id, kinds: 't-vote__far,t-vote__near,t-vote__glow', srcs: true, size: true, same: true, origin: true, hidden: true, video: 0 });
     // the data check: a clip on a vote, or layers without their picture or place, stops the screen
     expect(await p.evaluate(() => { const t = SF.templates.vote, out = [], stop = m => out.push(m), base = COURSE.screens.find(s => s.id === 'c7-vote-2'), noop = () => {};
       t.check(Object.assign({}, base, { clip: { src: 'x', w: 1, h: 1 } }), stop, noop, noop);
