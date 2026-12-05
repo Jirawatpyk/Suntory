@@ -2,8 +2,9 @@
    Board "Chapter 7" on the Design canvas, approved 5 Dec 2026 (D1-D8).
    One statement per screen (on-screen text, not voiced), beside a first-person picture of its situation in two depths: the room pushes in
    slowly and the thing the statement is about comes nearer and glows once (VT-12; changed 5 Dec 2026 from a clip, after a side-by-side GIF).
-   The learner votes Acceptable or Not acceptable; the vote is marked at once, and after a beat the feedback slides up under the votes
-   and the Narrator reads it. The feedback is the voice-over line, word for word, so no subtitle is shown for it. The card's five steps
+   The learner votes Acceptable or Not acceptable; the vote is marked at once, the statement steps down a size and the picture eases to a
+   little less colour, and after a beat the feedback slides up under the votes (on a desktop its room opens, so the card moves up with it, not
+   at once) and the Narrator reads it. The feedback is the voice-over line, word for word, so no subtitle is shown for it. The card's five steps
    are the learner's own record: a tick where the vote matched, an open ring where it did not. Nothing is scored.
 
    Data: { id, template: 'vote', unlockNext: 'answered',
@@ -103,8 +104,15 @@
         if (fb.getAttribute('data-for') === vote) return;   // already showing: drawing it again would replay its arrival (a flicker when the Narrator finishes)
         fb.setAttribute('data-for', vote);
         ctx.main.classList.add('sf-main--worded');   // the panel carries the spoken line word for word: no subtitle bar for it
-        fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (right() ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right() ? 'check' : 'x') + ' ' + (right() ? 'That’s right.' : 'Not quite.') + '</div>' +
-          '<p class="sf-feedback__body">' + h(sc.vo.text) + '</p><p class="sf-feedback__principle"><b>Principle:</b> <span>' + h(sc.principle) + '</span></p></div>';
+        fb.innerHTML = '<div class="t-vote__fbin"><div class="sf-feedback sf-feedback--' + (right() ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right() ? 'check' : 'x') + ' ' + (right() ? 'That’s right.' : 'Not quite.') + '</div>' +
+          '<p class="sf-feedback__body">' + h(sc.vo.text) + '</p><p class="sf-feedback__principle"><b>Principle:</b> <span>' + h(sc.principle) + '</span></p></div></div>';
+      }
+      /* Once the feedback's room has opened (on a desktop with motion it eases open, course.css; elsewhere it is there at once), the row
+         stops clipping, so the panel's shadow shows, and the panel is brought into view: measured before it had opened, it would have no height. */
+      function opened(then) {
+        var grow = fb.getAnimations ? fb.getAnimations().filter(function (a) { return a.transitionProperty === 'grid-template-rows'; })[0] : null;
+        function done() { if (!root.isConnected) return; fb.classList.add('is-open'); then(); }
+        if (grow) grow.finished.then(done, done); else done();
       }
       /* While the Narrator speaks for the first time the screen waits: the buttons before a vote, Next after it. */
       function speak(lines, wait, after) { ctx.listen(lines, wait, after, { before: draw }); }
@@ -117,7 +125,7 @@
         told = true;
         if (announce) SF.chrome.announce((right() ? 'That’s right. ' : 'Not quite. ') + sc.vo.text + ' Principle: ' + sc.principle + '.');
         speak([sc.vo], 'Listen to the feedback, then continue.', finish);
-        SF.chrome.show(group, fb);   // on a phone the feedback can be below the fold
+        opened(function () { SF.chrome.show(group, fb); });   // on a phone the feedback can be below the fold
       }
       /* the beat: the panel and the line wait while the screen is held by Pause, and never start on a screen that has been left */
       function afterBeat() { if (!ctx.isCurrent() || !root.isConnected) return;   // left, or the same screen drawn again (a quick Back and Next): that render has its own feedback
