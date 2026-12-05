@@ -33,13 +33,13 @@
   function votesOf(sc) { return COURSE.screens.filter(function (s) { return s.template === 'vote' && s.chapter === sc.chapter; }); }
   function voteOf(ctx, s) { var a = ctx.answerOf(s.id); return a === 'a' || a === 'n' ? a : null; }
   function pic(src, cls, crop) { return src ? '<span class="' + cls + '" aria-hidden="true">' + SF.img(src, crop) + '</span>' : ''; }
-  /* The picture in two depths (MO-16, as in Chapters 5 and 6): stacked at rest they are the picture. Between them, the near thing's glow
-     (its shape in yellow, grown and blurred by the tool), so it shows as light around the thing, never over it; only opacity and transform
-     animate (course.css). */
+  /* The picture in two depths (MO-16, as in Chapters 5 and 6): stacked at rest they are the picture. Over them, the near thing's glow
+     (its shape in yellow, grown and blurred by the tool, cut away over the thing's inside), so it shows as light around the thing and on its
+     soft edge, never over the thing itself; only opacity and transform animate (course.css). */
   function depth(sc) {
     var L = sc.layers, one = function (src, cls) {
       return '<img class="' + cls + '" src="' + h(SF.asset(src)) + '" alt="" style="object-position: ' + h(sc.crop || '50% 50%') + '; transform-origin: ' + h(L.at) + '">'; };
-    return '<span class="t-vote__pic" aria-hidden="true"><span class="t-vote__depth">' + one(L.far, 't-vote__far') + one(L.glow, 't-vote__glow') + one(L.near, 't-vote__near') + '</span></span>';
+    return '<span class="t-vote__pic" aria-hidden="true"><span class="t-vote__depth">' + one(L.far, 't-vote__far') + one(L.near, 't-vote__near') + one(L.glow, 't-vote__glow') + '</span></span>';
   }
   /* The learner's record: one step per statement of the chapter. Voted: a tick where the vote matched, an open ring where it did not
      (not a cross: the record must not read as a tally of failures). The current one is ringed. Decoration: the heading says which it is. */

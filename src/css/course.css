@@ -530,7 +530,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (max-width: 767px) and (max-height: 430px), (max-width: 339px) and (max-height: 600px) { .t-vote .t-vote__pic { display: none; } .t-vote .t-vote__pic + .t-vote__col { margin-top: 0; } }   /* a phone on its side, a very small phone: the statement comes first */
 @media (min-width: 480px) and (max-width: 767px) { .t-main--vote .t-vote .sf-vote:not([hidden]) { grid-template-columns: 1fr 1fr; } }   /* a phone on its side: the two votes fit side by side */
 /* T11 motion (medium; MO-01: settled within 5 s; nothing with reduced motion). The picture (VT-12): the room pushes in flat to 103% over
-   4.5 s; the near thing comes nearer from 97% (0.2 to 2.2 s, about its own place, at), so it settles into the picture; the light behind it comes up
+   4.5 s; the near thing comes nearer from 97% (0.2 to 2.2 s, about its own place, at), so it settles into the picture; the light round it comes up
    once, 2.3 to 3.7 s. A screen voted before (t-vote--seen) opens at rest. A vote during the motion lets it finish. */
 @keyframes t-vote-near { from { scale: .97; translate: 0 1%; } to { scale: 1; translate: 0 0; } }
 @keyframes t-vote-glow { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }

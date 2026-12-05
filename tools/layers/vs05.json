@@ -1,5 +1,5 @@
 {
-  "about": "VS-05, statement 5 (approving without opening the receipts): your desk. Near: your hand on the trackpad, about to approve (the receipt segment does not locate: Grok redrew its letters). VS-05 is to be remade (its receipt carries letters made up by the image model): remake its segments with it. Glow: sf-signal (sun-400), under the near layer.",
+  "about": "VS-05, statement 5 (approving without opening the receipts): your desk. Near: your hand on the trackpad, about to approve. The receipt was redrawn with grey lines (5 Dec 2026) and the segments made again with it. Glow: sf-signal (sun-400), under the near layer.",
   "master": "../../../Backgrounds/VS-05.jpg",
   "segments": "../../../Backgrounds/segments VS-05",
   "out": "../../src/media/img",

@@ -3,8 +3,8 @@
    Board "Chapter 7" on the Design canvas, approved 5 Dec 2026 (D1-D8).
    Pictures (DxT, Grok, 5 Dec 2026): VS-01 to VS-05, each statement seen from the learner's own chair, in two depths made from DxT's Grok
    segments (tools/layers/vs0N.json): the room, and the thing the statement is about, which comes nearer and glows once (changed from the
-   user's clips on 5 Dec 2026, after a side-by-side GIF). The opening's BG-08 and its clip are in course.js. VS-05 is to be remade (its receipt
-   carries letters made up by the image model), with its segments.
+   user's clips on 5 Dec 2026, after a side-by-side GIF). The opening's BG-08 and its clip are in course.js. VS-05's receipt was redrawn with grey
+   lines on 5 Dec 2026 (it had carried letters made up by the image model), with new segments.
    DxT drafts, not yet reviewed by Suntory: the tag "Expected" on the expected answer after a vote that does not match; the summary's chip
    label "Statement N"; which statements sit beside which phrase of C7-07 on the summary (the storyboard says each statement links to one part
    of the paragraph, not which); the screen titles ("Statement n", "Everyday decisions"). In the template (vote.js), also DxT's and not in the

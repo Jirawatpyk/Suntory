@@ -11,8 +11,8 @@ middle and the near depth, and where to write. The script:
 3. optionally splits the far layer's sky from its clouds (the clouds drift behind the window frames, MO-17): a far layer without
    clouds, the clouds alone, and the far layer's front with a hole where the sky is;
 4. checks that the layers stacked are the master again (the frame at rest), and reports how far any pixel is off;
-5. optionally ("glow": a colour, "#rrggbb") writes the near layer's glow: its shape in that colour, grown and blurred, so laid under the
-   near layer it shows as light around the thing (Chapter 7's votes, VT-12). An image, not a CSS mask: a mask is fetched under CORS and
+5. optionally ("glow": a colour, "#rrggbb") writes the near layer's glow: its shape in that colour, grown and blurred, laid over the
+   near layer: it shows as light around the thing, its soft edge lit too, its inside never covered (Chapter 7's votes, VT-12). An image, not a CSS mask: a mask is fetched under CORS and
    a course opened from file:// (the tests, a local preview) could not load it.
 Needs numpy and Pillow."""
 import json, os, sys
@@ -60,6 +60,12 @@ def mask_of(names):
 
 def grow(m, r): return np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(r))).astype(np.float32) / 255
 
+def smooth_up(img, shape):
+    """A pyramid level carried up to the next size, bilinear: repeated pixels left stepped blocks in a filled hole, seen round a near
+    thing while it moves (Chapter 7's votes, UI review of 5 Dec 2026)."""
+    h, w = shape
+    return np.dstack([np.asarray(Image.fromarray(img[..., c].astype(np.float32), 'F').resize((w, h), Image.BILINEAR)) for c in range(img.shape[2])])
+
 def fill(img, known):
     """Unknown pixels filled from their surroundings (push-pull: averaged down a pyramid of known pixels, then carried back up), so a hole's
     edge takes the colour just outside it: stacked at rest, a nearer layer's soft edge lies over the wall that was really behind it."""
@@ -72,7 +78,7 @@ def fill(img, known):
         levels.append((a, w))
     out = levels[-1][0] / np.maximum(levels[-1][1], 1e-6)[..., None]
     for a, w in reversed(levels[:-1]):
-        up = np.repeat(np.repeat(out, 2, 0), 2, 1)[:a.shape[0], :a.shape[1]]
+        up = smooth_up(out, a.shape[:2])
         t = np.clip(w, 0, 1)[..., None]
         out = np.where(w[..., None] > 0, (a / np.maximum(w, 1e-6)[..., None]) * t + up * (1 - t), up)
     return np.where(k[..., None] > 0, img, out)
@@ -102,6 +108,8 @@ if 'glow' in cfg:
     rgb = np.array([int(cfg['glow'][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     g = np.asarray(Image.fromarray((np.clip(near, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(18))).astype(np.float32) / 255
     g = np.asarray(Image.fromarray((np.clip(g * 2.5, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(np.float32) / 255
+    inner = 1 - grow(1 - np.clip(near, 0, 1), 7)   # the thing's solid inside, short of its soft edge
+    g = g * (1 - inner)   # laid over the thing (vote.js), so its soft edge is lit too: under it, the edge's own pixels showed pale or dark round the light; never over its inside (UI review)
     save(np.broadcast_to(rgb, master.shape).copy(), g, p + '-glow.webp', 90)
 if 'clouds' in cfg:
     c = cfg['clouds']
