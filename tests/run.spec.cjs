@@ -28,7 +28,7 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
   await p.click('[data-act="mute"]'); assert.equal(await p.evaluate(() => SF.state.subtitles), true);
   await p.click('[data-act="replay"]');   // with ?fast=1 the introductions may already have ended (WebKit is there first); the replayed line must show its subtitle
   await p.waitForSelector('.sf-subtitle', { state: 'visible' }); check('[AU-02] mute turns subtitles on');
-  await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-who__card').first().click();
+  await p.waitForSelector('.t-wd__panel:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-wd__panel').first().click();
   await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); check('[SH-03] Next unlocks when the narration ends');
   await p.click('[data-act="next"]');   // chapter 2 intro
   await p.click('[data-act="chapters"]');
@@ -57,7 +57,7 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
       for (const k of await p.evaluate(() => COURSE.screens[__course.engine.current].clues.map(c => c.key))) await p.locator(`.sf-hotspot[data-k="${k}"]:visible`).click();
       await p.locator('.t-ask .sf-vote__btn[data-a="y"]').click(); }
     if (await p.locator('.sf-vote__btn:not([disabled])').count()) await p.locator('.sf-vote__btn:not([disabled]):not([aria-disabled])').first().click();   // a Chapter 7 vote
-    if (await p.locator('.t-who__card').count()) { await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); if (await p.locator('.t-who__card:not([disabled])').count()) await p.locator('.t-who__card').nth(1).click(); }   // the Chapter 1 choice
+    if (await p.locator('.t-wd__panel').count()) { await p.waitForSelector('.t-wd__panel:not([aria-disabled])', { timeout: 60000 }); if (await p.locator('.t-wd__panel:not([disabled])').count()) await p.locator('.t-wd__panel').nth(1).click(); }   // the Chapter 1 choice
     if (await p.locator('.sf-picopt:not([disabled])').count()) await p.locator('.sf-picopt:not([disabled])').nth(1).click();   // the Chapter 2 question (the answers arrive when it has been asked)
     if (await p.locator('.sf-option:not([disabled])').count()) {   // an assessment question: choose the right answer, then Check answer
       const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(k).click(); await p.click('[data-act="next"]'); }

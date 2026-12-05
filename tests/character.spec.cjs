@@ -1,6 +1,7 @@
-// T07 Character choice, with the Chapter 1 screen (rules CC-01 to CC-07). Moved from test/character.cjs when the screen was rebuilt from the
-// board "Chapter 1" (approved 2 Dec 2026). A line lasts 30 ms in fast mode: what happens during a line is recorded by wrapping SF.audio.play,
-// and anything pressed and read is done in one step.
+// T07 Who do you think it is? Chapter 1, WorkdayPanels (board "Chapter 1 (redesign)", approved 5 Dec 2026; rules CC-01 to CC-07). These run in
+// the fast mode, where motion is off (MO-02), so every state arrives at once. Where a test reads what happens during a line, the narration is
+// held: SF.audio.play is replaced and its lines started by hand (as tests/motion.spec.cjs does), so a line's start, its progress and its end
+// come when the test says.
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { SIZES, openCourse, goTo } = require('./helpers.cjs');
@@ -9,127 +10,202 @@ const ID = 'c1-who', Q = 'One of these four people is committing fraud. Who do y
 async function start(page, size = SIZES.desktop) { await page.setViewportSize(size); const errors = await openCourse(page); await page.locator('#gate-go').click(); return errors; }
 const idle = (page) => page.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 });
 const nextOpen = (page) => page.evaluate(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
-const card = (k) => `.t-who__card[data-k="${k}"]`;
+const panel = (k) => `.t-wd__panel[data-k="${k}"]`;
 
-test('the four are introduced under a strip; the cards wait; the person introduced is outlined @CC-01 @CC-05', async ({ page }) => {
+// the held narration: hold() keeps the lines and hooks of the next play; line(i) starts line i, prog(i, p) reports it p of the way through
+// (0 to 1, by words), end() ends the lines
+const hold = (page) => page.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
+const line = (page, i) => page.evaluate((i) => __n.o.onLine(__n.lines[i], i), i);
+const prog = (page, i, p) => page.evaluate(([i, p]) => __n.o.onProgress(__n.lines[i], i, p), [i, p]);
+const end = (page) => page.evaluate(() => { const cb = __n.o.onEnd; __n.o.onEnd = null; cb(); });
+
+/* What the four show, as one string per panel: "w" for the wide one ("=" when the four are equal), the scrim's opacity (0 clear, .38 dimmed,
+   .45 faded), and "b" if the badge is seen (an unseen badge is transparent, not hidden: its words are the button's name). */
+const look = () => { const ps = [...document.querySelectorAll('.t-wd__panel')], ws = ps.map(c => c.getBoundingClientRect().width), min = Math.min(...ws);
+  return ps.map((c, k) => (ws[k] > min * 1.5 ? 'w' : Math.max(...ws) - min < 2 ? '=' : '-') + ':' + getComputedStyle(c.querySelector('.t-wd__pic'), '::after').opacity + ':' +
+    (getComputedStyle(c.querySelector('.t-wd__badge')).opacity === '1' ? 'b' : '')).join(' '); };
+const states = () => [...document.querySelectorAll('.t-wd__panel')].map(c => c.classList.contains('is-revealed') ? 'revealed' : c.classList.contains('is-faded') ? 'faded' : '-').join();
+
+test('the four are introduced under the strip; the panels wait; the person introduced has the wide panel, the others dimmed; a badge comes with its introduction @CC-01 @CC-05', async ({ page }) => {
   const errors = await start(page);
-  await page.evaluate(() => { window.__cur = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i);
-    const q = document.querySelector('.t-who__q'); window.__cur.push(l.id + ':' + [...document.querySelectorAll('.t-who__card')].findIndex(c => c.classList.contains('is-current')) + ':' + q.classList.contains('sf-statement--strip')); }; return play.call(this, lines, o); }; });
-  const opened = await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = i; __course.engine.go(i); SF.audio.toggle(); const c = document.querySelector('.t-who__card'); c.click(); window.__why = c.getAttribute('aria-describedby');
-    const q = document.querySelector('.t-who__q'), h1 = document.querySelector('#main h1');
-    return { saved: __course.state.data.a['c1-who'] || '', h1: h1.textContent, h1Seen: h1.getBoundingClientRect().width > 2, focus: document.activeElement === h1, strip: q.classList.contains('sf-statement--strip'), lead: q.querySelector('.sf-statement__lead').textContent,
-      leadSeen: q.querySelector('.sf-statement__lead').getBoundingClientRect().width > 2, names: [...document.querySelectorAll('.sf-character__name')].map(e => e.textContent).join(), dis: c.getAttribute('aria-disabled'), status: document.getElementById('ftr-status').textContent,
-      group: document.querySelector('.sf-characters').getAttribute('role') + ' ' + document.querySelector('.sf-characters').getAttribute('aria-labelledby'), kind: c.matches('button.sf-character'), why: window.__why }; });
-  expect(opened).toEqual({ saved: '', h1: Q, h1Seen: false, focus: true, strip: true, lead: 'Meet four colleagues', leadSeen: true, names: 'Erica,Alex,Jamie,Ryan', dis: 'true', status: 'Listen, then choose.', group: 'group who-q', kind: true, why: 'ftr-status' });
-  await page.evaluate((s) => document.querySelector(s).focus(), card(1)); await page.keyboard.press('Enter'); await page.keyboard.press('Space');
+  await hold(page); await goTo(page, ID);
+  const opened = await page.evaluate(() => {
+    const c = document.querySelector('.t-wd__panel'); c.click();
+    const h1 = document.querySelector('#main h1'), lead = document.querySelector('.t-wd__lead'), g = document.querySelector('.t-wd__panels');
+    return { saved: __course.state.data.a['c1-who'] || '', h1: h1.getAttribute('aria-label'), words: h1.textContent.replace(/\s+/g, ' ').trim(), h1Seen: h1.getBoundingClientRect().width > 2, focus: document.activeElement === h1,
+      lead: lead.textContent, leadSeen: lead.getBoundingClientRect().width > 2, names: [...document.querySelectorAll('.t-wd__name')].map(e => e.textContent).join(),
+      dis: c.getAttribute('aria-disabled'), why: c.getAttribute('aria-describedby'), status: document.getElementById('ftr-status').textContent, group: g.getAttribute('role') + ' ' + g.getAttribute('aria-labelledby'), kind: c.matches('button') };
+  });
+  expect(opened).toEqual({ saved: '', h1: Q, words: Q, h1Seen: false, focus: true, lead: 'Meet four colleagues', leadSeen: true, names: 'Erica,Alex,Jamie,Ryan', dis: 'true', why: 'ftr-status', status: 'Listen, then choose.', group: 'group who-q', kind: true });
+  await page.evaluate((s) => document.querySelector(s).focus(), panel(1)); await page.keyboard.press('Enter'); await page.keyboard.press('Space');
+  expect(await page.evaluate(() => __course.state.data.a['c1-who'] || ''), 'a key does not choose while the four are introduced').toBe('');
+  // before anyone is introduced, every button already has its person's name and role (their badges unseen, not hidden: a11y review)
+  for (const words of [['Erica', 'Senior Accounts Officer', 'Finance'], ['Alex', 'Key Account Manager', 'Sales'], ['Jamie', 'Procurement Executive', 'Procurement'], ['Ryan', 'Payroll Executive', 'People and Culture']])
+    await expect(page.getByRole('button', { name: new RegExp('^' + words.join('\\s*,\\s*') + '$') }), words[0]).toHaveCount(1);   // the browser sets spaces round the commas (the card's lines are blocks)
+  const seen = [];
+  for (let i = 0; i < 6; i++) { await line(page, i); seen.push(await page.evaluate(look)); }
+  expect(seen).toEqual([
+    '=:0: =:0: =:0: =:0:',                // C1-01: no one yet, no badge
+    'w:0:b -:0.38: -:0.38: -:0.38:',      // C1-02: Erica
+    '-:0.38:b w:0:b -:0.38: -:0.38:',     // C1-03: Alex
+    '-:0.38:b -:0.38:b w:0:b -:0.38:',    // C1-04: Jamie (the Narrator introduces her)
+    '-:0.38:b -:0.38:b -:0.38:b w:0:b',   // C1-05: Ryan
+    '=:0:b =:0:b =:0:b =:0:b'             // C1-06: the question, the four equal
+  ]);
   expect(await page.evaluate(() => __course.state.data.a['c1-who'] || '')).toBe('');
-  await page.evaluate(() => SF.audio.toggle()); await idle(page);
-  expect(await page.evaluate(() => __cur)).toEqual(['C1-01:-1:true', 'C1-02:0:true', 'C1-03:1:true', 'C1-04:2:true', 'C1-05:3:true', 'C1-06:-1:true']);
   expect(errors).toEqual([]);
 });
 
-test('when C1-06 ends the full question card arrives and the cards open; a return before choosing replays nothing @CC-02', async ({ page }) => {
+test('when C1-06 ends the question comes into sight and the panels open, every badge with name and role; a return before choosing replays nothing @CC-02', async ({ page }) => {
   const errors = await start(page);
   await goTo(page, ID); await idle(page);
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Choose one person.');
-  expect(await page.evaluate(() => { const q = document.querySelector('.t-who__q'); return { strip: q.classList.contains('sf-statement--strip'), h1Seen: document.querySelector('#main h1').getBoundingClientRect().width > 2, status: document.getElementById('ftr-status').textContent,
-    open: [...document.querySelectorAll('.t-who__card')].every(c => !c.hasAttribute('aria-disabled') && !c.disabled && !c.hasAttribute('data-state')), sub: !!document.querySelector('.sf-subtitle:not([hidden])') }; }))
-    .toEqual({ strip: false, h1Seen: true, status: 'Choose one person.', open: true, sub: false });
+  const ready = await page.evaluate(() => ({ h1Seen: document.querySelector('#main h1').getBoundingClientRect().width > 2, lead: document.querySelector('.t-wd__lead').getClientRects().length, status: document.getElementById('ftr-status').textContent,
+    open: [...document.querySelectorAll('.t-wd__panel')].every(c => !c.hasAttribute('aria-disabled') && !c.disabled), sub: !!document.querySelector('.sf-subtitle:not([hidden])'),
+    roles: [...document.querySelectorAll('.t-wd__role')].every(r => r.getBoundingClientRect().width > 20) }));
+  expect(ready).toEqual({ h1Seen: true, lead: 0, status: 'Choose one person.', open: true, sub: false, roles: true });
+  expect(await page.evaluate(look)).toBe('=:0:b =:0:b =:0:b =:0:b');
   expect(await nextOpen(page)).toBe(false);
-  expect(await page.evaluate(() => { __course.engine.go(__course.engine.current); return [__course.state.data.a['c1-who'], __course.audio.playing, document.querySelector('.t-who__q').classList.contains('sf-statement--strip')].join(); })).toBe('i,false,false');
+  expect(await page.evaluate(() => { __course.engine.go(__course.engine.current); return [__course.state.data.a['c1-who'], __course.audio.playing, document.querySelector('.t-wd').classList.contains('is-first'), document.activeElement.id].join(); })).toBe('i,false,false,who-q');
+  expect(await page.evaluate(look)).toBe('=:0:b =:0:b =:0:b =:0:b');
   expect(errors).toEqual([]);
 });
 
-test('one press chooses, by keyboard too; saved and final; "Your choice" is a quiet tag; nothing is marked wrong @CC-03 @CC-05', async ({ page }) => {
+test('one press chooses, by keyboard too; saved and final; "Your choice" is a quiet tag; the other three are not dimmed or marked @CC-03 @CC-05', async ({ page }) => {
   const errors = await start(page);
   await goTo(page, ID); await idle(page);
-  await page.evaluate((s) => document.querySelector(s).focus(), card(1)); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
-  const after = await page.evaluate((s) => { document.querySelector('.t-who__card[data-k="0"]').click(); const c = document.querySelector(s), tag = c.querySelector('.t-who__you');
-    return { saved: __course.state.data.a['c1-who'], pressed: c.getAttribute('aria-pressed'), sr: c.querySelector('.t-who__sr').textContent, tag: tag && tag.textContent, quiet: !!tag && tag.classList.contains('sf-badge--tag'), hid: c.querySelector('.t-who__tags').getAttribute('aria-hidden'),
-      focus: document.activeElement.getAttribute('data-act'), worded: document.getElementById('main').classList.contains('sf-main--worded'), wrong: document.querySelectorAll('.t-who [data-state="incorrect"], .t-who .sf-mark--incorrect').length }; }, card(2));
-  expect(after).toEqual({ saved: '2', pressed: 'true', sr: ', your choice', tag: 'Your choice', quiet: true, hid: 'true', focus: 'next', worded: true, wrong: 0 });
+  await hold(page);   // the feedback's lines wait, so what follows the press is read before the reveal (a fast engine plays all three in 90 ms)
+  await page.evaluate((s) => document.querySelector(s).focus(), panel(1)); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+  const after = await page.evaluate((s) => {
+    document.querySelector('.t-wd__panel[data-k="0"]').click();
+    const c = document.querySelector(s), tag = c.querySelector('.t-wd__tags .sf-badge');
+    return { saved: __course.state.data.a['c1-who'], pressed: [...document.querySelectorAll('.t-wd__panel')].map(p => p.getAttribute('aria-pressed')).join(), sr: c.querySelector('.t-wd__sr').textContent, tag: tag && tag.textContent,
+      quiet: !!tag && tag.classList.contains('sf-badge--tag'), hid: c.querySelector('.t-wd__tags').getAttribute('aria-hidden'), ring: /inset/.test(getComputedStyle(c, '::after').boxShadow) && getComputedStyle(c, '::after').zIndex === '4', focus: document.activeElement.getAttribute('data-act'),
+      worded: document.getElementById('main').classList.contains('sf-main--worded'), others: [...document.querySelectorAll('.t-wd__panel:not([aria-pressed="true"])')].map(p => getComputedStyle(p.querySelector('.t-wd__pic'), '::after').opacity + (p.querySelector('.t-wd__tags').textContent ? 'tag' : '')).join(),
+      wrong: document.querySelectorAll('.t-wd [data-state="incorrect"], .t-wd .sf-mark--incorrect').length };
+  }, panel(2));
+  expect(after).toEqual({ saved: '2', pressed: 'false,false,true,false', sr: ', your choice', tag: 'Your choice', quiet: true, hid: 'true', ring: true, focus: 'next', worded: true, others: '0,0,0', wrong: 0 });
   expect(errors).toEqual([]);
 });
 
-test('the reveal: Erica gets the signal ring and "Her story follows", the others fade; at C1-09 all four come back and the research figure is added @CC-04', async ({ page }) => {
+test('the feedback: the lines in the panel word for word; the reveal lands on the name, Erica\'s ring and "Her story follows", the others fade; at C1-09 the four come back; the figure once it has been spoken @CC-04', async ({ page }) => {
   const errors = await start(page);
-  await page.evaluate(() => { window.__rev = []; const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i);
-    const st = [...document.querySelectorAll('.t-who__card')].map(c => c.getAttribute('data-state') || '-').join(','), pn = document.querySelector('.t-who__panel');
-    if (pn && !window.__pn) window.__pn = pn; __rev.push([l.id, st, pn ? pn.querySelectorAll('.sf-feedback__body').length : 0, !!document.querySelector('.sf-feedback__fact'), pn === window.__pn].join(':')); }; return play.call(this, lines, o); }; });
-  await goTo(page, ID); await idle(page); await page.locator(card(3)).click(); await idle(page);
-  expect(await page.evaluate(() => __rev.filter(x => /^C1-0[789]/.test(x)))).toEqual(['C1-07:-,-,-,-:1:false:true', 'C1-08:revealed,faded,faded,faded:2:false:true', 'C1-09:revealed,-,-,-:3:true:true']);
-  const lines = await page.evaluate(() => COURSE.built[1][0].vo.map(l => l.text)), cut = lines[0].indexOf('. ') + 1;
-  const end = await page.evaluate(() => { const f = document.querySelector('.t-who__panel'), e = document.querySelector('.t-who__card[data-k="0"]'), fact = f.querySelector('.sf-feedback__fact');
-    return { head: f.querySelector('.sf-feedback__head').textContent, body: [...f.querySelectorAll('.sf-feedback__body')].map(x => x.textContent), badge: e.querySelector('.t-who__it').textContent,
-      sr: e.querySelector('.t-who__sr').textContent, fact: fact.textContent, cite: !!fact.querySelector('cite'), sub: !!document.querySelector('.sf-subtitle:not([hidden])') }; });
-  expect(end).toMatchObject({ head: lines[0].slice(0, cut), body: [lines[0].slice(cut + 1), lines[1], lines[2]], badge: 'Her story follows', sr: ', it was Erica', cite: true, sub: false });
-  expect(end.fact).toBe('Half ran 12 months or more before being found. Median loss: US$104,000. Source: ACFE, Occupational Fraud 2026: A Report to the Nations (2,402 cases in 143 countries and territories).');
+  await hold(page); await goTo(page, ID); await end(page);   // the introductions heard: the four open
+  await page.locator(panel(3)).click();   // fast mode: no beat, the feedback starts at once
+  const vo = await page.evaluate(() => __n.lines.map(l => l.text)), cut = vo[0].indexOf('. ') + 1;
+  const REV = await page.evaluate(() => SF.words.startOf('Erica', __n.lines[1].text));
+  expect(REV, 'the name is inside C1-08, not at its start').toBeGreaterThan(0.1);
+  const read = () => page.evaluate(() => { const f = document.querySelector('.t-wd__panel-fb'); if (!window.__fb) window.__fb = f;
+    return { bodies: [...f.querySelectorAll('.sf-feedback__body:not([hidden])')].map(x => x.textContent), same: f === window.__fb, fact: !!f.querySelector('.sf-feedback__fact'), sub: !!document.querySelector('.sf-subtitle:not([hidden])') }; });
+  const first = await read();
+  expect(first).toEqual({ bodies: [vo[0].slice(cut + 1)], same: true, fact: false, sub: false });
+  expect(await page.evaluate(() => document.querySelector('.t-wd__panel-fb .sf-feedback__head').textContent)).toBe(vo[0].slice(0, cut));
+  await line(page, 0);
+  await line(page, 1);   // C1-08 starts: "In this story, it's Erica."
+  expect(await page.evaluate(states), 'not at the line\'s start').toBe('-,-,-,-');
+  await prog(page, 1, REV - 0.02);
+  expect(await page.evaluate(states)).toBe('-,-,-,-');
+  await prog(page, 1, REV);   // the name
+  expect(await page.evaluate(states)).toBe('revealed,faded,faded,faded');
+  expect(await page.evaluate(look)).toBe('w:0:b -:0.45:b -:0.45:b -:0.45:b');
+  const rev = await page.evaluate(() => { const e = document.querySelector('.t-wd__panel[data-k="0"]'), r = document.querySelector('.t-wd__panel[data-k="3"]');
+    return { badge: e.querySelector('.t-wd__it').textContent, sr: e.querySelector('.t-wd__sr').textContent, mine: r.querySelector('.t-wd__tags').textContent, mineSr: r.querySelector('.t-wd__sr').textContent }; });
+  expect(rev).toEqual({ badge: 'Her story follows', sr: ', it was Erica', mine: 'Your choice', mineSr: ', your choice' });
+  expect((await read()).bodies).toEqual([vo[0].slice(cut + 1), vo[1]]);
+  await line(page, 2);   // C1-09: "They all look normal."
+  expect(await page.evaluate(states)).toBe('revealed,-,-,-');
+  expect(await page.evaluate(look)).toBe('=:0:b =:0:b =:0:b =:0:b');
+  expect(await read()).toEqual({ bodies: [vo[0].slice(cut + 1), vo[1], vo[2]], same: true, fact: false, sub: false });
+  expect(await nextOpen(page)).toBe(false);
+  await end(page);
+  const fact = await page.evaluate(() => { const f = document.querySelector('.t-wd__panel-fb .sf-feedback__fact'); return { text: f.textContent, cite: !!f.querySelector('cite') }; });
+  expect(fact).toEqual({ text: 'Half ran 12 months or more before being found. Median loss: US$104,000. Source: ACFE, Occupational Fraud 2026: A Report to the Nations (2,402 cases in 143 countries and territories).', cite: true });
   expect(await nextOpen(page)).toBe(true);
-  // a return after choosing: open at once, everything shown, at the bridge
-  await page.evaluate(() => __course.engine.go(__course.engine.current));
+  // a return after choosing: open at once, everything shown
+  await page.evaluate(() => { __course.audio.play = __course.audio.__play; __course.engine.go(__course.engine.current); });
   expect(await nextOpen(page)).toBe(true);
-  expect(await page.evaluate(() => [document.querySelectorAll('.t-who__panel .sf-feedback__body').length, document.querySelector('.t-who__card[data-k="3"]').getAttribute('aria-pressed'), [...document.querySelectorAll('.t-who__card')].map(c => c.getAttribute('data-state') || '-').join(), !!document.querySelector('.sf-feedback__fact')].join('|'))).toBe('3|true|revealed,-,-,-|true');
+  expect(await page.evaluate(() => [document.querySelectorAll('.t-wd__panel-fb .sf-feedback__body:not([hidden])').length, document.querySelector('.t-wd__panel[data-k="3"]').getAttribute('aria-pressed'), !!document.querySelector('.sf-feedback__fact'), document.activeElement.id].join('|'))).toBe('3|true|true|who-q');
+  expect(await page.evaluate(states)).toBe('revealed,-,-,-');
   expect(errors).toEqual([]);
 });
 
-test('the revealed card uses the Style guide signal; a faded card uses the faded opacity @CC-04', async ({ page }) => {
+test('the reveal ring is the Style guide signal with its ink edge; the faded panels keep their badges readable @CC-04', async ({ page }) => {
   const errors = await start(page);
-  await page.evaluate(() => { const play = SF.audio.play; SF.audio.play = function (lines, o) { const on = o.onLine; o.onLine = function (l, i) { if (on) on(l, i); if (l.id === 'C1-08') { SF.audio.toggle(); } }; return play.call(this, lines, o); }; });
-  await goTo(page, ID); await idle(page); await page.locator(card(1)).click();
-  await page.waitForFunction(() => document.querySelector('.t-who__card[data-k="0"]').getAttribute('data-state') === 'revealed');
-  await page.waitForTimeout(400);   // the border colour's own transition
-  const look = await page.evaluate(() => { const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), probe = document.createElement('i'); probe.style.color = css('--sf-signal'); document.body.appendChild(probe); const signal = getComputedStyle(probe).color; probe.remove();
-    const e = document.querySelector('.t-who__card[data-k="0"]'), j = document.querySelector('.t-who__card[data-k="2"]');
-    return { ring: getComputedStyle(e).borderTopColor === signal, faded: getComputedStyle(j.querySelector('.t-who__pic')).opacity === css('--sf-opacity-faded'), words: getComputedStyle(j).opacity === '1' && getComputedStyle(j.querySelector('.t-who__role')).opacity === '1',
-      tagsUnderFace: [...document.querySelectorAll('.t-who__tags .sf-badge')].every(b => { const r = b.getBoundingClientRect(), pic = b.closest('.t-who__card').querySelector('.t-who__pic').getBoundingClientRect(); return r.top >= pic.top + pic.height * 0.55 && r.bottom <= pic.bottom; }) }; });
-  expect(look, 'the picture fades, the words keep their contrast; the tags sit on the foot of the picture, below the face').toEqual({ ring: true, faded: true, words: true, tagsUnderFace: true });
+  await hold(page); await goTo(page, ID); await end(page);
+  await page.locator(panel(1)).click(); await line(page, 0); await line(page, 1); await prog(page, 1, 1);
+  const look2 = await page.evaluate(() => { const css = (n) => { const i = document.createElement('i'); i.style.color = `var(${n})`; document.body.appendChild(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+    const e = getComputedStyle(document.querySelector('.t-wd__panel[data-k="0"]')).boxShadow, j = document.querySelector('.t-wd__panel[data-k="2"]');
+    return { signal: e.includes(css('--sf-signal')), edge: e.includes(css('--sf-signal-edge')), card: getComputedStyle(j).opacity === '1' && getComputedStyle(j.querySelector('.t-wd__card')).opacity === '1' };
+  });
+  expect(look2, 'the picture is dimmed under a scrim; the badge over it keeps its contrast').toEqual({ signal: true, edge: true, card: true });
   expect(errors).toEqual([]);
 });
 
-test('a choice made while the introductions are replayed leaves no card outlined but the chosen one; the pictures are hidden from screen readers @CC-03 @CC-05', async ({ page }) => {
+test('a choice made while the introductions are replayed: the wide panel goes, the choice is saved; the pictures are hidden from screen readers @CC-03 @CC-05', async ({ page }) => {
   const errors = await start(page);
   await goTo(page, ID); await idle(page);
-  expect(await page.evaluate(() => [...document.querySelectorAll('.t-who__pic')].every(e => e.getAttribute('aria-hidden') === 'true'))).toBe(true);
-  await page.evaluate(() => { __course.audio.play(COURSE.built[1][0].intro, { onLine: function () {} }); });   // stand-in for Replay: lines play while the cards are open
-  await page.evaluate((s) => { document.querySelector('.t-who__card[data-k="1"]').classList.add('is-current'); document.querySelector(s).focus(); }, card(3)); await page.keyboard.press('Space');
-  expect(await page.evaluate(() => [__course.state.data.a['c1-who'], document.querySelectorAll('.t-who__card.is-current').length].join())).toBe('3,0');
+  expect(await page.evaluate(() => [...document.querySelectorAll('.t-wd__frame, .t-wd__sweep')].every(e => e.getAttribute('aria-hidden') === 'true') && [...document.querySelectorAll('.t-wd__pic img')].every(i => i.alt === ''))).toBe(true);
+  await page.evaluate(() => { SF.audio.toggle(); document.querySelector('[data-act="replay"]').click(); });   // Replay: the introductions again, the four open
+  await page.evaluate(() => __course.audio.playing || SF.audio.toggle());
+  await page.waitForFunction(() => document.querySelector('.t-wd__panel.is-current'), null, { timeout: 10000 });
+  await page.evaluate((s) => document.querySelector(s).focus(), panel(3)); await page.keyboard.press('Space');
+  expect(await page.evaluate(() => [__course.state.data.a['c1-who'], document.querySelectorAll('.t-wd__panel.is-current').length, document.querySelector('.t-wd').classList.contains('has-current')].join())).toBe('3,0,false');
   expect(errors).toEqual([]);
 });
 
-test('on a desktop the subtitle sits in the slot of the concept and the vote, and the page does not scroll while the four are introduced @CC-07 @AU-01', async ({ page }) => {
+test('while the four are introduced the subtitle has its own place under the panels; the page does not scroll; a Replay keeps it there @CC-07 @AU-01', async ({ page }) => {
   const errors = await start(page);
-  const bar = async (id) => page.evaluate((sid) => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); if (__course.audio.playing) __course.audio.toggle();
-    return null; }, id).then(() => page.waitForTimeout(150)).then(() => page.evaluate(() => { const s = document.querySelector('.sf-subtitle'); return { bottom: Math.round(s.getBoundingClientRect().bottom), scroll: document.documentElement.scrollHeight - innerHeight, strip: !!document.querySelector('.sf-statement--strip') }; }));
-  const who = await bar(ID), concept = await bar('c2-triangle'), vote = await bar('c7-vote-1');
-  expect(who.strip).toBe(true);
-  expect(Math.abs(who.bottom - concept.bottom), 'the same slot as the concept').toBeLessThanOrEqual(1);
-  expect(Math.abs(who.bottom - vote.bottom), 'the same slot as the vote').toBeLessThanOrEqual(1);
-  expect(who.scroll).toBe(0);
+  const bar = () => page.evaluate(() => { const s = document.querySelector('.sf-subtitle:not([hidden])'), sub = document.querySelector('.t-wd__sub'), ps = [...document.querySelectorAll('.t-wd__panel')].map(p => p.getBoundingClientRect());
+    if (!s) return null; const r = s.getBoundingClientRect();
+    return { inPlace: sub.contains(s), below: ps.every(p => r.top >= p.bottom - 1), scroll: document.documentElement.scrollHeight - innerHeight }; });
+  // the narration is paused in the same step that starts it, so its first line's subtitle is on screen (a line lasts 30 ms here)
+  await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); if (__course.audio.playing) __course.audio.toggle(); });
+  await page.waitForTimeout(150);
+  expect(await bar(), 'introductions').toEqual({ inPlace: true, below: true, scroll: 0 });
+  await page.evaluate(() => __course.audio.toggle()); await idle(page);
+  await page.evaluate(() => { document.querySelector('[data-act="replay"]').click(); if (__course.audio.playing) __course.audio.toggle(); });
+  await page.waitForTimeout(150);
+  expect(await bar(), 'a Replay after the four are open').toEqual({ inPlace: true, below: true, scroll: 0 });
   expect(errors).toEqual([]);
 });
 
-const FIT = [[1280, 720], [1280, 620], [1024, 700], [1024, 768], [768, 1024], [820, 1180]];
+const FIT = [[1280, 720], [1280, 620], [1366, 640], [1024, 700], [1024, 768], [768, 1024], [820, 1180]];
 for (const [w, h] of FIT) {
-  test(`${w} × ${h}: no page scroll before or after the choice, nothing sticks out; from 1024 px the panel has two columns @CC-06 @LY-01`, async ({ page }) => {
+  test(`${w} × ${h}: no page scroll before or after the choice, research figure included; the panel does not scroll inside; nothing sticks out @CC-06 @LY-01`, async ({ page }) => {
     const errors = await start(page, { width: w, height: h });
     await goTo(page, ID); await idle(page);
-    const m = () => page.evaluate(() => ({ scroll: document.documentElement.scrollHeight - innerHeight, side: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('.t-who__card *:not(img)')].some(e => { const r = e.getBoundingClientRect(), c = e.closest('.t-who__card').getBoundingClientRect(); return r.width && (r.right > c.right + 1 || r.left < c.left - 1); }) }));
-    expect(await m(), 'before').toEqual({ scroll: 0, side: 0, out: false });
-    await page.locator(card(0)).click(); await idle(page); await page.waitForTimeout(100);
-    expect(await m(), 'after, with the research figure').toEqual({ scroll: 0, side: 0, out: false });
-    if (w >= 1024) expect(await page.evaluate(() => { const p = [...document.querySelectorAll('.t-who__panel .sf-feedback__body')].map(e => e.getBoundingClientRect()); return p[1].left > p[0].right && Math.abs(p[1].top - p[0].top) < 2 && p[2].left === p[1].left; })).toBe(true);
+    const m = () => page.evaluate(() => { const fb = document.querySelector('.t-wd__panel-fb');
+      return { scroll: document.documentElement.scrollHeight - innerHeight, side: document.documentElement.scrollWidth - innerWidth, inside: fb ? fb.scrollHeight - fb.clientHeight : 0,
+        out: [...document.querySelectorAll('.t-wd__badge')].some(b => { const r = b.getBoundingClientRect(), c = b.closest('.t-wd__panel').getBoundingClientRect(); return r.right > c.right + 1 || r.left < c.left - 1; }) }; });
+    expect(await m(), 'before').toEqual({ scroll: 0, side: 0, inside: 0, out: false });
+    await page.locator(panel(0)).click(); await idle(page); await page.waitForTimeout(100);
+    expect(await m(), 'after, with the research figure').toEqual({ scroll: 0, side: 0, inside: 0, out: false });
+    const place = await page.evaluate(() => { const st = document.querySelector('.t-wd__stage').getBoundingClientRect(), fb = document.querySelector('.t-wd__panel-fb').getBoundingClientRect(), q = document.querySelector('.t-wd__q');
+      return { beside: fb.left >= st.right, below: fb.top >= st.bottom, oneLine: q.getBoundingClientRect().height < parseFloat(getComputedStyle(q).lineHeight) * 1.5 }; });
+    if (w >= 1024) expect(place, 'desktop: the four on the left of the panel, the question on one line').toMatchObject({ beside: true, oneLine: true });
+    else expect(place.below, 'tablet: the panel under the four').toBe(true);
     expect(errors).toEqual([]);
   });
 }
 
-test('390 × 664: the four fit before the choice; after it the cards are chips and the panel, to its research figure, is brought into view @CC-06', async ({ page }) => {
+test('390 × 664: the four bands and the subtitle fit above the footer; after the choice a row of tiles pinned under the header, their tags inside the screen, and the panel brought into view to its figure @CC-06', async ({ page }) => {
   const errors = await start(page, SIZES.phone);
-  await goTo(page, ID); await idle(page);
-  expect(await page.evaluate(() => { const ft = document.getElementById('ftr').getBoundingClientRect().top; return [...document.querySelectorAll('.t-who__card')].every(c => c.getBoundingClientRect().bottom <= ft + 1); }), 'the four cards above the footer').toBe(true);
-  await page.locator(card(3)).click(); await idle(page); await page.waitForTimeout(700);
-  const v = await page.evaluate(() => { const ft = document.getElementById('ftr').getBoundingClientRect(), hd = document.getElementById('hdr').getBoundingClientRect(), last = document.querySelector('.t-who__panel').lastElementChild.getBoundingClientRect();
-    return { q: document.querySelector('.t-who__q').getBoundingClientRect().height <= 1, pic: Math.round(document.querySelector('.t-who__pic').getBoundingClientRect().height), badge: document.querySelector('.t-who__card[data-k="0"] .t-who__it').textContent, last: last.bottom <= ft.top + 1 && last.top >= hd.bottom - 1, side: document.documentElement.scrollWidth - innerWidth }; });
-  expect(v).toEqual({ q: true, pic: 40, badge: 'Her story follows', last: true, side: 0 });
+  // paused in the step that opens the screen, so the first line's subtitle is there to measure (a line lasts 30 ms here)
+  await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); if (__course.audio.playing) __course.audio.toggle(); });
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => !!document.querySelector('.t-wd__sub .sf-subtitle:not([hidden])')), 'the subtitle in its place').toBe(true);
+  const before = await page.evaluate(() => { const ft = document.getElementById('ftr').getBoundingClientRect().top;
+    return { panels: [...document.querySelectorAll('.t-wd__panel')].every(c => c.getBoundingClientRect().bottom <= ft + 1), sub: document.querySelector('.t-wd__sub').getBoundingClientRect().bottom <= ft + 1 }; });
+  expect(before, 'the four and the subtitle above the footer').toEqual({ panels: true, sub: true });
+  await page.evaluate(() => __course.audio.toggle()); await idle(page);
+  await page.locator(panel(3)).click(); await idle(page); await page.waitForTimeout(700);
+  const v = await page.evaluate(() => { const ft = document.getElementById('ftr').getBoundingClientRect(), hd = document.getElementById('hdr').getBoundingClientRect(), last = document.querySelector('.t-wd__panel-fb').lastElementChild.getBoundingClientRect();
+    const tags = [...document.querySelectorAll('.t-wd__tags .sf-badge')].map(b => b.getBoundingClientRect()), ps = [...document.querySelectorAll('.t-wd__panel')].map(p => p.getBoundingClientRect());
+    return { q: document.querySelector('.t-wd__q').getBoundingClientRect().height <= 1, row: ps.every(p => Math.abs(p.top - ps[0].top) < 1), tile: Math.round(ps[0].height), tags: tags.length, inside: tags.every(t => t.left >= 0 && t.right <= innerWidth),
+      badge: document.querySelector('.t-wd__panel[data-k="0"] .t-wd__it').textContent, last: last.bottom <= ft.top + 1 && last.top >= hd.bottom - 1, side: document.documentElement.scrollWidth - innerWidth }; });
+  expect(v).toEqual({ q: true, row: true, tile: 84, tags: 2, inside: true, badge: 'Her story follows', last: true, side: 0 });
+  const pinned = await page.evaluate(() => { scrollTo(0, 1e5); const hd = document.getElementById('hdr').getBoundingClientRect(), st = document.querySelector('.t-wd__stage').getBoundingClientRect(); return st.top >= hd.bottom - 1 && st.top <= hd.bottom + 20; });
+  expect(pinned, 'the tiles stay under the header while the panel scrolls').toBe(true);
   await page.evaluate(() => __course.engine.go(__course.engine.current));
   expect(await page.evaluate(() => document.activeElement.id)).toBe('who-q');
   expect(errors).toEqual([]);

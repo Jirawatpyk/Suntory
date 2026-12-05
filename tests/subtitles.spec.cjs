@@ -29,7 +29,7 @@ for (const id of LONG) {
   });
 }
 
-for (const id of ['c1-who', 'c3-inbox']) {
+for (const id of ['c6-case-1', 'c3-inbox']) {   // screens whose subtitle docks on a phone (Chapter 1's keeps its own place under the four since its redesign, CC-07)
   test(`390 px, ${id}: while the subtitle is docked, the end of the content can be scrolled out from under it @AU-01`, async ({ page }) => {
     const errors = await open(page, id);
     expect((await sub(page)).docked, 'the subtitle docks on this screen').toBe(true);
@@ -47,8 +47,8 @@ for (const id of ['c1-who', 'c3-inbox']) {
   });
 }
 
-test('390 px, c1-who: the room for a docked subtitle stays when a line ends or the narration stops, and goes when Subtitles is turned off or the screen changes @AU-01', async ({ page }) => {
-  const errors = await open(page, 'c1-who');
+test('390 px, c6-case-1: the room for a docked subtitle stays when a line ends or the narration stops, and goes when Subtitles is turned off or the screen changes @AU-01', async ({ page }) => {
+  const errors = await open(page, 'c6-case-1');
   const room = () => page.evaluate(() => document.getElementById('main').classList.contains('has-docked'));
   expect(await room(), 'docked, with room').toBe(true);
   await page.locator('footer [data-act="subs"]').click();
@@ -64,23 +64,28 @@ test('390 px, c1-who: the room for a docked subtitle stays when a line ends or t
   expect(errors).toEqual([]);
 });
 
-test('390 px, c1-who: a control reached with Tab is not left under the docked subtitle @AU-01', async ({ page }) => {
-  const errors = await open(page, 'c1-who');
+test('390 px, c5-hunt: a control reached with Tab is not left under the docked subtitle @AU-01', async ({ page }) => {
+  const errors = await open(page, 'c5-hunt');
   expect((await sub(page)).docked, 'the subtitle docks on this screen').toBe(true);
   const cards = await page.locator('#main button').count();
-  expect(cards, 'the character cards').toBeGreaterThanOrEqual(4);
+  expect(cards, 'the controls on the screen').toBeGreaterThanOrEqual(4);
   await page.locator('#main h1').focus();
-  let checked = 0;
+  /* Each control reached in the screen is either above the docked bar, or the bar has gone back to its own place (Firefox does that for
+     the hunt's first markers): neither leaves it under the bar. */
+  let reached = 0, docked = 0;
   for (let i = 0; i < 12; i++) {
     await page.keyboard.press('Tab');
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // the course checks the place a frame after the browser's own scroll
     const r = await page.evaluate(() => { const a = document.activeElement, s = document.querySelector('.sf-subtitle');
-      if (!a || !document.getElementById('main').contains(a) || !s.classList.contains('is-docked')) return null;
-      return { bottom: Math.round(a.getBoundingClientRect().bottom), barTop: Math.round(s.getBoundingClientRect().top), name: a.textContent.trim().slice(0, 30) }; });
+      if (!a || !document.getElementById('main').contains(a)) return null;
+      return { docked: s.classList.contains('is-docked'), bottom: Math.round(a.getBoundingClientRect().bottom), barTop: Math.round(s.getBoundingClientRect().top), name: a.textContent.trim().slice(0, 30) }; });
     if (!r) continue;
-    checked++;
+    reached++;
+    if (!r.docked) continue;
+    docked++;
     expect(r.bottom, `${r.name} ends above the bar`).toBeLessThanOrEqual(r.barTop);
   }
-  expect(checked, 'controls checked while docked').toBeGreaterThanOrEqual(4);
+  expect(reached, 'controls reached in the screen').toBeGreaterThanOrEqual(4);
+  expect(docked, 'controls checked while docked').toBeGreaterThanOrEqual(1);
   expect(errors).toEqual([]);
 });

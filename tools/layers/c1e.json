@@ -1,0 +1,30 @@
+{
+  "about": "C1-E, Chapter 1 (c1-who): Erica standing behind her finance desk (the remake of 5 Dec, D8). Near: the person, who steps forward when introduced (spot parallax, MO-10). Front: what stands before them, over the person and the glow. Glow: sf-signal (sun-400).",
+  "master": "../../../Backgrounds/C1-E_v2.jpg",
+  "segments": "../../../Backgrounds/segments C1-E2",
+  "out": "../../src/media/img",
+  "prefix": "c1e",
+  "mid": [],
+  "near": [
+    "woman-with-glasses/woman-with-glasses-1.png",
+    "woman-at-desk/woman-at-desk-2.png",
+    "brown-bob-hair/brown-bob-hair-1.png",
+    "smiling-face/smiling-face-1.png",
+    "round-eyeglasses.png",
+    "navy-cardigan/navy-cardigan-1.png",
+    "white-collared-shirt/white-collared-shirt-1.png",
+    "yellow-lanyard.png",
+    "id-badge.png",
+    "id.png",
+    "wristwatch.png"
+  ],
+  "glow": "#ffd84a",
+  "front": [
+    "wooden-desk/wooden-desk-1.png",
+    "notebook.png",
+    "gray-mug.png",
+    "black-keyboard.png",
+    "computer-monitor/computer-monitor-2.png",
+    "potted-plant/potted-plant-1.png"
+  ]
+}

@@ -108,7 +108,7 @@ test('a double press of Next during the fade moves one screen @SH-33', async ({ 
   expect(errors).toEqual([]);
 });
 
-for (const id of ['c1-who', 'c3-inbox']) {
+for (const id of ['c6-case-1', 'c3-inbox']) {   // screens whose subtitle docks on a phone (Chapter 1's keeps its own place under the four since its redesign, CC-07)
   test(`390 px, ${id}: a docked subtitle stays where it is while the screen fades in @SH-33 @AU-01`, async ({ page }) => {
     const errors = await start(page, SIZES.phone);
     const prev = await page.evaluate(sid => COURSE.screens[COURSE.screens.findIndex(s => s.id === sid) - 1].id, id);

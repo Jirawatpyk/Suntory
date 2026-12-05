@@ -60,7 +60,7 @@ for (const [w, h] of SIZES) {
       else if (tpl === 'vote') { await p.locator('.sf-vote__btn[data-v="a"]').click(); did = 'voted'; }
       else if (tpl === 'inbox') { for (let i = 0; i < 3; i++) { if (i) { await p.waitForFunction((i) => !__course.audio.playing && document.querySelector('[data-row="' + i + '"].is-next'), i); await p.locator('[data-row="' + i + '"]').click(); } await p.waitForFunction(() => !__course.audio.playing && document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); } did = 'all decided'; }
       else if (tpl === 'concept') { await p.locator('.sf-picopt[data-side="p"]').click(); did = 'answered'; }
-      else if (tpl === 'character') { await p.waitForSelector('.t-who__card:not([aria-disabled])'); await p.locator('.t-who__card').nth(2).click(); did = 'chosen'; }
+      else if (tpl === 'character') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(2).click(); did = 'chosen'; }
       else if (tpl === 'result') { await p.click('[data-do="review"]'); did = 'review open'; }
       if (did) { await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(60); acted++; await basics(id + ' (' + did + ')', false); await axe(id + ' (' + did + ')'); }
     }

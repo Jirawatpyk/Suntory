@@ -52,7 +52,7 @@ for (const [w, h, tier] of MATRIX) {
       else if (tpl === 'vote' && await p.locator('.sf-vote__btn[data-v="a"]').count()) await p.locator('.sf-vote__btn[data-v="a"]').click();
       else if (tpl === 'inbox') { await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); }
       else if (tpl === 'concept') await p.locator('.sf-picopt[data-side="p"]').click();
-      else if (tpl === 'character') { await p.waitForSelector('.t-who__card:not([aria-disabled])'); await p.locator('.t-who__card').nth(2).click(); }
+      else if (tpl === 'character') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(2).click(); }
       else did = false;
       if (did) { acted++; await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(450); const z = await m();
         if (z.stay && Math.abs(z.hdr - a.hdr) > 1) add('header-moves', S + ' ' + id + ' ' + a.hdr + '→' + z.hdr);

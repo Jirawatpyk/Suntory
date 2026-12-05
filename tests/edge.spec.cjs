@@ -33,7 +33,7 @@ test('locks at real speed, Back, double clicks, dialogs and the narration, Start
   await p.evaluate(() => document.querySelector('[data-act="next"]').click()); assert.equal(await at(p), 'c1-who');
   await p.evaluate(() => __course.engine.go(__course.engine.current + 1)); assert.equal(await at(p), 'c1-who');
   check('[SH-03 SH-02] at real speed: Next is locked while the first line plays; pressing it or jumping ahead does nothing');
-  await until(p, () => !!document.querySelector('.t-who__card:not([aria-disabled])')); await p.locator('.t-who__card').first().click();   // the Chapter 1 choice: then the feedback plays
+  await until(p, () => !!document.querySelector('.t-wd__panel:not([aria-disabled])')); await p.locator('.t-wd__panel').first().click();   // the Chapter 1 choice: then the feedback plays
   await until(p, () => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); await nav('next'); assert.equal(await at(p), 'c2-intro');
   await nav('back'); assert.equal(await at(p), 'c1-who'); assert.equal(await nextLocked(p), false);
   check('[SH-03 SH-23] Back crosses the chapter boundary to the screen before; a screen that was done has Next open at once');
@@ -56,7 +56,7 @@ test('locks at real speed, Back, double clicks, dialogs and the narration, Start
     assert.deepEqual(await p.evaluate(() => [COURSE.screens[__course.engine.current].id, document.activeElement.tagName, !!document.activeElement.closest('#main')]), ['c1-intro', 'H1', true]);
     check('[SH-12 SH-10] choosing a done chapter in the Chapters menu opens its opening screen with focus on the heading'); }
   { await p.evaluate(() => __course.engine.home()); await p.click('#home-reset'); await p.click('dialog [data-go]'); await p.waitForTimeout(100);
-    assert.deepEqual(await p.evaluate(() => [document.activeElement.id, __course.state.data.m]), ['home-t', 0]); await p.click('#home-go'); await nav('next'); await until(p, () => !!document.querySelector('.t-who__card:not([aria-disabled])')); await p.locator('.t-who__card').first().click(); await until(p, () => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); await nav('next');
+    assert.deepEqual(await p.evaluate(() => [document.activeElement.id, __course.state.data.m]), ['home-t', 0]); await p.click('#home-go'); await nav('next'); await until(p, () => !!document.querySelector('.t-wd__panel:not([aria-disabled])')); await p.locator('.t-wd__panel').first().click(); await until(p, () => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled')); await nav('next');
     check('[SH-16 SH-10] Start over: focus goes to the course home heading, not to a header button'); }
   { await p.evaluate((i) => { __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, await idx(p, 'a-q1')); assert.equal(await p.locator('[data-act="back"]').count(), 0); }
   check('[SH-23] a question has no Back');

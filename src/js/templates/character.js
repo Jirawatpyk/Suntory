@@ -1,137 +1,207 @@
-/* T07 Character choice (Style guide: CharacterChoice, StatementCard, FeedbackPanel). Chapter 1, "Who do you think it is?".
-   Design: option A of the board row T07 (approved by Tao on 1 Dec 2026): the question card above four person cards; four in a row
-   from 1024 px, two by two below that; on a phone the pictures are short (head and shoulders) so the question and the four cards fit.
+/* T07 Who do you think it is? Chapter 1 (board "Chapter 1 (redesign)", approved 5 Dec 2026; Style guide: WorkdayPanels, IdBadge, FeedbackPanel).
+   Design: four picture panels, one person's ordinary working day each: tall panels side by side on a desktop and a tablet, bands on a phone.
+   Each panel is one picture in depths (tools/scene-layers.py): the room (far), the person (near), what stands in front of them (front), and
+   the person's yellow glow, unseen at rest. Each carries an ID badge on a small yellow clip, with name and role.
+   - Arrival (first visit): the four open like shutters, in turn. The question is the page's heading but stays out of sight until it is asked.
+   - While a person is introduced (a line with `who`): their panel widens, the picture pushes in flat, the person steps forward and settles,
+     one glow, and their badge swings in (spot parallax: only the person moves on their own). The others narrow and dim.
+   - The question (the last intro line): the four back to equal widths, the question word by word; the four are the choice buttons.
+   - The press: a beat (your choice lifts and gets its tag), then the four fade out and come back beside the feedback panel (on a phone, as
+     a row of tiles pinned under the header), the question on one line across the top.
+   - The feedback (C1-07 to C1-09) word for word in the panel, no subtitle bar: a lens passes once over the four at "you can't tell by looking";
+     the badges lift together at "Any of them"; on the revealed person's name their panel widens, they come nearer, one glow, a ring and the
+     reveal badge, the others fade; at the last line the four come back; when it has been spoken, the research figure counts up.
+   Every motion is still within 5 s of its cue, none plays under reduced motion, Pause holds it (the waits below run on an animation's clock),
+   and Replay plays the picture's motion again (motion.js PICTURE).
 
    Data: { id, template: 'character', unlockNext: 'answered',
-           question,                                   // on-screen, the words of the last intro line
-           people: [{ name, role, pic, clip }, …],     // four; pic = a cut-out of the whole figure (the card shows its head and shoulders); none yet = a grey stand-in
-                                                       // clip (optional): { src (path without extension: a .webm and an .mp4 ship), scale, lift }, the portrait brought to life (MO-11)
-           intro: [line, …],                           // spoken before the choice; a line with `who: k` marks person k as the one being introduced
-           vo: [line, …],                              // spoken after the choice, the same for every choice; shown in the panel word for word
-           reveal: k, revealAt: lineIndex,             // the person revealed, and the vo line that reveals them
-           lead, revealBadge,                          // optional, on screen only: the question card's strip while the four are introduced; the revealed card's badge
-           fact: { text, source, cite, note } }        // optional, on screen only: a research figure, shown with the last feedback line (board "Chapter 1", 2 Dec 2026)
+           question,                                    // on-screen, the words of the last intro line (the h1)
+           people: [{ name, role, scene, pic? }, …],    // role "Title · Department": the department goes on its own line; pic: not used here (course home's faces)
+             scene: { far, near, glow, front?, x }      // the picture's layers, each the picture's size; x: where the person stands, % across
+           intro: [line, …],                            // spoken before the choice; a line with `who: k` introduces person k
+           vo: [line, …],                               // spoken after the choice, the same for every choice; shown in the panel word for word
+           reveal: k, revealAt: lineIndex,              // the person revealed, and the vo line that names them (the reveal lands on the name)
+           lead, revealBadge,                           // optional, on screen only: the strip while the four are introduced; the revealed badge
+           fact: { text, source, cite, note } }         // optional, on screen only: a research figure, after the last line
    Rules: one press chooses and the choice cannot be changed; no choice is wrong and nothing is scored; the answer is saved as the
    person's index ('0' to '3'); 'i' means the intro has been heard and no choice is in yet. */
 (function () {
   'use strict';
-  var h = SF.h, PROMPT = 'Choose one person.';
+  var h = SF.h, PROMPT = 'Choose one person.', WAIT = 'Listen, then continue.';
   SF.templates.character = {
-    layout: 'story', ownAudio: true, mainClass: 't-main--who',
+    layout: 'story', ownAudio: true, mainClass: 't-main--wd',
     check: function (sc, stop, warn, line) {
       if (!sc.question) stop('no question');
       if (!Array.isArray(sc.people) || sc.people.length < 2) stop('people: at least two');
-      sc.people.forEach(function (p, k) { if (!p || !p.name || !p.role) stop('person ' + (k + 1) + ' needs a name and a role'); });
+      sc.people.forEach(function (p, k) {
+        if (!p || !p.name || !p.role) stop('person ' + (k + 1) + ' needs a name and a role');
+        var s = p && p.scene;
+        if (!s || ['far', 'near', 'glow'].some(function (d) { return typeof s[d] !== 'string' || !s[d]; })) stop('person ' + (k + 1) + ' needs a scene { far, near, glow, front? }');
+        else if (s.front !== undefined && (typeof s.front !== 'string' || !s.front)) stop('person ' + (k + 1) + ': scene.front must be a picture');
+        if (s && s.x !== undefined && !(s.x >= 0 && s.x <= 100)) stop('person ' + (k + 1) + ': scene.x must be 0 to 100');
+      });
       if (!Array.isArray(sc.intro) || !sc.intro.length) stop('no intro lines'); else sc.intro.forEach(function (l) { line(l, 'an intro line'); if (l && 'who' in l && !(l.who >= 0 && l.who < sc.people.length)) stop(l.id + ': who must be the index of a person'); });
       if (sc.intro && sc.intro.length && sc.intro[sc.intro.length - 1].text !== sc.question) warn('the question is not the words of the last intro line');
       if (!Array.isArray(sc.vo) || !sc.vo.length) stop('no feedback lines');
       if (!(sc.reveal >= 0 && sc.reveal < sc.people.length)) stop('reveal must be the index of a person');
       if (!(sc.revealAt >= 0 && sc.revealAt < sc.vo.length)) stop('revealAt must be the index of a feedback line');
+      else if (sc.people[sc.reveal] && SF.words.startOf(sc.people[sc.reveal].name, sc.vo[sc.revealAt].text) < 0) warn('the reveal line does not say the name: the reveal lands at its start');
       if (sc.fact && !(sc.fact.text && sc.fact.source)) stop('fact needs a text and a source');
-      sc.people.forEach(function (p, k) { var c = p && p.clip; if (c && !(c.src && c.scale > 0 && c.lift >= 0 && p.pic)) stop('person ' + (k + 1) + ': a clip needs a picture, a src, a scale and a lift'); });
     },
     render: function (sc, ctx) {
-      var saved = ctx.answer, pick = /^\d$/.test(saved || '') && +saved < sc.people.length ? +saved : null, heard = saved === 'i', revealed = false, bridge = false;
-      /* The question waits until it is asked: while the four are introduced (the first time) the card is a strip with the lead (CC-01). */
-      var strip = !!sc.lead && pick === null && !heard && !ctx.seen;
+      var saved = ctx.answer, pick = /^\d$/.test(saved || '') && +saved < sc.people.length ? +saved : null, heard = saved === 'i';
+      var first = pick === null && !heard && !ctx.seen, revealed = false, bridge = false;
       var text = sc.vo[0].text, cut = text.indexOf('. ') + 1;
-      ctx.main.innerHTML = '<div class="t-who">' +
-        '<section class="sf-statement t-who__q' + (strip ? ' sf-statement--strip' : '') + '">' + (sc.lead ? '<span class="sf-statement__lead sf-eyebrow sf-eyebrow--lg" aria-hidden="true">' + h(sc.lead) + '</span>' : '') + '<div class="sf-statement__top"><span class="sf-statement__icon" aria-hidden="true">' + SF.icon('circle-help') + '</span><span class="sf-eyebrow" aria-hidden="true">Question</span></div>' +
-        '<h1 id="who-q" class="sf-statement__text">' + h(sc.question) + '</h1></section>' +
-        '<div class="sf-characters t-who__cards" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
-          return '<button type="button" class="sf-character t-who__card" data-k="' + k + '" aria-pressed="false"><span class="sf-character__portrait t-who__pic" aria-hidden="true">' +
-            (p.pic ? SF.img(p.pic) : '<span class="sf-avatar">' + h(p.name.charAt(0)) + '</span>') + '</span>' +
-            '<span class="sf-character__text t-who__words"><span class="sf-character__name t-who__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="sf-character__role t-who__role">' + h(p.role).split(' · ').join('\u00a0· ') + '</span><span class="t-who__sr sf-visually-hidden"></span><span class="t-who__tags" aria-hidden="true"></span></span></button>'; }).join('') + '</div>' +
-        '<div class="t-who__fb"></div></div>';
-      if (strip) ctx.main.classList.add('t-main--strip');   // the subtitle's slot on a desktop (CC-07)
-      var cards = [].slice.call(ctx.main.querySelectorAll('.t-who__card')), group = ctx.main.querySelector('.t-who__cards'), fb = ctx.main.querySelector('.t-who__fb');
+      var ANY = SF.words.startOf('Any of them', text);
+      var REV = Math.max(0, SF.words.startOf(sc.people[sc.reveal].name, sc.vo[sc.revealAt].text));   // the reveal lands on the name ("it's Erica")
 
-      /* Motion (board "Motion", rows 3 and 4): the cards are dealt in turn (MO-10, the stylesheet); each portrait comes to life once while
-         that person is introduced, and again under the pointer or keyboard focus while the learner chooses, one at a time (MO-11). */
-      SF.motion.index(group, '.t-who__card');
-      var clips = cards.map(function (c, k) { var p = sc.people[k]; return p.clip && p.pic ? SF.motion.portrait(c.querySelector('.t-who__pic img'), p.clip) : null; });
-      function play(k) { clips.forEach(function (x, j) { if (x && j !== k) x.stop(); }); if (clips[k]) clips[k].play(); }
-      function still() { clips.forEach(function (x) { if (x) x.stop(); }); }
-      function choosable(c) { return !c.disabled && c.getAttribute('aria-disabled') !== 'true'; }
-      cards.forEach(function (c, k) {
-        if (!clips[k]) return;
-        c.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch' && choosable(c)) play(k); });   // a tap chooses; it does not play
-        c.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch' && choosable(c)) clips[k].stop(); });
-        c.addEventListener('focus', function () { var kb = false; try { kb = c.matches(':focus-visible'); } catch (e) {} if (kb && choosable(c)) play(k); });
-        c.addEventListener('blur', function () { if (choosable(c)) clips[k].stop(); });
-      });
+      /* the picture in depths: the room, the person (who steps forward), their glow (over them, as light: VT-12), what stands in front of them */
+      function scene(p) {
+        var s = p.scene, img = function (src, cls) { return '<img class="' + cls + '" src="' + h(SF.asset(src)) + '" alt="" decoding="async">'; };
+        /* the frame clips the picture's push (103%): the scaled picture never adds to the panel's own overflow */
+        return '<span class="t-wd__frame" aria-hidden="true"><span class="t-wd__pic"' + (s.x !== undefined ? ' style="--x:' + s.x + '%"' : '') + '>' + img(s.far, 't-wd__far') +
+          '<span class="t-wd__near">' + img(s.near, 't-wd__person') + img(s.glow, 't-wd__glow') + '</span>' + (s.front ? img(s.front, 't-wd__front') : '') + '</span></span>';
+      }
+      function role(r) { return r.split(' · ').map(function (x, i) { return i ? '<span class="t-wd__dept"><span class="sf-visually-hidden">, </span>' + h(x) + '</span>' : h(x); }).join(''); }
+      ctx.main.innerHTML = '<div class="t-wd' + (first ? ' is-first' : ' is-met-all') + '">' +
+        '<div class="t-wd__top">' + (sc.lead ? '<span class="t-wd__lead sf-eyebrow sf-eyebrow--lg" aria-hidden="true">' + h(sc.lead) + '</span>' : '') +
+        '<h1 id="who-q" class="t-wd__q" aria-label="' + h(sc.question) + '">' + SF.motion.words(sc.question) + '</h1></div>' +
+        '<div class="t-wd__stage"><div class="t-wd__panels" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
+          return '<button type="button" class="t-wd__panel" data-k="' + k + '" aria-pressed="false">' + scene(p) +
+            '<span class="t-wd__badge"><span class="t-wd__tags" aria-hidden="true"></span>' +
+            '<span class="t-wd__card"><span class="t-wd__clip" aria-hidden="true"></span><span class="t-wd__name">' + h(p.name) + '</span><span class="sf-visually-hidden">, </span><span class="t-wd__role">' + role(p.role) + '</span></span></span>' +
+            '<span class="t-wd__sr sf-visually-hidden"></span></button>'; }).join('') +
+        '</div><div class="t-wd__sweep" aria-hidden="true"><span class="t-wd__mover"><span class="t-wd__lens">' + SF.icon('search') + '</span></span></div></div>' +
+        '<div class="t-wd__sub" data-subtitles></div><div class="t-wd__fb"></div></div>';
+      var root = ctx.main.querySelector('.t-wd'), panels = [].slice.call(root.querySelectorAll('.t-wd__panel')), group = root.querySelector('.t-wd__panels'), fb = root.querySelector('.t-wd__fb');
+      SF.motion.index(group, '.t-wd__panel');
 
-      function current(k) { cards.forEach(function (c, j) { c.classList.toggle('is-current', j === k); }); if (k >= 0) play(k); else still(); }   // no one introduced (the narrator's lines, a Replay from the start): no portrait moves
+      /* A wait that Pause holds: it runs on an animation's clock (as motion.countUp's), so a held screen waits with it. Motion off: at once.
+         The clock has no keyframes (it changes nothing) and runs on the lens's layer, which holds no control: motion.hold() ends at once a
+         just-started animation on anything holding a control (nothing held may be unseen yet focusable), which would end the wait too. */
+      var clock = root.querySelector('.t-wd__sweep');
+      function wait(ms, fn) {
+        if (!SF.motion.on() || !clock.animate) { fn(); return; }
+        clock.animate(null, { duration: ms }).finished.then(function () { if (root.isConnected && ctx.isCurrent()) fn(); }, function () { /* cancelled with its screen */ });
+      }
+      /* the tracks: equal, or the one in focus wider (columns on a desktop and a tablet, rows on a phone); never wider than its share, so a
+         badge can never push a panel off the screen */
+      var PHONE = matchMedia('(max-width: 767px)'), last = [null];
+      function tracks(k, wide, narrow) {
+        last = [k, wide, narrow];
+        if (!wide && PHONE.matches && !root.classList.contains('is-chosen')) wide = '2fr';
+        group.style.setProperty('--tracks', panels.map(function (_, j) { return 'minmax(0, ' + (k === null || k < 0 ? '1fr' : j === k ? (wide || '2.6fr') : (narrow || '1fr')) + ')'; }).join(' '));
+      }
+      tracks(null);
+      /* a window crossing the phone width (a tablet turned) takes the other layout's shares at once; the listener goes with its screen */
+      function turned() { if (!root.isConnected) { PHONE.removeEventListener('change', turned); return; } tracks(last[0], last[1], last[2]); pin(); }
+      /* the phone's tiles are pinned under the header; where the header scrolls away (a short window) they are pinned to the top */
+      function pin() { root.style.setProperty('--wd-hdr', ctx.stickyHeader() ? '115px' : '-6px'); }
+      if (PHONE.addEventListener) PHONE.addEventListener('change', turned);
+
+      /* What the four show follows a few facts (who is introduced, who has been met, the reveal, the bridge); paint() draws them. When the wide
+         panel changes, swap() draws them at the bottom of a short dip of the four (0.15 s out, 0.3 s in), so no width is animated (only
+         opacity and transform move: the course's motion rule, code review of 5 Dec 2026); paint() can run in any order and the last wins.
+         On a return after choosing (quiet) the end state is drawn at once and nothing is played again. */
+      var curK = -1, met = {}, quiet = pick !== null;
+      function paint() {
+        root.classList.toggle('has-current', curK >= 0); root.classList.toggle('is-bridge', bridge);
+        panels.forEach(function (c, j) { c.classList.toggle('is-current', j === curK); c.classList.toggle('is-met', !!met[j]); });
+        if (curK >= 0) tracks(curK); else if (revealed && !bridge) tracks(sc.reveal, '2.2fr', '.7fr'); else tracks(null);
+        mark();
+      }
+      function swap(then) {
+        var done = function () { paint(); if (then) then(); };
+        if (quiet || !SF.motion.on() || root.classList.contains('is-leaving') || root.classList.contains('is-arriving')) { done(); return; }
+        cue('is-dip'); wait(150, done);
+      }
+      function current(k) { if (k === curK) return; curK = k; if (k >= 0) met[k] = true; swap(); }
       function mark() {
-        cards.forEach(function (c, k) {
+        panels.forEach(function (c, k) {
           var mine = k === pick, rev = revealed && k === sc.reveal, words = [];
           c.setAttribute('aria-pressed', String(mine)); c.disabled = pick !== null;
           if (ctx.listening && pick === null) { c.setAttribute('aria-disabled', 'true'); c.setAttribute('aria-describedby', 'ftr-status'); } else { c.removeAttribute('aria-disabled'); c.removeAttribute('aria-describedby'); }   // the reason, "Listen, then choose."
-          /* the reveal (CharacterChoice): the person revealed gets the signal ring, the others fade; at the bridge (the last line) all four come back */
-          if (rev) c.setAttribute('data-state', 'revealed'); else if (revealed && !bridge) c.setAttribute('data-state', 'faded'); else c.removeAttribute('data-state');
+          c.classList.toggle('is-revealed', rev); c.classList.toggle('is-faded', revealed && !bridge && !rev);
           if (mine) words.push('your choice'); if (rev) words.push('it was ' + sc.people[k].name);
-          c.querySelector('.t-who__sr').textContent = words.length ? ', ' + words.join(', ') : '';
-          c.querySelector('.t-who__tags').innerHTML = (mine ? '<span class="sf-badge sf-badge--tag t-who__you">Your choice</span>' : '') + (rev ? '<span class="sf-badge t-who__it">' + h(sc.revealBadge || 'It was ' + sc.people[k].name) + '</span>' : '');
+          c.querySelector('.t-wd__sr').textContent = words.length ? ', ' + words.join(', ') : '';
+          c.querySelector('.t-wd__tags').innerHTML = (mine ? '<span class="sf-badge sf-badge--tag">Your choice</span>' : '') + (rev ? '<span class="sf-badge t-wd__it">' + h(sc.revealBadge || 'It was ' + sc.people[k].name) + '</span>' : '');
         });
+        root.classList.toggle('is-ask', pick === null && !ctx.listening);
       }
-      /* The panel holds the feedback lines word for word (no subtitle bar for them): the first sentence as its head, each line as it is spoken. */
-      /* The panel is drawn once, with the first line; each later line is added to it. Drawing it again would replay its fade-in (a flicker). */
+      /* The panel holds the feedback lines word for word (no subtitle bar for them): the first sentence as its head, each line as it is
+         spoken. It is drawn once; each later line is added to it (drawing it again would replay its fade-in). */
       function panel(upTo) {
-        var box = fb.querySelector('.t-who__panel');
-        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-who__panel"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
+        var box = fb.querySelector('.t-wd__panel-fb');
+        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-wd__panel-fb"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
         for (var j = box.querySelectorAll('[data-line]').length; j <= upTo; j++) {
           var t = j === 0 ? (cut > 0 ? text.slice(cut + 1) : '') : sc.vo[j].text;
-          box.insertAdjacentHTML('beforeend', '<p class="sf-feedback__body' + (j && box.isConnected && j === upTo ? ' is-arriving' : '') + '" data-line="' + j + '"' + (t ? '' : ' hidden') + '>' + h(t) + '</p>');
+          box.insertAdjacentHTML('beforeend', '<p class="sf-feedback__body' + (j && j === upTo ? ' is-arriving' : '') + '" data-line="' + j + '"' + (t ? '' : ' hidden') + '>' + h(t) + '</p>');
         }
+      }
+      /* The research figure, once the bridge line has been spoken (GUIDE 04 and 08: reading must not compete with listening). Its two
+         numbers count up; its words stay word for word. */
+      function fact() {
+        var f = sc.fact; if (!f || fb.querySelector('.t-wd__fact')) return;
+        var parts = f.text.split(/(\d[\d,]*(?:\.\d+)?(?: months)?|US\$[\d,]+)/);
+        fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact t-wd__fact">' + parts.map(function (s, i) { return i % 2 ? '<b class="t-wd__fig">' + SF.motion.countUp.figure(s) + '</b>' : h(s); }).join('') +
+          ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-wd__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
+        [].forEach.call(fb.querySelectorAll('.t-countup'), function (el, i) { SF.motion.countUp.count(el, 300 + i * 500); });
+        view();   // on a phone it is below the fold when Next opens
       }
       var shown = -1;
-      /* A new line in the panel (and the reveal) is brought into view: on a phone the panel grows below the fold and there is no subtitle bar.
-         It waits for the pictures to finish getting shorter, or the page would be moved by the old heights. */
-      function view() { setTimeout(function () { var box = fb.firstChild; SF.chrome.show(box, (box && box.lastElementChild) || fb); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sf-dur-base')) || 240) + 80); }   // the pictures' transition (--sf-dur-base) and a little more
       function upTo(j) {
         if (j <= shown) return; shown = j; panel(j);
-        if (j >= sc.revealAt && !revealed) { revealed = true; mark(); }
-        if (j === sc.vo.length - 1 && !bridge) {   // the bridge: all four at full strength again, and the research figure under the feedback (CC-06)
-          bridge = true; ctx.main.querySelector('.t-who').classList.add('is-bridge'); mark();
-          var f = sc.fact; if (f) fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact">' + h(f.text) + ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-who__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
-        }
+        if (j > sc.revealAt) reveal();
+        if (j === sc.vo.length - 1 && !bridge) { reveal(); bridge = true; swap(); }   // they all look normal: the four come back
         view();
       }
-      /* the question has been asked: the full card. With motion on, what sits below it slides down from where it was (MO-12): the card
-         takes its height at once, and the cards above it uncover it from the top down, so it seems to grow; transform only (MO-01). */
-      function unstrip() {
-        var q = ctx.main.querySelector('.t-who__q'); if (!q.classList.contains('sf-statement--strip')) return;
-        var moving = SF.motion.on() ? [group, fb].filter(function (el) { return el.offsetParent && el.animate; }) : [], was = moving.map(function (el) { return el.getBoundingClientRect().top; });
-        q.classList.remove('sf-statement--strip'); if (!moving.length) q.classList.add('is-arriving'); ctx.main.classList.remove('t-main--strip');   // with the slide the card stays solid and only its words fade in
-        moving.forEach(function (el, j) {
-          var d = was[j] - el.getBoundingClientRect().top;
-          if (Math.abs(d) >= 1) el.animate([{ translate: '0 ' + d.toFixed(1) + 'px' }, { translate: '0 0' }], { duration: SF.motion.ms('--sf-dur-word'), easing: SF.motion.token('--sf-ease-out') });
-        });
-        /* the question's words fade in once the cards have slid half way, so they are never seen half covered by a card (chosen 3 Dec 2026) */
-        if (moving.length) [].forEach.call(q.querySelectorAll('.sf-statement__top, .sf-statement__text'), function (el) {
-          el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SF.motion.ms('--sf-dur-base'), delay: SF.motion.ms('--sf-dur-word') / 2, easing: SF.motion.token('--sf-ease-out'), fill: 'backwards' });
-        });
+      /* the reveal's motion ends with its class once played (2.4 s), so a Replay, which restarts the picture's motions with the narration from
+         C1-07, does not play the reveal again a line before the name (code review, 5 Dec 2026); at rest the revealed person stays nearer */
+      function reveal() {
+        if (revealed) return; revealed = true;
+        swap(function () { if (quiet) return; root.classList.add('is-revealing'); wait(2500, function () { root.classList.remove('is-revealing'); }); });
       }
-      function ask() { unstrip(); mark(); if (!ctx.seen) ctx.status(PROMPT); }
+      /* a new line (and the figure) is brought into view: on a phone the panel grows below the fold, with no subtitle bar */
+      function view() { wait(500, function () { var box = fb.firstChild; if (box && box.isConnected) SF.chrome.show(box, box.lastElementChild || box); }); }   // after the line's fade-in; held by Pause
+      function cue(cls) { root.classList.remove(cls); void root.offsetWidth; root.classList.add(cls); }
+      function ask() { root.classList.remove('is-first'); root.classList.add('is-met-all'); mark(); if (!ctx.seen) ctx.status(PROMPT); }
       function open() { if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1); SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
+      /* The four step aside for the feedback: a quick fade out where they are, then in at their new place. Squeezing them across changed
+         their height and width together, so the pictures seemed to zoom and the question re-wrapped half way (user, 5 Dec 2026). */
+      function arrange(fresh) {
+        root.classList.remove('is-first', 'is-ask', 'is-picked');
+        pin();
+        if (!fresh || !SF.motion.on()) { root.classList.add('is-met-all', 'is-chosen'); return; }
+        root.classList.add('is-leaving');
+        wait(170, function () { root.classList.remove('is-leaving'); root.classList.add('is-met-all', 'is-chosen', 'is-arriving'); wait(600, function () { root.classList.remove('is-arriving'); }); });
+      }
       function feedback(announce) {
-        current(-1); still(); unstrip();   // a choice made while the intro was replayed: the outline of the person introduced goes; nothing moves while the feedback is read
-        ctx.main.classList.add('sf-main--worded'); ctx.main.querySelector('.t-who').classList.add('is-chosen');   // shorter pictures make room for the panel
+        current(-1); arrange(!!announce);
+        ctx.main.classList.add('sf-main--worded');
         upTo(0);
         if (announce) SF.chrome.announce(sc.vo[0].text);
-        ctx.listen(sc.vo, 'Listen, then continue.', function () { sc.vo.forEach(function (l, j) { upTo(j); }); mark(); ctx.done(arguments[0]); },
-          { before: mark, onLine: function (l, j) { if (j > 0 && announce !== null) SF.chrome.announce(sc.vo[j].text); upTo(j); } });
+        var swept = false, any = false;
+        ctx.listen(sc.vo, WAIT, function () { sc.vo.forEach(function (l, j) { upTo(j); }); reveal(); mark(); fact(); ctx.done(arguments[0]); },
+          { before: mark,
+            onLine: function (l, j) {
+              if (j > 0 && announce !== null) SF.chrome.announce(sc.vo[j].text);
+              upTo(j);
+              if (j === 0 && !swept && announce !== null) { swept = true; wait(520, function () { cue('is-sweep'); }); }   // the lens once the four are in their new place
+            },
+            onProgress: function (l, j, p) { if (j === sc.revealAt && p >= REV) reveal(); if (j === 0 && !any && announce !== null && ANY >= 0 && p >= ANY) { any = true; cue('is-any'); } } });
       }
       group.addEventListener('click', function (e) {
-        var c = e.target.closest('.t-who__card'); if (!c || ctx.listening || pick !== null || c.getAttribute('aria-disabled') === 'true') return;
+        var c = e.target.closest('.t-wd__panel'); if (!c || ctx.listening || pick !== null || c.getAttribute('aria-disabled') === 'true') return;
         pick = +c.getAttribute('data-k'); ctx.answer = String(pick);
-        feedback(true);
-        ctx.focusNext();   // the pressed card is now disabled: keep keyboard focus on something
+        /* a beat before the feedback: your choice lifts with its tag, so the guess registers (GUIDE 04 and 08; 0.9 s as Chapter 7). The others
+           are not dimmed: the next line says any of them could be the one (GUIDE 08, second review). */
+        mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); ctx.focusNext(); ctx.status(WAIT);   // the footer's reason changes with the press, not after the beat (a11y review)
+        wait(900, function () { feedback(true); });
       });
 
-      if (pick !== null) feedback(null);                       // chose on an earlier visit (or left during the feedback: it plays again before Next opens)
-      else if (!ctx.seen && !heard) ctx.listen(sc.intro, 'Listen, then choose.', open, { before: mark, onLine: function (l, j) { var w = sc.intro[j] && sc.intro[j].who; current(w >= 0 ? w : -1); } });
-      else ask();
+      if (pick !== null) { root.classList.add('is-chosen'); ctx.main.classList.add('sf-main--worded'); sc.vo.forEach(function (l, j) { upTo(j); }); reveal(); fact(); feedback(null); }   // chose on an earlier visit: the end state at once
+      else if (first) ctx.listen(sc.intro, 'Listen, then choose.', open, { before: mark, onLine: function (l, j) { var w = sc.intro[j] && sc.intro[j].who; current(w >= 0 ? w : -1); } });
+      else ask();   // the intro is never replayed on a return
     }
   };
 })();

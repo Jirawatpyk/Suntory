@@ -1,0 +1,25 @@
+{
+  "about": "C1-J, Chapter 1 (c1-who): Jamie at the procurement meeting table. Near: the person, who steps forward when introduced (spot parallax, MO-10). Front: what stands before them, over the person and the glow. Glow: sf-signal (sun-400).",
+  "master": "../../../Backgrounds/C1-J.jpg",
+  "segments": "../../../Backgrounds/segments C1-J",
+  "out": "../../src/media/img",
+  "prefix": "c1j",
+  "mid": [],
+  "near": [
+    "woman/woman-1.png",
+    "black-hair/black-hair-1.png",
+    "ponytail.png",
+    "pearl-earrings/pearl-earrings-2.png",
+    "light-blue-polo-shirt/light-blue-polo-shirt-1.png",
+    "white-id-badge.png",
+    "yellow-lanyard.png",
+    "1.png",
+    "illegible.png"
+  ],
+  "glow": "#ffd84a",
+  "front": [
+    "wooden-desk/wooden-desk-1.png",
+    "closed-notebook.png",
+    "potted-plant/potted-plant-1.png"
+  ]
+}

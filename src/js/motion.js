@@ -120,41 +120,15 @@ SF.motion = (function () {
     return v;
   }
 
-  /* A portrait that comes to life on cue (MO-11; the Chapter 1 cards): an opaque clip, so every browser that plays it may (Safari too),
-     framed to the still as clip() frames its own. o: { src: the clip's path without its extension (a .webm and an .mp4 of it ship; the
-     browser takes the first it can play), scale, lift }; the clip is square. The still stays seen until the clip is actually playing, the
-     clip is seen only while it plays (it starts and ends on the still's pose), and the still is back when it ends, stops, or fails.
-     Returns { play(), stop() }, or null where nothing would play (motion off, the still not shown, the dark register, no format the browser plays). */
+  /* A clip's file: its path without an extension (a .webm and an .mp4 of it ship) gives the first the browser can play, or null. */
   function source(base) {
     if (/\.\w+$/.test(base)) return base;
     var t = document.createElement('video');
     return t.canPlayType('video/webm; codecs="vp9"') ? base + '.webm' : t.canPlayType('video/mp4; codecs="avc1.42E01E"') ? base + '.mp4' : null;
   }
-  function portrait(img, o) {
-    if (!img || !on() || !window.HTMLVideoElement || !img.offsetParent) return null;
-    if (img.closest('[data-theme="dark"]')) return null;   // the clips carry the light register's soft ground: on a dark ground they would show as a pale box, so the still stays
-    var src = source(o.src); if (!src) return null;
-    var c = video(img, { src: src, ratio: 1, scale: o.scale, lift: o.lift }, 't-clip t-portrait'), v = c.v, dead = false;
-    function hide() { v.classList.remove('is-on'); img.classList.remove('t-still'); }
-    /* the swap waits until the clip has a frame on the screen: 'playing' comes before the first frame is painted, so swapping then left
-       the card blank for a moment (seen 4 Dec 2026). requestVideoFrameCallback says when a frame is presented; where it is missing, two frames' wait */
-    function reveal() { if (dead || v.paused || v.classList.contains('is-on')) return; c.fit(); v.classList.add('is-on'); img.classList.add('t-still'); }
-    v.addEventListener('playing', function () {
-      if (dead || v.paused) return;
-      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(reveal); });
-      else requestAnimationFrame(function () { requestAnimationFrame(reveal); });
-    });
-    v.addEventListener('ended', hide);
-    v.addEventListener('error', function () { dead = true; hide(); v.remove(); if (c.ro) c.ro.disconnect(); }, { once: true });
-    return {
-      el: v,
-      play: function () { if (dead || !v.isConnected || !on()) return; try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); },
-      stop: function () { if (dead) return; v.pause(); hide(); try { v.currentTime = 0; } catch (e) {} }
-    };
-  }
   /* A small moving detail on a scene's picture (MO-13; Chapter 3's steam over the mug): a clip of that part of the picture laid over it, in
      the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it; the picture's push-in (MO-14) is given to the patch too, about the picture's centre. o: { clip (path without extension, as
-     portrait()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
+     source()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
      fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen;
      with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the user's choice, 4 Dec 2026; Pause holds it, AU-03), and a stalled clip is stopped by the clock 0.5 s after
      that at the latest. Returns the video, or null where
@@ -265,7 +239,7 @@ SF.motion = (function () {
      and breathing) starts again from its first frame with the narration, whose cues bring their parts in again as they are spoken. What the
      learner has done stays (a choice, a find, a vote), and so does what lives outside the picture. A one-round clip is not played again:
      it stays on its last frame or the still (MO-05, MO-11, MO-13). */
-  var PICTURE = '.sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic';
+  var PICTURE = '.sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic, .t-wd__pic';
   function again() {
     if (!on()) return;
     screenMotions().forEach(function (a) {
@@ -339,6 +313,6 @@ SF.motion = (function () {
     })();
   }
 
-  return { on: on, words: words, index: index, cue: cue, clip: clip, portrait: portrait, patch: patch, source: source, token: token, ms: ms,
+  return { on: on, words: words, index: index, cue: cue, clip: clip, patch: patch, source: source, token: token, ms: ms,
     hold: hold, loops: loops, again: again, keep: keep, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
 })();

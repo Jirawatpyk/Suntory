@@ -38,7 +38,7 @@ for (const ver of ['1.2', '2004']) {
   /* a learner's first visit, up to the Chapter 2 intro and out through Leave: what the LMS holds then */
   const firstVisit = async (open) => {
     const p = await open({ [ver === '1.2' ? 'cmi.core.student_name' : 'cmi.learner_name']: 'Tan, Mei Ling' });
-    await p.click('#gate-go'); await p.click('#home-go'); await next(p); await p.waitForSelector('.t-who__card:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-who__card').first().click(); await next(p);   // the Chapter 1 choice, then the chapter 2 intro
+    await p.click('#gate-go'); await p.click('#home-go'); await next(p); await p.waitForSelector('.t-wd__panel:not([aria-disabled])', { timeout: 60000 }); await p.locator('.t-wd__panel').first().click(); await next(p);   // the Chapter 1 choice, then the chapter 2 intro
     return p;
   };
 
