@@ -19,11 +19,11 @@ test('[SH-31] the shipped data has no problem', () => {
 
 test('[SH-31] a wrong answer key, a bad vote, an empty line, a short question, a repeated id, an unknown template and a wrong timing entry are each reported once with the screen’s id', () => {
   const c = course(), S = c.w.COURSE.screens, q = c.by('a-q1');
-  c.by('c2-triangle').answer = 'x'; c.by('c7-vote-1').expected = 'yes'; c.by('c3-inbox').requests[1].vo.text += ' More.'; c.by('c3-key').vo[0].text = '';
+  c.by('c2-ask').answer = 'x'; c.by('c7-vote-1').expected = 'yes'; c.by('c3-inbox').requests[1].vo.text += ' More.'; c.by('c3-key').vo[0].text = '';
   q.options = q.options.slice(0, 3); S.push({ id: 'c7-vote-2', template: 'nothing', chapter: 7, title: 'Twice' });
   c.w.COURSE.timing = { 'C2-05': [[4, 'words that are not there']], 'ZZ-99': [[1, 'x']] };
   const list = c.check(), told = c.seen.length;
-  expect(has(list, 'c2-triangle', /answer is not one of the sides/, true)).toBe(true);
+  expect(has(list, 'c2-ask', /answer is not one of the sides/, true)).toBe(true);
   expect(has(list, 'c7-vote-1', /expected must be a or n/, true)).toBe(true);
   expect(has(list, 'c3-inbox', /do not add up/, false)).toBe(true);
   expect(has(list, 'c3-key', /line 1 needs an id and a text/, true)).toBe(true);
@@ -32,7 +32,7 @@ test('[SH-31] a wrong answer key, a bad vote, an empty line, a short question, a
   expect(has(list, 'c7-vote-2', /no template "nothing"/, true)).toBe(true);
   expect(has(list, 'C2-05', /timing/)).toBe(true);
   expect(has(list, 'ZZ-99', /no line with this id/)).toBe(true);
-  expect(c.seen.some(m => /^Screen c2-triangle \(concept\): answer is not one of the sides/.test(m))).toBe(true);
+  expect(c.seen.some(m => /^Screen c2-ask \(triangle\): answer is not one of the sides/.test(m))).toBe(true);
   expect(told).toBeGreaterThanOrEqual(9);
   c.check();
   expect(c.seen).toHaveLength(told);   // told once, not again on the next check
@@ -40,7 +40,7 @@ test('[SH-31] a wrong answer key, a bad vote, an empty line, a short question, a
 
 test('[SH-31] data of the wrong shape (a missing request, a list where words should be, a number where lines should be) is reported and does not stop the course', () => {
   const c = course();
-  c.by('c3-inbox').requests[0] = null; c.by('c2-triangle').answer = 'o'; c.by('c2-triangle').sides[0].words = ['a', 'b'];
+  c.by('c3-inbox').requests[0] = null; c.by('c2-triangle').sides[0].words = ['a', 'b'];
   c.by('c4-meet').vo.forEach(l => { if (l.traits) l.traits.items = 'Careful'; }); c.by('a-q2').feedback = null; c.by('c7-vote-3').vo = 7;
   c.w.COURSE.timing = { 'C2-05': [null], 'C2-02': 'soon' };
   let list = [];
@@ -55,14 +55,28 @@ test('[SH-31] a side with no lead line is reported', () => {
   expect(c.check().filter(x => x.id === 'c2-triangle' && /no lead line/.test(x.text)).length).toBeGreaterThanOrEqual(1);
 });
 
-test('[SH-31 CB-15] the concept\'s payoff, why-not lines, bridge and fact are checked: words not in C2-09, a side with no why-not line, an empty bridge and a fact with no source each stop the screen', () => {
+test('[SH-31 CB-10] the fraud triangle\'s payoff, why-not lines, bridge and fact are checked: words not in C2-09, a side with no why-not line, an empty bridge and a fact with no source each stop the screen', () => {
   const cases = [[s => { s.payoff.from = 'words that are not there'; }, /payoff\.from must be words from line C2-09/],
     [s => { delete s.whyNot.r; }, /whyNot needs a line for every side that is not the answer \(r\)/],
     [s => { s.bridge = ' '; }, /the bridge must be a line of text/],
     [s => { delete s.fact.source; }, /the fact under the feedback needs its text and its source/]];
   let n = 0;
-  for (const [spoil, re] of cases) { const c = course(); spoil(c.by('c2-triangle')); expect(has(c.check(), 'c2-triangle', re, true), String(re)).toBe(true); n++; }
+  for (const [spoil, re] of cases) { const c = course(); spoil(c.by('c2-ask')); expect(has(c.check(), 'c2-ask', re, true), String(re)).toBe(true); n++; }
   expect(n).toBe(4);
+});
+
+test('[SH-31 MO-20] the fraud triangle\'s pictures and parts are checked: a picture with no glow, a box outside the picture and an unknown part stop the screen; a side taken away that is the answer stops it; a placeholder and a side taken away that is not a side are reported', () => {
+  const cases = [[s => { delete s.sides[0].spot.glow; }, /a spot picture needs far, near and glow/, true],
+    [s => { s.sides[1].spot.box = [0.4, 0.5, 1.2, 0.6]; }, /needs spot\.box/, true],
+    [s => { s.part = 'build'; }, /part must be "form" or "ask"/, true],
+    [s => { s.sides[2].spot = { ph: 'FT2-R', box: [0.4, 0.2, 0.6, 0.5] }; }, /the picture is a placeholder \(FT2-R\)/, false],
+    [s => { s.all.takeAway = 'x'; }, /the side taken away must be a side/, true]];
+  let n = 0;
+  for (const [spoil, re, stop] of cases) { const c = course(), s = JSON.parse(JSON.stringify(c.by('c2-triangle'))); Object.assign(c.by('c2-triangle'), s); spoil(c.by('c2-triangle')); expect(has(c.check(), 'c2-triangle', re, stop), String(re)).toBe(true); n++; }
+  expect(n).toBe(5);
+  const c = course(); c.by('c2-triangle').all.takeAway = 'o';   // the sides are shared with c2-ask, whose answer is Opportunity
+  expect(has(c.check(), 'c2-triangle', /must not be the answer of c2-ask/, true)).toBe(true);
+  expect(course().check().filter(x => /^c2-/.test(x.id))).toEqual([]);
 });
 
 test('[LY-21 LY-22] the course data check warns for a text over its limit (screens and chapters), for a crop not written "x% y%", and for a crop still called "at" or "bgAt"', () => {

@@ -249,7 +249,7 @@ SF.engine = (function () {
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request quote': 70, 'trait heading': 40, 'panel heading': 40, statement: 142,
-    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
+    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'bubble quote': 20, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
     'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20,
     'note text': 26, 'folder text': 22, 'mail sender': 20, 'mail subject': 32, 'clue label': 32, 'clue line': 110, 'hint place': 24, 'decoy line': 40, 'answer': 12,   // the clue hunt (T09)
     'case heading': 30, 'case point': 52, 'figure': 16, 'figure label': 36, 'case lesson': 116, principle: 60, 'case question': 36, 'teller line': 60, 'case label': 40,   // the case study (T10)
@@ -264,7 +264,7 @@ SF.engine = (function () {
     add('statement', sc.statement); add('scenario', sc.scenario); add(sc.scenario ? 'question' : 'question alone', sc.question);   // a question under a scenario is short ("What should you do?"); one with no scenario carries the situation itself
     arr(sc.options).forEach(function (o) { add('option', o); }); add('review title', sc.review); if (sc.message) add('chat message', sc.message.text);
     if (sc.feedback) typeof sc.feedback === 'string' ? add('feedback', sc.feedback) : (add('feedback', sc.feedback.correct), add('feedback', sc.feedback.incorrect));
-    arr(sc.sides).forEach(function (x) { if (!x) return; add('side name', x.name); add('lead line', x.lead); (typeof x.words === 'string' ? x.words.split(' · ') : []).forEach(function (w) { add('key words', w); }); });
+    arr(sc.sides).forEach(function (x) { if (!x) return; add('side name', x.name); add('lead line', x.lead); (typeof x.words === 'string' ? x.words.split(' · ') : []).forEach(function (w) { add(x.inside ? 'bubble quote' : 'key words', w); }); });   // words said inside the picture are written on it (Chapter 2's bubble): one line each, in its narrow box
     if (sc.fact) add('fact', sc.fact.text);
     if (sc.whyNot && typeof sc.whyNot === 'object') Object.keys(sc.whyNot).forEach(function (k) { add('why-not line', sc.whyNot[k]); }); add('bridge', sc.bridge);
     arr(sc.people).forEach(function (x) { if (!x) return; add('person name', x.name); add('person role', x.role); });

@@ -333,91 +333,296 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-start { max-width: min(560px, 100%); min-width: 0; } .sf-start > #gate-go { max-width: 100%; white-space: normal; text-align: left; }   /* a long Resume ("Resume Final Assessment") wraps inside the card on a narrow phone instead of widening it */
 
 
-/* ---------- T08 Concept build (Chapter 2) ---------- */
-/* One soft frame. Left: the triangle and its source. Right: the three ideas, then the question, its answers and the feedback. Both
-   columns start at the top of the frame, so nothing moves from one moment to the next. The subtitle sits at the foot of the frame. */
-.t-main--concept { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
-.t-concept { position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sf-space-10); align-items: start; padding: var(--sf-space-6) var(--sf-space-12); border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); overflow: hidden; }
-.t-concept__left { display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-3); min-width: 0; }
-.t-concept__src { margin: 0; font-size: 13px; color: var(--sf-fg-muted); }
-.t-concept__right { position: relative; display: flex; flex-direction: column; gap: var(--sf-space-4); min-width: 0; }
-/* When the question comes, the ideas fade out over the card that fades in: they leave the flow at once, so nothing below them moves. */
-.t-concept--ask .sf-ideas { position: absolute; inset: 0 0 auto 0; opacity: 0; visibility: hidden; pointer-events: none; }
-.t-concept [hidden] { display: none; }
-.t-concept .sf-eyebrow { margin: 0; color: var(--sf-fg-accent); }
-.t-concept .sf-statement { padding: var(--sf-space-5) var(--sf-space-6) var(--sf-space-6); gap: var(--sf-space-3); }
-.t-concept .sf-statement__text { font-size: 22px; }
-/* The question has 12 words since VO script v1.2 and its feedback carries a source line: a smaller mark and heading keep the column inside the frame. */
-.t-concept .sf-statement__icon { width: 40px; height: 40px; } .t-concept .sf-statement__icon .sf-icon { width: 24px; height: 24px; }
-@media (min-width: 1150.02px) and (max-width: 1219px) { .t-concept .sf-statement__text { font-size: 20px; } }   /* the narrowest window of the roomy layout: the question would take three lines */
-.t-concept > .sf-subtitle { position: absolute; left: 50%; bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
+/* ---------- T08 Fraud triangle (Chapter 2; triangle.js; spec CB-01 to CB-14, MO-20; board "Chapter 2 (redesign)", approved 5 Dec 2026) ----------
+   The picture stage on the left, the triangle and its words in the column on the right. Each side's picture is a SpotPicture: the picture in
+   depths (far, near, glow: tools/layers/ft2-*.json), laid in a frame that covers the stage around its key thing. */
+.t-main--tri { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
+.t-tri { --col: 400px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--col); gap: var(--sf-space-6); width: 100%;
+  min-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 44px); }
+.t-tri__stage { position: relative; grid-column: 1; grid-row: 1; min-height: 0; overflow: hidden; border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); container-type: size; isolation: isolate; }
+.t-tri__col { position: relative; z-index: 2; grid-column: 2; grid-row: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--sf-space-4); min-width: 0; }
+.t-tri__ground { position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 45%, var(--sf-bg-surface), transparent 75%); }
+
+/* ---------- SpotPicture: a picture whose one key thing comes forward ---------- */
+.t-spot { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.t-spot__frame { --fw: max(100cqw, 150cqh); --fh: max(100cqh, 66.667cqw); position: absolute; width: var(--fw); height: var(--fh);
+  left: clamp(calc(100cqw - var(--fw)), calc(50cqw - var(--fw) * var(--cx)), 0px); top: clamp(calc(100cqh - var(--fh)), calc(50cqh - var(--fh) * var(--cy)), 0px); container-type: inline-size; }
+.t-spot__push, .t-spot__far, .t-spot__lift, .t-spot__near, .t-spot__glow, .t-spot__shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-spot__push { transform-origin: var(--ox) var(--oy); }
+.t-spot__lift { transform-origin: var(--ox) var(--oy); }
+img.t-spot__far, img.t-spot__near, img.t-spot__shade { display: block; object-fit: fill; }
+.t-spot__glow { opacity: 0; }
+.t-spot__shade { opacity: 0; translate: .6% 2.2%; }
+img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
+/* the placeholder: a hatched picture with its id, and a dashed box where the key thing will be */
+.t-spot__hatch { --tint: var(--sf-bg-soft); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sf-border-control) 20%, transparent) 0 1.5px, transparent 1.5px 14px), linear-gradient(160deg, var(--tint), var(--sf-bg-surface) 80%); }
+.t-spot[data-side="p"] .t-spot__hatch { --tint: var(--sf-tint-deep); } .t-spot[data-side="o"] .t-spot__hatch { --tint: var(--sf-tint-mid); } .t-spot[data-side="r"] .t-spot__hatch { --tint: var(--sf-tint-light); }
+.t-spot__tag { position: absolute; z-index: 2; right: 12px; top: 12px; display: inline-flex; gap: 8px; align-items: center; max-width: 70%; padding: 4px 12px 4px 4px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); color: var(--sf-fg-muted); font-size: 13px; line-height: 1.3; font-weight: 600; box-shadow: var(--sf-shadow-sm); }
+.t-tri__panel .t-spot__tag, .t-spot--thumb .t-spot__tag { display: none; }
+.t-spot__tag b { color: var(--sf-fg-default); font-weight: 800; }
+.t-spot__box, .t-spot__ring, .t-spot__hole, .t-spot__shade > span { position: absolute; border-radius: 2cqw; }
+.t-spot__box { display: grid; place-items: center; background: color-mix(in srgb, var(--sf-bg-surface) 88%, transparent); border: 2px dashed var(--sf-fg-accent); box-shadow: var(--sf-shadow-md); }
+.t-spot__boxname { padding: 0 1cqw; text-align: center; font-size: max(11px, 1.5cqw); font-weight: 800; color: var(--sf-fg-accent); }
+.t-spot__box--bubble { border-radius: 50% / 44%; }
+.t-spot__box--bubble .t-spot__boxname { align-self: start; margin-top: 9%; font-size: max(10px, 1.2cqw); }
+.t-spot__box--bubble::after { content: ""; position: absolute; left: 18%; bottom: -9%; width: 12%; aspect-ratio: 1; background: inherit; border: inherit; border-top: 0; border-left: 0; rotate: 45deg; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.t-spot__ring { box-shadow: 0 0 0 .5cqw var(--sf-signal), 0 0 2.4cqw 1cqw var(--sf-signal); }
+.t-spot__shade > span { background: var(--sf-fg-default); filter: blur(1.4cqw); opacity: .55; }
+.t-spot__hole { opacity: 0; border: 2px dashed var(--sf-border-control); }
+/* words written on the key thing (the speech bubble's quotes), in its own box, moving with it */
+.t-spot__say { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7cqw; padding: 6% 7% 8%; text-align: center; }
+.t-spot__lift:has(.t-spot__quote.is-on) .t-spot__boxname { opacity: 0; }
+.t-spot__quote { white-space: nowrap; font-size: 1.9cqw; line-height: 1.2; font-weight: 800; color: var(--sf-fg-default); opacity: 0; translate: 0 .3em; }
+.t-spot__quote.is-on { opacity: 1; translate: 0 0; }
+
+/* taken away (the payoff): the key thing is gone, its empty place shows */
+.t-spot.is-take .t-spot__lift, .t-spot.is-gone .t-spot__lift, .t-spot.is-take .t-spot__shade, .t-spot.is-gone .t-spot__shade { opacity: 0; }
+.t-spot.is-take .t-spot__hole, .t-spot.is-gone .t-spot__hole { opacity: 1; }
+
+/* ---------- the stage ---------- */
+.t-tri__slide { opacity: 0; }
+.t-tri__slide.is-on { opacity: 1; z-index: 1; }
+.t-tri__trip { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; opacity: 0; visibility: hidden; }
+.t-tri.is-all .t-tri__trip { opacity: 1; visibility: visible; }
+.t-tri--form.is-hero .t-tri__trip { opacity: .38; visibility: visible; }
+.t-tri--form.is-hero .t-tri__plabel, .t-tri--form.is-hero .t-spot__box { visibility: hidden; }
+.t-tri__panel { position: relative; overflow: hidden; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--sf-bg-soft); font: inherit; color: inherit; text-align: left; }
+.t-tri__panel .t-spot__say, .t-tri__panel .t-spot__boxname { display: none; }
+.t-tri__plabel { position: absolute; z-index: 3; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); font-size: 15px; font-weight: 800; line-height: 1.2; }
+.t-tri__panel.is-out { opacity: .32; translate: 0 4%; }
+.t-tri__panel.is-out > .t-spot { filter: grayscale(1); }
+.t-tri__panel.is-out .t-tri__plabel .t-tri__optname, .t-tri__panel.is-out .t-tri__plabel { text-decoration: line-through; }
+.t-tri__panel::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; }
+
+/* ---------- TriangleDiagram ---------- */
+.t-tri__ghost { container-type: inline-size; }
+.t-tri--form .t-tri__ghost { width: min(100%, 360px); margin-inline: auto; }
+@media (min-width: 1024px) and (max-height: 767px) { .t-tri--form .t-tri__ghost { width: min(100%, 300px); } }   /* the column (the triangle, the side's words or the three listed, the source line) fits a 720 px window with no page scroll (CB-12) */
+.t-tri__fig { position: relative; width: 100%; aspect-ratio: 400 / 330; }
+.t-tri__fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.t-tri__fill { fill: var(--sf-bg-soft); opacity: 0; }
+.t-tri.is-all .t-tri__fill { opacity: 1; }
+.t-tri.is-gone .t-tri__fill, .t-tri.is-paid .t-tri__fill { opacity: .35; }
+.t-tri__track { fill: none; stroke: var(--sf-border-control); stroke-width: 2.5; stroke-dasharray: 1 9; stroke-linecap: round; }
+.t-tri__bar { fill: none; stroke: var(--sf-bg-inverse); stroke-width: 14; stroke-linecap: round; transform-box: fill-box; transform-origin: 0 50%; scale: 0 1; }
+.t-tri__bar.is-on { scale: 1 1; }
+.t-tri__bar.is-now { stroke: var(--sf-fg-accent); }
+.t-tri__bar.is-out { opacity: 0; }
+.t-tri__dots { fill: none; stroke: var(--sf-fg-muted); stroke-width: 5; stroke-dasharray: 0 14; stroke-linecap: round; opacity: 0; }
+.t-tri__dots.is-shown { opacity: 1; }
+.t-tri__dot { fill: var(--sf-bg-surface); stroke: var(--sf-border-control); stroke-width: 3; }
+.t-tri.is-all .t-tri__dot { stroke: var(--sf-bg-inverse); }
+.t-tri__word { position: absolute; left: 50%; top: 66%; translate: -50% -50%; font-size: clamp(12px, 7cqw, 30px); font-weight: 800; letter-spacing: -.01em; color: var(--sf-fg-muted); }
+.t-tri.is-all .t-tri__word { color: var(--sf-fg-default); }
+.t-tri.is-gone .t-tri__word, .t-tri.is-paid .t-tri__word { color: var(--sf-fg-muted); opacity: .6; }
+.t-tri__tag { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); border: 1px solid var(--sf-border-subtle);
+  font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; translate: -50% -50%; opacity: 0; scale: .85; }
+.t-tri__tag--p { left: 32%; top: 52%; } .t-tri__tag--o { left: 50%; top: 90%; } .t-tri__tag--r { left: 68%; top: 52%; }
+.t-tri__tag.is-on { opacity: 1; scale: 1; }
+.t-tri__tag { padding: 3px; }
+.t-tri__tagname { display: none; }
+.t-tri__tag.is-now, .t-tri[data-hot="p"] .t-tri__tag--p, .t-tri[data-hot="o"] .t-tri__tag--o, .t-tri[data-hot="r"] .t-tri__tag--r { padding-right: 12px; z-index: 1; }
+.t-tri__tag.is-now .t-tri__tagname, .t-tri[data-hot="p"] .t-tri__tag--p .t-tri__tagname, .t-tri[data-hot="o"] .t-tri__tag--o .t-tri__tagname, .t-tri[data-hot="r"] .t-tri__tag--r .t-tri__tagname { display: inline; }
+.t-tri__tag.is-now { background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); border-color: var(--sf-bg-inverse); }
+.t-tri__tag.is-out { border: 2px dashed var(--sf-fg-muted); box-shadow: none; background: var(--sf-bg-canvas); }
+.t-tri__tag.is-out .t-tri__tagname { text-decoration: line-through; }
+.t-tri__tag .sf-mark { width: 22px; height: 22px; }
+.t-tri__tag[data-state="correct"] { border-color: var(--sf-correct-fg); box-shadow: inset 0 0 0 1px var(--sf-correct-fg); }
+.t-tri__tag[data-state="incorrect"] { border-color: var(--sf-incorrect-fg); box-shadow: inset 0 0 0 1px var(--sf-incorrect-fg); }
+.t-tri__num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-soft); color: var(--sf-fg-default); font-size: 13px; font-weight: 800; }
+.t-tri__tag.is-now .t-tri__num { background: var(--sf-bg-surface); }
+.t-tri__src { margin: 0; font-size: 14px; line-height: 1.4; color: var(--sf-fg-muted); }
+
+/* ---------- the words of a side (form) ---------- */
+.t-tri__ideas { display: grid; min-height: 148px; }
+.t-tri__idea, .t-tri__recap { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.t-tri__idea.is-on, .t-tri.is-all .t-tri__recap { visibility: visible; opacity: 1; }
+.t-tri__name { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 24px; line-height: 1.2; font-weight: 800; }
+.t-tri__name .t-tri__num { width: 30px; height: 30px; font-size: 15px; background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); }
+.t-tri__lead { margin: 0 0 var(--sf-space-3); font-size: 17px; line-height: 1.4; color: var(--sf-fg-muted); }
+.t-tri__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.t-tri__chip { padding: 6px 14px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); border: 1px solid var(--sf-border-subtle); box-shadow: var(--sf-shadow-sm); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.t-tri__chip:not(.is-on) { opacity: 0; translate: 0 8px; }
+@media (min-width: 768px) { .t-tri__chips--inside { display: none; } }
+@media (max-width: 767px) { .t-tri__slide .t-spot__say { display: none; } .t-spot--ph .t-spot__box--bubble .t-spot__boxname { display: block; } }
+.t-tri__recap { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.t-tri__recap li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--sf-radius-md); background: var(--sf-bg-surface); border: 1px solid var(--sf-border-subtle); font-size: 15px; line-height: 1.35; color: var(--sf-fg-muted); }
+.t-tri__recap li b { color: var(--sf-fg-default); font-weight: 800; }
+.t-tri__thumb { position: relative; flex: none; width: 52px; height: 52px; }
+.t-tri__thumb > .t-spot { border-radius: var(--sf-radius-pill); box-shadow: inset 0 0 0 1px var(--sf-border-subtle); }
+.t-tri__thumb > .t-tri__num { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; font-size: 12px; background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); box-shadow: 0 0 0 2px var(--sf-bg-surface); }
+.t-spot--thumb .t-spot__boxname, .t-spot--thumb .t-spot__say { display: none; }
+.t-spot--thumb .t-spot__box { border-width: 1px; box-shadow: none; }
+.t-tri__recap li.is-out { background: transparent; border-style: dashed; } .t-tri__recap li.is-out .t-tri__thumb { opacity: .5; }   /* the words keep their contrast; the struck-through name and the dashed edge say it is taken away (a11y review) */
+.t-tri__recap li.is-out b { text-decoration: line-through; }
+
+/* the empty triangle first fills the picture stage (C2-01) */
+.t-tri.is-hero .t-tri__fig { transform: translate(var(--hx), var(--hy)) scale(var(--hs)); }
+.t-tri.is-hero .t-tri__ideas { visibility: hidden; }
+
+/* ---------- the question (ask) ---------- */
+.t-tri--ask { --col: 420px; }
+.t-tri--ask .t-tri__q { padding: var(--sf-space-5) var(--sf-space-6); gap: var(--sf-space-3); }
+.t-tri--ask .t-tri__q .sf-statement__icon { width: 40px; height: 40px; }
+.t-tri--ask .t-tri__q .sf-statement__text { font-size: 22px; line-height: 1.3; }
+.t-tri__mid { display: grid; grid-template-columns: minmax(0, 300px); justify-content: center; align-items: center; gap: var(--sf-space-4); }
+.t-tri__figcell { display: flex; flex-direction: column; gap: var(--sf-space-2); align-items: center; text-align: center; }
+.t-tri__figcell .t-tri__ghost { width: 100%; }
+.t-tri__bridge { text-wrap: balance; margin: 0; padding: var(--sf-space-3) var(--sf-space-4); border-left: 4px solid var(--sf-bg-inverse); background: var(--sf-bg-surface); border-radius: 0 var(--sf-radius-md) var(--sf-radius-md) 0; font-size: 17px; line-height: 1.4; font-weight: 800; }
+.t-tri__fb .sf-feedback { box-shadow: var(--sf-shadow-lg); }
+.t-tri.is-answered .t-tri__q { padding: var(--sf-space-3) var(--sf-space-5); }
+.t-tri.is-answered .t-tri__q .sf-statement__text { font-size: 17px; }
+.t-tri--ask .t-tri__q { order: 1; } .t-tri--ask .t-tri__mid { order: 2; } .t-tri--ask .t-tri__fb { order: 3; }
+.t-tri.is-answered .t-tri__mid { grid-template-columns: 170px minmax(0, 1fr); justify-content: stretch; order: 3; }
+.t-tri.is-answered .t-tri__fb { order: 2; }
+.t-tri.is-answered .t-tri__q .sf-statement__top { display: none; }
+.t-tri.is-answered .t-tri__figcell .t-tri__src { display: none; }
+
+.t-tri__opt { cursor: pointer; }
+.t-tri--ask .t-tri__trip { gap: 10px; padding: 0; }
+.t-tri--ask .t-tri__panel { border-radius: var(--sf-radius-lg); box-shadow: var(--sf-shadow-md); }
+.t-tri--ask .t-tri__opt::after { box-shadow: inset 0 0 0 2px var(--sf-border-control); }
+.t-tri__radio { flex: none; width: 18px; height: 18px; margin-left: 4px; border-radius: var(--sf-radius-pill); box-shadow: inset 0 0 0 2px var(--sf-border-control); background: var(--sf-bg-surface); }
+.t-tri.is-answered .t-tri__radio, .t-tri:not(.is-ready) .t-tri__radio { display: none; }
+.t-tri--ask .t-tri__stage { background: none; overflow: visible; }
+.t-tri__opt[aria-disabled="true"] { cursor: default; }
+.t-tri__opt:disabled { cursor: default; }
+.t-tri.is-ready:not(.is-answered) .t-tri__opt:hover::after { box-shadow: inset 0 0 0 4px var(--sf-fg-accent); }
+.t-tri__opt:focus-visible { z-index: 1; outline: var(--sf-focus-width) solid var(--sf-focus-outline); outline-offset: var(--sf-focus-offset);   /* outside the picture, with the Style guide's halo: on a dark picture an inner ring did not show (a11y review) */
+  box-shadow: 0 0 0 calc(var(--sf-focus-offset) + var(--sf-focus-width) + var(--sf-focus-halo-width)) var(--sf-focus-halo); }
+.t-tri__opt[data-state="correct"]::after { box-shadow: inset 0 0 0 5px var(--sf-correct-fg); }
+.t-tri__opt[data-state="incorrect"]::after { box-shadow: inset 0 0 0 5px var(--sf-incorrect-fg); }
+.t-tri__opt[data-state="incorrect"] > .t-spot { filter: saturate(.6); }
+.t-tri__opt .t-tri__plabel .sf-mark { width: 24px; height: 24px; }
+.t-tri__you { position: absolute; z-index: 3; left: 12px; top: 54px; }
+/* pointing at an answer shows that side taken away: dotted, the fill fading, the word grey (the learner sees what controlling it would do) */
+.t-tri[data-hot="p"] .t-tri__bar--p, .t-tri[data-hot="o"] .t-tri__bar--o, .t-tri[data-hot="r"] .t-tri__bar--r { opacity: .12; }
+.t-tri[data-hot="p"] .t-tri__dots--p, .t-tri[data-hot="o"] .t-tri__dots--o, .t-tri[data-hot="r"] .t-tri__dots--r { opacity: 1; }
+.t-tri:is([data-hot="p"], [data-hot="o"], [data-hot="r"]) .t-tri__fill { opacity: .35; }
+.t-tri:is([data-hot="p"], [data-hot="o"], [data-hot="r"]) .t-tri__word { color: var(--sf-fg-muted); }
+.t-tri[data-hot="p"] .t-tri__tag--p, .t-tri[data-hot="o"] .t-tri__tag--o, .t-tri[data-hot="r"] .t-tri__tag--r { background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); }
+.t-tri--ask .t-tri__stage { grid-column: 1; }
+.t-tri--ask .t-tri__trip { opacity: 1; visibility: visible; }
+/* WebKit (Linux, as in CI) anchors the scroll to what lies under the feedback: when the why-not line arrives the page followed the
+   triangle down and the feedback's top left the window (sizes, 844 × 390). These parts are no anchor, so the feedback stays put (LY-12). */
+.t-tri--ask .t-tri__mid, .t-tri--ask .t-tri__stage { overflow-anchor: none; }
+/* a narrow desktop stage (1024 to about 1225 px wide): as three tall thirds the answers would cut their names and the speech bubble, so
+   they lie as rows, as on a phone, each a wide band around its key thing. The build's side-by-side moment (C2-05) stays in thirds: there
+   the subtitle lies over the stage's lower edge, which rows would put over the last picture; its names only get tighter (CB-12). */
+@media (min-width: 1024px) { @container (max-width: 700px) {
+  .t-tri--ask .t-tri__trip { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  .t-tri--form .t-tri__plabel { gap: 6px; padding-right: 10px; font-size: 14px; } } }
+
+/* ---------- the subtitle over the picture stage's lower edge ---------- */
+@media (min-width: 1024px) { .t-tri > .sf-subtitle:not(.is-docked) { position: absolute; left: calc((100% - var(--col) - var(--sf-space-6)) / 2); bottom: var(--sf-space-5); transform: translateX(-50%); z-index: 3; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - var(--col) - var(--sf-space-6) - 48px)); margin: 0; } }
+
+/* ---------- short desktop window ---------- */
+@media (min-width: 768px) and (max-height: 719px) {
+  .t-main--tri { padding-block: var(--sf-space-3); }
+  .t-tri { min-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 24px); }
+  .t-tri--form .t-tri__ghost { width: min(100%, 240px); margin-inline: auto; }   /* fits 620 px with no page scroll (CB-12) */
+  .t-tri__col { gap: var(--sf-space-2); }
+  .t-tri__ideas { min-height: 128px; } .t-tri__name { font-size: 21px; } .t-tri__lead { font-size: 16px; margin-bottom: var(--sf-space-2); }
+  .t-tri__recap li { padding: 6px 10px; font-size: 14px; }
+  .t-tri--ask .t-tri__q { padding: var(--sf-space-4) var(--sf-space-5); } .t-tri--ask .t-tri__q .sf-statement__text { font-size: 20px; }
+  .t-tri__mid { grid-template-columns: minmax(0, 240px); }
+  .t-tri.is-answered .t-tri__mid { grid-template-columns: 130px minmax(0, 1fr); }   /* with the longest why-not line the column still fits 620 px (ui review) */
+  .t-tri .sf-feedback { padding: var(--sf-space-3) var(--sf-space-5); gap: var(--sf-space-2); } .t-tri .sf-feedback__body { font-size: 14px; line-height: 1.45; }
+  .t-tri__bridge { font-size: 15px; }
+}
+/* ---------- tablet and narrow desktop: the stage is a band on top ---------- */
+@media (max-width: 1023px) {
+  .t-tri { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 0; }
+  .t-tri__stage { grid-column: 1; grid-row: 1; aspect-ratio: 2 / 1; }
+  .t-tri__col { grid-column: 1; grid-row: 2; }
+  .t-tri--form .t-tri__col { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); align-items: center; column-gap: var(--sf-space-6); }
+  .t-tri--form .t-tri__src { grid-column: 1; text-align: center; }
+  .t-tri--form .t-tri__ghost { grid-row: 1; } .t-tri--form .t-tri__ideas { grid-column: 2; grid-row: 1 / span 2; }
+  .t-tri > .sf-subtitle:not(.is-docked) { grid-row: 3; margin: 0 auto; }
+  .t-tri--ask .t-tri__stage { aspect-ratio: 16 / 9; }
+  .t-tri--ask .t-tri__col { grid-row: 1; } .t-tri--ask .t-tri__stage { grid-row: 2; }
+}
+/* ---------- phone ---------- */
+@media (max-width: 767px) {
+  .t-main--tri { display: block; padding: var(--sf-space-4); }
+  .t-tri { display: flex; flex-direction: column; gap: var(--sf-space-4); }
+  .t-tri__stage { aspect-ratio: 3 / 2; border-radius: var(--sf-radius-lg); }
+  .t-tri--form .t-tri__stage { aspect-ratio: 2 / 1; }   /* a band, so the side's words come above the docked subtitle at 390 × 664 (ui review) */
+  .t-spot__tag { right: 8px; top: 8px; } .t-spot__tag > :not(.sf-badge):not(b) { display: none; }
+  /* form: the triangle is small, on the picture's lower left corner; the side's words under the picture */
+  .t-tri--form .t-tri__col { display: contents; }
+  .t-tri--form .t-tri__ghost { position: relative; z-index: 3; width: 112px; margin: calc(-112px * 330 / 400 - var(--sf-space-4) - 10px) 0 0 10px; padding: 6px; border-radius: var(--sf-radius-md); background: color-mix(in srgb, var(--sf-bg-surface) 92%, transparent); box-shadow: var(--sf-shadow-sm); order: 1; }
+  .t-tri--form.is-hero .t-tri__ghost { background: none; box-shadow: none; }
+  .t-tri--form .t-tri__word { font-size: 13px; }
+  .t-tri--form.is-all .t-tri__ghost { margin: 0 auto; width: 150px; order: 2; }
+  .t-tri--form .t-tri__plabel { padding: 3px; font-size: 13px; } .t-tri--form .t-tri__plabel .t-tri__optname { display: none; }
+  .t-tri--form .t-tri__ideas { order: 2; min-height: 0; }
+  .t-tri--form:not(.is-all) .t-tri__recap { display: none; }   /* a phone's C2-05 has its own layout, so the hidden list keeps no room: the source line comes up under the side's words (the user, 5 Dec 2026) */
+  .t-tri--form .t-tri__src { order: 3; }
+  .t-tri > .sf-subtitle:not(.is-docked) { order: 4; margin: 0; }
+  .t-tri__name { font-size: 20px; } .t-tri__lead { font-size: 15px; } .t-tri__chip { font-size: 14px; }
+  .t-tri__recap li { padding: 6px 10px; font-size: 14px; }
+  /* ask: the question, the answers as rows, then the feedback, the triangle and the bridge */
+  .t-tri--ask .t-tri__col { display: contents; }
+  .t-tri--ask .t-tri__q { order: 1; } .t-tri--ask .t-tri__stage { order: 2; } .t-tri--ask > .sf-subtitle:not(.is-docked) { order: 3; } .t-tri--ask .t-tri__fb { order: 4; } .t-tri--ask .t-tri__mid { order: 5; }
+  .t-tri--ask:not(.is-answered) .t-tri__mid { display: none; }
+  .t-tri--ask.is-answered .t-tri__fb { order: 2; } .t-tri--ask.is-answered .t-tri__mid { order: 3; } .t-tri--ask.is-answered .t-tri__stage { order: 4; }
+  .t-tri--ask .t-tri__stage { aspect-ratio: auto; height: auto; overflow: visible; background: none; container-type: normal; }
+  .t-tri--ask .t-tri__trip { position: static; grid-template-columns: 1fr; grid-auto-rows: 100px; gap: 8px; }
+  .t-tri--ask .t-tri__panel { border-radius: var(--sf-radius-option); }
+  .t-tri--ask .t-tri__plabel { top: 50%; translate: 0 -50%; }
+  .t-tri__you { left: auto; right: 10px; top: 50%; translate: 0 -50%; }
+  .t-tri--ask .t-tri__q { padding: var(--sf-space-4); } .t-tri--ask .t-tri__q .sf-statement__text { font-size: 19px; }
+  .t-tri.is-answered .t-tri__mid { grid-template-columns: 110px minmax(0, 1fr); }
+  .t-tri__bridge { font-size: 15px; }
+  /* C2-05 on a phone: a shorter band of the three pictures, then the triangle beside the three names, all above the subtitle */
+  .t-tri--form.is-all { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--sf-space-3); align-items: center; }
+  .t-tri--form.is-all .t-tri__stage { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 2 / 1; }
+  .t-tri--form.is-all .t-tri__ghost { grid-column: 1; grid-row: 2; width: 110px; margin: 0; }
+  .t-tri--form.is-all .t-tri__ideas { grid-column: 2; grid-row: 2; } .t-tri--form.is-all .t-tri__idea { display: none; }
+  .t-tri--form.is-all .t-tri__src { display: none; } .t-tri--form.is-all > .sf-subtitle { grid-column: 1 / -1; grid-row: 4; }
+  .t-tri--form.is-all .t-tri__recap { gap: 4px; } .t-tri--form.is-all .t-tri__recap li { padding: 3px 8px 3px 3px; gap: 8px; font-size: 14px; }
+  .t-tri--form.is-all .t-tri__thumb { width: 32px; height: 32px; } .t-tri--form.is-all .t-tri__rlead { display: none; }
+}
+
+/* Motion (MO-20): the picture pushes in, its key thing alone lifts out over 2.4 s and glows once, the push still by 4.5 s after its line
+   starts; the triangle moves to its column as the first side is spoken. Only under .sf-motion: with motion off every beat is as built. */
+@keyframes t-spot-pop   { 0% { scale: 1; translate: 0 0; } 32% { scale: 1.075; translate: 0 -1.3%; } 100% { scale: 1.05; translate: 0 -.9%; } }
+@keyframes t-spot-shade { from { opacity: 0; } to { opacity: .42; } }
+@keyframes t-spot-glow  { 0% { opacity: 0; } 35% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes t-spot-take  { 0% { opacity: 1; scale: 1.05; translate: 0 -.9%; } 100% { opacity: 0; scale: 1.1; translate: 0 -11%; } }
+@keyframes t-tri-home   { from { transform: translate(var(--hx), var(--hy)) scale(var(--hs)); } to { transform: none; } }
+@keyframes t-tri-in     { from { opacity: 0; translate: 0 6%; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .t-concept .sf-statement.is-arriving, .t-concept__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
-  .t-concept--ask .sf-ideas.is-leaving { transition: opacity var(--sf-dur-base) var(--sf-ease-out), visibility 0s linear var(--sf-dur-base); }
+  .sf-motion .t-spot.is-play .t-spot__push  { animation: t-push var(--sf-dur-drift) var(--sf-ease-out) forwards; }
+  .sf-motion .t-spot.is-play .t-spot__lift  { animation: t-spot-pop 2.4s cubic-bezier(.2, .75, .25, 1) .25s both; }
+  .sf-motion .t-spot.is-play .t-spot__shade { animation: t-spot-shade 2.4s var(--sf-ease-out) .25s both; }
+  .sf-motion .t-spot.is-play .t-spot__glow  { animation: t-spot-glow 1.3s var(--sf-ease-in-out) 2.45s both; }
+  .sf-motion .t-spot.is-take .t-spot__lift  { opacity: 1; animation: t-spot-take var(--sf-dur-light) var(--sf-ease-in-out) forwards; }
+  .sf-motion .t-spot.is-take .t-spot__hole  { transition: opacity var(--sf-dur-story) var(--sf-ease-out) .5s; }
+  .sf-motion .t-tri__slide { transition: opacity 0s linear var(--sf-dur-story); }
+  .sf-motion .t-tri__slide.is-on { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-tri.is-all .t-tri__slide:not(.is-on) { transition: opacity var(--sf-dur-base) var(--sf-ease-out); }   /* the last picture goes quickly, so the three do not arrive over a ghost of it */
+  .sf-motion .t-tri.is-home .t-tri__fig { animation: t-tri-home .7s var(--sf-ease-out) both; }
+  /* Pressure's side comes after the fly: the triangle leaves the picture first, then its first side grows in the column (not over the key thing) */
+  .sf-motion .t-tri__bar { transition: scale .9s var(--sf-ease-out), opacity var(--sf-dur-story) var(--sf-ease-out), stroke var(--sf-dur-base); }
+  .sf-motion .t-tri__fill, .sf-motion .t-tri__dots { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-tri__tag { transition: opacity var(--sf-dur-base) var(--sf-ease-out), scale var(--sf-dur-word) var(--sf-ease-pop), background-color var(--sf-dur-base), color var(--sf-dur-base); }
+  .sf-motion .t-tri--form .t-tri__bar--p { transition-delay: .55s, 0s, 0s; }
+  .sf-motion .t-tri--form .t-tri__tag--p { transition-delay: .7s, .7s, 0s, 0s; }
+  .sf-motion .t-tri__chip, .sf-motion .t-spot__quote { transition: opacity var(--sf-dur-base) var(--sf-ease-out), translate var(--sf-dur-word) var(--sf-ease-out); }
+  .sf-motion .t-tri__idea.is-on { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri.is-all .t-tri__recap li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(2) { animation-delay: .1s; } .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(3) { animation-delay: .2s; }
+  .sf-motion .t-tri--form.is-all .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-tri--form.is-all .t-tri__panel { animation: t-tri-in var(--sf-dur-story) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(2) { animation-delay: .12s; } .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(3) { animation-delay: .24s; }
+  .sf-motion .t-tri__panel { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
 }
-@media (min-width: 1000px) and (max-height: 719px), (min-width: 1024px) and (max-width: 1150px), (min-width: 1000px) and (max-width: 1023px) and (max-height: 800px) {   /* less room (a short window, or 1024 to 1150 px wide): tighter, so nothing scrolls */
-  .t-main--concept { padding-block: var(--sf-space-3); }
-  .t-concept { padding: var(--sf-space-4) var(--sf-space-10); }
-  .t-concept__left { gap: var(--sf-space-2); } .t-concept__right { gap: var(--sf-space-3); }
-  .t-concept .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-2); } .t-concept .sf-statement__text { font-size: 20px; }
-  .t-concept .sf-feedback { padding-block: var(--sf-space-3); gap: var(--sf-space-2); }
-  .t-concept > .sf-subtitle { bottom: var(--sf-space-3); }
-}
-@media (min-width: 1150.02px) and (max-width: 1219px) { .t-concept .sf-idea .sf-concept__text { display: none; } .t-concept .sf-picopt__name { gap: 4px; padding: 0 2px; } }   /* just above 1150 px "Rationalisation" is back at 14 px with 2 px to spare in Chromium and none in Firefox: the tighter name box of the narrow window gives it room */   /* the legend is under the drawing, so the column is shorter: the lead line only, as below 1151 px */
-@media (min-width: 1024px) and (max-width: 1150px), (min-width: 1000px) and (max-width: 1023px) and (max-height: 800px) {   /* a narrow window: slimmer margins and smaller answer names, so "Rationalisation" stays inside its button */
-  .t-concept { column-gap: var(--sf-space-6); padding-inline: var(--sf-space-6); }
-  .t-concept .sf-picopts { gap: var(--sf-space-2); }
-  .t-concept .sf-picopt__name { font-size: 13px; gap: 4px; padding: 0 2px; }
-  .t-concept .sf-picopt__name .sf-concept__num, .t-concept .sf-picopt__name .sf-mark { width: 18px; height: 18px; font-size: 11px; }
-  .t-concept .sf-idea .sf-concept__text { display: none; }   /* the lead line only: the examples are in the narration and the subtitle */
-}
-/* Under 1024 px (a phone, a tablet held upright): one column in reading order, and nothing changes place: the drawing with its legend,
-   then the idea being spoken (later the question, its answers and the feedback in the same place), then the subtitle in its own slot. */
-@media (max-width: 999px), (max-width: 1023px) and (min-height: 800.02px) {
-  .t-main--concept { display: block; padding: var(--sf-space-4); }
-  .t-concept { display: flex; flex-direction: column; align-items: stretch; gap: var(--sf-space-3); max-width: 640px; margin-inline: auto; padding: var(--sf-space-5); overflow: visible; }
-  .t-concept__left { gap: var(--sf-space-2); align-items: stretch; }
-  .t-concept__src { text-align: center; }
-  .t-concept__right { gap: var(--sf-space-3); }
-  .t-concept--ask .sf-ideas { display: none; }
-  .t-concept > .sf-subtitle { position: static; transform: none; width: auto; max-width: none; margin: 0; }   /* its own place under the idea; where that is below the fold the course docks it (LY-18) */
-  .t-concept .sf-statement__text { font-size: 20px; }
-  .t-concept .sf-statement { padding: var(--sf-space-4) var(--sf-space-5); gap: var(--sf-space-2); }
-}
-@media (min-width: 1000px) and (max-width: 1150px) and (max-height: 660px) { .t-concept .sf-statement__text { font-size: 20px; } .t-concept .sf-picopt__pic { height: 28px; } .t-concept .sf-feedback__body { font-size: 14px; line-height: 1.45; } }   /* narrow and short at once */
-/* A very short window: the screen is as tall as the window, so it can be brought to the top of the window (the header scrolls away) and the drawing, the idea and the subtitle fit under one another. */
-@media (max-width: 999px) and (max-height: 430px) { .t-concept { min-height: calc(100dvh - 2 * var(--sf-space-3)); justify-content: flex-start; } }
-@media (max-width: 599px), (max-width: 999px) and (max-height: 430px) {   /* a phone, and any very short window: no frame; the drawing has its own soft box */
-  .t-concept { padding: 0; border-radius: 0; background: transparent; }
-  .t-concept__left { padding: var(--sf-space-3) var(--sf-space-4); border-radius: var(--sf-radius-lg); background: var(--sf-bg-soft); }
-  .t-concept .sf-statement__text { font-size: 17px; }
-  .t-concept .sf-statement { padding: var(--sf-space-3) var(--sf-space-4); }
-  .t-concept .sf-statement__top { display: none; }   /* the heading itself is the question; the room goes to the answers */
-}
-/* Board "Chapter 2" (approved 2 Dec 2026). The bridge to Chapter 3 is the frame's third child: under the drawing in two columns (the right
-   column spans both rows), last in one column, so it is read after the feedback. */
-.t-concept { grid-template-rows: auto 1fr; row-gap: var(--sf-space-3); }   /* the bridge keeps clear of the source line above it */
-.t-concept__left { grid-column: 1; grid-row: 1; } .t-concept__right { grid-column: 2; grid-row: 1 / span 2; }
-.t-concept__bridge { grid-column: 1; grid-row: 2; justify-self: center; align-self: start; margin: 0; padding: var(--sf-space-2) var(--sf-space-3); border-radius: var(--sf-radius-md); background: var(--sf-bg-highlight-soft); color: var(--sf-fg-on-highlight); font-size: 15px; font-weight: 700; text-align: center; }   /* on-highlight: stays dark on the yellow in the dark register too */
-/* While the question is spoken its card waits, unseen but read (its heading names the answers' group); the ideas stay where all three show. */
-.t-concept .sf-statement.is-held { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Once answered, the card is the question alone: no "Question" row (as on Chapter 1), so the feedback fits under it. */
-.t-concept--done .sf-statement__top { display: none; }
-.t-concept--done .sf-statement { padding-block: var(--sf-space-4); }
-@media (max-width: 999px), (max-width: 1023px) and (min-height: 800.02px) {
-  .t-concept--hear .sf-ideas { display: none; }   /* one idea alone would point at one answer; the drawing keeps all three names */
-  .t-concept__bridge { align-self: stretch; font-size: 14px; }
-}
-@media (max-width: 599px), (max-width: 999px) and (max-height: 430px) {   /* a phone, once answered: the choice, the drawing and the feedback close together */
-  .t-concept--done .sf-statement { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* still read: it names the answers' group */
-  .t-concept--done .sf-picopt__pic { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) { .t-concept__whynot, .t-concept__bridge { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }   /* they arrive when the feedback ends */
-@media (max-width: 379px) {   /* with no picture there is room for the longest name and "Your answer" on one line, down to 320 px */
-  .t-concept--done .sf-picopt { flex-wrap: nowrap; }
-  .t-concept--done .sf-picopt__name { flex: 1 1 auto; min-width: 0; }
-  .t-concept--done .sf-picopt__you { margin: 0; }
-}
+
+/* a small drawing (the phone's corner triangle, the answered screen's): numbers and names live elsewhere */
+@container (max-width: 120px) { .t-tri .t-tri__tag { display: none; } .t-tri .t-tri__bar { stroke-width: 18; } }
+@container (max-width: 220px) { .t-tri .t-tri__tag .t-tri__num, .t-tri .t-tri__tag .sf-mark { width: 20px; height: 20px; font-size: 12px; } .t-tri .t-tri__tag { padding: 2px; } }
 
 /* ---------- T11 Vote and chapter summary (board "Chapter 7", approved 5 Dec 2026; Style guide 2.13.0) ---------- */
 /* The statement's scene on the left, a first-person picture filling the height, and a 470 px column on the right: the statement card,
@@ -650,13 +855,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-split--question.t-q { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: var(--sf-space-5); }
   /* the state badge goes under the answer, as on a phone, so the answer keeps the column's width */
   .t-q .sf-option:has(> .sf-badge) { flex-wrap: wrap; } .t-q .sf-option:has(> .sf-badge) .sf-option__text { flex: 1 1 calc(100% - var(--sf-indicator) - 14px); } .t-q .sf-option > .sf-badge { order: 3; margin-left: calc(var(--sf-indicator) + 14px); }
-  /* fraud triangle: a bigger drawing and legend */
-  .t-concept { max-width: 680px; gap: var(--sf-space-4); padding: var(--sf-space-6); }
-  .t-concept .sf-triangle { grid-template-columns: 340px minmax(0, 1fr); column-gap: var(--sf-space-8); row-gap: var(--sf-space-3); }
-  .t-concept .sf-triangle__art { width: 340px; height: 231px; }
-  .t-concept .sf-triangle__name { font-size: 20px; }
-  .t-concept .sf-idea { grid-template-columns: 190px minmax(0, 1fr); min-height: 132px; }
-  .t-concept .sf-picopt__pic { height: 96px; }
 }
 
 /* ===== T07 Who do you think it is? (Chapter 1): WorkdayPanels (board "Chapter 1 (redesign)", approved 5 Dec 2026; character.js; CC-01 to
@@ -1015,25 +1213,15 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 899.02px) {
   .sf-motion .t-scene--cut-up .t-cast { animation-name: t-slide, t-breath; } .sf-motion .t-scene--cut-up .t-cast--r-up { animation-name: t-slide-r, t-breath; } }
 
-/* The inbox and a concept screen (MO-15; board "Motion", row 6). The inbox's requests arrive one after another and the open request's pane
-   rises after them; the ready-to-open dot pulses as the Style guide has it (kept without end, decided 4 Dec 2026). The fraud triangle's idea
-   cards arrive in turn as the screen opens, and each one's words rise as the narration fills it (several at once on a return: in turn).
-   Nothing moves once the learner is reading a request or its feedback. */
+/* The inbox (MO-15; board "Motion", row 6). The inbox's requests arrive one after another and the open request's pane rises after them;
+   the ready-to-open dot pulses as the Style guide has it (kept without end, decided 4 Dec 2026). Nothing moves once the learner is reading
+   a request or its feedback. */
 @media (prefers-reduced-motion: no-preference) {
   /* Only the request rows move, 0.2 s apart (chosen 4 Dec 2026): not the heading (it takes focus as the screen opens), not the pane (its
      buttons can take focus at once on a return, and on a phone it is moved into the list as a request opens and carries the docked
      subtitle; a11y review, 4 Dec 2026). The row itself, not its list item, so the pane beside it on a phone is never carried. */
   .sf-motion .t-inbox .sf-mailrow { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r, 0) * 2 * var(--sf-step-item)) backwards; }
   .sf-motion .t-inbox .sf-mailrow:focus { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* focused while arriving: in place at once */
-  .sf-motion .t-concept .sf-idea { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r, 0) * var(--sf-step-item)) backwards; }
-  .sf-motion .t-concept .sf-idea.is-arriving > * { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }   /* with its narration cue */
-  .sf-motion .t-concept .sf-ideas.is-together .sf-idea.is-arriving > * { animation-delay: calc(var(--r, 0) * 3 * var(--sf-step-item)); }   /* several at once: in turn, 0.3 s apart so the order of the three sides is seen (chosen 4 Dec 2026) */
-}
-/* Where the ideas show one at a time (the Style guide's one-column view, below 1000 px or a tall 1000-1023 px window): a card is shown
-   as its line plays, so only its words rise, with the line, and no card waits empty for a stagger (ui review, 4 Dec 2026) */
-@media (prefers-reduced-motion: no-preference) and (max-width: 999px), (prefers-reduced-motion: no-preference) and (max-width: 1023px) and (min-height: 800.02px) {
-  .sf-motion .t-concept .sf-idea { animation: none; }
-  .sf-motion .t-concept .sf-ideas.is-together .sf-idea.is-arriving > * { animation-delay: 0s; }
 }
 
 /* ---------- Chapter 5: a picture in depths, words on its surfaces, the grade and the moment marker (surface.js, scene.js; spec MO-16, MO-17,

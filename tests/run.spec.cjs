@@ -58,7 +58,7 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
       await p.locator('.t-ask .sf-vote__btn[data-a="y"]').click(); }
     if (await p.locator('.sf-vote__btn:not([disabled])').count()) await p.locator('.sf-vote__btn:not([disabled]):not([aria-disabled])').first().click();   // a Chapter 7 vote
     if (await p.locator('.t-wd__panel').count()) { await p.waitForSelector('.t-wd__panel:not([aria-disabled])', { timeout: 60000 }); if (await p.locator('.t-wd__panel:not([disabled])').count()) await p.locator('.t-wd__panel').nth(1).click(); }   // the Chapter 1 choice
-    if (await p.locator('.sf-picopt:not([disabled])').count()) await p.locator('.sf-picopt:not([disabled])').nth(1).click();   // the Chapter 2 question (the answers arrive when it has been asked)
+    if (await p.locator('.t-tri__opt').count()) { await p.waitForSelector('.t-tri__opt:not([aria-disabled])', { timeout: 60000 }); if (await p.locator('.t-tri__opt:not([disabled])').count()) await p.locator('.t-tri__opt').nth(1).click(); }   // the Chapter 2 question (the answers open when it has been asked)
     if (await p.locator('.sf-option:not([disabled])').count()) {   // an assessment question: choose the right answer, then Check answer
       const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(k).click(); await p.click('[data-act="next"]'); }
     if (await p.locator('[data-do="continue"]').count()) { await p.click('[data-do="continue"]'); continue; }   // the result screen has its own buttons

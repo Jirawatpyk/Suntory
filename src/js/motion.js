@@ -239,7 +239,7 @@ SF.motion = (function () {
      and breathing) starts again from its first frame with the narration, whose cues bring their parts in again as they are spoken. What the
      learner has done stays (a choice, a find, a vote), and so does what lives outside the picture. A one-round clip is not played again:
      it stays on its last frame or the still (MO-05, MO-11, MO-13). */
-  var PICTURE = '.sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic, .t-wd__pic';
+  var PICTURE = '.sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic, .t-wd__pic, .t-tri--form .t-tri__stage, .t-tri--form .t-tri__fig';   // not the question's pictures: after the answer, Replay must not play the payoff again (CB-10)
   function again() {
     if (!on()) return;
     screenMotions().forEach(function (a) {

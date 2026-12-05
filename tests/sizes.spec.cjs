@@ -51,7 +51,7 @@ for (const [w, h, tier] of MATRIX) {
       if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
       else if (tpl === 'vote' && await p.locator('.sf-vote__btn[data-v="a"]').count()) await p.locator('.sf-vote__btn[data-v="a"]').click();
       else if (tpl === 'inbox') { await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); }
-      else if (tpl === 'concept') await p.locator('.sf-picopt[data-side="p"]').click();
+      else if (tpl === 'triangle' && await p.locator('.t-tri__opt').count()) { await p.waitForSelector('.t-tri__opt:not([aria-disabled])'); await p.locator('.t-tri__opt[data-side="p"]').click(); }
       else if (tpl === 'character') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(2).click(); }
       else did = false;
       if (did) { acted++; await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(450); const z = await m();
@@ -167,10 +167,9 @@ for (const [w, h, tall] of [[768, 1024, true], [820, 1180, true], [1010, 1366, t
       if (tall) assert.deepEqual([Math.abs(v.ratio - v.want) <= 0.01, v.on, v.narrow], [true, true, true], at + ' ' + id + ': ' + JSON.stringify(v)); else assert.deepEqual([v.ratio > 2, v.under], [true, true], at + ' ' + id + ': ' + JSON.stringify(v)); }
     if (tall) { await go('a-q2'); const q = await p.evaluate(() => { const a = document.querySelector('.t-q__scenario').getBoundingClientRect().width, c = document.querySelector('.t-q__answer').getBoundingClientRect().width; return a / c; }); assert.ok(q > 0.78 && q < 1.05, at + ': scenario to answers ' + q);
       await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); await p.waitForTimeout(200);
-      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.sf-option > .sf-badge')].every(x => x.getBoundingClientRect().top >= x.parentElement.querySelector('.sf-option__text').getBoundingClientRect().bottom - 1)), true, at + ': an answer badge is not under its answer');
-      await go('c2-triangle'); assert.equal(await p.evaluate(() => Math.round(document.querySelector('.sf-triangle__art').getBoundingClientRect().width)), 340, at + ': the triangle is not drawn larger'); }
+      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.sf-option > .sf-badge')].every(x => x.getBoundingClientRect().top >= x.parentElement.querySelector('.sf-option__text').getBoundingClientRect().bottom - 1)), true, at + ': an answer badge is not under its answer'); }
     await p.close();
-    ok(tall ? '[LY-19] ' + at + ': a scene is a 4:3 cut with its cards and bubble on the picture, none wider than 36% of it, no speech bubble over a character, and the subtitle under it; the scenario is nearly as wide as the answers and a state badge sits under its answer; the triangle is 340 px' : '[LY-19] ' + at + ': the cards are under the wide picture');
+    ok(tall ? '[LY-19] ' + at + ': a scene is a 4:3 cut with its cards and bubble on the picture, none wider than 36% of it, no speech bubble over a character, and the subtitle under it; the scenario is nearly as wide as the answers and a state badge sits under its answer' : '[LY-19] ' + at + ': the cards are under the wide picture');
     assert.deepEqual(errors, [], errors.join('\n'));
   });
 }

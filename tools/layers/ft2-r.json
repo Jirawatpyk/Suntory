@@ -1,0 +1,13 @@
+{
+  "about": "FT2-R, Chapter 2 (c2-triangle, c2-ask): Rationalisation, a paper speech bubble taped to a washroom mirror; the course writes the three quotes on it. Near: the bubble and its tape. Grok's segments have no piece for the bubble, so speech-bubble.png was cut from the master's white (the largest white shape, 5 Dec 2026) and added to the folder. Glow: sf-signal (sun-400). docs/pictures-ch2.md",
+  "master": "../../../Backgrounds/FT2-R.jpg",
+  "segments": "../../../Backgrounds/segments FT2-R",
+  "out": "../../src/media/img",
+  "prefix": "ft2-r",
+  "mid": [],
+  "near": [
+    "speech-bubble.png",
+    "tape.png"
+  ],
+  "glow": "#ffd84a"
+}

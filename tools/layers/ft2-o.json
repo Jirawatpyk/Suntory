@@ -1,0 +1,13 @@
+{
+  "about": "FT2-O, Chapter 2 (c2-triangle, c2-ask): Opportunity, a filing cabinet with keys left in its lock. Near: the open middle drawer with the keys (the keys alone are too small to stand out); the keys have no segment of their own, so a box adds them. Its far layer is not this tool's: it is FT2-O-2.jpg (the same picture with no keys), so when the keys lift away at C2-09 the drawer behind is shut. Glow: sf-signal (sun-400). docs/pictures-ch2.md",
+  "master": "../../../Backgrounds/FT2-O.jpg",
+  "segments": "../../../Backgrounds/segments FT2-O",
+  "out": "../../src/media/img",
+  "prefix": "ft2-o",
+  "mid": [],
+  "near": [
+    "open-drawer/open-drawer-1.png"
+  ],
+  "near_boxes": [[868, 628, 946, 772]],
+  "glow": "#ffd84a"
+}

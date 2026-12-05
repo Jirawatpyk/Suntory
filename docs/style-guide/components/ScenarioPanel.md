@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796482492-9762) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796488640-3117) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ScenarioPanel
 
