@@ -148,8 +148,14 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
   check('[CB-04] c2-ask opens with the three pictures as the answers (the same order, numbers and names), the whole triangle and the question card whose heading is C2-06\'s words, so no subtitle bar repeats the line; while C2-06 is spoken the answers say they are unavailable and why (the footer\'s words) and a press does nothing; Next is locked with "Listen, then answer."');
 
   // ---------- the question has been asked ----------
+  // focus already resting on an answer while C2-06 is spoken shows nothing yet; its side is taken away as soon as the answers open
+  // the start gate's click left the pointer resting over an answer (Opportunity at this size): the keyboard focus wins over it
+  await p.focus('.t-tri__opt[data-side="o"]'); await p.keyboard.press('Tab');   // keyboard focus (:focus-visible) on Rationalisation
+  assert.deepEqual(await p.evaluate(() => [document.activeElement.getAttribute('data-side'), document.querySelector('.t-tri').getAttribute('data-hot')]), ['r', '']);
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; window.__f = document.activeElement; });
   await end(p);
+  assert.equal(await p.evaluate(() => document.querySelector('.t-tri').getAttribute('data-hot')), 'r');
+  check('[CB-05] keyboard focus resting on an answer when the answers open shows its side taken away at once, not only once it moves');
   assert.deepEqual(await p.evaluate(() => { const bs = [...document.querySelectorAll('.t-tri__opt')], sub = document.querySelector('.sf-subtitle');
     return { open: bs.every(b => !b.disabled && !b.hasAttribute('aria-disabled') && !b.hasAttribute('aria-describedby')), radio: getComputedStyle(bs[0].querySelector('.t-tri__radio')).display, focus: document.activeElement === __f, sub: !sub || sub.hidden, saved: __course.state.data.a['c2-ask'], said: __said.join('|'),
       replay: document.querySelector('[data-act="replay"]').getAttribute('aria-disabled'), play: document.querySelector('[data-act="pause"]').getAttribute('aria-disabled') }; }),
@@ -246,7 +252,7 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
     { fig: 'true', alt: true, h1: 1, names: 'Pressure, your answer, not correct|Opportunity, correct answer|Rationalisation' });
   check('[CB-11] c2-ask: the answers are buttons read by their names and marks; the pictures (empty alt) and the triangle are hidden from screen readers; one main heading');
 
-  assert.equal(checks(), 13, 'not every named check ran');
+  assert.equal(checks(), 14, 'not every named check ran');
   assert.deepEqual(errors, []);
 });
 
@@ -261,6 +267,18 @@ const tidy = (p) => p.evaluate(() => { const bad = [];
   document.querySelectorAll('.t-tri__plabel, .t-tri__tag, .t-tri__name, .t-tri__chip, .t-tri__recap li, .t-tri__bridge, .t-tri__q .sf-statement__text').forEach(e => { const r = e.getBoundingClientRect(); if (r.width < 2 || getComputedStyle(e).visibility === 'hidden') return;
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') bad.push('cut ' + e.className.split(' ')[0]); if (r.right > innerWidth + 0.5 || r.left < -0.5) bad.push('off ' + e.className.split(' ')[0]); });
   return { side: document.documentElement.scrollWidth - innerWidth, scroll: document.documentElement.scrollHeight - innerHeight, bad: [...new Set(bad)].join() }; });
+
+test('a touch screen: an answer tapped while C2-06 is spoken leaves no preview when the answers open @CB-05', async ({ browser, browserName }) => {
+  const errors = [], page = pager(browser, errors);
+  const p = await page({ width: 390, height: 664 }, { hasTouch: true, isMobile: browserName !== 'firefox' });
+  assert.equal(await held(p, ASK), 'C2-06');
+  await p.tap('.t-tri__opt[data-side="p"]', { force: true });   // too early: nothing is chosen, but the tap leaves :hover behind, and focus too (not in WebKit, which does not focus a tapped button)
+  if (browserName !== 'webkit') assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-side')), 'p');
+  await end(p);
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('.t-tri').getAttribute('data-hot'), __course.state.data.a['c2-ask']]), ['', 'i']);   // 'i': heard, nothing chosen
+  check('[CB-05] on a touch screen an answer tapped too early shows no side taken away when the answers open, and nothing is chosen');
+  assert.equal(checks(), 1); assert.deepEqual(errors, []);
+});
 
 test('two columns: no scroll, nothing cut, every key thing in its picture, from the empty triangle to the bridge, at six windows @CB-12 @LY-01 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let n = 0;
