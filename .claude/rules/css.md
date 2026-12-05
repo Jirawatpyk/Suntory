@@ -11,6 +11,7 @@ paths:
 - Use the semantic `sf-*` tokens (`var(--sf-bg-surface)`, `var(--sf-fg-muted)`, `var(--sf-space-4)`…), never raw hex, rgb or primitive tokens (`sf-ink-*`, `sf-water-*`). A hook warns on raw hex.
 - Lay out siblings with flex or grid `gap` from the `sf-space-*` steps, not margins.
 - Responsive, not scaled: no `transform: scale()` on the stage; text must reflow at 200% zoom. Mobile breakpoint is written `@media (max-width: 767px)` (custom properties can't be read in media queries).
-- Animate only `opacity` and `transform`, with the `sf-ease-*` and `sf-dur-*` tokens, and only inside `@media (prefers-reduced-motion: no-preference)`.
-  - Exception (decided by the user, 5 Dec 2026): a layout change an approved board shows as a smooth move (Chapter 1's panels widening, a grid track transition) may animate that property, when all of these hold: it is measured at 55 fps or more with the CPU slowed 6 times (Chromium, `Emulation.setCPUThrottlingRate`), with the numbers in the pull request; its spec rule names the exception; it is a short one-off move (within `sf-dur-story`), never a loop; nothing that hides a control (a clip, a cover) uses it. Everything else stays opacity and transform.
+- Animate any property (decided by the user, 5 Dec 2026), with the `sf-ease-*` and `sf-dur-*` tokens, and only inside `@media (prefers-reduced-motion: no-preference)`.
+  - A property other than `opacity` and `transform` (a size, grid tracks, a clip, a filter…) makes the browser lay out or paint every frame: measure it with the CPU slowed 6 times (Chromium, `Emulation.setCPUThrottlingRate`) and put the numbers in the pull request; under 55 fps, use opacity and transform instead.
+  - Whatever hides a control for a moment (a cover, a fade, a clip) finishes even while Pause holds the screen, so no control is held unseen.
 - Never remove the focus style (3px `sf-focus-outline` plus the halo).
