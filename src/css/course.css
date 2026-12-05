@@ -1480,11 +1480,18 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-case__title { display: flex; flex-direction: column; gap: 4px; }
 .t-case__title .sf-eyebrow, .t-case__title h1 { margin: 0; }
 .t-case__points { margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.45; }
-.t-case__fig { margin: 0; flex-direction: column; align-items: flex-start; gap: 0; }
-.t-case__fig > span { font-size: 14px; color: var(--sf-fg-muted); }
+.t-case__fig { margin: 0; }
+.t-case__fig-in { display: flex; flex-direction: column; align-items: flex-start; }
+.t-case__fig-in > span { font-size: 14px; color: var(--sf-fg-muted); }
+/* an item's room (case.js): a one-row grid, open here; on a phone it opens as the item arrives (below). Its inside has no padding of its own,
+   so a closed room is 0 px high (a padded box could not shrink below its padding) */
+.t-case__room, .t-case__slot { display: grid; grid-template-rows: 1fr; min-width: 0; }
+.t-case__room > *, .t-case__slot > * { min-height: 0; }
 .t-case__lesson { display: grid; margin-top: auto; }
-.t-case__ask, .t-case__answer { grid-area: 1 / 1; margin: 0; }
-.t-case__ask { align-self: end; display: flex; gap: var(--sf-space-3); align-items: center; padding: 12px 16px; border-radius: var(--sf-radius-md); background: var(--sf-bg-soft); font-size: 15px; font-weight: 700; }
+.t-case__slot { grid-area: 1 / 1; }   /* the question and the lesson in one place: the lesson takes the question's */
+.t-case__slot:first-child { align-self: end; }
+.t-case__ask, .t-case__answer { margin: 0; }
+.t-case__ask { display: flex; gap: var(--sf-space-3); align-items: center; padding: 12px 16px; border-radius: var(--sf-radius-md); background: var(--sf-bg-soft); font-size: 15px; font-weight: 700; }
 .t-case__lesson .sf-icon { flex: none; }
 .t-case__answer p { margin: 0; }
 .t-case__answer .t-case__lesson-head { margin-bottom: 2px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-wrap: balance; }
@@ -1496,7 +1503,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-case__fig strong { font-size: 28px; }
   .t-case__ask, .t-case__answer { padding: 10px 14px; }
   .t-case__answer, .t-case__points { font-size: 14px; line-height: 1.4; }
-  .t-case__fig > span { line-height: 1.3; }   /* Firefox's line boxes are a little taller: measured 2 px over at 1280 x 620 before */
+  .t-case__fig-in > span { line-height: 1.3; }   /* Firefox's line boxes are a little taller: measured 2 px over at 1280 x 620 before */
   .t-case__answer .t-case__principle { margin-top: 4px; }
 }
 @media (min-width: 1024px) and (max-height: 699px) {   /* a short desktop window: a wider card too */
@@ -1517,8 +1524,23 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-case__quote { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; box-shadow: none; }
   html:has([data-act="subs"][aria-pressed="false"]) .t-case__quote { position: static; width: auto; height: auto; padding: 14px 16px; overflow: visible; clip-path: none; white-space: normal; box-shadow: var(--sf-shadow-md); }
   .t-case__card { padding: var(--sf-space-4); }
+  /* Nothing is kept for what has not arrived (CA-03): each item's room is closed until it arrives, and opens then (eased with motion). The
+     list's gap and the card's gap before the figure are margins here, an exception to "gap, not margins": a closed item must not keep its
+     gap, and a gap cannot be eased. */
+  .t-case__points { gap: 0; padding-left: 0; list-style: none; }
+  .t-case__pt + .t-case__pt.is-on { margin-top: 2px; }
+  /* the bullet is drawn inside the point's room, so it opens with it (a list marker would give the point a line's height at once): a dot with
+     no text, so it is not read out, where Chromium and WebKit draw the disc (Firefox draws it 4 px further right); the list keeps role="list" */
+  .t-case__pt > .t-case__room > span { position: relative; padding-left: 20px; }
+  .t-case__pt > .t-case__room > span::before { content: ""; position: absolute; left: 3px; top: calc(.5lh - .5px); width: 5px; height: 5px; border-radius: var(--sf-radius-pill); background: currentColor; }
+  .t-case__fig:not(.is-on) { margin-top: calc(-1 * var(--sf-space-3)); }
+  .t-case__pt:not(.is-on) > .t-case__room, .t-case__fig:not(.is-on) > .t-case__room,
+  .t-case:not(.is-lesson) .t-case__slot:last-child, .t-case.is-lesson .t-case__slot:first-child { grid-template-rows: 0fr; }
+  .t-case__room > *, .t-case__slot > * { overflow: hidden; }   /* the inside clips while its room opens; once open, a point or the figure
+     stops clipping (is-open, case.js), so a glyph that reaches past its line is not cut (the question and the lesson have padding round their words) */
+  .t-case__pt.is-open > .t-case__room > *, .t-case__fig.is-open > .t-case__room > *, .t-case__slot.is-open > * { overflow: visible; }   /* the lesson's slot too: at 200% zoom its words reach past the strip (ui review) */
   .t-case__lesson { display: block; }
-  .t-case__pt:not(.is-on), .t-case__fig:not(.is-on), .t-case:not(.is-lesson) .t-case__answer, .t-case.is-lesson .t-case__ask { display: none; }
+  .t-case__slot:first-child { align-self: auto; }
   .t-scene__over:has(> .t-over--tag) { flex-direction: row; gap: var(--sf-space-2); }   /* several name tags (SC-14): one row */
   .t-scene__over > .t-over--tag { flex: 1 1 0; min-width: 0; }
   .t-scene__over > .t-over--tag .sf-nametag { width: 100%; min-width: 0; box-sizing: border-box; padding-inline: 10px; }
@@ -1539,5 +1561,18 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-case.is-speaking .t-case__face { scale: 1.1; }
   .sf-motion .t-case.is-quoted .t-case__quote { transition-delay: calc(6 * var(--sf-step-item)); }   /* a teller's bubble comes after their face (ui review, 4 Dec 2026) */
   .sf-motion .t-case__pt, .sf-motion .t-case__fig, .sf-motion .t-case__answer, .sf-motion .t-case__quote { transition: opacity var(--sf-dur-base) var(--sf-ease-out), translate var(--sf-dur-base) var(--sf-ease-out); }
+  /* the question fades out, then the lesson fades in (CA-03): in one place, their words would lie over each other half way (ui review,
+     6 Dec 2026); each is read only while it shows */
+  .sf-motion .t-case.is-lesson .t-case__ask { transition: opacity var(--sf-dur-fast) var(--sf-ease-out), visibility 0s linear var(--sf-dur-fast); }
+  .sf-motion .t-case.is-lesson .t-case__answer { transition: opacity var(--sf-dur-base) var(--sf-ease-out) var(--sf-dur-fast), translate var(--sf-dur-base) var(--sf-ease-out) var(--sf-dur-fast), visibility 0s linear var(--sf-dur-fast); }
   .sf-motion .t-case__pt:not(.is-on), .sf-motion .t-case__fig:not(.is-on), .sf-motion .t-case:not(.is-lesson) .t-case__answer, .sf-motion .t-case:not(.is-quoted) .t-case__quote { translate: 0 6px; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {   /* on a phone each item's room opens over an arrival, and its words fade
+     in once it is half open, so the question box below moves down smoothly instead of a step at a time (CA-03; user, 6 Dec 2026). The
+     question's room closes as the lesson's opens. Pause holds them (AU-03); case.js brings an item into view once its room has opened (CA-07). */
+  .sf-motion .t-case__room, .sf-motion .t-case__slot { transition: grid-template-rows var(--sf-dur-arrive) var(--sf-ease-out); }
+  .sf-motion .t-case__pt, .sf-motion .t-case__fig { transition: opacity var(--sf-dur-base) var(--sf-ease-out), translate var(--sf-dur-base) var(--sf-ease-out), margin-top var(--sf-dur-arrive) var(--sf-ease-out), visibility 0s; }
+  /* the words come once the room is half open, and only then are they read (a11y review, 6 Dec 2026: held by Pause before, they were read unseen) */
+  .sf-motion .t-case__pt.is-on, .sf-motion .t-case__fig.is-on { transition-delay: calc(var(--sf-dur-arrive) / 2), calc(var(--sf-dur-arrive) / 2), 0s, calc(var(--sf-dur-arrive) / 2); }
+  .sf-motion .t-case.is-lesson .t-case__answer { transition-delay: calc(var(--sf-dur-arrive) / 2), calc(var(--sf-dur-arrive) / 2), calc(var(--sf-dur-arrive) / 2); }   /* so does the lesson, as its room opens (ui review) */
 }

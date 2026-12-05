@@ -110,9 +110,7 @@
       /* Once the feedback's room has opened (on a desktop with motion it eases open, course.css; elsewhere it is there at once), the row
          stops clipping, so the panel's shadow shows, and the panel is brought into view: measured before it had opened, it would have no height. */
       function opened(then) {
-        var grow = fb.getAnimations ? fb.getAnimations().filter(function (a) { return a.transitionProperty === 'grid-template-rows'; })[0] : null;
-        function done() { if (!root.isConnected) return; fb.classList.add('is-open'); then(); }
-        if (grow) grow.finished.then(done, done); else done();
+        SF.motion.transitioned(fb, 'grid-template-rows', function () { if (!root.isConnected) return; fb.classList.add('is-open'); then(); });
       }
       /* While the Narrator speaks for the first time the screen waits: the buttons before a vote, Next after it. */
       function speak(lines, wait, after) { ctx.listen(lines, wait, after, { before: draw }); }

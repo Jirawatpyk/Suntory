@@ -289,6 +289,15 @@ SF.motion = (function () {
     };
   }
 
+  /* What follows a CSS transition: then() once el's transition of `property` has finished (or been cancelled: a Replay, a new screen), or at
+     once where there is none (motion off, reduced motion, a screen seen before, a size where nothing eases). Call it straight after the change
+     that starts the transition: getAnimations() brings the style up to date, so the transition is already there. Pause (hold()) holds the
+     transition, so what follows waits too (Chapter 7's feedback room, VT-04; Chapter 6's rooms on a phone, CA-07). */
+  function transitioned(el, property, then) {
+    var t = el.getAnimations ? el.getAnimations().filter(function (a) { return a.transitionProperty === property; })[0] : null;
+    if (t) t.finished.then(then, then); else then();
+  }
+
   /* A figure that counts up from 0 (CL-12, CA-04): figure(text) gives its markup, the counting digits hidden from screen readers, which
      read the figure itself at once; count(el) runs it. The number may have thousands commas or a decimal part ("84%", "S$ 6,000"). The box
      keeps the final figure's width, so nothing moves as the digits grow, and an animation's own clock drives it, so Pause (hold()) holds it
@@ -314,5 +323,5 @@ SF.motion = (function () {
   }
 
   return { on: on, words: words, index: index, cue: cue, clip: clip, patch: patch, source: source, token: token, ms: ms,
-    hold: hold, loops: loops, again: again, keep: keep, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
+    hold: hold, loops: loops, again: again, keep: keep, transitioned: transitioned, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
 })();
