@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796434412-6c53) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796437246-a6e6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 The look and rules for the Suntory Fraud Prevention eLearning course: a calm, water-blue interface around a story about Erica, built as one SCORM package for MySU. Build every screen from these tokens and components; don't invent new colours, sizes or patterns.
 
