@@ -114,8 +114,8 @@
       }
       /* The card that has just left fades where it was, hidden from screen readers and out of reach, and the new one comes in after it
          (course.css); under the picture the panel's room goes from the height it had to its new one (CL-02, CL-06). */
-      function settle(was, top, from) {
-        var fresh = side.querySelector('.sf-clue-card');
+      function settle(was, top, from, asked) {
+        var fresh = side.querySelector('.sf-clue-card') || asked;   // what takes its place: the next card, or the question just drawn
         if (was && !was.isConnected) {
           was.classList.add('t-leaving'); was.setAttribute('aria-hidden', 'true'); was.setAttribute('inert', ''); was.style.top = top + 'px';
           if (!UNDER.matches) was.style.maxHeight = Math.max(0, side.scrollHeight - top) + 'px';   // over the picture, or in a column that scrolls: never past the panel's new content (no scroll bar for a moment)
@@ -140,6 +140,8 @@
          keeps its words while it fades (and on a phone while its room closes). */
       function hintLine(text) {
         var had = line.textContent, ease = ready && SF.motion.on(), gap = -(parseFloat(getComputedStyle(line.parentNode).rowGap) || 0) + 'px';   // shut, it takes back the gap it brings
+        var closing = ctx.main.querySelector('.t-hintline--leaving'), at = null;
+        if (closing && text && !had && PHONE.matches) { var cc = getComputedStyle(closing); at = { height: cc.height, paddingTop: cc.paddingTop, paddingBottom: cc.paddingBottom, marginBottom: cc.marginBottom }; }   // the room it has now
         [].forEach.call(ctx.main.querySelectorAll('.t-hintline--leaving'), function (g) { g.remove(); });
         if (ease && had && !text) {
           var g = line.cloneNode(true); g.removeAttribute('role'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-hintline--leaving'); line.after(g);
@@ -150,14 +152,15 @@
         line.textContent = text;
         if (ease && text && !had) {
           var h1 = line.offsetHeight, c1 = getComputedStyle(line), open1 = { height: h1 + 'px', paddingTop: c1.paddingTop, paddingBottom: c1.paddingBottom, marginBottom: c1.marginBottom };
-          var k1 = PHONE.matches ? [{ height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap, opacity: 0, overflow: 'hidden' }, Object.assign({ opacity: 0, offset: 0.5, overflow: 'hidden' }, open1), Object.assign({ opacity: 1, overflow: 'hidden' }, open1)] : [{ opacity: 0 }, { opacity: 1 }];
+          var k1 = PHONE.matches ? [Object.assign({ opacity: 0, overflow: 'hidden' }, at || { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap }), Object.assign({ opacity: 0, offset: 0.5, overflow: 'hidden' }, open1), Object.assign({ opacity: 1, overflow: 'hidden' }, open1)] : [{ opacity: 0 }, { opacity: 1 }];
           line.animate(k1, { duration: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
         }
       }
       /* Everything that changes is changed in place: a marker keeps focus, the counter its live node (CL-04, CL-05). */
       var asked = '';   // the question as last drawn
       var shown = -1;   // the count the counter says: its live text changes only with it, so it is not read again on every press
-      function draw() {
+      var carded = '';   // the card as last drawn
+      function draw(again) {   // again: a press, which shows its card anew even if it is the one already open
         var n = count();
         if (slot && n !== shown) { shown = n; slot.querySelector('.t-count').innerHTML = h(n + ' / ' + N) + '<span class="sf-visually-hidden"> ' + h(W.of) + '</span>';
           [].forEach.call(slot.querySelectorAll('.sf-clue-counter__dots > span'), function (d, k) { d.classList.toggle('is-found', !!found[sc.clues[k].key]); }); }
@@ -165,10 +168,13 @@
           b.classList.toggle('is-found', !!f); b.classList.toggle('is-hinted', hinted === c.key); b.setAttribute('aria-label', label(c));
           var want = f ? 'check' : 'search'; if (b.getAttribute('data-icon') !== want) { b.setAttribute('data-icon', want); b.innerHTML = SF.icon(want, 'sf-icon'); } });
         hintLine(hinted ? fill(W.hintLine, { place: byKey(hinted).place }) : '');
+        [slot, tool].forEach(function (el) { var b = el && el.querySelector('[data-hint]'); if (b) b.hidden = n === N; });   // nothing left to hint at
         /* the question first once it is asked, a card opened after it under it; the question is drawn again only when it changes (the answer),
            so pressing a marker never makes it fade in again */
         var ask = n === N ? askHtml() : '', card = open ? cardHtml(open) : '';
-        var ease = ready && SF.motion.on(), was = side.querySelector('.sf-clue-card:not(.t-leaving)'), top = was ? was.offsetTop : 0;
+        if (!again && ask === asked && card === carded) return cover();   // the panel is as it was (a hint): its card and any easing are left alone
+        carded = card;
+        var ease = ready && SF.motion.on(), newAsk = ask !== asked, was = side.querySelector('.sf-clue-card:not(.t-leaving)'), top = was ? was.offsetTop : 0;
         var from = ease && UNDER.matches ? side.getBoundingClientRect().height : null;   // as it is now, part way through an easing too
         if (room) { room.cancel(); room = null; }
         [].forEach.call(side.querySelectorAll('.t-leaving'), function (g) { g.remove(); });   // one fading card at most
@@ -176,8 +182,7 @@
         var old = side.querySelector('.sf-clue-card'); if (old) old.remove();
         if (card) side.insertAdjacentHTML('beforeend', card);
         var hunt = ctx.main.querySelector('.t-hunt'); hunt.classList.toggle('has-side', !!side.innerHTML); hunt.classList.toggle('has-ask', !!ask);
-        if (ease) settle(was, top, from);
-        [slot, tool].forEach(function (el) { var b = el && el.querySelector('[data-hint]'); if (b) b.hidden = n === N; });   // nothing left to hint at
+        if (ease) settle(was, top, from, newAsk && side.querySelector('.t-ask'));
         return cover();
       }
       /* Where the card or the question lies over the picture (a desktop), a marker under it cannot be seen or pressed: it is taken out of the
@@ -199,7 +204,7 @@
         if (isClue(c)) found[c.key] = true;
         if (hinted === c.key) hinted = null;
         var all6 = first && count() === N;
-        open = all6 ? null : c; var moved = draw(); if (first) save();   // at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
+        open = all6 ? null : c; var moved = draw(true); if (first) save();   // at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
         var words = isClue(c) ? [fill(W.badge, { n: sc.clues.indexOf(c) + 1 }), c.label, c.text, W.principle + ' ' + c.principle] : [W.decoy, c.text];
         if (all6) { words.push(W.all); if (!moved) words.push(sc.question); ctx.status(W.then); }   // the question is said as it appears (or read on focus), and the footer says what is left (a11y review)
         if (moved && !all6) return;   // the pressed marker went under the panel: focus is on the card, which is read there, once

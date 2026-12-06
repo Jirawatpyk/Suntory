@@ -308,6 +308,14 @@ test.describe('with motion', () => {
     expect(await topOf(page, PAN)).toBe(start);   // the desk back where it was
     await page.waitForFunction(() => { const c = document.querySelector('.t-hunt__side .sf-clue-card').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect();
       return c.bottom <= f.top + 1 && c.top >= 0; }, null, { timeout: 3000 });   // then brought into view
+    /* a hint pressed while the next card's room opens leaves that room, and the card's scroll, as they are (code review, 6 Dec 2026) */
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const kept = await page.evaluate(S => { const s = document.querySelector('.t-hunt__side'); [...document.querySelectorAll('.sf-hotspot[data-k="mug"]')].find(b => b.getClientRects().length).click();   // a shorter card: its room changes
+      const a = s.getAnimations().filter(eval(S))[0]; document.querySelector('[data-hint]:not([hidden])').closest('button').click();
+      return !!a && s.getAnimations().filter(eval(S))[0] === a && a.playState === 'running'; }, SCRIPTED);
+    expect(kept).toBe(true);
+    await page.waitForFunction(() => { const c = document.querySelector('.t-hunt__side .sf-clue-card').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect();
+      return c.bottom <= f.top + 1 && c.top >= 0; }, null, { timeout: 3000 });
     expect(errors).toEqual([]);
   });
 
@@ -333,6 +341,7 @@ test.describe('with motion', () => {
     const held = await page.evaluate(() => { const s = document.querySelector('.t-hunt__side'), q = s.querySelector('.t-ask').getBoundingClientRect(), b = s.getBoundingClientRect();
       return { running: s.getAnimations({ subtree: true }).filter(a => a.playState === 'running' || a.playState === 'paused').length, whole: Math.round(b.height) === s.scrollHeight && q.bottom <= b.bottom + 1, ghost: !!s.querySelector('.t-leaving') && getComputedStyle(s.querySelector('.t-leaving')).opacity !== '0' }; });
     expect(held).toEqual({ running: 0, whole: true, ghost: false });
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-ask')).animationDelay)).not.toBe('0s');   // the question waited for the sixth card to fade
     await page.click('#ftr [data-act="pause"]');   // Play
     await page.locator('.sf-vote__btn[data-a="y"]').click();
     await page.reload(); await page.locator('#gate-go').click();   // a reload resumes the hunt, finished
