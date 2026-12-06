@@ -1,7 +1,7 @@
 // Chapter 5's clue hunt and debrief (hunt.js, debrief.js; spec CL-01 to CL-12; board "Chapter 5", approved 4 Dec 2026).
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, newPage } = require('./helpers.cjs');
 
 async function open(page, size, query = 'fast=1') {
   await page.setViewportSize(size);
@@ -15,6 +15,16 @@ const visible = '.sf-hotspot[data-k]:visible';
 const clueKeys = page => page.evaluate(() => COURSE.screens.find(s => s.id === 'c5-hunt').clues.map(c => c.key));
 const counter = page => page.evaluate(() => { const c = document.querySelector('#hdr .sf-clue-counter'); return c && c.innerText.replace(/\s+/g, ' ').trim(); });
 const press = (page, key) => page.locator(`${visible}[data-k="${key}"]`).click();
+/* The script's easings (hunt.js settle(), hintLine()): the WAAPI animations on an element, not the stylesheet's */
+const SCRIPTED = 'a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)';
+/* Holds the panel's room (or the hint line's) at a share f of its time and says where `what` is on the page then (null: no easing) */
+const seek = (page, sel, f, what) => page.evaluate(([sel, f, what, S]) => {
+  const a = document.querySelector(sel).getAnimations().filter(eval(S))[0]; if (!a) return null;
+  a.pause(); a.currentTime = f * a.effect.getComputedTiming().endTime;
+  return Math.round(document.querySelector(what).getBoundingClientRect().top + scrollY);
+}, [sel, f, what, SCRIPTED]);
+const finish = (page, sel) => page.evaluate(([sel, S]) => document.querySelector(sel).getAnimations().filter(eval(S)).forEach(a => a.finish()), [sel, SCRIPTED]);
+const topOf = (page, what) => page.evaluate(w => Math.round(document.querySelector(w).getBoundingClientRect().top + scrollY), what);
 
 test.describe('with motion off', () => {
   test.use({ reducedMotion: 'reduce' });
@@ -118,6 +128,28 @@ test.describe('with motion off', () => {
     const r = await page.evaluate(() => { const c = document.querySelector('.t-hunt__side .sf-clue-card').getBoundingClientRect(), p = document.querySelector('.t-hunt__pic').getBoundingClientRect(); return { below: c.top > p.bottom, side: document.documentElement.scrollWidth - innerWidth }; });
     expect(r).toEqual({ below: true, side: 0 });
     expect(errors).toEqual([]);
+  });
+
+  test('a desktop at six of six: a decoy under the question opens its card, which takes focus and is read there @CL-02 @CL-06', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop);
+    await goTo(page, 'c5-hunt');
+    for (const k of await clueKeys(page)) await press(page, k);
+    await page.locator(`${visible}[data-k="phone"]`).focus(); await page.keyboard.press('Enter');   // by keyboard: a click does not focus a button in Safari
+    const f = await page.evaluate(() => { const a = document.activeElement; return { card: a.matches('.t-hunt__side > .sf-clue-card'), words: a.textContent.includes('Nothing unusual here') }; });
+    expect(f).toEqual({ card: true, words: true });
+    expect(errors).toEqual([]);
+  });
+
+  for (const [name, size] of [['a tablet', SIZES.tablet], ['a phone', SIZES.phone]]) test(`at ${name}: nothing eases: no fading card, no hint line copy, no room @CL-11 @CL-02 @CL-05 @CL-06`, async ({ page }) => {
+    {
+      const errors = await open(page, size);
+      await goTo(page, 'c5-hunt');
+      await page.locator('[data-hint]:visible').click(); await press(page, 'mug'); await press(page, 'cal');
+      const r = await page.evaluate(S => ({ copies: document.querySelectorAll('.t-leaving, .t-hintline--leaving').length,
+        scripted: document.querySelector('.t-hunt').getAnimations({ subtree: true }).filter(eval(S)).length }), SCRIPTED);
+      expect(r).toEqual({ copies: 0, scripted: 0 });
+      expect(errors).toEqual([]);
+    }
   });
 
   test('the question only at six of six; Next waits for the answer; the answer is final, marked and fed back; finds and answer survive a reload @CL-08 @CL-09 @CL-10', async ({ page }) => {
@@ -234,6 +266,105 @@ test.describe('with motion', () => {
     await page.click('#ftr [data-act="pause"]');
     await page.waitForFunction(() => document.querySelector('.t-countup').textContent === '84%', null, { timeout: 4000 });
     expect((await read()).w).toBe(mid.w);   // the box never changed width
+    expect(errors).toEqual([]);
+  });
+
+  test('a tablet: the panel’s room eases from the height it had to its new one, the inbox under it moving with it; the card that left fades where it was, hidden and out of reach, the next one after it; the end is the one motion off gives @CL-02 @CL-06', async ({ page, browser }) => {
+    const errors = await open(page, SIZES.tablet, '');
+    await goTo(page, 'c5-hunt');
+    const MAIL = '.t-hunt__mail', SIDE = '.t-hunt__side';
+    const start = await topOf(page, MAIL);
+    await press(page, 'mug');   // the first card: its room opens from nothing
+    expect(Math.abs(await seek(page, SIDE, 0, MAIL) - start)).toBeLessThanOrEqual(2);
+    const part = await seek(page, SIDE, 0.08, MAIL);
+    await finish(page, SIDE); const one = await topOf(page, MAIL);
+    expect(one).toBeGreaterThan(start + 60); expect(part).toBeGreaterThan(start + 2); expect(part).toBeLessThan(one - 2);
+    await page.evaluate(() => { window.__swap = null; const s = document.querySelector('.t-hunt__side');   // what the swap is as it happens (the copy is gone within sf-dur-fast)
+      new MutationObserver((ms, o) => { const g = s.querySelector('.t-leaving'), n = s.querySelector('.sf-clue-card:not(.t-leaving)'); if (!g || !n) return; o.disconnect();
+        window.__swap = { ghost: g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('inert') && getComputedStyle(g).animationName === 't-leave', late: getComputedStyle(n).animationDelay !== '0s', live: n.textContent.includes('Warning sign') }; }).observe(s, { childList: true }); });
+    await press(page, 'tray');   // a taller card: from the height it had
+    const swap = await page.evaluate(() => window.__swap);
+    expect(swap).toEqual({ ghost: true, late: true, live: true });
+    expect(Math.abs(await seek(page, SIDE, 0, MAIL) - one)).toBeLessThanOrEqual(2);
+    await finish(page, SIDE); const two = await topOf(page, MAIL);
+    expect(two).toBeGreaterThan(one + 20);
+    await page.waitForFunction(() => !document.querySelector('.t-leaving'), null, { timeout: 2000 });   // the copy goes once faded
+    const other = await browser.newContext({ viewport: SIZES.tablet, reducedMotion: 'reduce' }), off = await other.newPage();   // the same presses with motion off, in a context of its own
+    await openCourse(off, 'fast=1'); await off.locator('#gate-go').click(); await off.locator('#home-t').waitFor();
+    await goTo(off, 'c5-hunt'); await press(off, 'mug'); await press(off, 'tray');
+    expect(await topOf(off, MAIL)).toBe(two);
+    await other.close();
+    expect(errors).toEqual([]);
+  });
+
+  test('a phone: the hint line’s room opens and closes, the desk moving with it; the live line changes at once, a hidden copy keeps the words while it fades; a card is brought into view once its room has opened @CL-05 @CL-06', async ({ page }) => {
+    const errors = await open(page, SIZES.phone, '');
+    await goTo(page, 'c5-hunt'); await page.waitForTimeout(300);
+    const PAN = '.t-hunt__panbox', LINE = '.t-hintline';
+    const start = await topOf(page, PAN);
+    await page.locator('[data-hint]:visible').click();
+    expect(await page.locator(LINE).textContent()).toMatch(/^Look near/);   // the live line at once
+    expect(Math.abs(await seek(page, LINE, 0, PAN) - start)).toBeLessThanOrEqual(2);
+    await finish(page, LINE);
+    const shown = await topOf(page, PAN);
+    expect(shown).toBeGreaterThan(start + 30);
+    /* the find (pressed in the page, so the test itself scrolls nothing): the live line empties at once, a hidden copy keeps the words */
+    const y0 = await page.evaluate(() => scrollY);
+    await page.evaluate(() => [...document.querySelectorAll('.sf-hotspot[data-k="cal"]')].find(b => b.getClientRects().length).click());
+    const now = await page.evaluate(() => { const g = document.querySelector('.t-hintline--leaving');
+      return { live: document.querySelector('.t-hintline').textContent, copy: g && [g.getAttribute('aria-hidden'), g.hasAttribute('role'), /^Look near/.test(g.textContent)], y: scrollY }; });
+    expect(now).toEqual({ live: '', copy: ['true', false, true], y: y0 });   // not scrolled yet: the card's room is opening
+    await page.waitForFunction(() => !document.querySelector('.t-hintline--leaving'), null, { timeout: 3000 });
+    expect(await topOf(page, PAN)).toBe(start);   // the desk back where it was
+    await page.waitForFunction(() => { const c = document.querySelector('.t-hunt__side .sf-clue-card').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect();
+      return c.bottom <= f.top + 1 && c.top >= 0; }, null, { timeout: 3000 });   // then brought into view
+    /* a hint pressed while the next card's room opens leaves that room, and the card's scroll, as they are (code review, 6 Dec 2026) */
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const kept = await page.evaluate(S => { const s = document.querySelector('.t-hunt__side'); [...document.querySelectorAll('.sf-hotspot[data-k="mug"]')].find(b => b.getClientRects().length).click();   // a shorter card: its room changes
+      const a = s.getAnimations().filter(eval(S))[0]; document.querySelector('[data-hint]:not([hidden])').closest('button').click();
+      return !!a && s.getAnimations().filter(eval(S))[0] === a && a.playState === 'running'; }, SCRIPTED);
+    expect(kept).toBe(true);
+    await page.waitForFunction(() => { const c = document.querySelector('.t-hunt__side .sf-clue-card').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect();
+      return c.bottom <= f.top + 1 && c.top >= 0; }, null, { timeout: 3000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('a desktop: the card that left fades over the picture where it was, never past the panel; nothing under the picture eases @CL-02 @CL-06', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'c5-hunt');
+    await press(page, 'tray'); await page.waitForTimeout(700);
+    await press(page, 'mug');   // a shorter card after a taller one
+    const r = await page.evaluate(S => { const s = document.querySelector('.t-hunt__side'), g = s.querySelector('.t-leaving');
+      return { ghost: !!g, within: g ? g.offsetTop + g.offsetHeight <= s.scrollHeight : null, bar: s.scrollHeight <= s.clientHeight, room: s.getAnimations().filter(eval(S)).length }; }, SCRIPTED);
+    expect(r).toEqual({ ghost: true, within: true, bar: true, room: 0 });
+    /* a card that itself came in late leaves at once too (a11y review, 6 Dec 2026) */
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { const s = document.querySelector('.t-hunt__side');
+      new MutationObserver((ms, o) => { const g = s.querySelector('.t-leaving'); if (!g) return; o.disconnect(); window.__delay = getComputedStyle(g).animationDelay; }).observe(s, { childList: true }); });
+    await press(page, 'book');
+    expect(await page.evaluate(() => window.__delay)).toBe('0s');
+    expect(errors).toEqual([]);
+  });
+
+  test('Pause never holds the panel half way: at six of six the question’s room and the card swap end at once, "Yes" and "Not yet" shown in full; a reload opens at rest @CL-06 @CL-08 @CL-10 @AU-03', async ({ page }) => {
+    const errors = await open(page, SIZES.tablet, '');
+    await goTo(page, 'c5-hunt');
+    const keys = await clueKeys(page);
+    for (const k of keys.slice(0, -1)) await press(page, k);
+    await finish(page, '.t-hunt__side');
+    await press(page, keys[keys.length - 1]);
+    await page.click('#ftr [data-act="pause"]');
+    const held = await page.evaluate(() => { const s = document.querySelector('.t-hunt__side'), q = s.querySelector('.t-ask').getBoundingClientRect(), b = s.getBoundingClientRect();
+      return { running: s.getAnimations({ subtree: true }).filter(a => a.playState === 'running' || a.playState === 'paused').length, whole: Math.round(b.height) === s.scrollHeight && q.bottom <= b.bottom + 1, ghost: !!s.querySelector('.t-leaving') && getComputedStyle(s.querySelector('.t-leaving')).opacity !== '0' }; });
+    expect(held).toEqual({ running: 0, whole: true, ghost: false });
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-ask')).animationDelay)).not.toBe('0s');   // the question waited for the sixth card to fade
+    await press(page, 'mug');   // a card that arrives while the screen is held is shown at once, never held unseen
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-hunt__side > .sf-clue-card:not(.t-leaving)')).opacity)).toBe('1');
+    await page.click('#ftr [data-act="pause"]');   // Play
+    await page.locator('.sf-vote__btn[data-a="y"]').click();
+    await page.reload(); await page.locator('#gate-go').click();   // a reload resumes the hunt, finished
+    await expect(page.locator('.t-ask .sf-feedback')).toBeVisible();
+    expect(await page.evaluate(S => ({ scripted: document.querySelector('.t-hunt').getAnimations({ subtree: true }).filter(eval(S)).length, copies: document.querySelectorAll('.t-leaving').length }), SCRIPTED)).toEqual({ scripted: 0, copies: 0 });
     expect(errors).toEqual([]);
   });
 
