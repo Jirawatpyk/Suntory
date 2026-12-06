@@ -2446,7 +2446,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-win__mail .sf-mail__from { font-size: 14px; }
   .t-win__mail .sf-mail__body p { font-size: 15px; }
   .t-att img { width: 56px; height: 40px; }
-  .t-fwd { padding: 6px 12px; } .t-fwd p { font-size: 15px; }
+  .t-fwd { padding: var(--sf-space-2) var(--sf-space-3); } .t-fwd p { font-size: 15px; }
 }
 /* the note fits its column on a desktop without scrolling, request C (the longest) included, at 1280 x 720 and up */
 @media (min-width: 1024px) {

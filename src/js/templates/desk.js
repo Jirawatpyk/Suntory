@@ -236,7 +236,7 @@
       function buttons() {
         var acts = mail.querySelector('.sf-mail__actions'); if (!acts) { waited = false; return; }
         var arrive = !ctx.listening && waited, h0 = arrive ? mail.getBoundingClientRect().height : null;
-        acts.classList.toggle('is-waiting', ctx.listening); if (arrive) { acts.classList.add('is-arriving'); SF.motion.room(mail, h0); }
+        acts.classList.toggle('is-waiting', ctx.listening); if (arrive) { acts.classList.add('is-arriving'); SF.motion.room(mail, h0, { visible: true }); }   // visible: the buttons rise into place uncut (ui review, 6 Dec 2026)
         [].forEach.call(acts.children, function (b) { if (ctx.listening) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('tabindex'); } });
         waited = ctx.listening;
       }
