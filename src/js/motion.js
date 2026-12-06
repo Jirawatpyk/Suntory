@@ -312,15 +312,15 @@ SF.motion = (function () {
     return r;
   }
   /* What leaves fades where it was (the Style guide's "Nothing jumps"): a copy of it, hidden from everyone and out of reach (aria-hidden,
-     inert, no ids, no live region), which Pause ends at once (data-finish-on-hold, AU-03), removed once faded. Call it only with motion on;
-     the caller takes the real one away as before. Returns the copy.
+     inert, no ids, no live region), which Pause ends at once (data-finish-on-hold, AU-03), removed once faded. Nothing with motion off
+     (null, as room()); the caller takes the real one away as before. Returns the copy.
      o: { cls: the copy's class (its look while it leaves, course.css), ms: its time (default sf-dur-base), keyframes (default a fade from
      o.from, 1 by default, to 0), tidy(g): what else the copy must not keep (a class, an attribute), box: where it was, in the window
      (getBoundingClientRect): the copy is placed there, absolutely in o.host (positioned; default where the real one is laid out) or fixed where o.fixed,
-     host: where it goes (default straight after the real one) }. Used by Chapter 1's subtitle and strip, a scene's bubble, the clue hunt's
+     host: where it goes (default straight after the real one) }. Used by Chapter 1's last subtitle at the question, a scene's bubble, the clue hunt's
      hint line and Chapter 2's question card and a side's words. */
   function leave(el, o) {
-    o = o || {};
+    o = o || {}; if (!on()) return null;
     var g = el.cloneNode(true);
     [g].concat([].slice.call(g.querySelectorAll('[id]'))).forEach(function (e) { e.removeAttribute('id'); });
     g.removeAttribute('aria-live'); g.removeAttribute('role');
