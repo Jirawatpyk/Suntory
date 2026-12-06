@@ -37,7 +37,7 @@ for (const id of ['c6-case-1', 'c3-inbox']) {   // screens whose subtitle docks 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(100);
     const r = await page.evaluate(() => { const s = document.querySelector('.sf-subtitle').getBoundingClientRect(), m = document.getElementById('main');
-      const last = [...m.children].filter(e => !e.classList.contains('sf-subtitle') && e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect().bottom);   // the screen's own blocks (a card's picture may run on past the card, clipped)
+      const last = [...m.children].filter(e => !e.classList.contains('sf-subtitle') && getComputedStyle(e).position !== 'fixed' && e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect().bottom);   // the screen's own blocks (a card's picture may run on past the card, clipped)
       return { contentEnd: Math.round(Math.max(...last)), barTop: Math.round(s.top), docked: document.querySelector('.sf-subtitle').classList.contains('is-docked'), room: m.classList.contains('has-docked') }; });
     // still docked: the room under the content lets its end come out from under the bar; back in its own place, nothing lies over the content.
     // Either way the room stays until the screen changes (option A, board "Chapter 1"), so the page never shifts under the learner.

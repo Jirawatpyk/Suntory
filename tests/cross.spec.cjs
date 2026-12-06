@@ -81,18 +81,18 @@ test('nothing plays before the start-gate button and a recorded line plays after
   assert.deepEqual(errors, []); await p.close();
 });
 
-test('390 px: after a check and a vote the feedback is in view above the footer; in the inbox focus is not sent to a request below the fold, Tab reaches it, and the request the learner opens comes into view under the header @LY-12 @SH-18', async ({ browser }) => {
+test('390 px: after a check and a vote the feedback is in view above the footer; in the inbox focus is not sent to a request out of view, the keyboard reaches it, and the request the learner opens comes into view under the header @LY-12 @SH-18', async ({ browser }) => {
   const errors = [], p = await open(browser, errors, 'fast=1', { ctx: { viewport: { width: 390, height: 700 } } });
   const inView = (sel) => p.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].pop(), r = e.getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect();
     return r.top >= h.bottom - 1 && r.top < f.top && r.height > 0; }, sel);
   await go(p, 'c3-inbox'); await idle(p); await p.locator('[data-choice="a"]:not([aria-disabled])').first().click(); await idle(p); await p.waitForTimeout(200);
   /* the next request is below the fold here: focus is not sent there (the page stays on the feedback); Tab reaches it */
   assert.notEqual(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'focus was put on a request that is out of view');
-  for (let k = 0; k < 8 && await p.evaluate(() => document.activeElement.getAttribute('data-row')) !== '1'; k++) await p.keyboard.press('Tab');
-  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'Tab does not reach the next request'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
-  /* on a phone the open request's row is not shown: the pane takes its place (IB-08), so it is the pane that comes into view under the header */
-  const r = await p.evaluate(() => { const c = document.querySelector('.sf-mailpane').getBoundingClientRect(), m = document.querySelector('.sf-mail__subject').getBoundingClientRect(); return [c.top, m.bottom, document.querySelector('#ftr').getBoundingClientRect().top, document.querySelector('#hdr').getBoundingClientRect().bottom, document.activeElement.id, document.querySelector('[data-row="1"]').offsetHeight].map(v => typeof v === 'number' ? Math.round(v) : v); });
-  assert.ok(r[0] >= r[3] - 1 && r[1] < r[2] && r[4] === 'ib-m' && r[5] <= 1, 'next request: ' + r.join());
+  for (let k = 0; k < 8 && await p.evaluate(() => document.activeElement.getAttribute('data-row')) !== '1'; k++) await p.keyboard.press('Shift+Tab');   // the requests are the tabs above the email
+  assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-row')), '1', 'Shift+Tab does not reach the next request'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  /* on a phone the requests are tabs over the email (IB-08): the opened email comes into view under the header, its heading above the footer */
+  const r = await p.evaluate(() => { const c = document.querySelector('.t-win__pane').getBoundingClientRect(), m = document.querySelector('.sf-mail__subject').getBoundingClientRect(); return [c.top, m.bottom, document.querySelector('#ftr').getBoundingClientRect().top, document.querySelector('#hdr').getBoundingClientRect().bottom, document.activeElement.id, m.top]; });
+  assert.ok(r[5] >= r[3] - 1 && r[1] < r[2] && r[4] === 'ib-m', 'next request: ' + r.join());
   await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'question feedback');
   await go(p, 'c7-vote-4'); await idle(p); await p.click('[data-v="n"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'vote feedback');
   assert.deepEqual(errors, []); await p.close();

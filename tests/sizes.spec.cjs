@@ -22,7 +22,7 @@ for (const [w, h, tier] of MATRIX) {
     await p.goto(base); await p.click('#gate-go');
     const m = () => p.evaluate(() => { const H = document.getElementById('hdr'), F = document.getElementById('ftr'), hr = H.getBoundingClientRect(), fr = F.getBoundingClientRect();
       const stay = e => !e.hidden && getComputedStyle(e).position === 'sticky'; const top = stay(H) ? hr.bottom : 0, bottom = stay(F) ? fr.top : innerHeight;
-      const fb = [...document.querySelectorAll('#main .sf-feedback')].filter(e => e.getClientRects().length)[0]; const r = fb && fb.getBoundingClientRect();
+      const fb = [...document.querySelectorAll('#main .sf-feedback, #main .t-stamp')].filter(e => e.getClientRects().length)[0]; const r = fb && fb.getBoundingClientRect();
       return { hdr: Math.round(hr.top), stay: stay(H), footStay: stay(F), foot: F.hidden ? 0 : Math.round(fr.height), room: Math.round(bottom - top), side: document.documentElement.scrollWidth - innerWidth, down: document.documentElement.scrollHeight - innerHeight,
         fb: r ? (r.top >= top - 1 && r.top < bottom - 60) : null, small: [...F.querySelectorAll('button')].filter(e => e.getClientRects().length && Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height) < (innerWidth < 340 ? 40 : 44)).length,
         out: [...document.querySelectorAll('#main .sf-badge, #main .sf-btn, #main .sf-vote__btn')].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > e.parentElement.getBoundingClientRect().right + 1).map(e => e.className.split(' ').slice(0, 2).join('.')).join(','),
@@ -50,7 +50,7 @@ for (const [w, h, tier] of MATRIX) {
       let did = true;
       if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
       else if (tpl === 'vote' && await p.locator('.sf-vote__btn[data-v="a"]').count()) await p.locator('.sf-vote__btn[data-v="a"]').click();
-      else if (tpl === 'inbox') { await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); }
+      else if (tpl === 'desk') { await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); }
       else if (tpl === 'triangle' && await p.locator('.t-tri__opt').count()) { await p.waitForSelector('.t-tri__opt:not([aria-disabled])'); await p.locator('.t-tri__opt[data-side="p"]').click(); }
       else if (tpl === 'character') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(2).click(); }
       else did = false;
@@ -140,15 +140,15 @@ test('640×360: a docked subtitle stays in view above the footer while the page 
   assert.deepEqual(errors, [], errors.join('\n'));
 });
 
-test('a phone: in the inbox a tall feedback is shown from its top and focus is not put below the fold', { tag: ['@LY-12', '@LY-09', '@SH-18'] }, async ({ browser }) => {
+test('a phone: in the desk inbox the decision’s stamp is shown and focus is not put below the fold', { tag: ['@LY-12', '@LY-09', '@SH-18'] }, async ({ browser }) => {
   const errors = []; const p = watch(await newPage(browser, { viewport: { width: 390, height: 664 }, reducedMotion: 'reduce' }), errors); await p.goto(base); await p.click('#gate-go');
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'); __course.state.data.m = i; __course.engine.go(i); });
   await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(300);
-  const f = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), H = document.getElementById('hdr').getBoundingClientRect().bottom, F = document.getElementById('ftr').getBoundingClientRect().top, fb = document.querySelector('#main .sf-feedback').getBoundingClientRect(), q = document.querySelector('#main .t-quote');
-    /* the result comes first: its badge, then the words of the email kept over the feedback (since 3 Dec), then the feedback's top */
-    return { focusInView: a === document.body || (r.bottom <= F + 13 && !a.hasAttribute('data-row')), fbTop: Math.round(fb.top - H) >= 0 && Math.round(fb.top - H) < 110 + (q ? q.getBoundingClientRect().height : 0) }; });
+  const f = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), H = document.getElementById('hdr').getBoundingClientRect().bottom, F = document.getElementById('ftr').getBoundingClientRect().top, st = document.querySelector('#main .t-stamp').getBoundingClientRect();
+    /* the result comes first: the stamp under the email is in view, the note follows under it */
+    return { focusInView: a === document.body || (r.bottom <= F + 13 && !a.hasAttribute('data-row')), fbTop: st.top >= H - 1 && st.bottom <= F + 1 }; });
   assert.deepEqual(f, { focusInView: true, fbTop: true }, JSON.stringify(f)); await p.close();
-  ok('[LY-12 LY-09] in the inbox on a phone a feedback taller than the room is shown from its top, stays there when it has been heard, and focus is not put below the fold');
+  ok('[LY-12 LY-09] in the desk inbox on a phone the stamp is in view after a decision and stays there when the feedback has been heard, and focus is not put below the fold');
   assert.deepEqual(errors, [], errors.join('\n'));
 });
 
@@ -157,7 +157,7 @@ for (const [w, h, tall] of [[768, 1024, true], [820, 1180, true], [1010, 1366, t
   test(`${w}×${h}: ${tall ? 'an upright tablet uses its height' : 'not tall enough: the cards go under the wide picture'}`, { tag: ['@LY-19', '@SC-06', '@SH-18'] }, async ({ browser }) => {
     const errors = []; const p = watch(await newPage(browser, { viewport: { width: w, height: h }, reducedMotion: 'reduce' }), errors); await p.goto(base); await p.click('#gate-go'); const at = w + '×' + h;
     const go = async (id) => { await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id); await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(150); };
-    for (const id of ['c3-key', 'c4-meet', 'c4-trust']) { await go(id); await p.evaluate(() => SF.chrome.subtitle({ speaker: 'Narrator', text: 'Now, meet someone everyone trusted to do these checks.' })); await p.waitForTimeout(150);
+    for (const id of ['c4-meet', 'c4-trust']) { await go(id); await p.evaluate(() => SF.chrome.subtitle({ speaker: 'Narrator', text: 'Now, meet someone everyone trusted to do these checks.' })); await p.waitForTimeout(150);
       const v = await p.evaluate(() => { const sc = document.querySelector('.sf-scene').getBoundingClientRect(), sub = document.querySelector('#main .sf-subtitle').getBoundingClientRect(), cards = [...document.querySelectorAll('.t-over, .sf-scene .sf-bubble')].filter(e => e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect());
         const cut = (COURSE.screens[__course.engine.current].cut || {}).upright, want = cut ? cut.split('/').reduce((x, y) => +x / +y) : 4 / 3;   // a scene may name its own cut for this tablet (SC-06)
         return { ratio: Math.round(sc.width / sc.height * 100) / 100, want: Math.round(want * 100) / 100, cards: cards.length, on: cards.every(c => c.top >= sc.top - 1 && c.bottom <= sc.bottom + 1 && c.left >= sc.left - 1 && c.right <= sc.right + 1), under: cards.every(c => c.top >= sc.bottom - 1), narrow: cards.every(c => c.width <= sc.width * 0.36 + 2), sub: sub.top >= sc.bottom - 1, down: document.documentElement.scrollHeight - innerHeight }; });

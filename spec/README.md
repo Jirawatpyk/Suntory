@@ -35,7 +35,7 @@ A test cites rules at the start of its name: `ok('[VT-03 VT-04] wrong vote: …'
 | `tests/sweep.spec.cjs` | Every screen at 1280 × 720 and 390 px, before and after its activity: heading and focus, page scroll, text cut off inside a box, a locked Next that does not say why, accessibility (axe). A new screen is covered the day it enters the course data. |
 | `tests/states.spec.cjs` | Every control in every state: hover, cursor, focus mark, by the colour that is seen. |
 | `tests/edge.spec.cjs` | Locks at real speed, Back, preferences kept, a recording that fails, what a return visit reads out. |
-| Template files (`scene`, `inbox`, `question`, `result`, `vote`), `run`, `shell`, and `tests/lms.spec.cjs` | The rules of each template, the shell and both SCORM versions. |
+| Template files (`scene`, `morning` for Chapter 3, `question`, `result`, `vote`, `speakup` …), `run`, `shell`, and `tests/lms.spec.cjs` | The rules of each template, the shell and both SCORM versions. |
 
 When a rule's check is new, break the code once on purpose and see the test fail. A check that cannot fail is not a check.
 

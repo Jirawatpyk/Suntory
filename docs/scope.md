@@ -15,7 +15,7 @@ What the contract allows the course to be. Summarised from the proposal (`../DxT
 | Reviews | 2 consolidated rounds on the storyboard, 2 on the developed course | |
 | Devices | computer and mobile, where MySU supports it | |
 
-The 7 interactive moments, as the storyboard counts them: Chapter 1 who is the fraudster; Chapter 2 which part of the triangle strong controls address; Chapter 3 Approve or Pause; Chapter 5 clue hunt ending with "Would you raise a concern?"; Chapter 7 the acceptable vote; Chapter 8 could this have been prevented; Final Assessment. Adding an interaction uses the last slot; a ninth is a change order.
+The 7 interactive moments, as the storyboard counts them: Chapter 1 who is the fraudster; Chapter 2 which part of the triangle strong controls address; Chapter 3 Approve or Pause (the desk inbox, three requests counted once); Chapter 5 clue hunt ending with "Would you raise a concern?"; Chapter 7 the acceptable vote; Chapter 8 could this have been prevented; Final Assessment. Adding an interaction uses the last slot; a ninth is a change order.
 
 ## Learning objectives
 

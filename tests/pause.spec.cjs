@@ -52,14 +52,15 @@ test('Replay plays the screen\'s timeline again: the narration from its first li
   expect(errors).toEqual([]);
 });
 
+
 test('after the last line, a screen with a motion that never ends keeps Pause: it holds the screen and the music, Play lets them go on @AU-27 @AU-06', async ({ page }) => {
   const errors = await open(page);
-  // the inbox: its intro is taken (so the test need not wait for it), then the first request is decided and its feedback plays for real;
-  // when the feedback ends, the next request's ready-to-open dot pulses, and the button the course itself shows is Pause
+  // the desk inbox: its intro is taken (so the test need not wait for it), then the first request is decided and its feedback plays for real;
+  // when the feedback ends, the next request's ready-to-open dot pulses (MailList, MO-15), and the button the course itself shows is Pause
   await page.evaluate(() => { const A = __course.audio; A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
   await goTo(page, 'c3-inbox');
   await page.evaluate(() => { __course.audio.play = __course.audio.__play; const cb = __n.o.onEnd; __n.o.onEnd = null; if (cb) cb(); });
-  await page.click('.sf-mail [data-choice="p"]');
+  await page.click('[data-choice="p"]');
   await page.waitForFunction(() => __course.audio.playing);
   await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 40000 });
   expect(await page.evaluate(() => SF.motion.loops())).toBe(true);

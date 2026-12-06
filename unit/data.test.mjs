@@ -92,24 +92,21 @@ test('[LY-21 LY-22] the course data check warns for a text over its limit (scree
   expect(list.every(x => !x.stop)).toBe(true);
 });
 
-test('[SH-31 IB-02 SC-05] the Chapter 3 additions are checked: a quote with an unmatched mark or words not in the email, a Pause step without the other two, a heading over points that is not in the line, a requests panel for a screen that is not an inbox, a heading or a moment not in their sources', () => {
-  const c = course(), ib = c.by('c3-inbox'), br = c.by('c3-bridge').vo[0];
-  ib.requests[0].quote = ['“…[I know you haven’t looked]…', '[unmatched']; ib.requests[1].quote = ['“…[words that are not in the email]…”'];
-  ib.requests[2].check = undefined; ib.requests[2].ask = undefined;
-  br.traits[1].label = 'A heading nobody says';
+test('[SH-31 IB-02 DK-02 DK-09 DK-13] the Chapter 3 data is checked: a mark not in its email, a Pause step without the other two, a time that is not hh:mm, a room without the laptop’s screen, a phrase the screen waits for that is not in its line, a duty missing', () => {
+  const c = course(), ib = c.by('c3-inbox'), br = c.by('c3-bridge'), key = c.by('c3-key');
+  ib.requests[1].marks = ['words that are not in the email']; ib.requests[2].check = undefined; ib.requests[2].ask = undefined; ib.requests[0].time = 'noon';
+  ib.dolly = 'For every request'; br.duties[1].text = 'Keep perfect records'; key.stop = 'Never click';
   const list = c.check();
-  expect(has(list, 'c3-inbox', /request 1: a quote has unmatched \[ \]/, true)).toBe(true);
-  expect(has(list, 'c3-inbox', /request 2: the quote "words that are not in the email" is not in the email/, false)).toBe(true);
+  expect(has(list, 'c3-inbox', /request 2: the mark "words that are not in the email" is not in the email/, false)).toBe(true);
   expect(has(list, 'c3-inbox', /request 3: pause needs check and ask/, true)).toBe(true);
-  expect(has(list, 'c3-bridge', /the label "A heading nobody says" of line C3-01 must be words from the line/, false)).toBe(true);
-  const d = course(), l = d.by('c3-bridge').vo[0];
-  l.inbox = { screen: 'c3-key', head: 'Five requests are waiting', at: 'Let us begin' };
+  expect(has(list, 'c3-inbox', /request 1: time must be hh:mm/, true)).toBe(true);
+  expect(has(list, 'c3-inbox', /dolly is not words of the intro: For every request/, false)).toBe(true);
+  expect(has(list, 'c3-bridge', /not words of the line: Keep perfect records/, false)).toBe(true);
+  expect(has(list, 'c3-key', /stop is not words of C3-08: Never click/, false)).toBe(true);
+  const d = course(); delete d.by('c3-inbox').room.screen; d.by('c3-bridge').duties.pop();
   const two = d.check();
-  expect(has(two, 'c3-bridge', /inbox.screen must be an inbox screen/, true)).toBe(true);
-  expect(has(two, 'c3-bridge', /inbox heading of line C3-01 is not words from the chapter's opening sentence/, false)).toBe(true);
-  expect(has(two, 'c3-bridge', /inbox.at of line C3-01 is not in the line/, false)).toBe(true);
-  const e = course(); e.by('c3-bridge').vo[0].inbox.head = undefined;
-  expect(has(e.check(), 'c3-bridge', /the requests panel needs its head/, true)).toBe(true);
+  expect(has(two, 'c3-inbox', /room needs its picture, layers and the laptop’s screen/, true)).toBe(true);
+  expect(has(two, 'c3-bridge', /four duties/, true)).toBe(true);
 });
 
 test('[SC-01 SC-06] the Chapter 4 additions are checked: a storyboard trait with no text or a cue not in its line, a cut that is not a ratio, a character’s place in a cut that is not a share of the width', () => {
@@ -127,10 +124,10 @@ test('[SC-01 SC-06] the Chapter 4 additions are checked: a storyboard trait with
 test('[SH-31 LY-07] a scene place that is missing, not a number or out of range stops the screen; a character may run past the picture\'s edge (c4-trust) and traits under a card need no place', () => {
   const cases = [
     ['c4-meet', s => { s.vo[1].bubble.left = '57'; }, /line C4-02: bubble\.left must be a number from 0 to 90: "57"/],
-    ['c3-bridge', s => { s.vo[0].lesson.top = 300; }, /line C3-01: lesson\.top must be a number from 0 to 95: 300/],
+    ['c4-trust', s => { s.vo[0].lesson.top = 300; }, /line C4-04: lesson\.top must be a number from 0 to 95: 300/],
     ['c4-meet', s => { delete s.vo[0].traits.upright.left; }, /line C4-01: traits\.upright\.left must be a number/],
-    ['c3-key', s => { s.vo.find(l => l.lesson).lesson.width = -5; }, /lesson\.width must be a number above 0, up to 100: -5/],
-    ['c3-bridge', s => { s.vo[0].tag = null; }, /line C3-01: tag needs a place/],
+    ['c4-trust', s => { s.vo.find(l => l.lesson).lesson.width = -5; }, /lesson\.width must be a number above 0, up to 100: -5/],
+    ['c4-meet', s => { s.vo[0].tag = null; }, /line C4-01: tag needs a place/],
     ['c4-meet', s => { delete s.cast[0].height; }, /cast\[0\]\.height must be a number above 0, up to 400/],
     ['c4-trust', s => { s.cast[0].bottom = 120; }, /cast\[0\]\.bottom must be a number that keeps part of the character in the picture: 120/],
     ['c4-trust', s => { s.cast[0].bottom = -172; }, /cast\[0\]\.bottom must be a number that keeps part of the character in the picture: -172/],
@@ -155,20 +152,6 @@ test('[SC-07] traits under a lesson card need one group and an earlier line that
   const e = course(), m = e.by('c4-meet');
   m.vo[0].traits.under = true;   // the first line: no card before it
   expect(has(e.check(), 'c4-meet', /the traits of line C4-01 are under a lesson card/, true)).toBe(true);
-});
-
-test('[SC-07] traits under their own line’s lesson card (c3-bridge): any number of groups, the first says so, its top below the card’s', () => {
-  expect(has(course().check(), 'c3-bridge', /the traits of line C3-01/, true)).toBe(false);   // as built: two groups under C3-01's own card, at 38%
-  const c = course(), g = c.by('c3-bridge').vo[0].traits;
-  g[0].under = false; g[1].under = true;   // only a later group says so
-  expect(has(c.check(), 'c3-bridge', /the traits of line C3-01 are under a lesson card: the first group says so/, true)).toBe(true);
-  for (const top of [2, 3, 'low', 101]) {   // above or level with the card's top (3), or not a share of the picture
-    const d = course(); d.by('c3-bridge').vo[0].traits[0].top = top;
-    expect(has(d.check(), 'c3-bridge', /under their own lesson card, top must be a number below the card’s top/, true)).toBe(true); }
-  const f = course(); f.by('c3-bridge').vo[0].lesson.text = 'Let’s see how you handle a busy morning.';   // the lesson last: its points would come first
-  expect(has(f.check(), 'c3-bridge', /the lesson must be spoken before them/, true)).toBe(true);
-  const e = course(); delete e.by('c3-bridge').vo[0].traits[0].top;   // no top: 12 px under the card, as under a kept card
-  expect(has(e.check(), 'c3-bridge', /the traits of line C3-01/, true)).toBe(false);
 });
 
 test('[SC-01] a trait in the storyboard’s words, which no line speaks, is word for word in storyboard v5.2', async () => {

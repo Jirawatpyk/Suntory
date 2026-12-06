@@ -18,14 +18,14 @@ test('[AU-16] the clock is even without timing; with a recorded second for a phr
     .toEqual({ even: [0, 0.25, 1, 1], noLength: 0, bent: [0.25, 0.5, 0.75], two: [0.5, 0.55, 0.8], late: 0.5, back: 0.688, words: [0.25, -1, true] });
 });
 
-test('[AU-17] the vote, the inbox and the fraud triangle all wait through ctx.listen, with no lock of their own', () => {
-  const src = ['vote', 'inbox', 'triangle'].map(tpl);
+test('[AU-17] the vote, the desk inbox and the fraud triangle all wait through ctx.listen, with no lock of their own', () => {
+  const src = ['vote', 'desk', 'triangle'].map(tpl);
   expect(src).toHaveLength(3);
   expect(src.every(s => /ctx\.listen\(/.test(s) && !/\blocked\s*=/.test(s))).toBe(true);
 });
 
 test('[CT-05] the templates make the Mark with SF.mark, never by hand', () => {
-  const [vote, , triangle] = ['vote', 'inbox', 'triangle'].map(tpl), all = ['vote', 'inbox', 'triangle'].map(tpl).join('');
+  const [vote, , triangle] = ['vote', 'desk', 'triangle'].map(tpl), all = ['vote', 'desk', 'triangle', 'chain', 'routine'].map(tpl).join('');
   expect(/SF\.mark\(/.test(triangle) && /SF\.mark\(/.test(vote)).toBe(true);
   expect(/class="sf-mark/.test(all)).toBe(false);
 });

@@ -1,8 +1,8 @@
-> Copied from the Style guide design system (version 1796534549-220b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796543613-443f) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # InboxItem
 
-> **12 Nov:** the Chapter 3 inbox (T04) no longer uses this card. It is a mail client now: see MailList and MailPane. InboxItem remains for the clue-hunt emails in Chapter 5 (the section "In the clue hunt" below); the Chapter 3 sections are kept as history.
+> **12 Nov:** the Chapter 3 inbox no longer uses this card. It is a mail client now: see DeskInbox, MailList and MailPane. InboxItem remains for the clue-hunt emails in Chapter 5 (the section "In the clue hunt" below); the Chapter 3 sections are kept as history.
 
 An email card for the Chapter 3 "Approve or Pause?" game: sender, time, subject, short body, two decisions.
 
