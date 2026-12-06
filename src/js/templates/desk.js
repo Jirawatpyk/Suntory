@@ -31,6 +31,7 @@
 (function () {
   'use strict';
   var h = SF.h, st = SF.words.startOf;
+  var unwatch = null;   // the window listener of the desk drawn last, removed when the next one is drawn
   var OPEN = 'Open the next request.';
   /* the beat between the stamp and the note: the learner sees the tell in the email before hearing whether the call was right (DK-07).
      None in the tests' fast mode; with reduced motion it stays (it is a pause, not a motion). */
@@ -130,8 +131,9 @@
       /* the note scrolls inside itself where the window is short (1280 x 620, larger text): it is then a region the keyboard can reach and
          scroll (DK-11, WCAG 2.1.1); otherwise it is not a stop of its own */
       function fitPad() { if (pad.scrollHeight > pad.clientHeight + 1) pad.tabIndex = 0; else pad.removeAttribute('tabindex'); }
-      var unfit = function () { if (!win.isConnected) { window.removeEventListener('resize', unfit); return; } fitPad(); };
-      window.addEventListener('resize', unfit);
+      if (unwatch) unwatch();
+      var unfit = function () { if (win.isConnected) fitPad(); };
+      window.addEventListener('resize', unfit); unwatch = function () { window.removeEventListener('resize', unfit); unwatch = null; };
 
       /* ---- the dolly: the room pushes towards the laptop and the window grows out of its screen (once, on the first visit; DK-05) ---- */
       var inside = false;

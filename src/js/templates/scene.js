@@ -88,7 +88,7 @@
         });
         if (l.lesson && startOf(l.lesson.text, l.text) < 0) warn('lesson is not words from line ' + l.id); });
       (sc.vo || []).forEach(function (l, i) { if (!l || !groups(l).some(function (g) { return g && g.under; })) return;
-        if (l.lesson || groups(l).length > 1 || !groups(l)[0].under || stackOf(sc.vo, i) < 0) stop('the traits of line ' + l.id + ' are under a lesson card: they must be one group, after a line that keeps its lesson (keep: true)'); });
+        if (l.lesson || groups(l).length > 1 || !(groups(l)[0] && groups(l)[0].under) || stackOf(sc.vo, i) < 0) stop('the traits of line ' + l.id + ' are under a lesson card: they must be one group, after a line that keeps its lesson (keep: true)'); });
 
     },
     render: function (sc, ctx) {

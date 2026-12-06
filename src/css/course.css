@@ -2146,6 +2146,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-clock { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font: 800 16px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .t-clock__t { display: inline-flex; overflow: hidden; } .t-clock__t > span { display: inline-block; }
 .t-win__body { display: grid; grid-template-columns: minmax(220px, 270px) minmax(0, 1fr) minmax(320px, 400px); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+@media (min-width: 1024px) and (max-width: 1180px) { .t-win__body { grid-template-columns: 220px minmax(0, 1fr) 310px; } }   /* a narrow desktop: the email keeps room for its text and its two buttons (WebKit at 1024 × 768) */
 .t-win__list { padding: var(--sf-space-3); border-right: 1px solid var(--sf-border-subtle); overflow: auto; }
 .t-win__list .sf-mailrow { padding: 10px; }
 .t-win__list .sf-mailrow .sf-badge { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 3px 8px; line-height: 1.25; }
@@ -2422,7 +2423,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 /* a small phone (360 x 640): the window's bar keeps the clock whole (the count is in the status line and the tabs' dots) and the email's
    two buttons stay above the footer (MailPane rule) */
 @media (max-width: 399px) {
-  .t-win__bar #ib-count { display: none; }
+  .t-win__bar #ib-count { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* no room in the bar: read, not seen (the tabs' dots and marks show it) */
   .t-win__list { padding: var(--sf-space-2); }
   .t-win__list .sf-mailrow { min-height: 44px; padding: 6px 8px; }
   .t-win__pane { padding: var(--sf-space-3) var(--sf-space-4) var(--sf-space-4); }
