@@ -237,6 +237,52 @@ test.describe('with motion off', () => {
     expect(n).toBe(4);   // c8-report's folder and bubble come with C8-06's first word, so they are back at once
   });
 
+  for (const [name, size] of Object.entries({ desktop: SIZES.desktop, 'short window': { width: 1280, height: 620 }, 'wide short': { width: 1366, height: 640 }, laptop: { width: 1024, height: 700 }, 'laptop 768': { width: 1024, height: 768 }, tablet: SIZES.tablet })) {
+    test(`c8-prevent at ${name}: after the answer, with C8-12's subtitle bar showing, the page does not scroll and the bar is not under the footer @SU-10 @SU-09`, async ({ page }) => {
+      await open(page, size); await goTo(page, 'c8-prevent');
+      await page.waitForFunction(() => !__course.audio.playing);
+      await page.click('.t-ask__btns [data-v="n"]');
+      await page.waitForSelector('.t-ask__fb .sf-feedback'); await page.waitForFunction(() => !__course.audio.playing); await page.waitForTimeout(200);
+      const r = await page.evaluate(() => { const s = document.querySelector('.sf-subtitle:not([hidden])'), f = document.querySelector('#ftr').getBoundingClientRect();
+        return { scroll: document.documentElement.scrollHeight - innerHeight, bar: !!s, clear: !s || s.getBoundingClientRect().bottom <= f.top + 1 }; });
+      expect(r).toEqual({ scroll: 0, bar: true, clear: true });
+    });
+  }
+
+  for (const [name, size] of Object.entries({ desktop: SIZES.desktop, 'short window': { width: 1280, height: 620 }, laptop: { width: 1024, height: 700 } })) {
+    test(`the timeline at ${name}, plain and with a reader's own text spacing (WCAG 1.4.12): no label meets another, the line, a dot or what follows @SU-07 @SU-10`, async ({ page }) => {
+      await open(page, size); let n = 0;
+      for (const spacing of [false, true]) {
+        await goTo(page, 'c8-findings'); await page.waitForFunction(() => !__course.audio.playing);
+        if (spacing) await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
+        await frames(page);
+        const hits = await page.evaluate(() => {
+          const box = e => e.getBoundingClientRect(), meet = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const labels = [...document.querySelectorAll('.t-tl__label')].map(box), others = [box(document.querySelector('.t-tl__track')), ...[...document.querySelectorAll('.t-tl__dot, .t-tl__pic')].map(box)],
+            after = document.querySelector('.t-case8__recall') ? box(document.querySelector('.t-case8__recall')) : null, file = box(document.querySelector('.t-file')), out = [];
+          labels.forEach((l, k) => { labels.forEach((m, j) => { if (j > k && meet(l, m)) out.push('label ' + k + ' meets label ' + j); }); others.forEach((o, j) => { if (meet(l, o)) out.push('label ' + k + ' meets line part ' + j); });
+            if (after && meet(l, after)) out.push('label ' + k + ' meets the recall line'); if (meet(l, file)) out.push('label ' + k + ' meets the case file'); });
+          return out; });
+        expect(hits, (spacing ? 'with text spacing: ' : '') + name).toEqual([]); n++;
+      }
+      expect(n).toBe(2);
+    });
+  }
+
+  test('the feedback on c8-prevent is announced; on c8-controls a screen reader gets Erica before the split and the new person after @SU-09 @SU-08', async ({ page }) => {
+    await open(page, SIZES.desktop); await goTo(page, 'c8-prevent');
+    await page.waitForFunction(() => !__course.audio.playing); await hold(page);   // C8-12 held, so "You can continue." does not follow at once
+    await page.evaluate(() => { window.__said = []; new MutationObserver(() => window.__said.push(document.getElementById('live').textContent)).observe(document.getElementById('live'), { childList: true, characterData: true, subtree: true }); });
+    await page.click('.t-ask__btns [data-v="y"]'); await page.waitForSelector('.t-ask__fb .sf-feedback'); await page.waitForTimeout(150);
+    const said = (await page.evaluate(() => window.__said)).join(' | ');
+    expect(said).toContain('Looking back, it could have been.'); expect(said).toContain('Review of unusual transactions');
+    await hold(page); await goTo(page, 'c8-controls'); await line(page, 0, 0);
+    const read = () => page.evaluate(() => [...document.querySelectorAll('.t-flow__names')].map(n => [...n.children].filter(c => c.getAttribute('aria-hidden') !== 'true').map(c => c.textContent).join('')));
+    expect(await read()).toEqual(['Erica', 'Erica', 'Erica']);
+    await line(page, 0, 1);
+    expect(await read()).toEqual(['Procurement', 'Accounts payable', 'Treasury']);
+  });
+
   test('under 1024 px the timeline runs down the page, a row per point, and the rewind runs up it; at 320 px nothing pushes the page sideways @SU-10', async ({ page }) => {
     await open(page, SIZES.tablet); await hold(page); await goTo(page, 'c8-prevent');
     const v = await page.evaluate(() => { const t = document.querySelector('.t-tl__track').getBoundingClientRect(), pts = [...document.querySelectorAll('.t-tl__pt')].map(p => p.getBoundingClientRect());

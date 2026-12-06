@@ -2,7 +2,10 @@
    word for word. The story from your own eyes: you notice, you doubt, the bar is lower than you think, the routes, you speak, what was
    found, the empty desk, the repair, and could it have been prevented (the chapter's one interactive moment).
    DxT drafts, not reviewed by Suntory: the screen titles and eyebrows, the route cards' details, the timeline's labels for the six
-   moments, which points each finding and check belong to, the people's roles in the split, the headings after Yes and No.
+   moments and its two ends ("Today", "You raise your concern"), which points each finding and check belong to, the findings' short
+   wording ("Confirmed the services herself"…), the checks' one-word tags (Approval, Delivery, Payment, Handover, Review), the people's
+   roles in the split, the headings after Yes and No, the folder's stamp "Confidential", the meter's heading "What you need to speak up",
+   the timeline's recall line, the hint before the question and the reflection after it, the labels "You" and "Check", and the alt texts.
    Pictures: P8-01, P8-02, BG-03 and BG-09, made by the user with Grok on 6 Dec 2026 (prompts in pictures-ch8.md), in depths from their segments. */
 (function () {
   var N = 'Narrator', IMG = 'media/img/';
@@ -48,7 +51,7 @@
       vo: [line('C8-04', 'You can speak to your manager, contact People and Culture, or use the Speak Up hotline.'),
         line('C8-05', 'Tips are the most common way fraud is uncovered – and speaking up protects everyone, including colleagues who’ve done nothing wrong.')] },
     { id: 'c8-report', template: 'pov', title: 'Thank you for raising this',
-      alt: 'Across a small meeting-room table, the investigator’s hands rest on a closed folder.',
+      alt: 'Across a small meeting-room table, the investigator’s hands rest on a closed folder marked Confidential.',
       size: [2128, 912], crop: '50% 40%',
       layers: [{ src: IMG + 'p802-far.webp' }, { src: IMG + 'p802-mid.webp' }],
       key: { img: IMG + 'p802-near.webp', glow: IMG + 'p802-glow.webp', line: 0, at: 'Thank you', origin: '50.3% 66%', stamp: { text: 'Confidential', x: 950, y: 588, w: 240, rot: -1.5 } },

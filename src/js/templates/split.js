@@ -26,7 +26,7 @@
         return '<li class="t-flow__step" style="--k:' + k + '"><span class="t-flow__duty"><span class="t-flow__icon" aria-hidden="true">' + SF.icon(d.icon, 'sf-icon') + '</span><b>' + h(d.text) + '</b></span>' +
           '<span class="t-flow__who"><span class="t-flow__faces" aria-hidden="true"><img class="t-flow__face t-flow__face--one" src="' + h(SF.asset(sc.one.face)) + '" alt="">' +
           '<span class="t-flow__face t-flow__face--new">' + SF.icon('user', 'sf-icon') + '</span></span>' +
-          '<span class="t-flow__names"><span class="t-flow__name t-flow__name--one">' + h(sc.one.name) + '</span><span class="t-flow__name t-flow__name--new">' + h(sc.people[k]) + '</span></span></span></li>' +
+          '<span class="t-flow__names"><span class="t-flow__name t-flow__name--one">' + h(sc.one.name) + '</span><span class="t-flow__name t-flow__name--new" aria-hidden="true">' + h(sc.people[k]) + '</span></span></span></li>' +
           (k < 2 ? '<li class="t-flow__gap" style="--k:' + k + '" aria-hidden="true"><span class="t-flow__arrow">' + SF.icon('arrow-right', 'sf-icon') + '</span><span class="t-flow__check">' + SF.icon('shield-check', 'sf-icon') + '<i>' + h(sc.check) + '</i></span></li>' : '');
       }).join('');
       ctx.main.innerHTML = '<div class="t-c8 t-split" data-subtitles><i class="t-split__light" aria-hidden="true"></i>' +
@@ -34,7 +34,10 @@
         '<ol class="t-flow" aria-label="' + h(sc.duties.map(function (d, k) { return d.text + ': ' + sc.people[k]; }).join('; ')) + '">' + steps + '</ol></div>';
       var root = ctx.main.querySelector('.t-split'), lis = root.querySelectorAll('.t-flow__step');
       /* each step lights as it is named, all with the one person; then the people change, one step after another */
-      function at(f) { sc.duties.forEach(function (d, k) { lis[k].classList.toggle('is-named', !!d.at && f >= Math.max(0, SF.words.startOf(d.at, t))); }); root.classList.toggle('is-split', f >= from); }
+      function at(f) { sc.duties.forEach(function (d, k) { lis[k].classList.toggle('is-named', !!d.at && f >= Math.max(0, SF.words.startOf(d.at, t))); }); var split = f >= from; root.classList.toggle('is-split', split);
+        /* a screen reader reads who does each step now: Erica before the split, the new person after (WCAG 1.3.1) */
+        [].forEach.call(root.querySelectorAll('.t-flow__name--one'), function (n) { n.setAttribute('aria-hidden', String(split)); });
+        [].forEach.call(root.querySelectorAll('.t-flow__name--new'), function (n) { n.setAttribute('aria-hidden', String(!split)); }); }
       if (ctx.seen) { root.classList.add('t-c8--seen'); at(1); }
       return { onLine: function () { at(0); }, onProgress: function (_, i, f) { at(f); } };
     }

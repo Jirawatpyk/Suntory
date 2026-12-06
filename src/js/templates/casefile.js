@@ -81,6 +81,7 @@
           (sc.reflect ? '<p class="t-ask__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
         var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= Math.max(0, SF.words.startOf(g.at, t))) pin(k); }); };
         if (seen) { follow(1); root.classList.add('is-reflect'); }
+        else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
         ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onProgress: function (_, i, f) { follow(f); } });
         if (phone()) fb.scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' });
       }
