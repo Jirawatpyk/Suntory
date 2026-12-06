@@ -91,7 +91,8 @@
          from the opacity it has now (a docked bar may be fading home already, chrome.js rest()). */
       function fadeCopy(el, ms) {
         var cs = getComputedStyle(el), g = el.cloneNode(true), from = +cs.opacity;
-        g.removeAttribute('aria-live'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-wd__leaving');
+        g.removeAttribute('aria-live'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-wd__leaving'); g.classList.remove('is-docked');   // never taken for the bar (chrome.js looks for a docked one)
+        if (cs.position === 'fixed') { var b = el.getBoundingClientRect(); g.style.position = 'fixed'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; g.style.width = b.width + 'px'; g.style.bottom = 'auto'; g.style.margin = '0'; }
         if (cs.position !== 'fixed') { g.style.position = 'absolute'; g.style.left = el.offsetLeft + 'px'; g.style.top = el.offsetTop + 'px'; g.style.width = el.offsetWidth + 'px'; g.style.margin = '0'; }
         el.after(g);
         var gone = function () { g.remove(); };
@@ -238,7 +239,7 @@
         pick = +c.getAttribute('data-k'); ctx.answer = String(pick);
         /* a beat before the feedback: your choice lifts with its tag, so the guess registers (GUIDE 04 and 08; 0.9 s as Chapter 7). The others
            are not dimmed: the next line says any of them could be the one (GUIDE 08, second review). */
-        roles(function () { mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); }); ctx.focusNext(); ctx.status(WAIT);
+        roles(function () { mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); }); ctx.focusNext(); ctx.status(WAIT);   // the footer's reason changes with the press, not after the beat (a11y review)
         wait(900, function () { feedback(true); });
       });
 
