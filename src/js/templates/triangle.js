@@ -186,8 +186,8 @@
        three the triangle slides to its new place where it has one (a phone). */
     function view(i, f, live) {
       var gone = i === ALL && f >= from, cur = i >= 1 && i < ALL ? i - 1 : -1;
-      var step = live && cur !== last && easing() && !P.root.classList.contains('is-hero'),
-          was = step ? { idea: last >= 0 && ideas[last].classList.contains('is-on') ? ideas[last].getBoundingClientRect() : null, fig: boxOf(P.fig),
+      var change = live && cur !== last && easing(), step = change && !P.root.classList.contains('is-hero'),   // the tags ease from the first side on; the rest once the triangle is home
+          was = change ? { idea: step && last >= 0 && ideas[last].classList.contains('is-on') ? ideas[last].getBoundingClientRect() : null, fig: step ? boxOf(P.fig) : null,
             tags: tags.map(function (t) { return { now: t.classList.contains('is-now'), w: t.offsetWidth }; }), all: P.root.classList.contains('is-all') } : null;
       hero(P, i === 0);
       P.root.classList.toggle('is-all', i >= ALL); P.root.classList.toggle('is-gone', gone);
@@ -205,14 +205,15 @@
         panels[k].classList.toggle('is-out', out);
         recap.children[k].classList.toggle('is-out', out);
       });
-      if (step) {
+      if (step) P.root.classList.toggle('is-after', !!was.idea && i >= ALL);   // the list of all three waits for the last side's words to have faded
+      if (change) {
         if (was.idea) leave(ideas[last], was.idea, box);
         tags.forEach(function (t, k) {
           if (t.classList.contains('is-now') === was.tags[k].now || !was.tags[k].w) return;
           var w = t.offsetWidth; if (Math.abs(w - was.tags[k].w) < 1) return;
           finishing(t, t.animate([{ width: was.tags[k].w + 'px', overflow: 'hidden', whiteSpace: 'nowrap' }, { width: w + 'px', overflow: 'hidden', whiteSpace: 'nowrap' }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') }));
         });
-        if (!was.all && P.root.classList.contains('is-all') && was.fig) slide(P.fig, was.fig, P.fig.getBoundingClientRect());
+        if (step && !was.all && P.root.classList.contains('is-all') && was.fig) slide(P.fig, was.fig, P.fig.getBoundingClientRect());
       }
       last = cur;
     }

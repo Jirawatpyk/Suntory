@@ -550,6 +550,8 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .t-tri--form .t-tri__idea[data-side="p"].is-on { animation-delay: .45s; }   /* Pressure's words wait for the fly, so the triangle does not pass over them (recheck, 6 Dec 2026) */
   .sf-motion .t-tri.is-all .t-tri__recap li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
   .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(2) { animation-delay: .1s; } .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(3) { animation-delay: .2s; }
+  .sf-motion .t-tri.is-all.is-after .t-tri__recap li { --after: calc(var(--sf-dur-fast) * 1.5); animation-delay: var(--after); }   /* after the last side's words have faded (they share the place) */
+  .sf-motion .t-tri.is-all.is-after .t-tri__recap li:nth-child(2) { animation-delay: calc(var(--after) + .1s); } .sf-motion .t-tri.is-all.is-after .t-tri__recap li:nth-child(3) { animation-delay: calc(var(--after) + .2s); }
   @media (max-width: 767px) { .sf-motion .t-tri--form:not(.is-hero) .t-tri__ghost { transition: background-color var(--sf-dur-base) var(--sf-ease-out) .5s, box-shadow var(--sf-dur-base) var(--sf-ease-out) .5s; } }   /* a phone: the small triangle's backing comes as it lands, not as an empty box before it (recheck, 6 Dec 2026) */
   .sf-motion .t-tri--form .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s linear var(--sf-dur-story); }   /* the faint three of C2-01 fade as the first picture comes in, no empty stage between (recheck, 6 Dec 2026) */
   .sf-motion .t-tri--form.is-hero .t-tri__trip, .sf-motion .t-tri--form.is-all .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s; }

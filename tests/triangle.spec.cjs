@@ -418,7 +418,10 @@ test.describe('with motion', () => {
     for (const [w, h] of [[768, 1024], [390, 664]]) {
       const p = await page({ width: w, height: h }, { reducedMotion: 'no-preference' }), at = w + '×' + h;
       await held(p, FORM);
-      await step(p, 0); await step(p, 1); await p.waitForTimeout(1500); await step(p, 1, 1); await finish(p);   // Pressure, its words in
+      await step(p, 0); await p.waitForTimeout(300);
+      const first = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[1], 1); const t = document.querySelector('.t-tri__tag--p'); return t.offsetWidth ? t.getAnimations().filter(f).length : 1; }, String(WAAPI));
+      assert.equal(first, 1, at + ': the tag of the first side eases its width too, while the triangle flies home');
+      await p.waitForTimeout(1500); await step(p, 1, 1); await finish(p);   // Pressure, its words in
       const tagW = await p.evaluate(() => document.querySelector('.t-tri__tag--p').offsetWidth);
       const swap = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[2], 2); __n.o.onProgress(__n.lines[2], 2, 0.02);   // a progress tick at once: the wait holds
         const g = document.querySelector('.t-tri__ideas > .t-tri__leaving'), next = document.querySelector('.t-tri__idea.is-on'), tag = document.querySelector('.t-tri__tag--p'), ta = tag.getAnimations().filter(f);
@@ -432,8 +435,10 @@ test.describe('with motion', () => {
       await step(p, 3); await finish(p);
       const fig = await p.evaluate(() => { const r = document.querySelector('.t-tri__fig').getBoundingClientRect(); return [r.left, r.top].map(Math.round).join(); });
       const all = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[4], 4); const e = document.querySelector('.t-tri__fig'), a = e.getAnimations().filter(f);
-        a.forEach(x => { x.pause(); x.currentTime = 0; }); const r = e.getBoundingClientRect(); return { slides: a.length, at0: [r.left, r.top].map(Math.round).join(), copy: !!document.querySelector('.t-tri__ideas > .t-tri__leaving') }; }, String(WAAPI));
-      if (w < 768) assert.deepEqual(all, { slides: 1, at0: fig, copy: true }, at + ': with all three the triangle slides from its place');
+        a.forEach(x => { x.pause(); x.currentTime = 0; }); const r = e.getBoundingClientRect(), li = document.querySelector('.t-tri__recap li');
+        return { slides: a.length, at0: [r.left, r.top].map(Math.round).join(), copy: !!document.querySelector('.t-tri__ideas > .t-tri__leaving'), waits: parseFloat(getComputedStyle(li).animationDelay) >= 0.2 }; }, String(WAAPI));
+      assert.equal(all.waits, true, at + ': the list of all three waits for the words of the last side to have faded');
+      if (w < 768) assert.deepEqual({ slides: all.slides, at0: all.at0, copy: all.copy }, { slides: 1, at0: fig, copy: true }, at + ': with all three the triangle slides from its place');
       else assert.deepEqual({ slides: all.slides, copy: all.copy }, { slides: 0, copy: true }, at + ': with all three the last side\'s words fade; the triangle has not moved');
       await finish(p); await end(p);
       // a return draws the end at once: nothing copied, nothing easing
