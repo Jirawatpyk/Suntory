@@ -269,7 +269,7 @@ test.describe('with motion', () => {
     expect(held.hidden).toBe('true'); expect(held.said).toBe('84%');   // counting: the digits hidden, the figure itself read at once
     expect(held.shown).not.toBe('84%');
     // it counts: its clock set half way (still held), the figure shows a count part way, with the ease's quick start
-    await page.evaluate(() => { const a = document.querySelector('.t-countup').getAnimations()[0], t = a.effect.getComputedTiming(); a.currentTime = t.delay + t.duration / 2; });
+    await page.evaluate(() => { const a = document.querySelector('.t-countup').getAnimations().filter(x => !(window.CSSAnimation && x instanceof CSSAnimation) && !(window.CSSTransition && x instanceof CSSTransition))[0], t = a.effect.getComputedTiming(); a.currentTime = t.delay + t.duration / 2; });   // its clock (motion.js count()), not a stylesheet animation
     await frames();
     const half = await read();
     expect(half.shown).toMatch(/^[1-9]\d?%$/); expect(parseInt(half.shown, 10)).toBeGreaterThan(42); expect(half.shown).not.toBe('84%');
