@@ -802,3 +802,70 @@ test('reduced motion and the fast mode: Chapter 2 as built @MO-20 @MO-02', async
   }
   expect(n).toBe(10);
 });
+
+// A clip of the whole picture (MO-13) at its edges: one that never shows a frame, and a Pause pressed before its first frame.
+async function clipScreen(page, id) {
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await hold(page);
+  await goTo(page, id);
+  return errors;
+}
+const STILL = { 'c6-bridge': '.sf-scene__bg', 'c7-intro': '.t-intro__pic > img' };
+for (const id of Object.keys(STILL)) {
+  test(`${id}: a clip that never shows a frame goes, and the still stays at rest: the picture does not start its push late @MO-13 @MO-01 @MO-08`, async ({ page }) => {
+    /* every browser is given the WebM (Playwright's WebKit on Windows plays none: it fails to load), and the clip is never played, so it
+       has no frame: it goes by its 1 s, or by its error, whichever comes first */
+    await page.addInitScript(() => {
+      const P = HTMLMediaElement.prototype, can = P.canPlayType, play = P.play;
+      P.canPlayType = function (t) { return /^video\/webm/.test(t) ? 'probably' : can.call(this, t); };
+      P.play = function () { return this.classList && this.classList.contains('t-patch') ? Promise.resolve() : play.call(this); };
+    });
+    const errors = await clipScreen(page, id), sel = STILL[id];
+    await page.locator('#main video.t-patch').waitFor({ state: 'attached' });
+    await page.locator('#main video.t-patch').waitFor({ state: 'detached', timeout: 4000 });
+    /* the moment it went and a second later: no push on the still (its fade-in, on the opening, is not a push), and it is at rest */
+    for (const after of [0, 1000]) {
+      await page.waitForTimeout(after);
+      const r = await page.evaluate(sel => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => { const img = document.querySelector(sel);
+        done({ pushes: img.getAnimations().filter(a => a.animationName === 't-push').map(a => a.playState), scale: getComputedStyle(img).scale, mark: img.parentNode.classList.contains('has-clip') }); }))), sel);
+      expect(r, `${after} ms after the clip went`).toEqual({ pushes: [], scale: 'none', mark: true });
+    }
+    expect(await page.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
+    expect(errors.filter(e => !/media|video|MEDIA_ERR|webm/i.test(e))).toEqual([]);   // only the clip's own failure to load, where a browser reports it
+  });
+}
+
+test('c6-bridge: Pause pressed before the clip\'s first frame keeps it, and Play goes on with it @MO-13 @AU-03 @AU-27', async ({ page, browserName }) => {
+  /* the screen is held in the window between the clip's first "playing" and its frame on the screen, where it is not yet seen: as its first
+     frame is decoded, before patch() shows it (a browser with requestVideoFrameCallback), or else at its first "playing", before the
+     listeners of patch() (a capture on the document comes first) */
+  await page.addInitScript(() => {
+    const isClip = v => v.classList && v.classList.contains('t-patch'), pause = () => { if (!window.__heldAt) { window.__heldAt = performance.now(); SF.motion.hold(true); } };
+    const P = window.HTMLVideoElement && HTMLVideoElement.prototype, rvfc = P && P.requestVideoFrameCallback;
+    if (rvfc) P.requestVideoFrameCallback = function (cb) { return rvfc.call(this, isClip(this) ? (...a) => { pause(); cb(...a); } : cb); };
+    else document.addEventListener('playing', e => { if (isClip(e.target)) pause(); }, true);
+  });
+  const errors = await clipScreen(page, 'c6-bridge');
+  const first = await page.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return !v ? 'gone' : window.__heldAt ? 'held' : null; }, null, { timeout: 5000 }).then(h => h.jsonValue(), () => 'none');
+  if (first !== 'held') {   // a browser that plays neither the WebM nor the MP4 (Playwright's WebKit on Windows), or a loaded WebKit that gave no frame in 1 s
+    expect(browserName, 'only WebKit has been seen to play no clip, or none in time').toBe('webkit');
+    test.skip(true, 'this browser played no clip'); return;
+  }
+  /* held for twice the 1 s: the clip stays, unseen, paused */
+  await page.waitForTimeout(2000);
+  const held = await page.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return v && { on: v.classList.contains('is-on'), paused: v.paused, held: SF.motion.held }; });
+  expect(held, 'the clip was removed while the screen was held').toEqual({ on: false, paused: true, held: true });
+  /* Play: it is seen, and plays on */
+  await page.evaluate(() => SF.motion.hold(false));
+  const on = await page.waitForFunction(() => { const v = document.querySelector('#main video.t-patch'); return !v ? 'gone' : v.classList.contains('is-on') ? 'on' : null; }, null, { timeout: 4000 }).then(h => h.jsonValue(), () => 'never');
+  if (on === 'gone' && browserName === 'webkit') { test.skip(true, 'a loaded WebKit gave no frame within 1 s of Play'); return; }
+  expect(on, 'after Play the clip is seen').toBe('on');
+  const t0 = await page.evaluate(() => document.querySelector('#main video.t-patch').currentTime);
+  await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => { const v = document.querySelector('#main video.t-patch'); return v && { t: v.currentTime, seen: getComputedStyle(v).opacity, pushes: document.querySelector('.sf-scene__bg').getAnimations().filter(a => a instanceof CSSAnimation).length }; });
+  expect(r, 'the clip is still there over 1 s after Play').not.toBeNull();
+  expect(r.t).toBeGreaterThan(t0); expect(r.seen).toBe('1'); expect(r.pushes).toBe(0);
+  expect(errors).toEqual([]);
+});

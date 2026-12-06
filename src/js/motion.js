@@ -130,13 +130,16 @@ SF.motion = (function () {
      on its place wherever the crop or the cut puts it. o: { clip (path without extension, as source()), x, y, w, h: the clip in the picture's
      own pixels }. It is seen only once it has a frame on the screen, plays once at its own speed and holds its last frame (6 s there, the
      user's choice, 4 Dec 2026; Pause holds it, AU-03); a stalled clip is stopped where it is. Returns the video, or null where nothing would
-     play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is.
+     play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is,
+     at rest. The picture's box is marked has-clip from the start and keeps it after the clip goes, so the picture never pushes in under the
+     clip nor starts its push late (course.css; MO-01's 5 s). Time held by Pause does not count towards the 1 s (AU-03).
      (A clip of a small part of the picture that played one round and went, Chapter 3's steam, was retired with it, board D9, 6 Dec 2026.) */
   function patch(img, o) {
     if (!img || !on() || !window.HTMLVideoElement) return null;
     var src = source(o.clip); if (!src) return null;
     var v = silent(src, 't-patch');
     img.parentNode.insertBefore(v, img.nextSibling);
+    img.parentNode.classList.add('has-clip');
     function place() {
       if (!v.isConnected) { if (ro) ro.disconnect(); return; }
       var W = img.clientWidth, H = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight; if (!W || !H || !nw || !nh) return;
@@ -154,14 +157,22 @@ SF.motion = (function () {
     place();
     ['playing', 'pause', 'ended'].forEach(function (e) { v.addEventListener(e, function () { if (SF.chrome && SF.chrome.syncPause) SF.chrome.syncPause(); }); });   // the footer's Pause is there while it plays (loops())
     function shown() { if (v.isConnected && !v.paused) { place(); v.classList.add('is-on'); } }
-    v.addEventListener('playing', function () {
+    v.addEventListener('playing', function () {   // every time until it is seen: a Pause between its first playing and its first frame leaves it unseen until Play
+      if (v.classList.contains('is-on')) return;
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(shown); });
       else requestAnimationFrame(function () { requestAnimationFrame(shown); });
-    }, { once: true });
+    });
     v.addEventListener('error', function () { v.remove(); if (ro) ro.disconnect(); }, { once: true });
     var p = v.play(); if (p && p.catch) p.catch(function () {});
-    /* no frame on the screen within 1 s (a slow or failing load, as over an LMS's network): it goes and the still stays */
-    setTimeout(function () { if (!v.classList.contains('is-on')) { v.remove(); if (ro) ro.disconnect(); } }, 1000);
+    /* no frame on the screen within 1 s (a slow or failing load, as over an LMS's network): it goes and the still stays. Only the time the
+       screen is not held counts: a Pause pressed before the first frame keeps the clip, and Play goes on with it (AU-03) */
+    var born = Date.now(), held0 = heldTime();
+    (function noFrame() {
+      if (!v.isConnected || v.classList.contains('is-on')) return;
+      var left = 1000 - (Date.now() - born - (heldTime() - held0));
+      if (left > 0) { setTimeout(noFrame, left); return; }
+      v.remove(); if (ro) ro.disconnect();
+    })();
     /* it plays to its end and stays on its last frame; while the screen is held (Pause) the clock waits, and Play goes on from where it
        was (a11y review, 4 Dec 2026: a clock that ran on through a Pause froze it mid-gesture); a clip that stalls is stopped where it is */
     v.addEventListener('loadedmetadata', function () {
@@ -184,10 +195,12 @@ SF.motion = (function () {
      are held by the class sf-held (course.css), so they stay under the stylesheet's control (the start gate's own pause, MO-09, keeps
      working); transitions and the scripts' motions are paused and played here. Only the screen (#main): the header and footer keep their
      tips. A new screen lets go (AU-15). */
-  var held = [], isHeld = false;
+  var held = [], isHeld = false, heldMs = 0, heldSince = 0;
+  function heldTime() { return heldMs + (isHeld ? Date.now() - heldSince : 0); }   // how long the screen has been held, all told (patch()'s 1 s)
   function screenMotions() { var m = document.getElementById('main'); return m && m.getAnimations ? m.getAnimations({ subtree: true }) : []; }
   function hold(v) {
     v = !!v; if (v === isHeld) return isHeld;
+    if (v) heldSince = Date.now(); else heldMs += Date.now() - heldSince;
     isHeld = v; document.documentElement.classList.toggle('sf-held', v);
     if (v) {
       held = [];
