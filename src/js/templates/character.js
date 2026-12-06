@@ -98,7 +98,8 @@
         var gone = function () { g.remove(); };
         g.animate([{ opacity: from }, { opacity: 0 }], { duration: ms, easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
       }
-      /* the feedback panel goes from the height it had to its new one (a line, the figure), so nothing near it jumps; the words fade in as before */
+      /* the feedback panel goes from the height it had to its new one (a line, the figure), so nothing near it jumps; the words fade in as before.
+         Pause ends it at once (data-finish-on-hold on the panel): a held panel is never cut. */
       var room = null;
       function grow(box, from) {
         if (room) { room.cancel(); room = null; }
@@ -151,7 +152,7 @@
          spoken. It is drawn once; each later line is added to it (drawing it again would replay its fade-in). */
       function panel(upTo) {
         var box = fb.querySelector('.t-wd__panel-fb'), from = box && !quiet && SF.motion.on() ? box.getBoundingClientRect().height : null;   // as it is now, part way through an easing too
-        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-wd__panel-fb"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
+        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-wd__panel-fb" data-finish-on-hold><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
         for (var j = box.querySelectorAll('[data-line]').length; j <= upTo; j++) {
           var t = j === 0 ? (cut > 0 ? text.slice(cut + 1) : '') : sc.vo[j].text;
           box.insertAdjacentHTML('beforeend', '<p class="sf-feedback__body' + (j && j === upTo ? ' is-arriving' : '') + '" data-line="' + j + '"' + (t ? '' : ' hidden') + '>' + h(t) + '</p>');
@@ -162,7 +163,7 @@
          numbers count up (not on a return after choosing: the end state at once, bug hunt of 5 Dec 2026); its words stay word for word. */
       function fact() {
         var f = sc.fact; if (!f || fb.querySelector('.t-wd__fact')) return;
-        var from = !quiet && SF.motion.on() ? fb.firstChild.getBoundingClientRect().height : null;
+        var from = !quiet && SF.motion.on() && !PHONE.matches ? fb.firstChild.getBoundingClientRect().height : null;   // not on a phone: Next opens with it and the footer shrinks, so a room held back there let the page hop up (ui review); it is brought into view instead
         var parts = f.text.split(/(\d[\d,]*(?:\.\d+)?(?: months)?|US\$[\d,]+)/);
         fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact t-wd__fact">' + parts.map(function (s, i) { return i % 2 ? '<b class="t-wd__fig">' + (quiet ? h(s) : SF.motion.countUp.figure(s)) + '</b>' : h(s); }).join('') +
           ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-wd__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');

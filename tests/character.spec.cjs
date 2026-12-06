@@ -270,6 +270,7 @@ test.describe('with motion', () => {
     const held = await page.evaluate(S => { __n.o.onLine(__n.lines[1], 1); const a = document.querySelector('.t-wd__panel-fb').getAnimations().filter(eval(S))[0]; if (!a) return false; a.pause(); a.currentTime = 0; return true; }, WAAPI);
     expect(held).toBe(true);
     expect(Math.abs(await top() - before)).toBeLessThanOrEqual(2);   // nothing jumps
+    expect(await page.evaluate(S => { SF.motion.hold(true); const n = document.querySelector('.t-wd__panel-fb').getAnimations().filter(eval(S)).length; SF.motion.hold(false); return n; }, WAAPI)).toBe(0);   // Pause ends it at once: a held panel is never cut
     await page.evaluate(S => document.querySelector('.t-wd__panel-fb').getAnimations().filter(eval(S)).forEach(a => a.finish()), WAAPI);
     const after = await top(); expect(before - after).toBeGreaterThan(20);
     const other = await browser.newContext({ viewport: SIZES.tablet, reducedMotion: 'reduce' }), off = await other.newPage();   // the same steps with motion off
