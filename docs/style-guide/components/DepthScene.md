@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796522431-3154) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796534549-220b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # DepthScene
 
@@ -17,7 +17,7 @@ A picture seen through the learner's own eyes, in depths. It comes to life once,
   - the picture's size in pixels and its crop (`object-position`)
   - the key thing's centre (`origin`) and the phrase it waits for
 - **The words over the picture all come from the line as it is said:**
-  - **thought notes**: white cards with a yellow edge (the first one accent). A note already said fades to half.
+  - **thought notes**: white cards with a yellow edge (the first one accent). A note already said steps back once the next line starts: muted text, a quieter edge and shadow, its words still 4.5:1 (not faded).
   - a **SpeechBubble** from the speaker's side
   - an **echo**: a line said by someone not in the picture, italic, on a dark band, centred near the top
   - a **seal**: an ink pill with a lock

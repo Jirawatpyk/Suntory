@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796522431-3154) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796534549-220b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ConcernMeter
 
@@ -12,11 +12,11 @@ Why people stay silent, and how low the bar to speak really is. The reasons arri
 - Under the meter: the **seal**, an ink pill with a lock.
 - **Behind it all:** the previous picture's soft copy at 22%, so the doubts stay at your desk.
 - **Accessibility:** the card's `aria-label` says the result ("What you need to speak up: A reasonable concern, not Proof"). The meter's track is hidden from screen readers.
-- **Tablet and phone:** one column, the weights first.
+- **Desktop:** the subtitle bar sits under the left column, so the meter's card keeps the whole height. **Tablet and phone:** one column, the weights first.
 - The course draws it in its own CSS (`course.css`, `.t-bar`, `.t-meter`). There is no class for it in the bundle.
 
 ## Looks and motion (board "Chapter 8", approved 6 Dec 2026)
-- Each weight drops in at its word (`sf-dur-arrive`). At "But you don't need proof" the weights fade to 45% and grey.
+- Each weight drops in at its word (`sf-dur-arrive`). At "But you don't need proof" the weights are set down: `sf-bg-disabled` ground, `sf-fg-disabled` words (5.5:1), no shadow, over `sf-dur-story`. They are never faded, so their words stay readable.
 - The fill and knob go from 84% to 30% (1.4 s, `sf-ease-in-out`). The strike draws over "Proof" (`sf-dur-word`, from 0.6 s), and its `x` pops in at 0.9 s.
 - At "You only need a reasonable concern", the low level's tick pops in (`sf-ease-pop`) and its ground and ring come up. The seal pops in at "investigations are handled".
 - Everything ends within 5 s of its phrase. The meter animates `height` and `bottom`: the course measures it (`tools/motion-fps.cjs`) and records the numbers.

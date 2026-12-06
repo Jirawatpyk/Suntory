@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796522431-3154) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796534549-220b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # DutySplit
 
@@ -12,7 +12,7 @@ How the controls changed: one process across the screen. Setting up a supplier, 
 - **Between the steps:** an arrow (`arrow-right`) in a white disc.
 - **Before:** Erica's face and name at every step.
 - **After:** a person icon on a colour disc and a team name at each step (DxT drafts: Procurement, Accounts payable, Treasury). Each arrow becomes a green `shield-check` disc with the word "Check" (DxT draft).
-- **Accessibility:** the list's `aria-label` reads the result ("Setting up suppliers: Procurement; …"). The faces, arrows and checks are hidden from screen readers.
+- **Accessibility:** each step reads its duty and who does it then: Erica before the split, the new person after (the name not shown is hidden from screen readers). The list has no name of its own, which would contradict the steps before the split. The faces, arrows and checks are hidden from screen readers.
 - **Tablet and phone:** the steps stack as rows, the duty on the left and who does it on the right. The arrows turn downwards.
 - **No red and no warning icons.**
 - The course draws it in its own CSS (`course.css`, `.t-split`, `.t-flow`). The bundle's `sf-duties` classes from the earlier design stay in the bundle, unused by the course, until the next CSS release.

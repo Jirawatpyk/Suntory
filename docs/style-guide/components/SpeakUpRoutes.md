@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796522431-3154) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796534549-220b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # SpeakUpRoutes
 
@@ -14,12 +14,12 @@ Where a concern can go, and why it matters. From "You", three routes draw out on
   - its number, as a pill
   - its QR code, as a `qr-code` icon in a dashed square, with an `aria-label` saying what it will be
 - **Right: the fact card**, on `sf-bg-soft`. It holds:
-  - the **FactRing**: an SVG ring on `sf-progress-track`, its fill in `sf-fg-accent`, and the figure counting up in the middle
+  - the **FactRing**: an SVG ring whose full track is `sf-bg-surface` (white: the soft card is already `sf-progress-track`'s colour), its fill in `sf-fg-accent`, and the figure counting up in the middle
   - the figure's words and "More than half of tips come from employees"
   - a `shield-check` and seven `user` icons, lit at "protects everyone", with their label
   - the source line ("Source: ACFE, *Occupational Fraud 2026: A Report to the Nations*")
 - **It is passive: nothing to press.**
-- **Tablet:** one column, with the ring beside its words. **Phone:** the lines give way to a left rule, and the fact card is scrolled into view when it arrives.
+- **Desktop:** the subtitle bar sits under the map's column; in a window up to 800 px high each card takes its own height, and under 700 px the two plain routes drop their detail line. **Tablet:** one column, with the ring beside its words. **Phone:** the lines give way to a left rule, and the fact card is scrolled into view when it arrives.
 - The course draws it in its own CSS (`course.css`, `.t-routes`, `.t-ring`). There is no class for it in the bundle.
 
 ## Looks and motion (board "Chapter 8", approved 6 Dec 2026)
