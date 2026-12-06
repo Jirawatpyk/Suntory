@@ -51,6 +51,14 @@ def locate(path):
             if best is None or e < best[0]: best = (e, xx, yy)
     return best[1], best[2], a[:, :, 3], best[0]
 
+def refine(m, r):
+    """A segment's ragged cut (Grok's alpha is 0 or 1, and on a soft edge it wanders) made into a smooth outline: the mask blurred by r px
+    and cut again at its middle, with an edge of about 2 px for anti-aliasing. The thing keeps its solid inside and the layers still stack
+    to the master at rest; a layer moving over the one behind shows a clean edge, not the segment's jagged one (Chapter 8, UI review of
+    6 Dec 2026). "refine": r in a config turns it on; without it the layers are as before."""
+    b = np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+    return np.clip((b - 0.62) * 8 * r / 6 + 0.5, 0, 1).astype(np.float32)   # cut a touch inside the middle: the blurred band just outside the thing (its edge mixed with what is behind it) stays with what is behind
+
 def mask_of(names):
     m = np.zeros((H, W), np.float32)
     for n in names:
@@ -58,6 +66,7 @@ def mask_of(names):
         if err > 0.01: print('  warning: %s matches loosely (%.4f)' % (n, err))
         h, w = alpha.shape
         m[y:y + h, x:x + w] = np.maximum(m[y:y + h, x:x + w], alpha)
+    if cfg.get('refine') and names: m = refine(m, int(cfg['refine']))
     return m
 
 def grow(m, r): return np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(r))).astype(np.float32) / 255

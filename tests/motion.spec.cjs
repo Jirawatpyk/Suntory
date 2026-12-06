@@ -165,11 +165,13 @@ test('Start course glows three times when the welcome has played through, then k
 });
 
 // A chapter opening at real timing: its animations start when the screen opens (MO-08).
-async function opening(page, id, size) {
+async function opening(page, id, size, plain) {
   await page.setViewportSize(size);
   const errors = await openCourse(page, '');
   await page.locator('#gate-go').click();
   await page.locator('#main h1').waitFor();   // course home, or on a later pass the screen the last one left (a reload resumes)
+  /* every chapter has a picture since Chapter 8 was built (6 Dec 2026): an opening with no picture is tested on Chapter 8's with its picture taken away */
+  if (plain) await page.evaluate(() => { const c = COURSE.chapters.find(x => x.n === 8); delete c.img; delete c.crop; });
   await goTo(page, id);
   await page.locator('#ci-t').waitFor();
   return errors;
@@ -179,7 +181,7 @@ for (const [name, size] of Object.entries(SIZES)) {
   test(`chapter openings at ${name}: words in place by 1.5 s, everything still by 5 s, nothing widens the page @MO-08 @MO-01`, async ({ page }) => {
     let seen = 0;
     for (const [id, kind] of [['c1-intro', 'picture'], ['c4-intro', 'character'], ['c8-intro', 'plain']]) {
-      const errors = await opening(page, id, size);
+      const errors = await opening(page, id, size, kind === 'plain');
       const list = await page.evaluate(`(${anims})()`);
       const wide = await page.evaluate(() => new Promise(done => {
         const t0 = performance.now(); let most = 0;

@@ -41,6 +41,8 @@ test('a chapter opening without a picture keeps its plain card with the wave on 
   await page.setViewportSize({ width: 390, height: 664 });
   const errors = await openCourse(page);
   await page.locator('#gate-go').click();
+  /* every chapter has a picture since Chapter 8 was built (6 Dec 2026): a plain opening is tested on Chapter 8's with its picture taken away */
+  await page.evaluate(() => { const c = COURSE.chapters.find(x => x.n === 8); delete c.img; delete c.crop; });
   const plain = await page.evaluate(() => COURSE.chapters.filter(c => !c.img).map(c => 'c' + c.n + '-intro'));
   expect(plain.length).toBeGreaterThanOrEqual(1);
   for (const id of plain) {
