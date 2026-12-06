@@ -19,10 +19,9 @@ SF.templates.intro = {
       '<h1 id="ci-t" class="sf-h1"' + (SF.motion.on() ? ' aria-label="' + h(ch.title) + '"' : '') + '>' + SF.motion.words(ch.title) + '</h1>' + (ch.intro ? '<p class="sf-lead t-intro__lead">' + h(ch.intro) + '</p>' : '') +
       '<div class="sf-chapter-intro__meta"><span class="sf-badge sf-badge--tag">' + SF.icon('clock', 'sf-icon sf-icon--sm') + ' ' + ch.min + ' min</span></div></section></div>';
     /* clip: { src, w, h } (optional): a clip of the whole picture, laid on it once and held on its last frame, in place of the push (MO-13,
-       MO-08; Chapter 7, the user's clip, 5 Dec 2026); w and h are the picture's size in pixels. Where nothing plays, the still and its push stay. */
-    if (ch.img && ch.clip) {
-      var still = ctx.main.querySelector('.t-intro__pic > img');
-      if (SF.motion.patch(still, { clip: ch.clip.src, x: 0, y: 0, w: ch.clip.w, h: ch.clip.h })) still.parentNode.classList.add('has-clip');
-    }
+       MO-08; Chapter 7, the user's clip, 5 Dec 2026); w and h are the picture's size in pixels. patch() marks the picture has-clip, so it does
+       not push; where no clip is tried (no format the browser plays) the still and its push stay, and where one is tried and fails, or has
+       no frame within 1 s, the still stays at rest (MO-13). */
+    if (ch.img && ch.clip) SF.motion.patch(ctx.main.querySelector('.t-intro__pic > img'), { clip: ch.clip.src, x: 0, y: 0, w: ch.clip.w, h: ch.clip.h });
   }
 };
