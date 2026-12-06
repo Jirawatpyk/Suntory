@@ -271,13 +271,13 @@ test.describe('with motion', () => {
   }
   test('768 × 1024: at the question the last subtitle and the strip fade, the role lines unfold from nothing; at the press they fold away; the copy is hidden from everyone and goes @CC-02 @CC-03', async ({ page }) => {
     const errors = await open(page, SIZES.tablet);
-    const q = await page.evaluate(S => { const e1 = __n.o.onEnd; __n.o.onEnd = null; e1();
+    const q = await page.evaluate(S => { const bar = document.querySelector('.t-wd__sub > .sf-subtitle'), at = [bar.offsetLeft, bar.offsetTop, bar.offsetWidth].join(); const e1 = __n.o.onEnd; __n.o.onEnd = null; e1();
       const copy = document.querySelector('.t-wd__sub > .t-wd__leaving'), lead = document.querySelector('.t-wd__lead'), rs = [...document.querySelectorAll('.t-wd__role')];
       const folds = rs.map(r => r.getAnimations().filter(eval(S))[0]).filter(Boolean);
       folds.forEach(a => { a.pause(); a.currentTime = 0; });
-      return { copy: !!copy && copy.getAttribute('aria-hidden') === 'true' && !copy.hasAttribute('aria-live') && copy.getAnimations().length > 0, real: !!document.querySelector('.t-wd__sub > .sf-subtitle:not(.t-wd__leaving):not([hidden])'),
+      return { copy: !!copy && copy.getAttribute('aria-hidden') === 'true' && !copy.hasAttribute('aria-live') && copy.getAnimations().length > 0, where: !!copy && [copy.offsetLeft, copy.offsetTop, copy.offsetWidth].join() === at, real: !!document.querySelector('.t-wd__sub > .sf-subtitle:not(.t-wd__leaving):not([hidden])'),
         lead: getComputedStyle(lead).transitionProperty.includes('opacity') && getComputedStyle(lead).visibility === 'visible', unfolding: folds.length, fromNothing: folds.every(a => a.effect.target.getBoundingClientRect().height < 1) }; }, WAAPI);
-    expect(q).toEqual({ copy: true, real: false, lead: true, unfolding: 3, fromNothing: true });
+    expect(q).toEqual({ copy: true, where: true, real: false, lead: true, unfolding: 3, fromNothing: true });   // where: the copy fades where the bar was
     await page.evaluate(S => document.querySelectorAll('.t-wd__role').forEach(r => r.getAnimations().filter(eval(S)).forEach(a => a.finish())), WAAPI);
     await page.waitForFunction(() => !document.querySelector('.t-wd__leaving'), null, { timeout: 2000 });   // the copy goes once faded
     await page.waitForTimeout(400);
