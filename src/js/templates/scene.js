@@ -57,7 +57,7 @@
       SF.surface.check(sc, stop);
       if (sc.grade !== undefined && !(sc.grade >= 0 && sc.grade <= 6 && sc.grade % 1 === 0)) stop('grade must be a whole number from 0 to 6: ' + JSON.stringify(sc.grade));
       if (sc.moment !== undefined) { var mo = sc.moment || {}; if (!(mo.of >= 1 && mo.of % 1 === 0 && mo.n >= 1 && mo.n <= mo.of && mo.n % 1 === 0) || typeof mo.label !== 'string' || !mo.label) stop('moment must be { n, of, label }, n from 1 to of'); }
-      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); if (d.hold !== undefined) stop('detail.hold is gone: every clip holds its last frame (MO-13)'); }
+      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the clip’s box in the picture’s own pixels)'); if (d.hold !== undefined) stop('detail.hold is gone: every clip holds its last frame (MO-13)'); }
       if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
         else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
       /* Places: a typing slip (a missing number, a word, 400 for 40) would put an item in the scene's corner with nothing to say so. Loose ranges:
