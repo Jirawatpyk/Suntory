@@ -297,10 +297,8 @@ SF.chrome = (function () {
      ends it at once (data-finish-on-hold): a held bar is never cut. */
   function grow(el, from) {
     if (from === null || from === undefined || !el.isConnected || el.hidden || document.documentElement.classList.contains('sf-held')) return;   // a held screen: its new height at once (AU-03)
-    var to = flow(el); if (to === null || Math.abs(to - from) < 1) return;
-    ease(el, from, to, SF.motion.ms('--sf-dur-base'));
+    if (flow(el) !== null) SF.motion.room(el, from, { ms: SF.motion.ms('--sf-dur-base'), id: 'sf-sub-room' });   // still in the page: docked or over a picture it moves nothing
   }
-  function ease(el, from, to, ms) { var a = el.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: ms, easing: SF.motion.token('--sf-ease-out') }); a.id = 'sf-sub-room'; }
   /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
      (board "Subtitles", P3, 2 Dec 2026). */
   function dockRoom(h, clear) {
@@ -334,7 +332,7 @@ SF.chrome = (function () {
     var run = el.getAnimations().filter(function (a) { return a.id === 'sf-sub-room' && a.playState === 'running'; })[0], at = 0, left = 0;
     if (run) { at = el.getBoundingClientRect().height; left = run.effect.getComputedTiming().endTime - run.currentTime; run.cancel(); }
     placed(el);
-    if (run && left > 0 && el.isConnected && !el.hidden) { var to = flow(el); if (to !== null && Math.abs(to - at) >= 1) ease(el, at, to, left); }
+    if (run && left > 0 && el.isConnected && !el.hidden && flow(el) !== null) SF.motion.room(el, at, { ms: left, id: 'sf-sub-room' });
   }
   function placed(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }

@@ -309,6 +309,22 @@ SF.motion = (function () {
     if (t) t.finished.then(then, then); else then();
   }
 
+  /* A box's room eases from the height it had to its own, so what lies under it moves with it instead of jumping (Style guide 2.18.1,
+     "Nothing jumps"): call it straight after the change, with the height read before it. Its words keep their own fade. Returns the
+     animation, or null where there is nothing to ease: no height before (a box just made), the same height, motion off.
+     o: { ms: its time (default sf-dur-arrive), gap: a box that was not there brings a gap above it too, which opens with it from -gap,
+     id: a name the caller finds it by }. Used by the clue hunt's panel, Chapter 1's feedback panel and the subtitle bar. */
+  function room(el, from, o) {
+    o = o || {};
+    if (from === null || from === undefined || !on()) return null;
+    var to = el.getBoundingClientRect().height; if (Math.abs(to - from) < 1) return null;
+    var a = { height: from + 'px', overflow: 'hidden' }, b = { height: to + 'px', overflow: 'hidden' };
+    if (o.gap) { a.marginTop = -o.gap + 'px'; b.marginTop = '0px'; }   // only then: the box keeps its own margin otherwise (a subtitle bar's may be auto)
+    var r = el.animate([a, b], { duration: o.ms !== undefined ? o.ms : ms('--sf-dur-arrive'), easing: token('--sf-ease-out') });
+    if (o.id) r.id = o.id;
+    return r;
+  }
+
   /* A figure that counts up from 0 (CL-12, CA-04): figure(text) gives its markup, the counting digits hidden from screen readers, which
      read the figure itself at once; count(el) runs it. The number may have thousands commas or a decimal part ("84%", "S$ 6,000"). The box
      keeps the final figure's width, so nothing moves as the digits grow, and an animation's own clock drives it, so Pause (hold()) holds it
@@ -334,5 +350,5 @@ SF.motion = (function () {
   }
 
   return { on: on, words: words, index: index, cue: cue, clip: clip, patch: patch, source: source, token: token, ms: ms,
-    hold: hold, loops: loops, again: again, keep: keep, transitioned: transitioned, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
+    hold: hold, loops: loops, again: again, keep: keep, transitioned: transitioned, room: room, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
 })();

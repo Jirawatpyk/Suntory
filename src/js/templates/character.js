@@ -104,8 +104,7 @@
       function grow(box, from) {
         if (room) { room.cancel(); room = null; }
         if (from === null) return;   // a panel just made (or motion off): no layout is read, so WebKit sizes the step-aside's grid afresh (it kept the old height)
-        var to = box.getBoundingClientRect().height; if (Math.abs(to - from) < 1) return;
-        room = box.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') });
+        room = SF.motion.room(box, from);
       }
       /* the tracks: equal, or the one in focus wider (columns on a desktop and a tablet, rows on a phone); never wider than its share, so a
          badge can never push a panel off the screen */

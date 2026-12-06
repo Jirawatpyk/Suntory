@@ -125,11 +125,7 @@
           else if (fresh) fresh.classList.add('t-late');
         }
         if (from === null) return;
-        var to = side.getBoundingClientRect().height;
-        if (Math.abs(to - from) < 1) return;
-        var gap = from ? 0 : parseFloat(getComputedStyle(side.parentNode).rowGap) || 0;   // a panel that was not there had no gap above it either
-        room = side.animate([{ height: from + 'px', marginTop: -gap + 'px', overflow: 'hidden' }, { height: to + 'px', marginTop: '0px', overflow: 'hidden' }],
-          { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') });
+        room = SF.motion.room(side, from, { gap: from ? 0 : parseFloat(getComputedStyle(side.parentNode).rowGap) || 0 });   // a panel that was not there had no gap above it either
       }
       function held() { return document.documentElement.classList.contains('sf-held'); }   // Pause holds the screen (motion.js hold())
       function end(a) { try { a.finish(); } catch (e) { /* already over */ } }
