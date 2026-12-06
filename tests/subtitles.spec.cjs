@@ -125,4 +125,24 @@ test.describe('with motion', () => {
     await other.close();
     expect(errors).toEqual([]);
   });
+  test('390 px, c6-case-1: when the lines end, a docked bar fades out over the footer and in again in its own place; with reduced motion it goes at once @AU-01', async ({ page, browser }) => {
+    const run = async (pg, reduce) => {
+      await pg.setViewportSize(SIZES.phone); await pg.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+      const errors = await openCourse(pg, ''); await pg.locator('#gate-go').click(); await pg.locator('#home-t').waitFor();
+      await pg.evaluate(() => { __course.audio.play = function (lines, o) { window.__n = { lines, o }; }; });
+      await pg.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c6-case-1'); __course.state.data.m = i; __course.engine.go(i); });
+      await pg.waitForFunction(() => window.__n);
+      await pg.evaluate(() => { const l = __n.lines[0]; SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text }); });
+      await pg.waitForFunction(() => document.querySelector('#main .sf-subtitle.is-docked'));
+      const now = await pg.evaluate(() => { SF.chrome.rest(); const b = document.querySelector('#main .sf-subtitle'); return { docked: b.classList.contains('is-docked'), fading: b.getAnimations().some(a => a.id === 'sf-sub-rest') }; });
+      return { errors, now };
+    };
+    const { errors, now } = await run(page, false);
+    expect(now).toEqual({ docked: true, fading: true });   // still over the footer, fading out
+    await page.waitForFunction(() => { const b = document.querySelector('#main .sf-subtitle'); return !b.classList.contains('is-docked') && !b.getAnimations().length && getComputedStyle(b).opacity === '1'; }, null, { timeout: 2000 });
+    const other = await browser.newContext(), off = await other.newPage();
+    expect((await run(off, true)).now).toEqual({ docked: false, fading: false });   // at once
+    await other.close();
+    expect(errors).toEqual([]);
+  });
 });
