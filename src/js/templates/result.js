@@ -60,7 +60,7 @@
         }).join('') + '</ol>';
         var missed = kept ? [] : Q.filter(function (q) { return !A.isRight(q); });
         var compact = missed.length > 3;   // more than three missed: a compact grid, area and number only (the principles are in Review answers), so the result still fits a desktop (7 Dec 2026)
-        var rows = missed.length ? '<ul class="t-miss' + (compact ? ' t-miss--compact' : '') + '" role="list">' + missed.map(function (q, k) {
+        var rows = missed.length ? '<ul class="t-miss' + (compact ? ' t-miss--compact' : '') + '" role="list" aria-label="Review answers">' + missed.map(function (q, k) {
           var n = Q.indexOf(q), names = A.principleNames(q);
           return '<li style="--k:' + k + '"><button type="button" class="t-miss__row" data-do="review" data-q="' + n + '"><span class="t-miss__ic" aria-hidden="true">' + icon(q.area) + '</span>' +
             '<span class="t-miss__words"><b>' + h(q.area) + '</b><span>Question ' + (n + 1) + '</span></span>' + (compact ? '' : '<span class="sf-visually-hidden">. ' + (names.length > 1 ? 'Principles: ' : 'Principle: ') + '</span>' +

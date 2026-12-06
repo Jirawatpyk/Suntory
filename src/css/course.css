@@ -180,7 +180,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-opt[data-state="incorrect"] { border-color: var(--sf-incorrect-fg); background: var(--sf-incorrect-bg); }
 .t-opt[data-state="incorrect"] .t-opt__key { background: var(--sf-incorrect-fg); color: var(--sf-white); }
 /* the badge sits on the card's top edge, never over an answer's first line */
-.t-opt__badge { position: absolute; top: -9px; right: var(--sf-space-4); padding: 2px 9px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); border: 1.5px solid currentColor; font-size: 11px; font-weight: 800; line-height: 1.25; }
+.t-opt__badge { position: absolute; top: -9px; right: var(--sf-space-4); padding: 1px 9px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); border: 1.5px solid currentColor; font-size: 12px; font-weight: 800; line-height: 1.25; }
 .t-opt[data-state="correct"] .t-opt__badge { color: var(--sf-correct-fg); } .t-opt[data-state="incorrect"] .t-opt__badge { color: var(--sf-incorrect-fg); }
 .sf-motion .t-sc:not(.t-sc--seen) .t-opt { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(220ms + var(--k) * 60ms) both; }
 .sf-motion .t-sc:not(.t-sc--seen) .t-opt[data-state] .t-opt__key path { stroke-dasharray: 30; animation: t-fa-draw 420ms var(--sf-ease-out) 80ms both; }
@@ -205,7 +205,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* a shorter window, or a narrower desktop (its answers wrap more): tighter rows, so the checked question with its verdict fits 640 high */
 @media (min-width: 900px) and (max-height: 760px), (min-width: 900px) and (max-width: 1199px) {
   .sf-main.t-main--sc { padding-block: var(--sf-space-3); }
-  .t-sc__q { font-size: 21px; } .t-sc--noscene .t-sc__q { font-size: 20px; } .t-sc__ask { gap: 8px; }
+  .t-sc__q { font-size: 21px; } .t-sc--noscene .t-sc__q { font-size: 20px; } .t-sc__ask { gap: 8px; } .t-opts { margin-top: 7px; }   /* room for the badge on the first card's edge under a long question */
   .t-opts { gap: 6px; } .t-opt { min-height: 48px; padding-top: 11px; padding-bottom: 6px; font-size: 15px; } .t-opt__key { width: 32px; height: 32px; }
   .t-sc__words { padding: var(--sf-space-3) var(--sf-space-4) var(--sf-space-4); min-height: calc(4 * 1.5 * 16px + var(--sf-space-3) + var(--sf-space-4)); } .t-sc__scenario { font-size: 16px; }
   .t-verdict { padding: 10px var(--sf-space-4) 14px; gap: 5px; } .t-verdict__body { font-size: 14px; line-height: 1.45; } .t-verdict__head { font-size: 17px; } .t-verdict__pr { margin-top: 0; }
@@ -357,6 +357,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   transition: border-color var(--sf-dur-fast), translate var(--sf-dur-fast) var(--sf-ease-out), box-shadow var(--sf-dur-fast); }
 .t-miss__row:hover { border-color: var(--sf-incorrect-fg); box-shadow: var(--sf-shadow-sm); }
 .sf-motion .t-miss__row:hover { translate: 2px 0; }
+/* reduced motion: the answer cards, the rows and the rail's stops change colour only, without a lift */
+@media (prefers-reduced-motion: reduce) { .t-opt, .t-miss__row, .t-rail__stop { transition-property: background-color, color, border-color, box-shadow; } .t-opt:hover:not(:disabled), .t-opt[aria-checked="true"]:not(:disabled), .t-rail__stop.is-current { translate: none; } }
 .t-miss__row:focus-visible { outline: var(--sf-focus-width) solid var(--sf-focus-outline); outline-offset: var(--sf-focus-offset); }
 .t-miss__ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-incorrect-bg); color: var(--sf-incorrect-fg); }
 .t-miss__ic .sf-icon { width: 18px; height: 18px; }
@@ -369,6 +371,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-miss--compact .t-miss__row { gap: var(--sf-space-3); padding: 8px var(--sf-space-3) 8px 8px; }
 .t-miss--compact .t-miss__words { width: auto; flex: 1; min-width: 0; }
 .t-miss--compact .t-miss__ic { width: 32px; height: 32px; }
+.t-miss--compact .t-miss__row { height: 100%; }   /* the cards of a row as tall as the tallest */
 .sf-motion .t-rs:not(.t-rs--seen) .t-arow { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) 900ms both; }
 .sf-motion .t-rs:not(.t-rs--seen) .t-arow__mk { animation: t-fa-stamp var(--sf-dur-base) var(--sf-ease-pop) calc(1700ms + var(--k) * 90ms) both; }
 .sf-motion .t-rs:not(.t-rs--seen) .t-miss li { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(2700ms + var(--k) * 120ms) both; }
@@ -391,6 +394,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-arow { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: var(--sf-space-3); padding: var(--sf-space-4) var(--sf-space-3); }
   .t-miss__row { flex-wrap: wrap; row-gap: var(--sf-space-2); } .t-miss__words { width: auto; flex: 1; } .t-miss__chips { flex-basis: 100%; order: 3; padding-left: 52px; } .t-miss__go { order: 2; }
   .t-miss--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-miss--compact .t-miss__row { flex-wrap: nowrap; }
+}
+@media (max-width: 479px) { .t-miss--compact { grid-template-columns: minmax(0, 1fr); }   /* a narrow phone: one column, so an area's name never runs into the chevron */
 }
 /* the review list: each question with its area's icon; badge and chevron line up on every row */
 .t-result__note { color: var(--sf-fg-muted); }
