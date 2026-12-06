@@ -1,0 +1,24 @@
+{
+  "about": "BG-03, Chapter 8 (c8-after): Erica’s desk, cleared, in the evening. Mid: the desk and what is on it; near: her lanyard and badge (the key thing, SU-04). docs/pictures-ch8.md",
+  "master": "../../../Backgrounds/BG-03.jpg",
+  "segments": "../../../Backgrounds/segments BG-03",
+  "out": "../../src/media/img",
+  "prefix": "bg03",
+  "mid": [
+    "white-desk.png",
+    "computer-monitor.png",
+    "keyboard.png",
+    "office-phone.png",
+    "paper-tray-organizer.png",
+    "wooden-drawers/wooden-drawers-1.png",
+    "wooden-drawers/wooden-drawers-2.png",
+    "blue-office-chair.png",
+    "drawer-handles/drawer-handles-1.png",
+    "drawer-handles/drawer-handles-2.png"
+  ],
+  "near": [
+    "yellow-lanyard.png",
+    "id-badge.png"
+  ],
+  "glow": "#ffd84a"
+}

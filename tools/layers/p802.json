@@ -1,0 +1,20 @@
+{
+  "about": "P8-02, Chapter 8 (c8-report): the investigator across the table, his face out of frame. Mid: the man, his chair, the table and what is on it; near: the closed folder (the key thing, SU-03). docs/pictures-ch8.md",
+  "master": "../../../Backgrounds/P8-02.jpg",
+  "segments": "../../../Backgrounds/segments P8-02",
+  "out": "../../src/media/img",
+  "prefix": "p802",
+  "mid": [
+    "person.png",
+    "office-chair.png",
+    "wooden-desk.png",
+    "notepad/notepad-1.png",
+    "white-mug/white-mug-1.png",
+    "white-mug/white-mug-2.png",
+    "illegible.png"
+  ],
+  "near": [
+    "blue-folder.png"
+  ],
+  "glow": "#ffd84a"
+}

@@ -74,9 +74,9 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
   await p.close();
 });
 
-test('a screen with only narration (a chapter not built yet): the subtitle is shown at the bottom, just above the footer, and goes when subtitles are off @AU-01 @LY-04 @SH-18', async ({ browser }) => {
+test('a screen whose subtitle closes the page (c8-controls): the subtitle is shown at the bottom, just above the footer, and goes when subtitles are off @AU-01 @LY-04 @SH-18', async ({ browser }) => {
   const errors = [], q = await newPage(browser, { reducedMotion: 'no-preference' }); q.on('pageerror', e => errors.push(String(e)));
-  await q.goto(url); await q.click('#gate-go'); await q.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c8-stub'); if (i < 0) throw new Error('no screen c8-stub: use another placeholder'); __course.state.data.m = i; __course.engine.go(i); });
+  await q.goto(url); await q.click('#gate-go'); await q.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c8-controls'); if (i < 0) throw new Error('no screen c8-controls'); __course.state.data.m = i; __course.engine.go(i); });
   await q.waitForFunction(() => !__course.audio.playing);
   assert.ok(await q.locator('.sf-subtitle').isVisible()); check('[AU-01] subtitle shown');
   const sub = await q.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); const s = r('.sf-subtitle'), f = r('#ftr'), m = r('#main'); return { gap: Math.round(f.top - s.bottom), centred: Math.abs((s.left + s.right) / 2 - (m.left + m.right) / 2) < 2 }; });

@@ -1,0 +1,93 @@
+/* T12d CaseTimeline (Chapter 8; board "Chapter 8", approved 6 Dec 2026; SU-07, SU-09, SU-10). Seven years on one line: the supplier set up with a relative's details at its start, the six
+   moments of Chapter 5 later on, and today, when you raised your concern. Only the two times the sources give are written; the rest keep
+   their order, undated.
+   - part 'findings' (C8-07, dark register): the case file with Erica's ID badge; the five findings are stamped in as they are spoken, and
+     the points of the line they belong to are ringed.
+   - part 'prevent' (C8-11, C8-12): the line again; at "seven years earlier" a marker runs back from today to the start, which glows. Then
+     the question, Yes or No (the chapter's interactive moment); after a beat the same feedback whichever is chosen (approved 1 Dec 2026),
+     its five checks numbered, each pinned on the line where it would have caught the scheme, as it is spoken.
+
+   Data: { id, template: 'casefile', part, title, eyebrow,
+           points: [{ key, label, when, pic: { bg, pos, who } }], // in order; when: written only for the first and the last
+           badge: { name, role, face },                           // findings
+           findings: [{ text, at, points: [key] }],               // findings: words of C8-07, the phrase at which each is stamped
+           rewind: { at },                                        // prevent: the phrase of C8-11
+           ask, answers: [{ key, label }], heads: { key: text },   // prevent; answer saved as its key ('i': the question heard)
+           feedback: line, gates: [{ text, at, point }],           // prevent: C8-12, its five checks (words of it) and where each pins
+           vo: [lines] } */
+(function () {
+  'use strict';
+  var h = SF.h, BEAT = /[?&]fast=1/.test(location.search) ? 0 : 900;
+  function phone() { return window.matchMedia('(max-width: 767px)').matches; }
+  function line(sc) {
+    var n = sc.points.length;
+    return '<div class="t-tl"><div class="t-tl__track" aria-hidden="true"><i class="t-tl__fill"></i><i class="t-tl__head"></i></div><ol class="t-tl__points">' + sc.points.map(function (p, k) {
+      var x = k === 0 ? 4 : k === n - 1 ? 96 : 28 + (k - 1) * (48 / (n - 3));   // the start alone, far back; the moments close together, late
+      return '<li class="t-tl__pt' + (p.pic ? ' has-pic' : '') + (k === 0 ? ' is-first' : k === n - 1 ? ' is-last' : '') + '" data-key="' + h(p.key) + '" style="--x:' + x + '%">' +
+        (p.pic ? SF.surface.frame(p.pic).replace('t-strip__pic', 't-strip__pic t-tl__pic') : '') + '<i class="t-tl__dot" aria-hidden="true"></i>' +
+        '<span class="t-tl__label">' + (p.when ? '<b>' + h(p.when) + '</b>' : '') + h(p.label) + '</span><span class="t-tl__pins"></span></li>'; }).join('') + '</ol></div>';
+  }
+  SF.templates.casefile = {
+    layout: 'story', ownAudio: true, mainClass: 't-main--c8',
+    check: function (sc, stop) { if (!Array.isArray(sc.points) || sc.points.length < 3) stop('points'); },
+    render: function (sc, ctx) {
+      var findings = sc.part === 'findings';
+      var body = findings ?
+        '<section class="t-file"><div class="t-file__badge" data-theme="light">' + '<img src="' + h(SF.asset(sc.badge.face)) + '" alt="">' + '<span><b>' + h(sc.badge.name) + '</b>' + h(sc.badge.role) + '</span><i class="t-file__clip" aria-hidden="true"></i></div>' +
+          '<ol class="t-file__list">' + sc.findings.map(function (f, k) { return '<li class="t-file__item" style="--k:' + k + '"><span class="t-file__stamp" aria-hidden="true">' + SF.icon('triangle-alert', 'sf-icon') + '</span><span>' + h(f.text) + '</span></li>'; }).join('') + '</ol></section>'
+        : '<section class="t-ask"><h2 class="sf-h3 t-ask__q" id="c8-q">' + h(sc.ask) + '</h2>' + (sc.prompt ? '<p class="t-ask__prompt">' + h(sc.prompt) + '</p>' : '') + '<div class="sf-vote t-ask__btns" role="group" aria-labelledby="c8-q">' + sc.answers.map(function (a) {
+            return '<button type="button" class="sf-vote__btn" data-v="' + h(a.key) + '" aria-pressed="false"><span>' + h(a.label) + '</span></button>'; }).join('') + '</div>' +
+          '<div class="t-ask__fb"></div></section>';
+      ctx.main.innerHTML = '<div class="t-c8 t-case8 t-case8--' + h(sc.part) + '" data-subtitles><div class="t-case8__head"><p class="sf-eyebrow">' + h(sc.eyebrow) + '</p><h1 class="sf-h2">' + h(sc.title) + '</h1></div>' + line(sc) + (sc.recall ? '<p class="t-case8__recall">' + h(sc.recall) + '</p>' : '') + body + '</div>';
+      var root = ctx.main.querySelector('.t-case8'), pts = {};
+      [].forEach.call(root.querySelectorAll('.t-tl__pt'), function (el) { pts[el.getAttribute('data-key')] = el; });
+
+      if (findings) {
+        var items = root.querySelectorAll('.t-file__item'), t = sc.vo[0].text;
+        var at = function (f) { sc.findings.forEach(function (x, k) { if (f >= Math.max(0, SF.words.startOf(x.at, t))) { items[k].classList.add('is-on'); x.points.forEach(function (p) { if (pts[p]) pts[p].classList.add('is-found'); }); } }); };
+        if (ctx.seen) { root.classList.add('t-c8--seen', 'is-done'); at(1); }
+        ctx.say(sc.vo, function () { at(1); root.classList.add('is-done'); ctx.done(ctx.seen); }, { onLine: function () { at(0); }, onProgress: function (_, i, f) { at(f); } });
+        return;
+      }
+
+      /* prevent */
+      var group = root.querySelector('.t-ask__btns'), btns = [].slice.call(group.children), fb = root.querySelector('.t-ask__fb');
+      var vote = /^(y|n)$/.test(ctx.answer || '') ? ctx.answer : null, heard = ctx.answer === 'i';
+      function rewound(now) { root.classList.add('is-rewound'); if (now) root.classList.add('t-c8--seen'); }
+      function pin(k) {
+        var g = sc.gates[k], p = pts[g.point]; if (!p || p.querySelector('[data-g="' + k + '"]')) return;
+        p.querySelector('.t-tl__pins').insertAdjacentHTML('beforeend', '<span class="t-pin" data-g="' + k + '">' + h(g.tag) + '</span>');
+        var li = fb.querySelectorAll('.t-checks li')[k]; if (li) li.classList.add('is-on');
+      }
+      function draw() {
+        var wait = ctx.listening && !vote; group.hidden = wait;
+        btns.forEach(function (b) {
+          var v = b.getAttribute('data-v'), mine = v === vote;
+          b.disabled = !!vote; b.setAttribute('aria-pressed', String(mine));
+          if (mine && !b.classList.contains('has-you')) { b.classList.add('has-you', 't-ask__mine'); b.insertAdjacentHTML('beforeend', '<span class="sf-visually-hidden">, your answer</span><span class="sf-badge t-ask__you" aria-hidden="true">' + h(sc.youLabel || 'Your answer') + '</span>'); }   // neutral: both answers lead to the same feedback (not marked right or wrong)
+        });
+        root.classList.toggle('is-answered', !!vote);
+      }
+      function feedback(seen) {
+        fb.innerHTML = '<div class="sf-feedback sf-feedback--neutral t-ask__panel"><div class="sf-feedback__head">' + SF.icon('lightbulb') + ' ' + h(sc.heads[vote]) + '</div>' +
+          '<ol class="t-checks">' + sc.gates.map(function (g) { return '<li><span class="t-pin">' + h(g.tag) + '</span><span>' + h(g.text) + '</span></li>'; }).join('') + '</ol>' +
+          (sc.reflect ? '<p class="t-ask__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
+        var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= Math.max(0, SF.words.startOf(g.at, t))) pin(k); }); };
+        if (seen) { follow(1); root.classList.add('is-reflect'); }
+        ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onProgress: function (_, i, f) { follow(f); } });
+        if (phone()) fb.scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' });
+      }
+      group.addEventListener('click', function (e) {
+        var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
+        vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw(); ctx.focusNext();
+        if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
+        setTimeout(function () { if (!ctx.isCurrent()) return; feedback(false); }, BEAT);
+      });
+      var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
+      if (vote) { rewound(true); draw(); feedback(true); return; }
+      if (heard || ctx.seen) { rewound(true); draw(); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
+      ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); SF.chrome.announce(sc.ask); }, {
+        before: draw, onProgress: function (_, i, f) { if (f >= rw) rewound(false); } });
+    }
+  };
+})();
