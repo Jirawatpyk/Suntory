@@ -201,6 +201,9 @@ for (const [w, h] of FIT) {
       return { beside: fb.left >= st.right, below: fb.top >= st.bottom, oneLine: q.getBoundingClientRect().height < parseFloat(getComputedStyle(q).lineHeight) * 1.5 }; });
     if (w >= 1024) expect(place, 'desktop: the four on the left of the panel, the question on one line').toMatchObject({ beside: true, oneLine: true });
     else expect(place.below, 'tablet: the panel under the four').toBe(true);
+    /* WebKit, at real timing only (not reproduced with the narration held), sized the four's row after the choice from the four as they were
+       before it (701 px, not 615): the page scrolled about 127 px until the feedback ended. Contained, they take the row they are given. */
+    if (w < 1024) expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-wd__stage')).contain), 'tablet: the four take the row they are given').toContain('size');
     expect(errors).toEqual([]);
   });
 }
@@ -227,6 +230,32 @@ test('390 × 664: the four bands and the subtitle fit above the footer; after th
   expect(await page.evaluate(() => document.activeElement.id)).toBe('who-q');
   expect(errors).toEqual([]);
 });
+
+/* A band is never shorter than its badge (a11y review, 6 Dec 2026): where four whole badges do not fit (a smaller phone, a phone on its side,
+   or wider text spacing, WCAG 1.4.12, here added once the screen is drawn) the bands grow and the page scrolls; no card is cut, the subtitle's
+   place stays under the four, and each band comes into view when Tab reaches it. */
+const SPACING = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important } p { margin-bottom: 2em !important }';
+for (const [w, h, spacing] of [[360, 640], [320, 568], [640, 360], [390, 664, true]]) {
+  test(`${w} × ${h}${spacing ? ', text spacing added once drawn' : ''}: at the question no badge is cut by its band, the page scrolls instead, and Tab brings each band into view @CC-06`, async ({ page }) => {
+    const errors = await start(page, { width: w, height: h });
+    await goTo(page, ID); await idle(page);
+    if (spacing) await page.addStyleTag({ content: SPACING });
+    await page.waitForTimeout(200);
+    const m = await page.evaluate(() => { const ps = [...document.querySelectorAll('.t-wd__panel')], last = ps[3].getBoundingClientRect();
+      return { ask: document.querySelector('.t-wd').classList.contains('is-ask'), roles: [...document.querySelectorAll('.t-wd__role')].every(r => getComputedStyle(r).position !== 'absolute'),
+        cut: ps.map(p => { const P = p.getBoundingClientRect(), C = p.querySelector('.t-wd__card').getBoundingClientRect(); return Math.round(Math.max(0, P.top - C.top) + Math.max(0, C.bottom - P.bottom)); }),
+        sub: document.querySelector('.t-wd__sub').getBoundingClientRect().top >= last.bottom - 1, scrolls: document.documentElement.scrollHeight > innerHeight }; });
+    expect(m).toEqual({ ask: true, roles: true, cut: [0, 0, 0, 0], sub: true, scrolls: true });
+    await page.evaluate(() => document.getElementById('who-q').focus());
+    for (let k = 0; k < 4; k++) {
+      await page.keyboard.press('Tab');
+      const seen = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), hd = document.getElementById('hdr').getBoundingClientRect(), ft = document.getElementById('ftr').getBoundingClientRect();
+        return a.dataset.k + ':' + (r.top >= Math.max(0, hd.bottom) - 1 && r.bottom <= Math.min(innerHeight, ft.top) + 1); });
+      expect(seen, 'band ' + k + ' in view when focused').toBe(k + ':true');
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 /* With motion on (no fast mode), nothing jumps (user, 6 Dec 2026): the question fades the last subtitle and the strip and unfolds the role lines;
    the press folds them; each feedback line opens the panel's room. The narration is held and stepped as above. */

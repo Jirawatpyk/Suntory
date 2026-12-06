@@ -407,10 +407,14 @@ SF.chrome = (function () {
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
-      /* A control reached with Tab is not left under a docked subtitle (AU-01). The page's scroll padding does this where the browser honours it when
-         it brings a focused control into view; Firefox does not, so the course checks once that browser has scrolled. */
-      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
-        var over = t.getBoundingClientRect().bottom - (s.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, Math.ceil(over)); }); });
+      /* A control reached with Tab is not left under the header or the footer while they stay on the window, nor under a docked subtitle (AU-01).
+         The page's scroll padding does this where the browser honours it when it brings a focused control into view; Firefox does not, so the
+         course checks once that browser has scrolled (the last band of c1-who at 390 × 664 with wider text spacing: a11y review, 6 Dec 2026). */
+      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var t = e.target; if (document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
+        var s = main.querySelector('.sf-subtitle.is-docked'), r = room(), b = t.getBoundingClientRect(), low = r.bottom + 4, high = r.top - 4;
+        if (s && !s.hidden) low = Math.min(low, s.getBoundingClientRect().top - 8);
+        if (b.bottom > low) window.scrollBy(0, Math.ceil(b.bottom - low));
+        else if (b.top < high) window.scrollBy(0, Math.floor(b.top - high)); }); });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
