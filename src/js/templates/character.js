@@ -11,6 +11,9 @@
    - The feedback (C1-07 to C1-09) word for word in the panel, no subtitle bar: a lens passes once over the four at "you can't tell by looking";
      the badges lift together at "Any of them"; on the revealed person's name their panel widens, they come nearer, one glow, a ring and the
      reveal badge, the others fade; at the last line the four come back; when it has been spoken, the research figure counts up.
+   Nothing jumps (user, 6 Dec 2026, from side-by-side GIFs): as the question is asked the last subtitle and the strip fade out and the role
+   lines the narrow badges hid unfold; at the press they fold away again instead of vanishing; and the feedback panel's height eases to each new line (and to the figure), so the
+   four above it on a tablet move with it.
    Every motion is still within 5 s of its cue, none plays under reduced motion, Pause holds it (the waits below run on an animation's clock),
    and Replay plays the picture's motion again (motion.js PICTURE).
 
@@ -84,6 +87,26 @@
         if (!SF.motion.on() || !clock.animate) { fn(); return; }
         clock.animate(null, { duration: ms }).finished.then(function () { if (root.isConnected && ctx.isCurrent()) fn(); }, function () { /* cancelled with its screen */ });
       }
+      /* Something on the screen fades where it was: a copy of it, hidden from everyone, over its place (or, docked, where the bar is docked),
+         from the opacity it has now (a docked bar may be fading home already, chrome.js rest()). */
+      function fadeCopy(el, ms) {
+        var cs = getComputedStyle(el), g = el.cloneNode(true), from = +cs.opacity;
+        g.removeAttribute('aria-live'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-wd__leaving'); g.classList.remove('is-docked');   // never taken for the bar (chrome.js looks for a docked one)
+        if (cs.position === 'fixed') { var b = el.getBoundingClientRect(); g.style.position = 'fixed'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; g.style.width = b.width + 'px'; g.style.bottom = 'auto'; g.style.margin = '0'; }
+        if (cs.position !== 'fixed') { g.style.position = 'absolute'; g.style.left = el.offsetLeft + 'px'; g.style.top = el.offsetTop + 'px'; g.style.width = el.offsetWidth + 'px'; g.style.margin = '0'; }
+        el.after(g);
+        var gone = function () { g.remove(); };
+        g.animate([{ opacity: from }, { opacity: 0 }], { duration: ms, easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
+      }
+      /* the feedback panel goes from the height it had to its new one (a line, the figure), so nothing near it jumps; the words fade in as before.
+         Pause ends it at once (data-finish-on-hold on the panel): a held panel is never cut. */
+      var room = null;
+      function grow(box, from) {
+        if (room) { room.cancel(); room = null; }
+        if (from === null) return;   // a panel just made (or motion off): no layout is read, so WebKit sizes the step-aside's grid afresh (it kept the old height)
+        var to = box.getBoundingClientRect().height; if (Math.abs(to - from) < 1) return;
+        room = box.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') });
+      }
       /* the tracks: equal, or the one in focus wider (columns on a desktop and a tablet, rows on a phone); never wider than its share, so a
          badge can never push a panel off the screen */
       var PHONE = matchMedia('(max-width: 767px)'), last = [null];
@@ -104,7 +127,7 @@
       /* What the four show follows a few facts (who is introduced, who has been met, the reveal, the bridge); paint() draws them, and the
          tracks ease to their new shares (course.css). On a return after choosing (quiet) the end state is drawn at once and nothing is
          played again. */
-      var curK = -1, met = {}, quiet = pick !== null;
+      var curK = -1, met = {}, quiet = pick !== null, drawn = false;   // drawn: the screen's first state is in (nothing eases into it)
       function paint() {
         root.classList.toggle('has-current', curK >= 0); root.classList.toggle('is-bridge', bridge);
         panels.forEach(function (c, j) { c.classList.toggle('is-current', j === curK); c.classList.toggle('is-met', !!met[j]); });
@@ -128,20 +151,23 @@
       /* The panel holds the feedback lines word for word (no subtitle bar for them): the first sentence as its head, each line as it is
          spoken. It is drawn once; each later line is added to it (drawing it again would replay its fade-in). */
       function panel(upTo) {
-        var box = fb.querySelector('.t-wd__panel-fb');
-        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-wd__panel-fb"><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
+        var box = fb.querySelector('.t-wd__panel-fb'), from = box && !quiet && SF.motion.on() ? box.getBoundingClientRect().height : null;   // as it is now, part way through an easing too
+        if (!box) { fb.innerHTML = '<div class="sf-feedback sf-feedback--guide t-wd__panel-fb" data-finish-on-hold><div class="sf-feedback__head">' + h(cut > 0 ? text.slice(0, cut) : text) + '</div></div>'; box = fb.firstChild; }
         for (var j = box.querySelectorAll('[data-line]').length; j <= upTo; j++) {
           var t = j === 0 ? (cut > 0 ? text.slice(cut + 1) : '') : sc.vo[j].text;
           box.insertAdjacentHTML('beforeend', '<p class="sf-feedback__body' + (j && j === upTo ? ' is-arriving' : '') + '" data-line="' + j + '"' + (t ? '' : ' hidden') + '>' + h(t) + '</p>');
         }
+        grow(box, from);
       }
       /* The research figure, once the bridge line has been spoken (GUIDE 04 and 08: reading must not compete with listening). Its two
          numbers count up (not on a return after choosing: the end state at once, bug hunt of 5 Dec 2026); its words stay word for word. */
       function fact() {
         var f = sc.fact; if (!f || fb.querySelector('.t-wd__fact')) return;
+        var from = !quiet && SF.motion.on() && !PHONE.matches ? fb.firstChild.getBoundingClientRect().height : null;   // not on a phone: Next opens with it and the footer shrinks, so a room held back there let the page hop up (ui review); it is brought into view instead
         var parts = f.text.split(/(\d[\d,]*(?:\.\d+)?(?: months)?|US\$[\d,]+)/);
         fb.firstChild.insertAdjacentHTML('beforeend', '<p class="sf-feedback__fact t-wd__fact">' + parts.map(function (s, i) { return i % 2 ? '<b class="t-wd__fig">' + (quiet ? h(s) : SF.motion.countUp.figure(s)) + '</b>' : h(s); }).join('') +
           ' <span>Source: ' + h(f.source) + (f.cite ? '<span class="t-wd__cite">, <cite>' + h(f.cite) + '</cite></span>' : '') + (f.note ? ' (' + h(f.note) + ')' : '') + '.</span></p>');
+        grow(fb.firstChild, from);
         [].forEach.call(fb.querySelectorAll('.t-countup'), function (el, i) { SF.motion.countUp.count(el, 300 + i * 500); });
         view();   // on a phone it is below the fold when Next opens
       }
@@ -158,11 +184,15 @@
         if (revealed) return; revealed = true;
         swap(function () { if (quiet) return; root.classList.add('is-revealing'); wait(3200, function () { root.classList.remove('is-revealing'); }); });
       }
-      /* a new line (and the figure) is brought into view: on a phone the panel grows below the fold, with no subtitle bar */
-      function view() { wait(500, function () { var box = fb.firstChild; if (box && box.isConnected) SF.chrome.show(box, box.lastElementChild || box); }); }   // after the line's fade-in; held by Pause
+      /* a new line (and the figure) is brought into view once the panel's room has opened: on a phone the panel grows below the fold, with no subtitle bar */
+      function view() { wait(Math.max(500, SF.motion.ms('--sf-dur-arrive') + 50), function () { var box = fb.firstChild; if (box && box.isConnected) SF.chrome.show(box, box.lastElementChild || box); }); }   // after the line's fade-in; held by Pause
       function cue(cls) { root.classList.remove(cls); void root.offsetWidth; root.classList.add(cls); }
-      function ask() { root.classList.remove('is-first'); root.classList.add('is-met-all'); mark(); if (!ctx.seen) ctx.status(PROMPT); }
-      function open() { if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1); SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
+      function ask() { roles(function () { root.classList.remove('is-first'); root.classList.add('is-met-all'); mark(); }); if (!ctx.seen) ctx.status(PROMPT); }
+      function open() {
+        if (pick === null) { heard = true; ctx.answer = 'i'; }
+        var bar = SF.motion.on() && ctx.main.querySelector('.t-wd__sub > .sf-subtitle:not([hidden])'); if (bar && bar.textContent) fadeCopy(bar, SF.motion.ms('--sf-dur-base'));   // the last line fades as the question comes
+        roles(function () { current(-1); SF.chrome.subtitle(null); ask(); }); SF.chrome.announce(PROMPT);
+      }
       /* The four step aside for the feedback: a quick fade out where they are, then in at their new place. Squeezing them across changed
          their height and width together, so the pictures seemed to zoom and the question re-wrapped half way (user, 5 Dec 2026). */
       function arrange(fresh) {
@@ -187,18 +217,39 @@
             },
             onProgress: function (l, j, p) { if (j === sc.revealAt && p >= REV) reveal(); if (j === 0 && !any && announce !== null && ANY >= 0 && p >= ANY) { any = true; cue('is-any'); } } });
       }
+      /* A role line that the press hides (a narrow badge keeps only the name) folds away instead of vanishing, and one the question shows
+         unfolds, from wherever it is; it is read as part of the name either way. While the four are introduced a badge changes at once, at the
+         line's start (MO-10: nothing on a badge changes half way through the widening).
+         roles(change) makes the change and eases each role line whose state it turned; a change made inside another is part of it. */
+      var ROLES = [].slice.call(root.querySelectorAll('.t-wd__role')), nest = 0;
+      function open1(r) { var f = r.classList.contains('t-wd__role--fold'); if (f) r.classList.remove('t-wd__role--fold'); var o = getComputedStyle(r).position !== 'absolute'; if (f) r.classList.add('t-wd__role--fold'); return o; }   // what the classes ask for now
+      function roles(change) {
+        if (nest || !drawn || !SF.motion.on()) { nest++; try { change(); } finally { nest--; } return; }
+        var was = ROLES.map(function (r) { var o = r.__dir ? r.__dir === 'in' : open1(r); return [o, o || r.__dir ? r.getBoundingClientRect().height : 0]; });   // a hidden line is 1 px of clip: it starts from nothing
+        nest++; try { change(); } finally { nest--; }
+        ROLES.forEach(function (r, k) { var o = open1(r); if (o !== was[k][0]) ease(r, o, was[k][1]); });
+      }
+      function ease(r, open, h) {
+        if (r.__fold) r.__fold.cancel();
+        r.classList.add('t-wd__role--fold'); r.__dir = open ? 'in' : 'out';
+        var top = open ? Math.ceil(r.scrollHeight * 1.5) : 0;   // a ceiling, not a height: the four may still be widening, so its own height can change as it opens
+        var a = r.__fold = r.animate([{ maxHeight: (open && !h ? 0 : h) + 'px', opacity: open && !h ? 0 : 1 }, { maxHeight: top + 'px', opacity: open ? 1 : 0 }], { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' });
+        var end = function () { if (r.__fold !== a) return; r.__fold = null; r.__dir = null; r.classList.remove('t-wd__role--fold'); a.cancel(); };
+        a.finished.then(end, end);
+      }
       group.addEventListener('click', function (e) {
         var c = e.target.closest('.t-wd__panel'); if (!c || ctx.listening || pick !== null || c.getAttribute('aria-disabled') === 'true') return;
         pick = +c.getAttribute('data-k'); ctx.answer = String(pick);
         /* a beat before the feedback: your choice lifts with its tag, so the guess registers (GUIDE 04 and 08; 0.9 s as Chapter 7). The others
            are not dimmed: the next line says any of them could be the one (GUIDE 08, second review). */
-        mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); ctx.focusNext(); ctx.status(WAIT);   // the footer's reason changes with the press, not after the beat (a11y review)
+        roles(function () { mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); }); ctx.focusNext(); ctx.status(WAIT);   // the footer's reason changes with the press, not after the beat (a11y review)
         wait(900, function () { feedback(true); });
       });
 
       if (pick !== null) { root.classList.add('is-chosen'); ctx.main.classList.add('sf-main--worded'); sc.vo.forEach(function (l, j) { upTo(j); }); reveal(); fact(); feedback(null); }   // chose on an earlier visit: the end state at once
       else if (first) ctx.listen(sc.intro, 'Listen, then choose.', open, { before: mark, onLine: function (l, j) { var w = sc.intro[j] && sc.intro[j].who; current(w >= 0 ? w : -1); } });
       else ask();   // the intro is never replayed on a return
+      drawn = true;
     }
   };
 })();
