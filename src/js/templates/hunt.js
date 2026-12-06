@@ -15,7 +15,11 @@
        question, answers: [{ key, label, right, feedback }],         // two answers, one right
        words: { counter, of, hint, hintLine, possible, found, badge, decoy, principle, all, then, right, wrong, yours, expected, notExpected } }   // then: the footer's words once all are found
    {place}, {what}, {label}, {n} and {of} in words are filled in. Every word is in the data (screens.md).
-   Saved: "<one 0/1 per clue>:<answer key or nothing>", so finds survive a reload and a finished hunt reopens finished. */
+   Saved: "<one 0/1 per clue>:<answer key or nothing>", so finds survive a reload and a finished hunt reopens finished.
+   Motion (with motion on; nothing of it on a reload, which opens at rest): the old card fades where it was before the next one comes in; under
+   the picture (a tablet or phone) the panel's room grows or shrinks to its new height, so what is under it moves with it instead of jumping,
+   and the card is brought into view once it has opened; the hint line fades in and out, and on a phone, where it sits above the desk, its
+   room opens and closes too (user, 6 Dec 2026). The panel never stays half way under Pause (data-finish-on-hold, motion.js hold()). */
 (function () {
   'use strict';
   var h = SF.h;
@@ -79,13 +83,15 @@
             '<div class="t-hunt__plate" aria-hidden="true">' + SF.surface.plate(sc) + '</div>' +
             onPic.map(function (c) { var p = at[c.key];
               return '<span class="sf-scene__layer t-hot' + (c.mail !== undefined ? ' t-hot--mail' : '') + '" style="left:' + p.l.toFixed(2) + '%;top:' + p.t.toFixed(2) + '%">' + button(c) + '</span>'; }).join('') +
-          '</div></div><span class="t-pan" aria-hidden="true">' + SF.icon('chevron-right', 'sf-icon') + '</span></div><div class="t-hunt__side"></div></div></div>' +
+          '</div></div><span class="t-pan" aria-hidden="true">' + SF.icon('chevron-right', 'sf-icon') + '</span></div><div class="t-hunt__side" data-finish-on-hold></div></div></div>' +
           (mail ? '<ul class="t-hunt__mail">' + mail.rows.map(function (r, k) { var c = all.filter(function (x) { return x.mail === k; })[0];
             return '<li class="sf-inbox-item' + (c ? ' sf-inbox-item--clue' : '') + '"><span class="sf-avatar" aria-hidden="true">' + h(r.from.charAt(0)) + '</span><span class="sf-inbox-item__from"><span>' + h(r.from) + '</span><span>' + h(r.time) + '</span></span>' +
               '<span class="sf-inbox-item__subject">' + h(r.subject) + '</span>' + (c ? button(c) : '') + '</li>'; }).join('') + '</ul>' : '') +
           '</div>';
       SF.surface.fit(ctx.main);
       var side = ctx.main.querySelector('.t-hunt__side'), line = ctx.main.querySelector('.t-hintline');
+      var UNDER = window.matchMedia('(max-width: 1023px)'), PHONE = window.matchMedia('(max-width: 767px)');   // the panel under the picture; the hint line above the desk
+      var ready = false, room = null;   // ready: drawn once (a reload opens at rest); room: the panel's height easing, under the picture
       var hintBtn = function (cls) { return '<button type="button" class="sf-btn sf-btn--hint sf-btn--sm t-hintbtn ' + cls + '" data-hint>' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' <span class="t-hintbtn__label">' + h(W.hint) + '</span></button>'; };
       var dots = ''; for (var k = 0; k < N; k++) dots += '<span></span>';
       var slot = ctx.slot('<div class="sf-clue-counter" role="status"><span>' + h(W.counter) + '</span><span class="sf-clue-counter__dots" aria-hidden="true">' + dots + '</span><span class="t-count"></span></div>' + hintBtn('t-hintbtn--phone'));
@@ -106,6 +112,48 @@
               (me ? '<span class="sf-visually-hidden">' + h(W.yours) + h(a.right ? W.expected : W.notExpected) + '</span>' : exp ? '<span class="sf-visually-hidden">' + h(W.expected) + '</span>' : '') + '</span></button>'; }).join('') + '</div>' +
           (mine ? '<div class="sf-feedback sf-feedback--' + (mine.right ? 'correct' : 'incorrect') + '" tabindex="-1"><div class="sf-feedback__head">' + SF.icon(mine.right ? 'check' : 'info') + ' ' + h(mine.right ? W.right : W.wrong) + '</div><p class="sf-feedback__body">' + h(mine.feedback) + '</p></div>' : '') + '</section>';
       }
+      /* The card that has just left fades where it was, hidden from screen readers and out of reach, and the new one comes in after it
+         (course.css); under the picture the panel's room goes from the height it had to its new one (CL-02, CL-06). */
+      function settle(was, top, from) {
+        var fresh = side.querySelector('.sf-clue-card');
+        if (was && !was.isConnected) {
+          was.classList.add('t-leaving'); was.setAttribute('aria-hidden', 'true'); was.setAttribute('inert', ''); was.style.top = top + 'px';
+          if (!UNDER.matches) was.style.maxHeight = Math.max(0, side.scrollHeight - top) + 'px';   // over the picture, or in a column that scrolls: never past the panel's new content (no scroll bar for a moment)
+          side.appendChild(was);
+          var gone = function () { was.remove(); }; was.addEventListener('animationend', gone); was.addEventListener('animationcancel', gone);
+          if (!was.getAnimations().length) gone();   // the stylesheet has no motion for it
+          else if (fresh) fresh.classList.add('t-late');
+        }
+        if (from === null) return;
+        var to = side.getBoundingClientRect().height;
+        if (Math.abs(to - from) < 1) return;
+        var gap = from ? 0 : parseFloat(getComputedStyle(side.parentNode).rowGap) || 0;   // a panel that was not there had no gap above it either
+        room = side.animate([{ height: from + 'px', marginTop: -gap + 'px', overflow: 'hidden' }, { height: to + 'px', marginTop: '0px', overflow: 'hidden' }],
+          { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') });
+      }
+      /* then, once the panel's room has opened (at once where it does not ease) */
+      function opened(then) {
+        var r = room; if (!r) { then(); return; }
+        r.finished.then(function () { if (r === room && side.isConnected) then(); }, function () { /* a newer press took over */ });
+      }
+      /* The hint line (CL-05): the live line changes at once, as before; what is seen of it eases. Leaving, a copy hidden from screen readers
+         keeps its words while it fades (and on a phone while its room closes). */
+      function hintLine(text) {
+        var had = line.textContent, ease = ready && SF.motion.on(), gap = -(parseFloat(getComputedStyle(line.parentNode).rowGap) || 0) + 'px';   // shut, it takes back the gap it brings
+        [].forEach.call(ctx.main.querySelectorAll('.t-hintline--leaving'), function (g) { g.remove(); });
+        if (ease && had && !text) {
+          var g = line.cloneNode(true); g.removeAttribute('role'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-hintline--leaving'); line.after(g);
+          var hg = g.offsetHeight, cs = getComputedStyle(g), shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap, opacity: 0 };
+          var k = PHONE.matches ? [{ height: hg + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom, opacity: 1 }, { height: hg + 'px', opacity: 0, offset: 0.4 }, shut] : [{ opacity: 1 }, { opacity: 0 }];
+          g.animate(k, { duration: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-fast'), easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(function () { g.remove(); }, function () { g.remove(); });
+        }
+        line.textContent = text;
+        if (ease && text && !had) {
+          var h1 = line.offsetHeight, c1 = getComputedStyle(line), open1 = { height: h1 + 'px', paddingTop: c1.paddingTop, paddingBottom: c1.paddingBottom, marginBottom: c1.marginBottom };
+          var k1 = PHONE.matches ? [{ height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap, opacity: 0, overflow: 'hidden' }, Object.assign({ opacity: 0, offset: 0.5, overflow: 'hidden' }, open1), Object.assign({ opacity: 1, overflow: 'hidden' }, open1)] : [{ opacity: 0 }, { opacity: 1 }];
+          line.animate(k1, { duration: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
+        }
+      }
       /* Everything that changes is changed in place: a marker keeps focus, the counter its live node (CL-04, CL-05). */
       var asked = '';   // the question as last drawn
       var shown = -1;   // the count the counter says: its live text changes only with it, so it is not read again on every press
@@ -116,14 +164,19 @@
         [].forEach.call(ctx.main.querySelectorAll('.sf-hotspot[data-k]'), function (b) { var c = byKey(b.getAttribute('data-k')), f = isClue(c) && found[c.key];
           b.classList.toggle('is-found', !!f); b.classList.toggle('is-hinted', hinted === c.key); b.setAttribute('aria-label', label(c));
           var want = f ? 'check' : 'search'; if (b.getAttribute('data-icon') !== want) { b.setAttribute('data-icon', want); b.innerHTML = SF.icon(want, 'sf-icon'); } });
-        line.textContent = hinted ? fill(W.hintLine, { place: byKey(hinted).place }) : '';
+        hintLine(hinted ? fill(W.hintLine, { place: byKey(hinted).place }) : '');
         /* the question first once it is asked, a card opened after it under it; the question is drawn again only when it changes (the answer),
            so pressing a marker never makes it fade in again */
         var ask = n === N ? askHtml() : '', card = open ? cardHtml(open) : '';
+        var ease = ready && SF.motion.on(), was = side.querySelector('.sf-clue-card:not(.t-leaving)'), top = was ? was.offsetTop : 0;
+        var from = ease && UNDER.matches ? side.getBoundingClientRect().height : null;   // as it is now, part way through an easing too
+        if (room) { room.cancel(); room = null; }
+        [].forEach.call(side.querySelectorAll('.t-leaving'), function (g) { g.remove(); });   // one fading card at most
         if (ask !== asked) { side.innerHTML = ask; asked = ask; }
         var old = side.querySelector('.sf-clue-card'); if (old) old.remove();
         if (card) side.insertAdjacentHTML('beforeend', card);
         var hunt = ctx.main.querySelector('.t-hunt'); hunt.classList.toggle('has-side', !!side.innerHTML); hunt.classList.toggle('has-ask', !!ask);
+        if (ease) settle(was, top, from);
         [slot, tool].forEach(function (el) { var b = el && el.querySelector('[data-hint]'); if (b) b.hidden = n === N; });   // nothing left to hint at
         return cover();
       }
@@ -151,7 +204,7 @@
         if (all6) { words.push(W.all); if (!moved) words.push(sc.question); ctx.status(W.then); }   // the question is said as it appears (or read on focus), and the footer says what is left (a11y review)
         if (moved && !all6) return;   // the pressed marker went under the panel: focus is on the card, which is read there, once
         SF.chrome.announce(words.join('. ').replace(/\.\./g, '.').replace(/\?\./g, '?'));   // the card's words, through the course's one live region; focus stays on the marker
-        if (window.matchMedia('(max-width: 1023px)').matches) SF.chrome.show(side);   // under the picture: brought into view as far as needed
+        if (UNDER.matches) opened(function () { SF.chrome.show(side); });   // under the picture: brought into view as far as needed, once its room has opened
       }
       function hint() {
         var next = sc.clues.filter(function (c) { return !found[c.key]; }).sort(reading)[0]; if (!next) return;
@@ -173,13 +226,15 @@
         var b = e.target.closest('.sf-hotspot[data-k]'); if (b) { find(byKey(b.getAttribute('data-k'))); return; }
         var a = e.target.closest('.sf-vote__btn'); if (a && !answer) {
           answer = a.getAttribute('data-a'); open = null; save(); draw();
-          var fb = side.querySelector('.sf-feedback'); if (fb) fb.focus({ preventScroll: false });   // read on focus, once
+          var fb = side.querySelector('.sf-feedback');   // read on focus, once
+          if (fb && room) { fb.focus({ preventScroll: true }); opened(function () { SF.chrome.show(side, fb); }); }   // the room is still opening: not scrolled inside it, but brought into view once open, with the question
+          else if (fb) fb.focus({ preventScroll: false });
           ctx.done();   // then "You can continue." through the live region
         }
       });
       [slot, tool].forEach(function (el) { if (el) el.addEventListener('click', function (e) { if (e.target.closest('[data-hint]')) hint(); }); });
       view.addEventListener('focusin', function (e) { if (e.target.matches('.sf-hotspot')) pan(e.target, false); });   // a marker reached by Tab
-      draw();
+      draw(); ready = true;
       if (answer) ctx.done(true);
       else if (count() === N) ctx.status(W.then);   // reopened at six of six, not yet answered
     }

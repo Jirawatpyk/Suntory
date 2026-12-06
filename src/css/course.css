@@ -1364,7 +1364,15 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-pan { display: none; }
 .t-hintbtn--phone, .t-hintbtn[hidden] { display: none; }
 @keyframes t-down { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
-@media (prefers-reduced-motion: no-preference) { .sf-motion .t-hunt__side > * { animation: t-down var(--sf-dur-arrive) var(--sf-ease-out) backwards; } }   /* from above: moving up from below would overflow the panel's scroll box for a moment and flash a scrollbar */
+@keyframes t-leave { to { opacity: 0; } }
+/* the card that has just left, fading where it was (hunt.js settle(); only with motion), and the hint line's copy as it fades (hintLine()) */
+.t-hunt__side > .t-leaving { position: absolute; left: 0; right: 0; margin: 0; overflow: hidden; pointer-events: none; }
+.t-hintline--leaving { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-hunt__side > * { animation: t-down var(--sf-dur-arrive) var(--sf-ease-out) backwards; }   /* from above: moving up from below would overflow the panel's scroll box for a moment and flash a scrollbar */
+  .sf-motion .t-hunt__side > .t-leaving { animation: t-leave var(--sf-dur-fast) var(--sf-ease-out) forwards; }
+  .sf-motion .t-hunt__side > .t-late { animation-delay: var(--sf-dur-fast); }   /* the new card comes in once the old one has gone (user, 6 Dec 2026) */
+}
 /* A tablet and a phone: Erica's inbox is a list of its own under the picture (the screen in the picture just shows it); the card and the
    question go under the picture too */
 @media (max-width: 1023px) {
@@ -1374,7 +1382,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-hunt__mail { display: flex; }
   .t-hunt__wrap { width: 100%; }
   .t-hunt__stage { display: flex; flex-direction: column; gap: var(--sf-space-3); }   /* the card under the picture, a gap between */
-  .t-hunt__side { position: static; width: auto; max-height: none; overflow: visible; }
+  .t-hunt__side { position: relative; inset: auto; z-index: auto; width: auto; max-height: none; overflow: visible; }   /* relative: the card that has just left fades in its place; no layer of its own (a docked subtitle stays over it) */
   .t-hunt__side > .sf-clue-card, .t-ask { box-shadow: none; border: 1px solid var(--sf-border-subtle); }
 }
 /* A short desktop window (under 700 px tall): the picture is too small for Erica's emails to keep 44 px markers apart, and the card over it
@@ -1393,7 +1401,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-hunt__mail > .sf-inbox-item > .sf-avatar { display: none; }
   .t-hunt__mail > .sf-inbox-item > .sf-hotspot { right: 12px; }
   .t-hunt__mail .sf-inbox-item__subject { font-size: 15px; }
-  .t-hunt__side { grid-area: side; position: static; width: auto; max-height: 100%; min-height: 0; overflow-y: auto; align-self: stretch; }
+  .t-hunt__side { grid-area: side; position: relative; inset: auto; z-index: auto; width: auto; max-height: 100%; min-height: 0; overflow-y: auto; align-self: stretch; }
   /* once the question is asked it leads the column, the inbox under it scrolling in what is left: the question, the answer and its feedback
      stay in view together (verify, 4 Dec 2026) */
   .t-hunt.has-ask { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "pic side" "pic mail" "sub mail"; }

@@ -212,6 +212,9 @@ SF.motion = (function () {
         if (!t || !tm || tm.iterations === Infinity || (tm.progress !== null && tm.progress >= 0.1)) return;   // well under way already, or never ends
         if ((t.matches && t.matches(CONTROL)) || (t.querySelector && t.querySelector(CONTROL))) { try { a.finish(); } catch (e) { /* already over */ } }
       });
+      /* and what must never be held half way ends at once (data-finish-on-hold): Chapter 5's clue panel, whose room and card swap would
+         otherwise be held with a card half gone or "Yes" and "Not yet" half shown (css.md) */
+      screenMotions().forEach(function (a) { var t = a.effect && a.effect.target; if (t && t.closest && t.closest('[data-finish-on-hold]')) { try { a.finish(); } catch (e) { /* already over */ } } });
       screenMotions().forEach(function (a) { if (/^sf-fade(-in)?$/.test(a.animationName || '') && a.effect && a.effect.target && a.effect.target.parentElement && a.effect.target.parentElement.id === 'main') { try { a.finish(); } catch (e) { /* already over */ } } });
       screenMotions().forEach(function (a) { if (a.playState === 'running' && !(window.CSSAnimation && a instanceof CSSAnimation)) { a.pause(); held.push(a); } });
       [].forEach.call(document.querySelectorAll('#main video'), function (m) { if (!m.paused && !m.ended) { m.pause(); held.push(m); } });
