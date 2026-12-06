@@ -89,12 +89,14 @@
       group.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
         var y0 = group.getBoundingClientRect().top;
-        vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw(); ctx.focusNext();
-        /* the hint has gone: the answers ease up into its room rather than jump (a jump found by a layout-shift walk, 6 Dec 2026) */
+        vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw();
+        /* the hint has gone: the answers ease up into its room rather than jump (a jump found by a layout-shift walk, 6 Dec 2026);
+           measured before focusNext, which may scroll the page in a very short window */
         var dy = y0 - group.getBoundingClientRect().top;
         if (dy > 1 && SF.motion.on()) group.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
+        ctx.focusNext();
         if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
-        setTimeout(function () { if (!ctx.isCurrent()) return; feedback(false); }, BEAT);
+        setTimeout(function () { if (!ctx.isCurrent() || !root.isConnected) return; feedback(false); }, BEAT);   // left and come back within the beat: the new screen has its own feedback
       });
       var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
       if (vote) { rewound(true); draw(); feedback(!!ctx.seen); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words

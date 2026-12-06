@@ -283,10 +283,11 @@ SF.chrome = (function () {
     if (ftr && !ftr.hidden && getComputedStyle(ftr).position === 'sticky') bottom = Math.min(bottom, ftr.getBoundingClientRect().top);
     return { top: top + 12, bottom: bottom - 12 };
   }
-  /* Next, when it holds a keyboard focus ring (:focus-visible) and the footer scrolls with the page (a very short window, LY-14); else null */
+  /* Next, when an answer has just sent keyboard focus on to it (focusNext marks it: answered), it still holds that focus with its ring
+     (:focus-visible) and the footer scrolls with the page (a very short window, LY-14); else null. Next reached by Tab is not marked. */
   function keyedNext() {
     var nx = ftr && document.querySelector('#ftr [data-act="next"]');
-    if (!nx || document.activeElement !== nx || getComputedStyle(ftr).position === 'sticky') return null;
+    if (!nx || !nx._answered || document.activeElement !== nx || getComputedStyle(ftr).position === 'sticky') return null;
     try { return nx.matches(':focus-visible') ? nx : null; } catch (e) { return null; }
   }
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),

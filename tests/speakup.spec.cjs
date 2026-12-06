@@ -233,6 +233,15 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
+  test('c8-prevent: left and come back within the 0.9 s beat, the screen’s own feedback follows the words; the first visit’s beat does nothing @SU-09', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page);   // the real beat: no fast mode
+    await page.click('.t-pq__btns [data-v="y"]'); await goTo(page, 'c8-concern'); await goTo(page, 'c8-prevent');   // within the beat
+    await page.waitForTimeout(1300);   // past the first visit's beat
+    await line(page, 0, 1); expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length)).toBe(5);
+    await end(page); expect(await has(page, '.t-case8', 'is-reflect')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   for (const [name, size] of Object.entries({ desktop: SIZES.desktop, tablet: SIZES.tablet, phone: SIZES.phone })) {
     test(`c8-prevent at ${name}: Yes and No keep their room while the question plays, so the subtitle bar under them does not drop when they come @SU-09`, async ({ page }) => {
       await open(page, size); await hold(page); await goTo(page, 'c8-prevent');
