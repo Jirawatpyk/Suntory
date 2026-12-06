@@ -284,6 +284,13 @@ SF.chrome = (function () {
     if (ftr && !ftr.hidden && getComputedStyle(ftr).position === 'sticky') bottom = Math.min(bottom, ftr.getBoundingClientRect().top);
     return { top: top + 12, bottom: bottom - 12 };
   }
+  /* Next, when an answer has just sent keyboard focus on to it (focusNext marks it: answered), it still holds that focus with its ring
+     (:focus-visible) and the footer scrolls with the page (a very short window, LY-14); else null. Next reached by Tab is not marked. */
+  function keyedNext() {
+    var nx = ftr && document.querySelector('#ftr [data-act="next"]');
+    if (!nx || !nx._answered || document.activeElement !== nx || getComputedStyle(ftr).position === 'sticky') return null;
+    try { return nx.matches(':focus-visible') ? nx : null; } catch (e) { return null; }
+  }
   /* A subtitle is never below the fold while its line plays. Where its own place is out of view (the page is longer than the window),
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
@@ -355,8 +362,16 @@ SF.chrome = (function () {
   function show(first, last) {
     if (!first || !first.isConnected) return;
     last = last && last.isConnected ? last : first;
-    var r = room(), a = first.getBoundingClientRect(), b = last.getBoundingClientRect(), d = 0;
-    if (b.bottom > r.bottom) d = Math.min(b.bottom - r.bottom, a.top - r.top);
+    /* in a very short window the footer scrolls with the page (LY-14). When an answer given from the keyboard has sent focus on to Next
+       (focusNext), Next comes into view with what arrived, even where that pushes the top of a tall feedback above the window, so the
+       focus is seen (WCAG 2.4.7; a11y review of Chapter 8, 6 Dec 2026). A tap or a click leaves no focus ring: the feedback keeps its top. */
+    var key = keyedNext(), r = room(), a = first.getBoundingClientRect();
+    if (key) { var k = key.getBoundingClientRect(), z = last.getBoundingClientRect(), up = Math.max(0, k.bottom - r.bottom);
+      /* only while some of what arrived (first to last) stays in view with it; where Next is far below all of it (the triangle's feedback
+         sits over its answers, T08) the page keeps what arrived from its top, as after a click (UI and a11y reviews, 6 Dec 2026) */
+      if (Math.min(Math.max(a.bottom, z.bottom) - up, r.bottom) - Math.max(a.top - up, r.top) < 48) key = null; else last = key; }
+    var b = last.getBoundingClientRect(), d = 0;
+    if (b.bottom > r.bottom) d = key ? b.bottom - r.bottom : Math.min(b.bottom - r.bottom, a.top - r.top);
     else if (a.top < r.top) d = a.top - r.top;
     var prev = first.previousElementSibling;
     if (d > 0 && prev) { var p = prev.getBoundingClientRect(), edge = r.top - 12;   /* edge = the header's lower edge: what is cut by it goes wholly under it */
@@ -402,7 +417,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); },
-    notice: notice, clearNotice: clearNotice, show: show, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

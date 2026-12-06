@@ -1793,9 +1793,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-pq { align-self: start; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--sf-space-4) var(--sf-space-6); align-items: start; }
 .t-pq__q { grid-column: 1; font-size: 28px; line-height: 1.2; }
 .t-pq__prompt { grid-column: 1; margin: -6px 0 0; color: var(--sf-fg-muted); }
-.t-case8.is-answered .t-pq__prompt { display: none; }   /* the hint goes once you have answered */
+.t-case8.is-answered .t-pq__prompt { display: none; }   /* the hint goes once you have answered: the answers ease up into its room (casefile.js), which a 1024 × 700 window needs */
 .t-pq__btns { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; }
-.t-pq__btns[hidden] { display: none; }
+.t-pq__btns[hidden] { display: grid; visibility: hidden; }   /* while the line plays the answers keep their room (not focusable, not read): the bar under them does not drop when they come */
 .t-pq__fb { grid-column: 2; grid-row: 1 / span 3; }
 .t-pq__fb:empty { display: none; }
 .t-pq__panel { box-shadow: var(--sf-shadow-lg); }
@@ -2093,8 +2093,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-bar__weight small { display: none; }
   .t-bar__seal { font-size: 14px; }
   .t-meter { min-height: 200px; }
-  .t-meter__lv, .t-bar.is-low .t-meter__lv--low { font-size: 18px; }
-  .t-meter__lv--low { font-size: 17px; }
+  .t-meter__lv { font-size: 18px; }
+  .t-meter__lv--low, .t-bar.is-low .t-meter__lv--low { font-size: 17px; }   /* one size when it lights: at 18 px and bold it wrapped to a second line half way, a jump */
   .t-routes__grid { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-3); }
   .t-routes__you { justify-self: start; grid-auto-flow: column; align-items: center; }
   .t-routes__you .sf-icon { width: 48px; height: 48px; padding: 11px; box-shadow: none; }
