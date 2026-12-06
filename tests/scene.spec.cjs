@@ -363,6 +363,29 @@ test('c3-bridge at 900 × 600 with the 1.4.12 spacing, at the Narrator’s pace:
 
 /* Survey change 4 (3 Dec 2026): a scene's places come from the data as custom properties, and the template's classes choose which to use at
    each size, so the stylesheet never has to beat an inline place with !important or find it with [style*=]. Every built scene, every line. */
+test('a speaker change: the bubble that leaves fades where it was while the next pops in; where the two lie over each other it goes at once; nothing fades with motion off @SC-01 @SC-02 @AU-03', async ({ browser }) => {
+  const cases = [[{ width: 1280, height: 720 }, 'c5-scene-2', 'no-preference', true], [{ width: 768, height: 1024 }, 'c5-scene-6', 'no-preference', false], [{ width: 1280, height: 720 }, 'c5-scene-2', 'reduce', false]];
+  for (const [viewport, id, reducedMotion, fades] of cases) {
+    const p = await newPage(browser, { viewport, reducedMotion });
+    await p.goto(courseUrl('')); await p.click('#gate-go'); await p.locator('#home-t').waitFor();
+    await p.evaluate(() => { __course.audio.play = function (lines, o) { window.__n = { lines, o }; }; });   // the lines are stepped here
+    await p.evaluate(sid => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = i; __course.engine.go(i); }, id);
+    await p.waitForFunction(() => window.__n);
+    await p.evaluate(() => __n.o.onLine(__n.lines[0], 0)); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => { __n.o.onLine(__n.lines[1], 1); const g = document.querySelector('.t-beat--leaving');
+      return { copy: !!g, hidden: g ? g.getAttribute('aria-hidden') === 'true' && !g.classList.contains('is-on') : null, fading: g ? g.getAnimations().some(a => a.effectiveness !== 0 && a.effect.getKeyframes().some(k => k.opacity === '0' || k.opacity === 0)) : null,
+        shown: document.querySelectorAll('.t-beat.is-on > .sf-bubble').length }; });
+    assert.deepStrictEqual(r, fades ? { copy: true, hidden: true, fading: true, shown: 1 } : { copy: false, hidden: null, fading: null, shown: 1 }, id + ' ' + viewport.width + ' ' + reducedMotion);
+    if (fades) {
+      await p.evaluate(() => SF.motion.hold(true));   // Pause ends the fade at once
+      assert.strictEqual(await p.evaluate(() => document.querySelectorAll('.t-beat--leaving').length), 0, 'Pause ends the fading copy');
+      await p.evaluate(() => SF.motion.hold(false));
+    }
+    await p.close();
+  }
+  check('[SC-01] a speaker change fades the old bubble while the next pops in, at once where they lie over each other or with motion off; Pause ends the fade');
+});
+
 test('every scene places its items, characters and shadows with custom properties only; the stylesheet needs no !important or [style*=] for them @LY-07 @SC-06 @LY-19 @SH-18', async ({ browser }) => {
   const errors = [], bad = []; let n = 0;
   const p = await pager(browser, errors)({ width: 1280, height: 720 }, '?fast=1', { reducedMotion: 'reduce' });
