@@ -833,7 +833,7 @@ for (const id of Object.keys(STILL)) {
       expect(r, `${after} ms after the clip went`).toEqual({ pushes: [], scale: 'none', mark: true });
     }
     expect(await page.locator(sel).evaluate(i => getComputedStyle(i).opacity)).toBe('1');
-    expect(errors.filter(e => !/media|video|MEDIA_ERR|webm/i.test(e))).toEqual([]);   // only the clip's own failure to load, where a browser reports it
+    expect(errors.filter(e => !/^Failed to load resource\b.*\b(br01-talk|bg08-wake)\.webm\b/.test(e))).toEqual([]);   // only the clip's own file failing to load, where a browser reports it (Playwright's WebKit on Windows plays no WebM)
   });
 }
 
