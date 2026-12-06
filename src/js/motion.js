@@ -311,6 +311,33 @@ SF.motion = (function () {
     if (o.id) r.id = o.id;
     return r;
   }
+  /* What leaves fades where it was (the Style guide's "Nothing jumps"): a copy of it, hidden from everyone and out of reach (aria-hidden,
+     inert, no ids, no live region), which Pause ends at once (data-finish-on-hold, AU-03), removed once faded. Call it only with motion on;
+     the caller takes the real one away as before. Returns the copy.
+     o: { cls: the copy's class (its look while it leaves, course.css), ms: its time (default sf-dur-base), keyframes (default a fade from
+     o.from, 1 by default, to 0), tidy(g): what else the copy must not keep (a class, an attribute), box: where it was, in the window
+     (getBoundingClientRect): the copy is placed there, absolutely in o.host (positioned; default where the real one is laid out) or fixed where o.fixed,
+     host: where it goes (default straight after the real one) }. Used by Chapter 1's subtitle and strip, a scene's bubble, the clue hunt's
+     hint line and Chapter 2's question card and a side's words. */
+  function leave(el, o) {
+    o = o || {};
+    var g = el.cloneNode(true);
+    [g].concat([].slice.call(g.querySelectorAll('[id]'))).forEach(function (e) { e.removeAttribute('id'); });
+    g.removeAttribute('aria-live'); g.removeAttribute('role');
+    g.setAttribute('aria-hidden', 'true'); g.setAttribute('inert', ''); g.setAttribute('data-finish-on-hold', '');
+    if (o.cls) g.classList.add(o.cls);
+    if (o.tidy) o.tidy(g);
+    if (o.box) {   // placed before it goes in, so it never sits in the flow for a moment (a grid would move under it)
+      var b = o.box, s = g.style;
+      if (o.fixed) { s.position = 'fixed'; s.left = b.left + 'px'; s.top = b.top + 'px'; }
+      else { var p = o.host || el.offsetParent || el.parentNode, pb = p.getBoundingClientRect(); s.position = 'absolute'; s.left = (b.left - pb.left - p.clientLeft) + 'px'; s.top = (b.top - pb.top - p.clientTop) + 'px'; }   // the box it is placed in: its host, or the real one's
+      s.width = b.width + 'px'; s.margin = '0';
+    }
+    if (o.host) o.host.appendChild(g); else el.after(g);
+    var gone = function () { g.remove(); };
+    g.animate(o.keyframes || [{ opacity: o.from !== undefined ? o.from : 1 }, { opacity: 0 }], { duration: o.ms !== undefined ? o.ms : ms('--sf-dur-base'), easing: token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
+    return g;
+  }
 
   /* A figure that counts up from 0 (CL-12, CA-04): figure(text) gives its markup, the counting digits hidden from screen readers, which
      read the figure itself at once; count(el) runs it. The number may have thousands commas or a decimal part ("84%", "S$ 6,000"). The box
@@ -337,5 +364,5 @@ SF.motion = (function () {
   }
 
   return { on: on, words: words, index: index, cue: cue, clip: clip, patch: patch, source: source, token: token, ms: ms,
-    hold: hold, loops: loops, again: again, keep: keep, transitioned: transitioned, room: room, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
+    hold: hold, loops: loops, again: again, keep: keep, transitioned: transitioned, room: room, leave: leave, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
 })();

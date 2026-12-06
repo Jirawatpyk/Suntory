@@ -184,10 +184,7 @@
           var w = Math.min(r.r, q.r) - Math.max(r.l, q.l), hh = Math.min(r.b, q.b) - Math.max(r.t, q.t);
           return w > 0 && hh > 0 && w * hh > 0.25 * Math.min((r.r - r.l) * (r.b - r.t), (q.r - q.l) * (q.b - q.t)); });   // a corner touching is fine: the GIF's two bubbles did
         if (meet || document.documentElement.classList.contains('sf-held')) return;   // or the screen is held: it goes at once (AU-03)
-        var g = b.cloneNode(true); g.classList.remove('is-on'); g.classList.add('t-beat--leaving'); g.removeAttribute('data-line'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-finish-on-hold', '');
-        b.after(g);
-        var gone = function () { g.remove(); };
-        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
+        SF.motion.leave(b, { cls: 't-beat--leaving', tidy: function (g) { g.classList.remove('is-on'); g.removeAttribute('data-line'); } });
       }
       return {
         onLine: function (line, i) {
