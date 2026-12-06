@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796543613-443f) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796549606-29f1) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ControlChain
 
@@ -19,5 +19,5 @@ Chapter 3's bridge (c3-bridge): the line C3-01 as a drawing that builds while it
 ## Motion (board "Chapter 3 redesign", approved 6 Dec 2026)
 - From "But controls only work": 0–0.9 s the side straightens (`sf-dur-story`), 0.7–1.6 s the checkpoints pop in, 1.0–4.4 s the request travels and the ticks land in turn; the empty checkpoint flashes at 2.5 s. Then still.
 - Each later part pops in at its phrase (`sf-dur-word`, `sf-ease-pop`); the column's words rise (`sf-dur-arrive`). Every cue ends within 5 s of its phrase.
-- Replay plays the line again and the parts come back with their words. Under reduced motion, in the fast mode and on a later visit, the end state is there at once.
+- Replay plays the line again and the parts come back with their words. Under reduced motion each part still comes with its words, without moving; on a later visit the end state is there at once.
 - Rules: the course's `spec/behaviour.md`, DK-02 to DK-04.

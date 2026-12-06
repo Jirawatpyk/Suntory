@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796543613-443f) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796549606-29f1) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # NotePad
 
@@ -9,7 +9,7 @@ The feedback note in Chapter 3's DeskInbox, with its StepTrack: the spoken verdi
 - **Verdict:** the spoken prefix ("Good call." with check in a `sf-correct-fg` disc, or "Let's look at that again." with rotate-ccw in `sf-incorrect-fg`), 19px 800 in the same colour.
 - **The line:** the feedback line word for word (or its reason, where the rest is the steps), 15px / 1.5.
 - **StepTrack** (`<ol class="t-steps" aria-label="What to do">`): three steps on a rail, each a 32px disc with its icon (hand, search, message-circle), the word (Pause, Check, Ask) and the request's own words for it. A step lights (`sf-signal` disc, its words appear) when the Narrator says it; steps the line does not say (request A's, on-screen only) light in turn through the line and are read out after it.
-- **Principles** last, near the line's end: "Principles:" then each as a flat tag (`sf-bg-soft`, 12.5px 700), stuck on in turn.
+- **Principles** last: after the last step is lit and from 80% of the line: "Principles:" then each as a flat tag (`sf-bg-soft`, 12.5px 700), stuck on in turn.
 - Before a decision the same rail shows the three icons, quiet, under the hint line: the frame the feedback will use.
 - The note is read out through the course's one live region (verdict, line, unspoken steps, principles). Where the window is short (1280 × 620, larger text) the note scrolls inside itself; it is then a focusable region named "Feedback".
 - The course draws it in its own CSS (`course.css`, `.t-pad`, `.t-steps`). There is no class for it in the bundle.

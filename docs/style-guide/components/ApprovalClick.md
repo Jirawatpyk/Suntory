@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796543613-443f) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796549606-29f1) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ApprovalClick
 
@@ -15,5 +15,5 @@ Chapter 3's key point (c3-key): "An approval means you've done your checks. It's
 
 ## Motion
 - The panel and the card rise; the results follow 0.2 s apart. The pointer glides over 1.9 s. At its phrase the checks tick 0.33 s apart, Approve's tick at 1.15 s, the click at 1.5 s. Erica rises over `sf-dur-rise` as the card fades (`sf-dur-story`). Every cue ends within 5 s of its phrase.
-- Under reduced motion, in the fast mode and on a later visit, the end state is there at once.
+- Under reduced motion each step still comes at its phrase, without moving; on a later visit the end state is there at once. The result stamps are 12px bold, the Style guide’s smallest.
 - Rules: the course's `spec/behaviour.md`, DK-12 and DK-13.

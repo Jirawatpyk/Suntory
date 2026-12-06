@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796543613-443f) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796549606-29f1) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # MailList
 
@@ -19,7 +19,7 @@ The list of requests in the Chapter 3 inbox, inside DeskInbox’s window, beside
 ## States
 - **Open** (`is-open`): the request shown in the pane. Strong edge (`sf-border-strong`). It does nothing when pressed, so it is `disabled` and carries `aria-current="true"`.
 - **Not opened** (`is-unread`): subject at weight 800 and a dot (`sf-mailrow__dot`, `sf-fg-accent`) before the time; hidden words ", not opened yet".
-- **Ready to open** (`is-next`): the one request that can be opened next. Accent edge (`sf-fg-accent`), `sf-shadow-md`; the dot is still (nothing on the screen moves without end); hidden words ", ready to open".
+- **Ready to open** (`is-next`): the one request that can be opened next. Accent edge (`sf-fg-accent`), `sf-shadow-md`, the dot pulses (`sf-pulse`, not with reduced motion; the footer’s Pause holds it, MO-15); hidden words ", ready to open".
 - **Decided**: the result badge under the subject ("You paused · Good call", "You approved · Let’s look at that again"). On a tab (tablet, phone) the badge is visually hidden and a small mark sits at the tab’s corner (check on `sf-correct-fg`, rotate-ccw on `sf-incorrect-fg`). Pressing the row opens its feedback again.
 - **Cannot be opened yet** (`disabled`): looks like any other row. Never faded.
 
