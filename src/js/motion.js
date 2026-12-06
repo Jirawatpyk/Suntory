@@ -239,6 +239,7 @@ SF.motion = (function () {
   }
   /* when a long one-off motion ends, Pause gives way to Replay again (the footer is read again, AU-29) */
   document.addEventListener('animationend', function (e) {
+    if (e.elapsedTime * 1000 <= LONG) return;   // only a long one ends a reason to keep Pause: every other chapter's motion is left as before
     if (e.target.closest && e.target.closest('#main') && SF.chrome && SF.chrome.syncPause) SF.chrome.syncPause();
   }, true);
 
