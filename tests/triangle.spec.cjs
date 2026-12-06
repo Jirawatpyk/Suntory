@@ -380,6 +380,9 @@ test.describe('with motion', () => {
       if (phone) assert.ok(near(at0.stage, was.stage), 'on a phone the answers start where they were ' + at0.stage + ' ' + was.stage);
       else assert.ok(near(at0.rooms.join(), [+was.q.split(',')[3], 0].join()), 'in the column the card starts at its old height and the feedback at none ' + at0.rooms);
       check('[CB-06 CB-07] with motion on, at the answer the card\'s old words fade where they were (a copy hidden from everyone) while the feedback comes in: its room opens in the column, the answers slide down on a phone');
+      // the fade ends before the room: the room stays marked for Pause until it ends too
+      if (!phone) assert.equal(await p.evaluate(async () => { const fb = document.querySelector('.t-tri__fb'); fb.getAnimations().filter(a => a.animationName === 'sf-fade-in').forEach(a => a.finish());
+        await new Promise(r => setTimeout(r)); return fb.hasAttribute('data-finish-on-hold'); }), true, 'the feedback stays marked while its room runs');
       // Pause ends what must not be held half way
       await p.evaluate(() => { document.querySelectorAll('#main *').forEach(e => e.getAnimations().forEach(a => { if (a.playState === 'paused') a.play(); })); SF.motion.hold(true); });
       const heldNow = await p.evaluate((W) => { const f = eval(W); return [...document.querySelectorAll('.t-tri__q, .t-tri__fb, .t-tri__mid, .t-tri__stage, .t-tri__fig, .t-tri__leaving')].map(e => e.getAnimations().filter(a => a.playState === 'running' || a.playState === 'paused').length).reduce((a, b) => a + b, 0); }, String(WAAPI));
@@ -417,7 +420,7 @@ test.describe('with motion', () => {
       await held(p, FORM);
       await step(p, 0); await step(p, 1); await p.waitForTimeout(1500); await step(p, 1, 1); await finish(p);   // Pressure, its words in
       const tagW = await p.evaluate(() => document.querySelector('.t-tri__tag--p').offsetWidth);
-      const swap = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[2], 2);
+      const swap = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[2], 2); __n.o.onProgress(__n.lines[2], 2, 0.02);   // a progress tick at once: the wait holds
         const g = document.querySelector('.t-tri__ideas > .t-tri__leaving'), next = document.querySelector('.t-tri__idea.is-on'), tag = document.querySelector('.t-tri__tag--p'), ta = tag.getAnimations().filter(f);
         ta.forEach(a => { a.pause(); a.currentTime = 0; });
         return { copy: !!g && g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('inert') && g.querySelector('.t-tri__name').textContent.includes('Pressure'), next: next.getAttribute('data-side'), waits: next.classList.contains('is-after') && parseFloat(getComputedStyle(next).animationDelay) > 0,

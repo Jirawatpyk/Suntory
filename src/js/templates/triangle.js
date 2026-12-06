@@ -122,7 +122,11 @@
      held half way (a room that would cut its words, a box sliding over another) is marked for Pause while it runs (motion.js hold() ends it). */
   function easing() { return SF.motion.on() && !SF.motion.held; }
   function boxOf(el) { return el && el.getClientRects().length ? el.getBoundingClientRect() : null; }
-  function finishing(el, a) { if (!a) return a; el.setAttribute('data-finish-on-hold', ''); var off = function () { el.removeAttribute('data-finish-on-hold'); }; a.finished.then(off, off); return a; }
+  function finishing(el, a) {   // marked while any of its eases runs (a fade and a room can end at different times)
+    if (!a) return a; el.__holds = (el.__holds || 0) + 1; el.setAttribute('data-finish-on-hold', '');
+    var off = function () { el.__holds -= 1; if (el.__holds <= 0) { el.__holds = 0; el.removeAttribute('data-finish-on-hold'); } };
+    a.finished.then(off, off); return a;
+  }
   function slide(el, from, to, o) {   // from its old box to its new one (translate; scale where the size changed): o.ms, o.scale
     o = o || {}; var dx = from.left - to.left, dy = from.top - to.top, k = o.scale && to.width ? from.width / to.width : 1;
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < 0.01) return null;
@@ -191,7 +195,7 @@
         var drawn = k < i, out = gone && k === away;
         bars[k].classList.toggle('is-on', drawn); bars[k].classList.toggle('is-now', k === cur); bars[k].classList.toggle('is-out', out); dots[k].classList.toggle('is-shown', out);
         tags[k].classList.toggle('is-on', drawn); tags[k].classList.toggle('is-now', k === cur); tags[k].classList.toggle('is-out', out);
-        ideas[k].classList.toggle('is-after', !!(was && was.idea) && k === cur);
+        if (step) ideas[k].classList.toggle('is-after', !!was.idea && k === cur);   // kept through the side's progress, so its delay holds
         ideas[k].classList.toggle('is-on', k === cur);
         [].forEach.call(ideas[k].querySelectorAll('.t-tri__chip'), function (c, j) { c.classList.toggle('is-on', k < cur || (k === cur && f >= cues[k][j])); });
         [].forEach.call(slides[k].querySelectorAll('.t-spot__quote'), function (c, j) { c.classList.toggle('is-on', k < cur || (k === cur && f >= cues[k][j])); });
@@ -229,8 +233,6 @@
         bars = P.q('.t-tri__bar'), dots = P.q('.t-tri__dots'), tags = P.q('.t-tri__tag'),
         Q = P.root.querySelector('.t-tri__q'), mid = P.root.querySelector('.t-tri__mid'), fig = mid.querySelector('.t-tri__fig');
     sides.forEach(function (s, k) { bars[k].classList.add('is-on'); tags[k].classList.add('is-on'); });
-    /* the boxes in the column: a flex box from 768 px (rooms open there, a gap and all); a phone lays them in the screen's one grid, where a
-       room cannot hide a row's gap, so there they fade in at their place and the answers slide down from where they were */
     /* the answers' labels: the pill eases its width and the number and name slide from where they were (a mark comes or goes before them) */
     function labelsNow() { return P.q('.t-tri__plabel').map(function (l) { var x = {}; ['t-tri__num', 't-tri__optname'].forEach(function (c) { var e = l.querySelector('.' + c); if (e) x[c] = e.getBoundingClientRect().left; }); return { w: l.offsetWidth, x: x }; }); }
     function labelsEase(was) {
@@ -242,6 +244,8 @@
         var r = l.querySelector('.t-tri__radio'); if (r && r.getClientRects().length && !was[i].radio) r.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: dur, easing: ease });
       });
     }
+    /* the boxes in the column: a flex box from 768 px (rooms open there, a gap and all); a phone lays them in the screen's one grid, where a
+       room cannot hide a row's gap, so there they fade in at their place and the answers slide down from where they were */
     function inColumn() { var p = fb.parentElement; return getComputedStyle(p).display !== 'contents'; }
     function gap(el) { return parseFloat(getComputedStyle(el.parentElement).rowGap) || 0; }
     /* pointing at an answer, or tabbing to it, lights its side of the triangle */
@@ -276,7 +280,7 @@
       b.querySelector('.t-tri__plabel').innerHTML = SF.mark('correct') + '<span class="t-tri__optname">' + h(s.name) + '<span class="sf-visually-hidden">, correct answer</span></span>';
     }
     function mark(fresh) {
-      if (!answer || fb.getAttribute('data-for')) return;
+      if (!answer || fb.getAttribute('data-for')) return [];
       var go = fresh && easing(), was = go ? { q: Q.getBoundingClientRect(), mid: boxOf(mid), fig: boxOf(fig), stage: P.stage.getBoundingClientRect(), labels: labelsNow() } : null;
       if (go) leave(Q, was.q, P.root);   // the card's old words (the label, the larger question) fade where they were
       fb.setAttribute('data-for', answer); hot('');
@@ -309,7 +313,7 @@
         else {
           rooms.push(finishing(mid, SF.motion.room(mid, was.mid.height)));
           var m = mid.getBoundingClientRect(), f = fig.getBoundingClientRect();   // the figure's place in its cell, then and now
-          slide(fig, { left: was.fig.left - was.mid.left, top: was.fig.top - was.mid.top, width: was.fig.width }, { left: f.left - m.left, top: f.top - m.top, width: f.width }, { scale: true });
+          if (was.fig) slide(fig, { left: was.fig.left - was.mid.left, top: was.fig.top - was.mid.top, width: was.fig.width }, { left: f.left - m.left, top: f.top - m.top, width: f.width }, { scale: true });
         }
       } else slide(P.stage, was.stage, P.stage.getBoundingClientRect());
       return rooms;
