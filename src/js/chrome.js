@@ -261,7 +261,7 @@ SF.chrome = (function () {
   function subEl() {
     var el = main.querySelector('.sf-subtitle');
     if (!el) {
-      el = document.createElement('div'); el.className = 'sf-subtitle'; el.setAttribute('aria-live', 'off');
+      el = document.createElement('div'); el.className = 'sf-subtitle'; el.setAttribute('aria-live', 'off'); el.setAttribute('data-finish-on-hold', '');
       var host = main.querySelector('.sf-scene-area') || main.querySelector('[data-subtitles]') || main;   // a template can give the subtitle a place with data-subtitles
       if (host.getAttribute('data-subtitles') === 'mirror') el.setAttribute('aria-hidden', 'true');   // "mirror": the screen already lists every spoken line for screen readers, so the bar would only repeat them
       host.appendChild(el);
@@ -270,10 +270,11 @@ SF.chrome = (function () {
   }
   function showSubs(fresh) {
     if (!subLine) { var old = main.querySelector('.sf-subtitle'); if (old) { old.hidden = true; old.classList.remove('is-docked'); } if (!SF.state.subtitles || main.classList.contains('sf-main--worded')) dockRoom(0, true); return; }   // the room stays until the screen changes, or until there is no bar (AU-01)
-    var el = subEl();
+    var el = subEl(), was = SF.motion.on() && !el.hidden && el.textContent ? flow(el) : null;   // its height now, where it lies in the page (AU-01)
+    el.getAnimations().forEach(function (a) { if (a.id === 'sf-sub-room' || a.id === 'sf-sub-rest') a.cancel(); });   // a new line takes over from an ease or a fade under way
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
-    dock(el, fresh === true);   // only a new line may dock: switching subtitles off and on does not put finished words back over the screen
+    dock(el, fresh === true, was);   // only a new line may dock: switching subtitles off and on does not put finished words back over the screen
   }
   /* The room for the screen: between the header and the footer while they stay on the window; the whole window where they scroll with
      the page (a very short window). Their real heights are measured: on a narrow phone the footer wraps. */
@@ -287,7 +288,19 @@ SF.chrome = (function () {
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
   /* A hidden bar (Subtitles off, or the screen now shows the words) needs no room under the content. */
-  function dock(el, fresh) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0, true); return; } requestAnimationFrame(function () { place(el); }); }
+  function dock(el, fresh, was) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0, true); return; } requestAnimationFrame(function () { place(el); grow(el, was); }); }
+  /* The bar's height where it lies in the page (under a picture on a phone, in a template's own flow), or null where it is laid over a picture
+     or docked: there a new line's height moves nothing. */
+  function flow(el) { var p = getComputedStyle(el).position; return el.classList.contains('is-docked') || p === 'absolute' || p === 'fixed' ? null : el.getBoundingClientRect().height; }
+  /* A new line of another height eases the bar from the height it had to its own (sf-dur-base), so what lies under it moves with it instead of
+     jumping (user, 6 Dec 2026, from a side-by-side GIF): only where it was in the page and still is, after place() has docked it or not. Pause
+     ends it at once (data-finish-on-hold): a held bar is never cut. */
+  function grow(el, from) {
+    if (from === null || from === undefined || !el.isConnected || el.hidden || document.documentElement.classList.contains('sf-held')) return;   // a held screen: its new height at once (AU-03)
+    var to = flow(el); if (to === null || Math.abs(to - from) < 1) return;
+    ease(el, from, to, SF.motion.ms('--sf-dur-base'));
+  }
+  function ease(el, from, to, ms) { var a = el.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: ms, easing: SF.motion.token('--sf-ease-out') }); a.id = 'sf-sub-room'; }
   /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
      (board "Subtitles", P3, 2 Dec 2026). */
   function dockRoom(h, clear) {
@@ -302,8 +315,28 @@ SF.chrome = (function () {
   }
   /* Place the subtitle again now, for a template that has just moved it (T03 putting a scene's items and subtitle under the picture, SC-07) */
   function replace() { var s = main && main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }
-  function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }   // back in its own place; the room under the content stays (AU-01)
+  /* The lines have ended: a docked bar goes back to its own place; the room under the content stays (AU-01). With motion on it fades out over
+     the footer and in again in its place (sf-dur-fast each, in-out so it is never long unseen) rather than vanishing in one frame (user, 6 Dec 2026). A new line takes over at once. */
+  function rest() {
+    rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (!s) return;
+    if (!SF.motion.on() || document.documentElement.classList.contains('sf-held')) { s.classList.remove('is-docked'); return; }
+    var d = SF.motion.ms('--sf-dur-fast'), e = SF.motion.token('--sf-ease-in-out'), out = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: e, fill: 'forwards' });
+    out.id = 'sf-sub-rest';
+    out.finished.then(function () {
+      out.cancel(); if (!rested || !s.isConnected) return;
+      s.classList.remove('is-docked');
+      if (!s.hidden) s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: e }).id = 'sf-sub-rest';
+    }, function () { /* a new line, or Subtitles off, took over */ });
+  }
+  /* Docked or not is measured at the bar's own height, never part way (the room under the content only grows): an ease under way is taken off
+     for the measure and goes on from where it was for the time it had left, so a scroll in the middle of it (a redock) moves nothing at once. */
   function place(el) {
+    var run = el.getAnimations().filter(function (a) { return a.id === 'sf-sub-room' && a.playState === 'running'; })[0], at = 0, left = 0;
+    if (run) { at = el.getBoundingClientRect().height; left = run.effect.getComputedTiming().endTime - run.currentTime; run.cancel(); }
+    placed(el);
+    if (run && left > 0 && el.isConnected && !el.hidden) { var to = flow(el); if (to !== null && Math.abs(to - at) >= 1) ease(el, at, to, left); }
+  }
+  function placed(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }
     function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
     el.classList.remove('is-docked');   /* measured in its own place; the room under the content stays while measuring, or the page would shrink and the window jump back to its top */

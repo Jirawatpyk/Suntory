@@ -89,3 +89,60 @@ test('390 px, c5-hunt: a control reached with Tab is not left under the docked s
   expect(docked, 'controls checked while docked').toBeGreaterThanOrEqual(1);
   expect(errors).toEqual([]);
 });
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  /* c4-meet on a phone: the bar under the picture goes from three lines to two at its second line; the items under it move with it */
+  async function walk(page, reduce) {
+    await page.setViewportSize(SIZES.phone); await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+    const errors = await openCourse(page, ''); await page.locator('#gate-go').click(); await page.locator('#home-t').waitFor();
+    await page.evaluate(() => { __course.audio.play = function (lines, o) { window.__n = { lines, o }; }; });   // the lines are stepped here
+    await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = i; __course.engine.go(i); });
+    await page.waitForFunction(() => window.__n);
+    const say = i => page.evaluate(i => { const l = __n.lines[i]; __n.o.onLine(l, i); SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text }); }, i);
+    await say(0); await page.waitForTimeout(500);
+    return { errors, say };
+  }
+  const under = page => page.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'), b = s.getBoundingClientRect().bottom;
+    const e = [...document.querySelectorAll('#main .t-scene > *')].find(x => x !== s && x.getClientRects().length && x.getBoundingClientRect().top >= b - 1);
+    return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; });
+  test('390 px, c4-meet: a new line of another height eases the bar from its old height to its own, what is under it moving with it; the end is the one motion off gives; Pause ends it at once @AU-01 @AU-03', async ({ page, browser }) => {
+    const { errors, say } = await walk(page, false);
+    const before = await under(page); expect(before).not.toBeNull();
+    await say(1);
+    const held = await page.evaluate(() => new Promise(r => requestAnimationFrame(() => { const a = document.querySelector('#main .sf-subtitle').getAnimations().find(x => x.id === 'sf-sub-room'); if (!a) { r(null); return; } a.pause(); a.currentTime = 0; r(true); })));
+    expect(held).toBe(true);
+    expect(Math.abs(await under(page) - before)).toBeLessThanOrEqual(2);   // nothing jumps
+    await page.evaluate(() => SF.motion.hold(true));   // Pause: the bar is never held part way
+    expect(await page.evaluate(() => document.querySelector('#main .sf-subtitle').getAnimations().filter(x => x.id === 'sf-sub-room').length)).toBe(0);
+    await page.evaluate(() => SF.motion.hold(false));
+    const end = await under(page); expect(Math.abs(end - before)).toBeGreaterThan(10);
+    const other = await browser.newContext(), off = await other.newPage();   // the same lines with motion off, in a context of its own
+    const w = await walk(off, true); await w.say(1);
+    expect(await off.evaluate(() => new Promise(r => requestAnimationFrame(() => r(document.querySelector('#main .sf-subtitle').getAnimations().length))))).toBe(0);   // no easing with reduced motion
+    await off.waitForTimeout(300);
+    expect(await under(off)).toBe(end);
+    await other.close();
+    expect(errors).toEqual([]);
+  });
+  test('390 px, c6-case-1: when the lines end, a docked bar fades out over the footer and in again in its own place; with reduced motion it goes at once @AU-01', async ({ page, browser }) => {
+    const run = async (pg, reduce) => {
+      await pg.setViewportSize(SIZES.phone); await pg.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+      const errors = await openCourse(pg, ''); await pg.locator('#gate-go').click(); await pg.locator('#home-t').waitFor();
+      await pg.evaluate(() => { __course.audio.play = function (lines, o) { window.__n = { lines, o }; }; });
+      await pg.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c6-case-1'); __course.state.data.m = i; __course.engine.go(i); });
+      await pg.waitForFunction(() => window.__n);
+      await pg.evaluate(() => { const l = __n.lines[0]; SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text }); });
+      await pg.waitForFunction(() => document.querySelector('#main .sf-subtitle.is-docked'));
+      const now = await pg.evaluate(() => { SF.chrome.rest(); const b = document.querySelector('#main .sf-subtitle'); return { docked: b.classList.contains('is-docked'), fading: b.getAnimations().some(a => a.id === 'sf-sub-rest') }; });
+      return { errors, now };
+    };
+    const { errors, now } = await run(page, false);
+    expect(now).toEqual({ docked: true, fading: true });   // still over the footer, fading out
+    await page.waitForFunction(() => { const b = document.querySelector('#main .sf-subtitle'); return !b.classList.contains('is-docked') && !b.getAnimations().length && getComputedStyle(b).opacity === '1'; }, null, { timeout: 2000 });
+    const other = await browser.newContext(), off = await other.newPage();
+    expect((await run(off, true)).now).toEqual({ docked: false, fading: false });   // at once
+    await other.close();
+    expect(errors).toEqual([]);
+  });
+});

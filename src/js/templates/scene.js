@@ -242,10 +242,27 @@
         setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length && Date.now() - moved > 3000) SF.chrome.show(el); }, 180);
       }
       function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }
+      /* A speaker change (SC-01): the bubble that leaves fades where it was (sf-dur-base) while the next one pops in at its own place, so the
+         picture is never empty between them (user, 6 Dec 2026, from a side-by-side GIF). Where the two would lie over each other (a quarter of the smaller
+         or more: one place for both, as on an upright tablet), the old one goes at once, as before. A copy hidden from everyone does the fading; with motion off nothing fades. */
+      function box(l) { var s = l.querySelector(':scope > .sf-bubble'), x = l.offsetLeft + s.offsetLeft, y = l.offsetTop + s.offsetTop; return { l: x, t: y, r: x + s.offsetWidth, b: y + s.offsetHeight }; }   // laid out, not as popped (it starts at scale 0)
+      function leave(b, r) {   // r: where its bubble was, measured while it showed
+        [].forEach.call(scene.querySelectorAll('.t-beat--leaving'), function (g) { g.remove(); });   // one at most
+        var meet = beats.some(function (n) { if (!n.classList.contains('is-on') || !n.querySelector(':scope > .sf-bubble')) return false; var q = box(n);
+          var w = Math.min(r.r, q.r) - Math.max(r.l, q.l), hh = Math.min(r.b, q.b) - Math.max(r.t, q.t);
+          return w > 0 && hh > 0 && w * hh > 0.25 * Math.min((r.r - r.l) * (r.b - r.t), (q.r - q.l) * (q.b - q.t)); });   // a corner touching is fine: the GIF's two bubbles did
+        if (meet || document.documentElement.classList.contains('sf-held')) return;   // or the screen is held: it goes at once (AU-03)
+        var g = b.cloneNode(true); g.classList.remove('is-on'); g.classList.add('t-beat--leaving'); g.removeAttribute('data-line'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-finish-on-hold', '');
+        b.after(g);
+        var gone = function () { g.remove(); };
+        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
+      }
       return {
         onLine: function (line, i) {
+          var said = SF.motion.on() ? beats.filter(function (b) { var s = b.classList.contains('is-on') && b.querySelector(':scope > .sf-bubble'); return s && s.getClientRects().length; }).map(function (b) { return [b, box(b)]; }) : [];   // bubbles shown now (none on a phone), and where
           beats.forEach(function (b) { var n = +b.getAttribute('data-line'); b.classList.toggle('is-on', (n === i && !+b.getAttribute('data-at')) || (n < i && b.hasAttribute('data-keep'))); });
           traits.forEach(function (t) { if (lineOf(t) >= i) { t.classList.remove('is-on'); t.removeAttribute('data-seen'); } });
+          said.forEach(function (x) { if (!x[0].classList.contains('is-on')) leave(x[0], x[1]); });
           show(); fit(true);
         },
         onProgress: function (line, i, f) {
