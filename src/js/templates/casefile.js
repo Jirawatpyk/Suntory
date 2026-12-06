@@ -40,9 +40,9 @@
       var body = findings ?
         '<section class="t-file"><div class="t-file__badge" data-theme="light">' + '<img src="' + h(SF.asset(sc.badge.face)) + '" alt="">' + '<span><b>' + h(sc.badge.name) + '</b>' + h(sc.badge.role) + '</span><i class="t-file__clip" aria-hidden="true"></i></div>' +
           '<ol class="t-file__list">' + sc.findings.map(function (f, k) { return '<li class="t-file__item" style="--k:' + k + '"><span class="t-file__stamp" aria-hidden="true">' + SF.icon('triangle-alert', 'sf-icon') + '</span><span>' + h(f.text) + '</span></li>'; }).join('') + '</ol></section>'
-        : '<section class="t-ask"><h2 class="sf-h3 t-ask__q" id="c8-q">' + h(sc.ask) + '</h2>' + (sc.prompt ? '<p class="t-ask__prompt">' + h(sc.prompt) + '</p>' : '') + '<div class="sf-vote t-ask__btns" role="group" aria-labelledby="c8-q">' + sc.answers.map(function (a) {
+        : '<section class="t-pq"><h2 class="sf-h3 t-pq__q" id="c8-q">' + h(sc.ask) + '</h2>' + (sc.prompt ? '<p class="t-pq__prompt">' + h(sc.prompt) + '</p>' : '') + '<div class="sf-vote t-pq__btns" role="group" aria-labelledby="c8-q">' + sc.answers.map(function (a) {
             return '<button type="button" class="sf-vote__btn" data-v="' + h(a.key) + '" aria-pressed="false"><span>' + h(a.label) + '</span></button>'; }).join('') + '</div>' +
-          '<div class="t-ask__fb"></div></section>';
+          '<div class="t-pq__fb"></div></section>';
       ctx.main.innerHTML = '<div class="t-c8 t-case8 t-case8--' + h(sc.part) + '" data-subtitles><div class="t-case8__head"><p class="sf-eyebrow">' + h(sc.eyebrow) + '</p><h1 class="sf-h2">' + h(sc.title) + '</h1></div>' + line(sc) + (sc.recall ? '<p class="t-case8__recall">' + h(sc.recall) + '</p>' : '') + body + '</div>';
       var root = ctx.main.querySelector('.t-case8'), pts = {};
       [].forEach.call(root.querySelectorAll('.t-tl__pt'), function (el) { pts[el.getAttribute('data-key')] = el; });
@@ -58,7 +58,7 @@
       }
 
       /* prevent */
-      var group = root.querySelector('.t-ask__btns'), btns = [].slice.call(group.children), fb = root.querySelector('.t-ask__fb');
+      var group = root.querySelector('.t-pq__btns'), btns = [].slice.call(group.children), fb = root.querySelector('.t-pq__fb');
       var vote = /^(y|n)$/.test(ctx.answer || '') ? ctx.answer : null, heard = ctx.answer === 'i';
       function rewound(now) { root.classList.add('is-rewound'); if (now) root.classList.add('t-c8--seen'); }
       function pin(k) {
@@ -71,14 +71,14 @@
         btns.forEach(function (b) {
           var v = b.getAttribute('data-v'), mine = v === vote;
           b.disabled = !!vote; b.setAttribute('aria-pressed', String(mine));
-          if (mine && !b.classList.contains('has-you')) { b.classList.add('has-you', 't-ask__mine'); b.insertAdjacentHTML('beforeend', '<span class="sf-visually-hidden">, your answer</span><span class="sf-badge t-ask__you" aria-hidden="true">' + h(sc.youLabel || 'Your answer') + '</span>'); }   // neutral: both answers lead to the same feedback (not marked right or wrong)
+          if (mine && !b.classList.contains('has-you')) { b.classList.add('has-you', 't-pq__mine'); b.insertAdjacentHTML('beforeend', '<span class="sf-visually-hidden">, your answer</span><span class="sf-badge t-pq__you" aria-hidden="true">' + h(sc.youLabel || 'Your answer') + '</span>'); }   // neutral: both answers lead to the same feedback (not marked right or wrong)
         });
         root.classList.toggle('is-answered', !!vote);
       }
       function feedback(seen) {
-        fb.innerHTML = '<div class="sf-feedback sf-feedback--neutral t-ask__panel"><div class="sf-feedback__head">' + SF.icon('lightbulb') + ' ' + h(sc.heads[vote]) + '</div>' +
+        fb.innerHTML = '<div class="sf-feedback sf-feedback--neutral t-pq__panel"><div class="sf-feedback__head">' + SF.icon('lightbulb') + ' ' + h(sc.heads[vote]) + '</div>' +
           '<ol class="t-checks">' + sc.gates.map(function (g) { return '<li><span class="t-pin">' + h(g.tag) + '</span><span>' + h(g.text) + '</span></li>'; }).join('') + '</ol>' +
-          (sc.reflect ? '<p class="t-ask__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
+          (sc.reflect ? '<p class="t-pq__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
         var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= Math.max(0, SF.words.startOf(g.at, t))) pin(k); }); };
         if (seen) { follow(1); root.classList.add('is-reflect'); }
         else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)

@@ -180,19 +180,19 @@ test.describe('with motion off', () => {
     const errors = await open(page, SIZES.desktop); await hold(page); await goTo(page, 'c8-prevent');
     const rw = await at(page, 'c8-prevent', 0, 'seven years earlier');
     await line(page, 0, before(rw)); expect(await has(page, '.t-case8', 'is-rewound')).toBe(false);
-    expect(await page.locator('.t-ask__btns').isHidden()).toBe(true);
+    expect(await page.locator('.t-pq__btns').isHidden()).toBe(true);
     await line(page, 0, just(rw)); expect(await has(page, '.t-case8', 'is-rewound')).toBe(true);
     await end(page);
-    expect(await page.locator('.t-ask__btns').isVisible()).toBe(true);
+    expect(await page.locator('.t-pq__btns').isVisible()).toBe(true);
     expect(await page.evaluate(() => __course.state.data.a['c8-prevent'])).toBe('i');
-    expect(await page.locator('.t-ask__prompt').isVisible()).toBe(true);
-    await page.click('.t-ask__btns [data-v="y"]');
-    const mine = await page.evaluate(() => { const b = document.querySelector('[data-v="y"]'); return { pressed: b.getAttribute('aria-pressed'), mine: b.classList.contains('t-ask__mine'), badge: !!b.querySelector('.t-ask__you'),
-      no: document.querySelector('[data-v="n"]').disabled, right: !!document.querySelector('.t-ask .is-correct, .t-ask .is-wrong') }; });
+    expect(await page.locator('.t-pq__prompt').isVisible()).toBe(true);
+    await page.click('.t-pq__btns [data-v="y"]');
+    const mine = await page.evaluate(() => { const b = document.querySelector('[data-v="y"]'); return { pressed: b.getAttribute('aria-pressed'), mine: b.classList.contains('t-pq__mine'), badge: !!b.querySelector('.t-pq__you'),
+      no: document.querySelector('[data-v="n"]').disabled, right: !!document.querySelector('.t-pq .is-correct, .t-pq .is-wrong') }; });
     expect(mine).toEqual({ pressed: 'true', mine: true, badge: true, no: true, right: false });
-    expect(await page.locator('.t-ask__prompt').isHidden()).toBe(true);
+    expect(await page.locator('.t-pq__prompt').isHidden()).toBe(true);
     expect(await page.evaluate(() => __course.state.data.a['c8-prevent'])).toBe('y');
-    await page.waitForSelector('.t-ask__fb .sf-feedback');   // after the beat (none in the fast mode)
+    await page.waitForSelector('.t-pq__fb .sf-feedback');   // after the beat (none in the fast mode)
     expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length)).toBe(0);
     const t = await page.evaluate(() => COURSE.screens.find(s => s.id === 'c8-prevent').feedback.text), del = await page.evaluate(t => SF.words.startOf('verification that services', t), t);
     await line(page, 0, just(del));
@@ -211,12 +211,12 @@ test.describe('with motion off', () => {
     await open(page, SIZES.desktop); await hold(page);
     await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'n'; });
     await goTo(page, 'c8-prevent');
-    const r = await page.evaluate(() => ({ pressed: document.querySelector('[data-v="n"]').getAttribute('aria-pressed'), fb: !!document.querySelector('.t-ask__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin').length,
+    const r = await page.evaluate(() => ({ pressed: document.querySelector('[data-v="n"]').getAttribute('aria-pressed'), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin').length,
       rewound: document.querySelector('.t-case8').classList.contains('is-rewound'), head: document.querySelector('.sf-feedback__head').textContent.trim() }));
     expect(r).toEqual({ pressed: 'true', fb: true, pins: 5, rewound: true, head: 'Looking back, it could have been.' });
     await hold(page); await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'i'; window.__n = null; });
     await goTo(page, 'c8-concern'); await goTo(page, 'c8-prevent');
-    const q = await page.evaluate(() => ({ played: !!(window.__n && window.__n.lines.some(l => l.id === 'C8-11')), btns: !document.querySelector('.t-ask__btns').hidden, rewound: document.querySelector('.t-case8').classList.contains('is-rewound') }));
+    const q = await page.evaluate(() => ({ played: !!(window.__n && window.__n.lines.some(l => l.id === 'C8-11')), btns: !document.querySelector('.t-pq__btns').hidden, rewound: document.querySelector('.t-case8').classList.contains('is-rewound') }));
     expect(q).toEqual({ played: false, btns: true, rewound: true });
   });
 
@@ -241,8 +241,8 @@ test.describe('with motion off', () => {
     test(`c8-prevent at ${name}: after the answer, with C8-12's subtitle bar showing, the page does not scroll and the bar is not under the footer @SU-10 @SU-09`, async ({ page }) => {
       await open(page, size); await goTo(page, 'c8-prevent');
       await page.waitForFunction(() => !__course.audio.playing);
-      await page.click('.t-ask__btns [data-v="n"]');
-      await page.waitForSelector('.t-ask__fb .sf-feedback'); await page.waitForFunction(() => !__course.audio.playing); await page.waitForTimeout(200);
+      await page.click('.t-pq__btns [data-v="n"]');
+      await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForFunction(() => !__course.audio.playing); await page.waitForTimeout(200);
       const r = await page.evaluate(() => { const s = document.querySelector('.sf-subtitle:not([hidden])'), f = document.querySelector('#ftr').getBoundingClientRect();
         return { scroll: document.documentElement.scrollHeight - innerHeight, bar: !!s, clear: !s || s.getBoundingClientRect().bottom <= f.top + 1 }; });
       expect(r).toEqual({ scroll: 0, bar: true, clear: true });
@@ -273,7 +273,7 @@ test.describe('with motion off', () => {
     await open(page, SIZES.desktop); await goTo(page, 'c8-prevent');
     await page.waitForFunction(() => !__course.audio.playing); await hold(page);   // C8-12 held, so "You can continue." does not follow at once
     await page.evaluate(() => { window.__said = []; new MutationObserver(() => window.__said.push(document.getElementById('live').textContent)).observe(document.getElementById('live'), { childList: true, characterData: true, subtree: true }); });
-    await page.click('.t-ask__btns [data-v="y"]'); await page.waitForSelector('.t-ask__fb .sf-feedback'); await page.waitForTimeout(150);
+    await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForTimeout(150);
     const said = (await page.evaluate(() => window.__said)).join(' | ');
     expect(said).toContain('Looking back, it could have been.'); expect(said).toContain('Review of unusual transactions');
     await hold(page); await goTo(page, 'c8-controls'); await line(page, 0, 0);
