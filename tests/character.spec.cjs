@@ -72,7 +72,7 @@ test('when C1-06 ends the question comes into sight and the panels open, every b
   const errors = await start(page);
   await goTo(page, ID); await idle(page);
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Choose one person.');
-  const ready = await page.evaluate(() => ({ h1Seen: document.querySelector('#main h1').getBoundingClientRect().width > 2, lead: document.querySelector('.t-wd__lead').getClientRects().length, status: document.getElementById('ftr-status').textContent,
+  const ready = await page.evaluate(() => ({ h1Seen: document.querySelector('#main h1').getBoundingClientRect().width > 2, lead: getComputedStyle(document.querySelector('.t-wd__lead')).visibility === 'visible' ? 1 : 0,   // gone from sight (it keeps its place under the question, to fade) status: document.getElementById('ftr-status').textContent,
     open: [...document.querySelectorAll('.t-wd__panel')].every(c => !c.hasAttribute('aria-disabled') && !c.disabled), sub: !!document.querySelector('.sf-subtitle:not([hidden])'),
     roles: [...document.querySelectorAll('.t-wd__role')].every(r => r.getBoundingClientRect().width > 20) }));
   expect(ready).toEqual({ h1Seen: true, lead: 0, status: 'Choose one person.', open: true, sub: false, roles: true });
@@ -226,4 +226,60 @@ test('390 × 664: the four bands and the subtitle fit above the footer; after th
   await page.evaluate(() => __course.engine.go(__course.engine.current));
   expect(await page.evaluate(() => document.activeElement.id)).toBe('who-q');
   expect(errors).toEqual([]);
+});
+
+/* With motion on (no fast mode), nothing jumps (user, 6 Dec 2026): the question fades the last subtitle and the strip and unfolds the role lines;
+   the press folds them; each feedback line opens the panel's room. The narration is held and stepped as above. */
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  const WAAPI = 'a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)';
+  async function open(page, size) {
+    await page.setViewportSize(size); const errors = await openCourse(page, ''); await page.locator('#gate-go').click(); await page.locator('#home-t').waitFor();
+    await hold(page); await goTo(page, ID); await page.waitForFunction(() => window.__n);
+    await line(page, 3); await page.waitForTimeout(700);   // the last person introduced: the three others' role lines are hidden on a tablet
+    await page.evaluate(() => { const l = __n.lines[3]; SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: l.text }); });   // its subtitle, as the narration would show it
+    return errors;
+  }
+  test('768 × 1024: at the question the last subtitle and the strip fade, the role lines unfold from nothing; at the press they fold away; the copy is hidden from everyone and goes @CC-02 @CC-03', async ({ page }) => {
+    const errors = await open(page, SIZES.tablet);
+    const q = await page.evaluate(S => { const e1 = __n.o.onEnd; __n.o.onEnd = null; e1();
+      const copy = document.querySelector('.t-wd__sub > .t-wd__leaving'), lead = document.querySelector('.t-wd__lead'), rs = [...document.querySelectorAll('.t-wd__role')];
+      const folds = rs.map(r => r.getAnimations().filter(eval(S))[0]).filter(Boolean);
+      folds.forEach(a => { a.pause(); a.currentTime = 0; });
+      return { copy: !!copy && copy.getAttribute('aria-hidden') === 'true' && !copy.hasAttribute('aria-live') && copy.getAnimations().length > 0, real: !!document.querySelector('.t-wd__sub > .sf-subtitle:not(.t-wd__leaving):not([hidden])'),
+        lead: getComputedStyle(lead).transitionProperty.includes('opacity') && getComputedStyle(lead).visibility === 'visible', unfolding: folds.length, fromNothing: folds.every(a => a.effect.target.getBoundingClientRect().height < 1) }; }, WAAPI);
+    expect(q).toEqual({ copy: true, real: false, lead: true, unfolding: 3, fromNothing: true });
+    await page.evaluate(S => document.querySelectorAll('.t-wd__role').forEach(r => r.getAnimations().filter(eval(S)).forEach(a => a.finish())), WAAPI);
+    await page.waitForFunction(() => !document.querySelector('.t-wd__leaving'), null, { timeout: 2000 });   // the copy goes once faded
+    await page.waitForTimeout(400);
+    const tall = await page.evaluate(() => document.querySelector('.t-wd__role').getBoundingClientRect().height);
+    const p = await page.evaluate(([k, S]) => { document.querySelector(k).click(); const r = document.querySelector('.t-wd__role'), a = r.getAnimations().filter(eval(S))[0]; if (!a) return null; a.pause(); a.currentTime = 0; return Math.round(r.getBoundingClientRect().height); }, [panel(1), WAAPI]);
+    expect(Math.abs(p - tall)).toBeLessThanOrEqual(1);   // it folds from the height it had
+    await page.evaluate(S => document.querySelectorAll('.t-wd__role').forEach(r => r.getAnimations().filter(eval(S)).forEach(a => a.finish())), WAAPI);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-wd__role')).position)).toBe('absolute');   // then hidden as before, still read with the name
+    expect(errors).toEqual([]);
+  });
+  test("768 × 1024: a feedback line opens the panel’s room from the height it had, the four above moving with it; the end is the one motion off gives @CC-04", async ({ page, browser }) => {
+    const errors = await open(page, SIZES.tablet);
+    await page.evaluate(() => { const e = __n.o.onEnd; __n.o.onEnd = null; e(); }); await page.waitForTimeout(300);
+    await page.locator(panel(1)).click();
+    await page.waitForFunction(() => window.__n && __n.lines[0] && __n.lines[0].id === 'C1-07', null, { timeout: 5000 });
+    await line(page, 0); await page.waitForTimeout(900);
+    const top = () => page.evaluate(() => Math.round(document.querySelector('.t-wd__panels').getBoundingClientRect().bottom + scrollY));   // the four's lower edge: the panel under them takes the room
+    const before = await top();
+    const held = await page.evaluate(S => { __n.o.onLine(__n.lines[1], 1); const a = document.querySelector('.t-wd__panel-fb').getAnimations().filter(eval(S))[0]; if (!a) return false; a.pause(); a.currentTime = 0; return true; }, WAAPI);
+    expect(held).toBe(true);
+    expect(Math.abs(await top() - before)).toBeLessThanOrEqual(2);   // nothing jumps
+    await page.evaluate(S => document.querySelector('.t-wd__panel-fb').getAnimations().filter(eval(S)).forEach(a => a.finish()), WAAPI);
+    const after = await top(); expect(before - after).toBeGreaterThan(20);
+    const other = await browser.newContext({ viewport: SIZES.tablet, reducedMotion: 'reduce' }), off = await other.newPage();   // the same steps with motion off
+    await openCourse(off, 'fast=1'); await off.locator('#gate-go').click(); await off.locator('#home-t').waitFor();
+    await hold(off); await goTo(off, ID); await off.waitForFunction(() => window.__n);
+    await off.evaluate(() => { const e = __n.o.onEnd; __n.o.onEnd = null; e(); }); await off.locator(panel(1)).click();
+    await off.waitForFunction(() => window.__n && __n.lines[0] && __n.lines[0].id === 'C1-07'); await line(off, 0); await line(off, 1); await off.waitForTimeout(300);
+    expect(await off.evaluate(() => document.querySelector('.t-wd__panel-fb').getAnimations().length)).toBe(0);
+    expect(await off.evaluate(() => Math.round(document.querySelector('.t-wd__panels').getBoundingClientRect().bottom + scrollY))).toBe(after);
+    await other.close();
+    expect(errors).toEqual([]);
+  });
 });
