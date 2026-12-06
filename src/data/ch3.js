@@ -14,7 +14,11 @@
    C3-06 says its steps. Principles: storyboard v5.2, Chapter 3, requests A to C (wording from its principle table).
    Words on screen that are not in the storyboard (DxT drafts, not reviewed by Suntory): the stamp's two lines are the storyboard's result
    text split in two ("You paused · Good call"); the duty and check tiles are C3-01's own words; the attachment's label "attached letter"
-   is the email's own words. Senders are roles, not names, so no real employee or supplier can be matched.
+   is the email's own words. DxT drafts: the screen titles ("Everyone has a part", a cut of C3-01; "Your inbox", from C3-02), the inbox's
+   hint ("Your feedback will appear here after each decision."), the forwarding note's caption ("Forwarded by a senior colleague:", from the
+   storyboard's description of request B), the senders' avatar letters, and the alt texts. Request A's Check and Ask steps are DxT's, from
+   VO script v1.1 (not in v1.2 or the storyboard): to confirm with Suntory. Senders are roles, not names, so no real employee or supplier can
+   be matched.
    Pictures: P1 (the desk in three depths) and P2 (the attached letter), made by DxT with Grok on 5 Dec 2026 (docs/pictures-ch3.md). */
 (function () {
   var N = 'Narrator';
