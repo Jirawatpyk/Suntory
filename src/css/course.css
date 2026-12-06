@@ -846,6 +846,9 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-wd.is-chosen .t-wd__fb { overflow: visible; }
   .t-wd.is-chosen .t-wd__panel-fb { height: auto; }
 }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .t-wd.is-chosen .t-wd__stage { contain: size; }   /* the four take the row they are given: WebKit sized it from the four as they were before the choice (701 px, not 615), and the page scrolled until the feedback ended (CC-06) */
+}
 
 /* a phone: four bands; after the choice a row of tiles pinned under the header, their tags as pills under them */
 @media (max-width: 767px) {
@@ -854,7 +857,14 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-wd__q { font-size: 18px; }
   .t-wd__sub { min-height: 70px; align-items: flex-start; }
   .t-wd__sub > .sf-subtitle { margin: 0; width: 100%; }
-  .t-wd__panels { grid-template-columns: none; grid-template-rows: var(--tracks, repeat(4, minmax(0, 1fr))); gap: 6px; }
+  .t-wd__panels { grid-template-columns: none; grid-template-rows: var(--tracks, repeat(4, minmax(0, 1fr))); gap: var(--wd-gap); }
+  /* a band is never shorter than its badge (character.js reads each badge's height): a short phone, or wider text spacing, makes the four
+     taller and the page scrolls, never cuts a card (a11y review, 6 Dec 2026). The stage takes the room it is given, or the four floors if
+     they need more (contained: the four's own sizes never set it, so no band grows with another's) */
+  .t-wd { --wd-gap: 6px; --wd-pad: 4px; }
+  .t-wd:not(.is-chosen) { align-self: start; height: auto; min-height: max(360px, calc(100dvh - var(--wd-chrome) - 20px)); }
+  .t-wd:not(.is-chosen) .t-wd__stage { contain: size; min-height: calc(var(--fits, 0px) + 4 * var(--wd-pad) + 3 * var(--wd-gap)); }
+  .t-wd:not(.is-chosen) .t-wd__panel { min-height: calc(var(--fit, 0px) + var(--wd-pad)); }
   .t-wd__panel { border-radius: var(--sf-radius-md); }
   .t-wd__pic { --x: 50%; }
   .t-wd__badge { left: 12px; right: 12px; bottom: auto; top: 50%; translate: 0 -50%; width: auto; max-width: none; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px;
@@ -914,6 +924,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
      (redesign)"; a property other than opacity and transform, so measured as .claude/rules/css.md asks: about 59 fps with the CPU slowed 6 times) */
   .sf-motion .t-wd__panels { transition: grid-template-columns var(--sf-dur-story) var(--sf-ease-in-out), grid-template-rows var(--sf-dur-story) var(--sf-ease-in-out); }
   .sf-motion .t-wd.is-arriving .t-wd__panels { transition: none; }   /* the step aside places them at once, under its fade */
+  .sf-motion .t-wd.is-first .t-wd__stage, .sf-motion .t-wd.is-first .t-wd__panel { transition: min-height var(--sf-dur-story) var(--sf-ease-in-out); }   /* a phone whose four need more room than it has: the room follows each introduction with the widening, never at once (at the question it follows the role lines as they unfold) */   /* the step aside places them at once, under its fade */
   /* What hides the four for a moment (the covers, the step aside) finishes even while Pause holds the screen: four buttons that can take
      focus are never held unseen (as motion.hold() ends a control's arrival); what follows waits for Play. */
   .sf-held #main .t-wd.is-first .t-wd__frame::before, .sf-held #main .t-wd.is-first .t-wd__frame::after,

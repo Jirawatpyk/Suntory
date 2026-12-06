@@ -407,10 +407,17 @@ SF.chrome = (function () {
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
-      /* A control reached with Tab is not left under a docked subtitle (AU-01). The page's scroll padding does this where the browser honours it when
-         it brings a focused control into view; Firefox does not, so the course checks once that browser has scrolled. */
-      main.addEventListener('focusin', function (e) { requestAnimationFrame(function () { var s = main.querySelector('.sf-subtitle.is-docked'), t = e.target; if (!s || s.hidden || document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
-        var over = t.getBoundingClientRect().bottom - (s.getBoundingClientRect().top - 8); if (over > 0) window.scrollBy(0, Math.ceil(over)); }); });
+      /* A control reached with Tab is not left under the header or the footer while they stay on the window, nor under a docked subtitle (AU-01).
+         The page's scroll padding does this where the browser honours it when it brings a focused control into view; Firefox does not, so the
+         course checks once that browser has scrolled (the last band of c1-who at 390 × 664 with wider text spacing: a11y review, 6 Dec 2026). */
+      var tabbed = 0; document.addEventListener('keydown', function (e) { if (e.key === 'Tab') tabbed = Date.now(); }, true);
+      main.addEventListener('focusin', function (e) { var tab = Date.now() - tabbed < 500; requestAnimationFrame(function () { var t = e.target; if (document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
+        var s = main.querySelector('.sf-subtitle.is-docked'), b = t.getBoundingClientRect(), d = 0;
+        if (s && !s.hidden) d = Math.max(0, b.bottom - (s.getBoundingClientRect().top - 8));   // clear of the docked bar, as tall as it is
+        /* the header and the footer: only for Tab (focus a template moves on, as to a feedback, keeps the place SF.chrome.show() gave it), and
+           never a tall control's top under the header */
+        if (!d && tab) { var r = room(), low = r.bottom + 4, high = r.top - 4; if (b.bottom > low) d = Math.min(b.bottom - low, b.top - high); else if (b.top < high) d = b.top - high; }
+        if (d) window.scrollBy(0, d > 0 ? Math.ceil(d) : Math.floor(d)); }); });
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
