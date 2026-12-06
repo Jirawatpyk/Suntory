@@ -13,7 +13,11 @@
   var h = SF.h;
   SF.templates.concern = {
     layout: 'story', mainClass: 't-main--c8',
-    check: function (sc, stop) { if (!sc.vo || sc.vo.length !== 1) stop('one line'); },
+    check: function (sc, stop) {
+      if (!sc.vo || sc.vo.length !== 1) stop('one line');
+      if (!sc.reasons || !sc.reasons.items || !sc.reasons.items.length) stop('reasons: { items }');
+      if (!sc.turn || !sc.high || !sc.low || !sc.lowAt || !sc.seal || !sc.seal.at) stop('turn, high, low, lowAt and seal: { text, at }');
+    },
     render: function (sc, ctx) {
       var t = sc.vo[0].text, s = function (p) { return Math.max(0, SF.words.startOf(p, t)); };
       ctx.main.innerHTML = '<div class="t-c8 t-bar" data-subtitles>' + (sc.bg ? '<img class="t-bar__bg" src="' + h(SF.asset(sc.bg)) + '" alt="">' : '') +

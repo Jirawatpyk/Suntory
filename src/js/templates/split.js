@@ -16,7 +16,10 @@
   var h = SF.h;
   SF.templates.split = {
     layout: 'story', mainClass: 't-main--c8',
-    check: function (sc, stop) { if (!sc.duties || sc.duties.length !== 3) stop('three duties'); if (!sc.one || !sc.one.face) stop('one: { name, face }'); },
+    check: function (sc, stop) {
+      if (!sc.duties || sc.duties.length !== 3) stop('three duties'); if (!sc.one || !sc.one.face) stop('one: { name, face }');
+      if (!sc.people || sc.people.length !== 3) stop('three people'); if (!sc.check || !sc.at) stop('check and at');
+    },
     render: function (sc, ctx) {
       var t = sc.vo[0].text, from = Math.max(0, SF.words.startOf(sc.at, t));
       var steps = sc.duties.map(function (d, k) {

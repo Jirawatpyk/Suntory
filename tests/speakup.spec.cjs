@@ -220,6 +220,23 @@ test.describe('with motion off', () => {
     expect(q).toEqual({ played: false, btns: true, rewound: true });
   });
 
+  test('Replay starts each screen again: what arrived with the words goes, and arrives with them again (a pov screen during its first line, the routes, the findings, the rewind) @AU-04 @SU-03 @SU-06 @SU-07 @SU-09', async ({ page }) => {
+    await open(page, SIZES.desktop); let n = 0;
+    const cases = [['c8-notice', [[0, 1]], '.t-pov', 'is-key', '.t-pov__note.is-on'], 
+      ['c8-routes', [[0, 1], [1, 1]], '.t-routes', 'is-fact', '.t-route.is-on'], ['c8-findings', [[0, 1]], '.t-case8', null, '.t-file__item.is-on, .t-tl__pt.is-found'], ['c8-prevent', [[0, 1]], '.t-case8', 'is-rewound', null]];
+    for (const [id, steps, root, cls, sel] of cases) {
+      await hold(page); await goTo(page, id);
+      for (const [i, f] of steps) await line(page, i, f);
+      if (cls) expect(await has(page, root, cls), id).toBe(true);
+      if (sel) expect(await page.evaluate(s => document.querySelectorAll(s).length, sel), id).toBeGreaterThan(0);
+      await line(page, 0);   // Replay: the first line starts again
+      if (cls) expect(await has(page, root, cls), id + ' after Replay').toBe(false);
+      if (sel) expect(await page.evaluate(s => document.querySelectorAll(s).length, sel), id + ' after Replay').toBe(0);
+      n++;
+    }
+    expect(n).toBe(4);   // c8-report's folder and bubble come with C8-06's first word, so they are back at once
+  });
+
   test('under 1024 px the timeline runs down the page, a row per point, and the rewind runs up it; at 320 px nothing pushes the page sideways @SU-10', async ({ page }) => {
     await open(page, SIZES.tablet); await hold(page); await goTo(page, 'c8-prevent');
     const v = await page.evaluate(() => { const t = document.querySelector('.t-tl__track').getBoundingClientRect(), pts = [...document.querySelectorAll('.t-tl__pt')].map(p => p.getBoundingClientRect());

@@ -13,7 +13,12 @@
   var h = SF.h;
   SF.templates.routes = {
     layout: 'story', mainClass: 't-main--c8',
-    check: function (sc, stop) { if (!sc.routes || sc.routes.length !== 3) stop('three routes'); },
+    check: function (sc, stop, warn) {
+      if (!sc.routes || sc.routes.length !== 3) stop('three routes');
+      if (!sc.vo || sc.vo.length !== 2) stop('two lines: C8-04 and C8-05');
+      if (!sc.fact || !sc.fact.figure || !sc.fact.at || !sc.everyone || !sc.everyone.at) stop('fact: { figure, text, at }, everyone: { at, label }');
+      else (sc.routes || []).forEach(function (r) { if (!SF.words.has(r.at, sc.vo[0].text)) warn('"' + r.at + '" is not words of C8-04'); });
+    },
     render: function (sc, ctx) {
       var a = sc.vo[0].text, b = sc.vo[1].text, F = sc.fact, R = 15.9155;   // r for a 100-unit circumference
       var curve = function (k) { var y = [50, 150, 250][k]; return 'M0 150 C 55 150, 45 ' + y + ', 100 ' + y; };
@@ -36,7 +41,7 @@
       var svg = root.querySelector('.t-routes__lines');
       function aim() { var R = svg.getBoundingClientRect(); if (!svg.isConnected || !R.height) return; var top = R.top, H = R.height;   // an svg's clientHeight is 0 in Chromium
         [].forEach.call(cards, function (c, k) { var r = c.getBoundingClientRect(), y = Math.round(300 * (r.top + r.height / 2 - top) / H); lines[k].setAttribute('d', 'M0 150 C 55 150, 45 ' + y + ', 100 ' + y); }); }
-      aim(); if (window.ResizeObserver) new ResizeObserver(aim).observe(root);
+      aim(); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!root.isConnected) { ro.disconnect(); return; } aim(); }); ro.observe(root); }   // let go with the screen
       var PHONE = window.matchMedia('(max-width: 767px)');
       function at(i, f) {
         sc.routes.forEach(function (r, k) { if (i > 0 || f >= Math.max(0, SF.words.startOf(r.at, a))) { cards[k].classList.add('is-on'); lines[k].classList.add('is-on'); } });
@@ -44,7 +49,10 @@
         if (i > 1 || (i === 1 && f >= Math.max(0, SF.words.startOf(sc.everyone.at, b)))) root.classList.add('is-all');
       }
       if (ctx.seen) { root.classList.add('t-c8--seen'); counted = true; var c = root.querySelector('.t-countup'); if (c) c.textContent = c.getAttribute('data-pre') + c.getAttribute('data-n') + c.getAttribute('data-post'); at(2, 1); }
-      return { onLine: function (l, i) { at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
+      /* Replay: the first line again puts the routes and the fact back to their start, so they arrive with their words again (AU-04) */
+      var went = false;
+      function reset() { [].forEach.call(cards, function (c) { c.classList.remove('is-on'); }); [].forEach.call(lines, function (l) { l.classList.remove('is-on'); }); root.classList.remove('is-fact', 'is-all'); counted = false; }
+      return { onLine: function (l, i) { if (i === 0 && went) reset(); went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
     }
   };
 })();

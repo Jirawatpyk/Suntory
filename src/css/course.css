@@ -1593,7 +1593,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-c8 .sf-eyebrow { margin: 0 0 4px; }
 .t-c8 h1, .t-c8 h2 { margin: 0; }
 .t-c8 h1.sf-h2 { font-size: 30px; line-height: 1.2; }   /* one heading size on every Chapter 8 screen */
-.t-c8--seen, .t-c8--seen * { transition: none !important; }
+.t-c8--seen, .t-c8--seen *:not(.sf-vote__btn) { transition: none !important; }   /* the controls keep their own hover and press */
 
 /* ---------- T12a DepthScene (pov.js; SU-01 to SU-04) ---------- */
 .t-pov__pic { position: absolute; inset: 0; overflow: hidden; border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); isolation: isolate; }

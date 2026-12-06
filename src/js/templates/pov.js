@@ -27,6 +27,8 @@
     check: function (sc, stop, warn) {
       if (!sc.alt) stop('needs alt');
       if (!sc.layers || !sc.layers.length) stop('needs layers');
+      if (!sc.size || sc.size.length !== 2) stop('size: [w, h] of the picture');
+      if (sc.key && (!sc.key.img || !sc.key.glow)) stop('key: { img, glow, line, at }');
       (sc.notes || []).concat(sc.key ? [sc.key] : [], sc.seal ? [sc.seal] : []).forEach(function (c) {
         if (!sc.vo[c.line]) stop('a cue names a line this screen does not have');
         else if (c.at && !SF.words.has(c.at, sc.vo[c.line].text)) warn('"' + c.at + '" is not words of its line');
@@ -61,11 +63,12 @@
       var pix = root.querySelector('.t-pov__pix'), pim = pix && root.querySelector('.t-pov__key img');
       function place() { if (!pix || !pix.isConnected) return; var W = pim.clientWidth, H = pim.clientHeight, pw = sc.size[0], ph2 = sc.size[1], k = Math.max(W / pw, H / ph2), c = (sc.crop || '50% 50%').split(' ').map(parseFloat);
         pix.style.width = pw + 'px'; pix.style.height = ph2 + 'px'; pix.style.transform = 'translate(' + (W - pw * k) * c[0] / 100 + 'px,' + (H - ph2 * k) * c[1] / 100 + 'px) scale(' + k + ')'; }
-      if (pix) { place(); if (window.ResizeObserver) new ResizeObserver(place).observe(pim); }
+      if (pix) { place(); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!root.isConnected) { ro.disconnect(); return; } place(); }); ro.observe(pim); } }   // let go with the screen
       var went = false;
       function again() { root.classList.remove('is-key', 'is-here'); if (sc.focus) root.classList.add('is-' + sc.focus.start); [].forEach.call(root.querySelectorAll('.is-on'), function (el) { el.classList.remove('is-on'); }); }
       if (ctx.seen) { root.classList.add('t-pov--seen'); at(sc.vo.length, 1); }
-      return { onLine: function (line, i) { if (i === 0 && went) again(); if (i > 0) went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
+      /* Replay starts the lines again: the first line again, after any line has started, puts the screen back to its start (AU-04) */
+      return { onLine: function (line, i) { if (i === 0 && went) again(); went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
     }
   };
 })();

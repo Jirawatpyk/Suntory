@@ -29,7 +29,12 @@
   }
   SF.templates.casefile = {
     layout: 'story', ownAudio: true, mainClass: 't-main--c8',
-    check: function (sc, stop) { if (!Array.isArray(sc.points) || sc.points.length < 3) stop('points'); },
+    check: function (sc, stop) {
+      if (!Array.isArray(sc.points) || sc.points.length < 3) stop('points');
+      if (sc.part === 'findings' && (!sc.badge || !sc.findings || !sc.findings.length)) stop('findings: badge and findings');
+      if (sc.part === 'prevent' && (!sc.ask || !sc.answers || !sc.heads || !sc.feedback || !sc.gates || !sc.rewind)) stop('prevent: ask, answers, heads, feedback, gates and rewind');
+      if (sc.part !== 'findings' && sc.part !== 'prevent') stop('part: findings or prevent');
+    },
     render: function (sc, ctx) {
       var findings = sc.part === 'findings';
       var body = findings ?
@@ -46,7 +51,9 @@
         var items = root.querySelectorAll('.t-file__item'), t = sc.vo[0].text;
         var at = function (f) { sc.findings.forEach(function (x, k) { if (f >= Math.max(0, SF.words.startOf(x.at, t))) { items[k].classList.add('is-on'); x.points.forEach(function (p) { if (pts[p]) pts[p].classList.add('is-found'); }); } }); };
         if (ctx.seen) { root.classList.add('t-c8--seen', 'is-done'); at(1); }
-        ctx.say(sc.vo, function () { at(1); root.classList.add('is-done'); ctx.done(ctx.seen); }, { onLine: function () { at(0); }, onProgress: function (_, i, f) { at(f); } });
+        /* Replay: the line again unstamps the findings and the moments, so they come with their words again (AU-04) */
+        var went = false, unstamp = function () { [].forEach.call(root.querySelectorAll('.is-on, .is-found'), function (el) { el.classList.remove('is-on', 'is-found'); }); root.classList.remove('is-done'); };
+        ctx.say(sc.vo, function () { at(1); root.classList.add('is-done'); ctx.done(ctx.seen); }, { onLine: function () { if (went) unstamp(); went = true; at(0); }, onProgress: function (_, i, f) { at(f); } });
         return;
       }
 
@@ -86,8 +93,9 @@
       var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
       if (vote) { rewound(true); draw(); feedback(true); return; }
       if (heard || ctx.seen) { rewound(true); draw(); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
+      var heardOnce = false;   // Replay of the question before an answer: the line runs forward from Today again (AU-04)
       ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); SF.chrome.announce(sc.ask); }, {
-        before: draw, onProgress: function (_, i, f) { if (f >= rw) rewound(false); } });
+        before: draw, onLine: function () { if (heardOnce && !vote) root.classList.remove('is-rewound'); heardOnce = true; }, onProgress: function (_, i, f) { if (f >= rw) rewound(false); } });
     }
   };
 })();
