@@ -254,18 +254,32 @@ test.describe('with motion', () => {
   test('the debrief’s figure counts up to 84% as the screen opens, its words read at once, its box as wide as the figure; Pause holds it @CL-12 @AU-03', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); });
-    await goTo(page, 'c5-debrief');
     const read = () => page.evaluate(() => { const f = document.querySelector('.sf-fact__figure'), c = f.querySelector('.t-countup');
       return { shown: c && c.textContent, hidden: c && c.getAttribute('aria-hidden'), said: f.querySelector('.sf-visually-hidden').textContent, w: c && Math.round(c.getBoundingClientRect().width) }; });
-    await page.waitForFunction(() => { const c = document.querySelector('.t-countup'); return c && /^[1-9]\d?%$/.test(c.textContent) && c.textContent !== '84%'; });   // part way
-    const mid = await read();
-    expect(mid.hidden).toBe('true'); expect(mid.said).toBe('84%');
-    await page.click('#ftr [data-act="pause"]'); await page.waitForTimeout(400);
-    const held = await read(); await page.waitForTimeout(400);
-    expect((await read()).shown).toBe(held.shown);   // held
-    await page.click('#ftr [data-act="pause"]');
-    await page.waitForFunction(() => document.querySelector('.t-countup').textContent === '84%', null, { timeout: 4000 });
-    expect((await read()).w).toBe(mid.w);   // the box never changed width
+    const frames = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    /* Held from the page the moment the figure is drawn, as Pause holds the screen (motion.js hold(); the footer's button is tested in
+       pause.spec): the count is short, and a loaded WebKit can draw no frame for 400 ms or more, so a Pause pressed from the test often came
+       after it had ended, and two reads of "84%" proved nothing (CI, 6 Dec 2026). The figure is written once a frame from its clock, so each
+       read waits for two frames first. */
+    await page.evaluate(() => new Promise(done => {
+      new MutationObserver((ms, o) => { if (!document.querySelector('.t-countup')) return; o.disconnect(); SF.motion.hold(true); done(); }).observe(document.getElementById('main'), { childList: true, subtree: true });
+      __course.engine.go(COURSE.screens.findIndex(x => x.id === 'c5-debrief')); }));
+    await frames();
+    const held = await read();
+    expect(held.hidden).toBe('true'); expect(held.said).toBe('84%');   // counting: the digits hidden, the figure itself read at once
+    expect(held.shown).not.toBe('84%');
+    // it counts: its clock set half way (still held), the figure shows a count part way, with the ease's quick start
+    await page.evaluate(() => { const a = document.querySelector('.t-countup').getAnimations()[0], t = a.effect.getComputedTiming(); a.currentTime = t.delay + t.duration / 2; });
+    await frames();
+    const half = await read();
+    expect(half.shown).toMatch(/^[1-9]\d?%$/); expect(parseInt(half.shown, 10)).toBeGreaterThan(42); expect(half.shown).not.toBe('84%');
+    await page.waitForTimeout(400); await frames();
+    expect((await read()).shown).toBe(half.shown);   // held
+    await page.evaluate(() => SF.motion.hold(false));
+    // it ends on the figure: a bounded wait, not a speed test (the rest of the count is about 0.6 s, but the figure is written on a frame,
+    // and a loaded WebKit can draw none for seconds: 4 s ran out once in about 100 runs in the CI image)
+    await page.waitForFunction(() => document.querySelector('.t-countup').textContent === '84%', null, { timeout: 10000 });
+    expect((await read()).w).toBe(held.w);   // the box never changed width
     expect(errors).toEqual([]);
   });
 
@@ -353,14 +367,16 @@ test.describe('with motion', () => {
     for (const k of keys.slice(0, -1)) await press(page, k);
     await finish(page, '.t-hunt__side');
     await press(page, keys[keys.length - 1]);
-    await page.click('#ftr [data-act="pause"]');
-    const held = await page.evaluate(() => { const s = document.querySelector('.t-hunt__side'), q = s.querySelector('.t-ask').getBoundingClientRect(), b = s.getBoundingClientRect();
+    /* the screen held as Pause holds it (motion.js hold(); the footer's button is tested in pause.spec), in the same step as the reading: from
+       the test, a Pause can come before the question's narration has started on a loaded runner, and Pause with nothing playing plays the
+       screen again instead of holding it (CI and the CI image, 6 Dec 2026) */
+    const held = await page.evaluate(() => { SF.motion.hold(true); const s = document.querySelector('.t-hunt__side'), q = s.querySelector('.t-ask').getBoundingClientRect(), b = s.getBoundingClientRect();
       return { running: s.getAnimations({ subtree: true }).filter(a => a.playState === 'running' || a.playState === 'paused').length, whole: Math.round(b.height) === s.scrollHeight && q.bottom <= b.bottom + 1, ghost: !!s.querySelector('.t-leaving') && getComputedStyle(s.querySelector('.t-leaving')).opacity !== '0' }; });
     expect(held).toEqual({ running: 0, whole: true, ghost: false });
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-ask')).animationDelay)).not.toBe('0s');   // the question waited for the sixth card to fade
     await press(page, 'mug');   // a card that arrives while the screen is held is shown at once, never held unseen
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-hunt__side > .sf-clue-card:not(.t-leaving)')).opacity)).toBe('1');
-    await page.click('#ftr [data-act="pause"]');   // Play
+    await page.evaluate(() => SF.motion.hold(false));   // Play
     await page.locator('.sf-vote__btn[data-a="y"]').click();
     await page.reload(); await page.locator('#gate-go').click();   // a reload resumes the hunt, finished
     await expect(page.locator('.t-ask .sf-feedback')).toBeVisible();
