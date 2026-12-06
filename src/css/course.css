@@ -71,24 +71,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Traits under a lesson card (data: traits.under, SC-07): one column in the card's place, so the card and its points never meet, whatever the picture's size */
 .t-stack { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sf-space-3); }
 .t-stack > .t-over { position: static; max-width: none; }
-/* Traits under their own line's lesson card with a top (c3-bridge): the column runs to the foot of the picture; the points sit at their top (--rise,
-   a share of the column) while the card leaves room, and 12 px under the card when it grows (the learner's text spacing, WCAG 1.4.12; SC-07) */
-.t-stack--own { bottom: 0; } .t-stack--own > .t-beat { flex-shrink: 0; } .t-stack--own > .t-beat:not(.t-over--traits) { min-height: calc(var(--rise) - var(--sf-space-3)); }
-/* Where that card and its points do not fit on the picture beside the requests and above the subtitle (the learner's text spacing on a smaller picture,
-   a 900 × 600 window), the template puts them, and the subtitle, under the picture for the line (scene.js, fit; survey item 14, board "Chapter 3"
-   row 2b, approved 3 Dec 2026; SC-07, LY-07), as on an upright tablet. The page then scrolls, so the scene is no longer held to the free height: the
-   picture keeps the size the window gives it, worked out from the window rather than from the main area, whose height now follows what is in it, less
-   the room kept for a docked subtitle as the main area does (chrome.js, dockRoom), so the subtitle under it stays in view as it does today. */
-.t-beat.t-beat--unseen { visibility: hidden; }   /* laid out for the template to measure, never painted */
-@media (min-width: 768px) {
-  .sf-main--scene.t-main--under { container-type: normal; }
-  .t-scene.t-scene--under { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - var(--sf-dock-room, 0px)) * 1232 / 554)); gap: var(--sf-space-3); }
-  .t-scene.t-scene--under > .sf-subtitle { order: 1; position: static; transform: none; width: auto; max-width: none; margin-top: 0; }   /* the scene's gap spaces it (a tablet's own rule gives it a margin) */
-  .t-scene--under .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); }
-  .t-scene--under .t-over { position: static; max-width: none; left: auto; top: auto; }
-  .t-scene--under .t-stack { display: contents; position: static; } .t-scene--under .t-stack--own > .t-beat { min-height: 0; }
-  .t-scene--under .t-over .sf-lesson { width: auto; max-width: none; } .t-scene--under .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }
-}
 @media (prefers-reduced-motion: no-preference) {
   .t-beat.is-on, .t-trait.is-on { animation: sf-fade-in var(--sf-dur-slow) var(--sf-ease-out); }
 }
@@ -101,7 +83,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
   .t-over { position: static; max-width: none; left: auto; top: auto; }
   .t-stack { display: contents; position: static; }   /* its card and points take their places in the column under the picture */
-  .t-over .sf-lesson { width: auto; } .t-scene--long .t-over .sf-lesson { max-width: none; }   /* a long scene's lesson card as wide as the picture over it */
+  .t-over .sf-lesson { width: auto; }
   .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }
   .sf-scene .sf-bubble { display: none; }   /* the words are in the subtitle */
 }
@@ -116,60 +98,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-scene--cut-phone .t-contact { display: none; }
 }
 
-/* ---------- T04 Inbox decision ---------- */
-/* A mail client on the page ground (no frame: the white reading pane is the sheet). A narrow list on the left, the pane on the right. */
-@media (min-width: 768px) { .t-main--inbox { display: flex; padding-block: var(--sf-space-5); } }
-@media (min-width: 768px) and (max-width: 1150px) { .t-main--inbox { padding-block: var(--sf-space-3); } }   /* a tablet: the feedback, with its quote, fits without scrolling */
-/* A phone: the open request is its own pane (its row would say the same again), and the two decisions sit side by side, so both are in view under the email. */
-@media (max-width: 767px) {
-  .t-inbox .sf-mailrow.is-open { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }   /* off the screen only: screen readers keep the list whole, with its current request */
-  .t-inbox .sf-mailrow.is-open .sf-badge { display: none; }   /* its result is the pane's badge: not said twice */
-  .t-inbox .sf-mail__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sf-space-2); }
-  .t-inbox .sf-mail__actions .sf-btn { padding-inline: var(--sf-space-3); min-width: 0; }
-}
-/* A decided request keeps the words of its email over the feedback, the ones that decide it marked (data: quote). */
-.t-quote { display: flex; flex-direction: column; gap: var(--sf-space-1); margin: 2px 0 0; padding: 0 0 0 var(--sf-space-3); border-left: 3px solid var(--sf-border-subtle); color: var(--sf-fg-muted); font-size: 15px; line-height: 1.5; }
-.t-quote p { margin: 0; }
-.t-quote mark { background: var(--sf-bg-highlight-soft); color: var(--sf-fg-on-highlight); padding: 0; border-radius: var(--sf-radius-xs); }
-.t-inbox { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--sf-space-6); align-items: stretch; }
-.t-inbox__list { display: flex; flex-direction: column; gap: var(--sf-space-3); min-width: 0; }
-.t-inbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-3); }
-.t-inbox__head h1 { margin: 0; }
-.t-inbox__fb:empty { display: none; }
-/* The three steps stand side by side only where the feedback is wide enough for their words (it is narrow on a tablet and in a small window). */
-.t-inbox__fb { container-type: inline-size; }
-/* Narrow: one step to a line, its word then its words, close together (no arrows between them: the steps are numbered by their order). */
-@container (max-width: 520px) { .sf-root .sf-feedback--guide .sf-prompt { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-2); } .sf-root .sf-feedback--guide .sf-prompt > li + li::before { display: none; }
-  .sf-root .sf-feedback--guide .sf-prompt > li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--sf-space-3); align-items: baseline; } .sf-root .sf-feedback--guide .sf-prompt__text { padding-left: 0; } }
-/* Wide: a Pause step with words of its own (request C) gets a column as wide as the other two (the Style guide sizes Pause to its word). */
-@container (min-width: 521px) { .sf-root .sf-feedback--guide .sf-prompt:has(> li:first-child .sf-prompt__text) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sf-root .sf-feedback--guide .sf-prompt:has(> li:first-child .sf-prompt__text) .sf-prompt__text { padding-left: 0; font-size: 14px; } }   /* three steps of words: each under its word, the box's full width */
-.t-inbox__hint { display: flex; align-items: center; gap: var(--sf-space-3); margin-top: var(--sf-space-2); padding-top: var(--sf-space-4); border-top: 1px solid var(--sf-border-subtle); color: var(--sf-fg-muted); }
-.t-inbox__hint p { margin: 0; font-size: 15px; }
-.t-inbox__hint .sf-icon { flex-shrink: 0; color: var(--sf-fg-accent); }
-/* The subtitle (the instruction only: the feedback needs none) keeps one place, the bottom of the pane. */
-.t-inbox .sf-mailpane > [data-subtitles] { margin-top: auto; display: flex; justify-content: center; }
-@media (prefers-reduced-motion: no-preference) { .t-inbox__fb > * { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); } }
-/* When the two decisions arrive, the line under them moves down to make room (it does not jump). */
-@keyframes t-inbox-drop { from { transform: translateY(calc(-1 * var(--t-drop, 68px))); } to { transform: none; } }
-@media (prefers-reduced-motion: no-preference) { .t-inbox .sf-mail:has(.sf-mail__actions.is-arriving) + .t-inbox__fb { animation: t-inbox-drop var(--sf-dur-base) var(--sf-ease-out); } }
-@media (max-width: 767px) { .t-inbox { --t-drop: 128px; } }
-/* A short window (a 768-high laptop leaves about 640): tighter, so the longest feedback stays above the footer. */
-@media (min-width: 768px) and (max-height: 719px) {
-  .t-main--inbox { padding-block: var(--sf-space-1); }   /* 4 px: request C has its three steps since the Chapter 3 board (3 Dec 2026) */
-  .t-inbox .sf-mailpane { padding-block: var(--sf-space-4); gap: var(--sf-space-2); }
-  .t-inbox .sf-mail--done { padding-bottom: var(--sf-space-2); }
-  .sf-root .t-inbox .sf-feedback--guide { gap: var(--sf-space-2); padding-block: var(--sf-space-3); }
-  .sf-root .t-inbox .sf-feedback--guide .sf-feedback__body { font-size: 15px; line-height: 1.45; }
-  .sf-root .t-inbox .sf-feedback--guide .sf-prompt { gap: var(--sf-space-4); } .sf-root .t-inbox .sf-feedback--guide .sf-prompt__text { padding-left: 0; font-size: 14px; }   /* a step's words under its word, the full width of its box */
-  .sf-root .t-inbox .sf-feedback--guide .sf-prompt > li + li::before { left: calc(var(--sf-space-4) / -2); }   /* the arrow in the middle of the narrower gap */
-}
-/* A narrow desktop window: the list gives room to the pane. */
-@media (min-width: 768px) and (max-width: 1150px) { .t-inbox { grid-template-columns: 290px minmax(0, 1fr); gap: var(--sf-space-4); } .t-inbox .sf-mailrow .sf-badge { grid-column: 1 / 4; }   /* the narrow list: the result takes the row's full width, so it stays on one line */ .t-inbox .sf-mailpane { padding-inline: var(--sf-space-5); } }
-@media (max-width: 767px) {   /* phone: one column; the pane sits under its request in the list */
-  .t-inbox { display: block; }
-  .t-inbox .sf-maillist .sf-mailpane { margin-top: var(--sf-space-2); }
-}
 
 /* ---------- T05 Question ---------- */
 .t-q { align-items: start; }
@@ -791,49 +719,8 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 
 
 
-/* Four points under a lesson (c3-bridge): two columns from a tablet's width up, so they end above the subtitle on a short window and line up under the picture on an upright tablet. A phone keeps its row. */
-.t-over .sf-traits + .sf-traits { margin-top: var(--sf-space-3); }   /* a second group of points for the second half of a long line */
-@media (min-width: 768px) { .t-over .sf-traits--2 { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; }
-  /* two groups of two columns share one grid, so the second column starts at the same place in both */
-  .t-over--cols2.is-on { display: grid; grid-template-columns: repeat(2, max-content); justify-items: start; gap: var(--sf-space-2); } .t-over--cols2 > .sf-traits--2 { display: contents; }
-  .t-over--cols2 > .sf-traits + .sf-traits { margin-top: 0; } .t-over--cols2 > .sf-traits + .sf-traits > li:nth-child(-n+2) { margin-top: calc(var(--sf-space-3) - var(--sf-space-2)); }
-  .t-over--cols2 > .sf-traits + .sf-traits > .t-trait--label + li:nth-child(2) { margin-top: 0; } }   /* under a heading the gap sits above the heading */
-/* A small picture (under 500 px high: a short or narrow window held wide; c3-bridge's rows under a heading): the points sit closer, so the last ends above the subtitle. */
-@media (min-width: 768px) and (orientation: landscape) { @container (max-height: 500px) or (max-width: 1120px) {
-  .t-over--cols2.is-on { gap: var(--sf-space-1); } .t-over--cols2 .sf-traits > li { padding-block: 5px; } .t-over--cols2 .sf-traits > .t-trait--label { padding-top: 0; } } }
-/* the same under the picture of an upright tablet under 900 px high, where the points share the room with the subtitle */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (max-height: 899px) {
-  .t-over--cols2.is-on { gap: var(--sf-space-1); } .t-over--cols2 .sf-traits > li { padding-block: 5px; } .t-over--cols2 .sf-traits > .t-trait--label { padding-top: 0; } }
-/* A group's heading (data: label): a small heading over its points, not another point. */
-.t-over .sf-traits > .t-trait--label { grid-column: 1 / -1; flex-basis: 100%; background: none; border: 0; box-shadow: none; padding: var(--sf-space-1) 0 0; font-family: var(--font-sans); font-size: 13px; font-weight: 700; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--sf-fg-default); }
 
-/* The requests of the chapter's inbox on your screen (data: inbox): one quiet panel over the empty wall, not three buttons. The results (inbox.results) are the same panel, with the learner's decisions. */
-.t-mail.is-on { position: absolute; right: 3%; top: 3%; width: min(360px, 32%); z-index: var(--sf-z-overlay); padding: var(--sf-space-1) 0; border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); }
-.t-mail__head { margin: 0; padding: 6px 14px; font-family: var(--font-sans); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; color: var(--sf-fg-muted); }
-.t-mail__row { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 14px; border-top: 1px solid var(--sf-border-subtle); font-size: 13px; line-height: 1.3; }
-.t-mail > .t-mail__row:first-child { border-top: 0; }
-.t-mail__row .sf-avatar { grid-row: 1 / 3; width: 28px; height: 28px; font-size: 13px; align-self: start; }
-.t-mail__from, .t-mail__time { color: var(--sf-fg-muted); } .t-mail__time { font-size: 12px; } .t-mail__subject { grid-column: 2 / 4; font-weight: 700; color: var(--sf-fg-default); }
-.t-mail__row .sf-badge { grid-column: 2 / 4; justify-self: start; white-space: normal; text-align: left; height: auto; line-height: 1.3; padding-block: 3px; }
-.t-mail--results .t-mail__row { grid-template-columns: 28px 1fr; row-gap: 6px; } .t-mail--results :is(.t-mail__from, .t-mail__time) { display: none; } .t-mail--results .t-mail__subject { grid-column: 2; }
-@media (prefers-reduced-motion: no-preference) { .t-mail.is-on .t-mail__row { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) both; } .t-mail.is-on .t-mail__row:nth-child(3) { animation-delay: calc(var(--sf-dur-story) / 2); } .t-mail.is-on .t-mail__row:nth-child(4) { animation-delay: var(--sf-dur-story); } }
-/* A tablet held upright (its points under the picture): the wall is on the left of the picture, so the requests say only who and what; the results go under the picture, one to a line, clear of the desk. */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
-  .t-mail--new.is-on { left: 3%; right: auto; top: 6%; width: min(290px, 42%); } .t-mail--new .t-mail__row { grid-template-columns: 24px 1fr; } .t-mail--new :is(.t-mail__from, .t-mail__time) { display: none; }
-  .t-mail--new .t-mail__subject { grid-column: 2; } .t-mail--new .t-mail__row .sf-avatar { grid-row: auto; width: 24px; height: 24px; font-size: 12px; }
-  .t-mail--results.is-on { position: static; width: auto; margin: var(--sf-space-1) 0 0; } .t-mail--results .t-mail__row { grid-template-columns: 28px 1fr auto; } .t-mail--results .t-mail__row .sf-avatar { grid-row: auto; }
-  .t-mail--results .t-mail__row .sf-badge { grid-column: 3; grid-row: 1; margin: 0; }
-}
-/* A phone: the requests are one line on the picture (its heading); the results go under the lesson. */
-@media (max-width: 767px) {
-  .t-mail--new.is-on { left: 10px; bottom: 10px; top: auto; right: auto; width: auto; padding: 0; border-radius: var(--sf-radius-pill); }
-  .t-mail--new .t-mail__head { padding: 5px 12px; font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--sf-fg-default); }
-  .t-mail--new .t-mail__row { display: none; }
-  .t-mail--results.is-on { position: static; width: auto; order: 3; margin-top: calc(var(--sf-space-3) - var(--sf-space-2)); }
-}
 
-/* An upright tablet, a scene with more than one group of points: the picture is a band three tenths of the window high, so the lesson and all the points fit under it without scrolling. */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) { .t-scene.t-scene--long .sf-scene { aspect-ratio: auto; height: 30vh; } }
 
 /* ---------- A tablet held upright (768 to 1023 px wide, at least 900 px high) uses its height (spec LY-19; board row "tablets held upright", approved 23 Nov).
    Nothing is centred top to bottom: these screens fill in steps, and a centred block would move at every step. Bigger pieces instead. ---------- */
@@ -850,11 +737,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-scene--cut-up .sf-scene { aspect-ratio: var(--cut-up); }
   .t-scene--cut-up .t-cast { left: var(--c-up, 50%); transform: translateX(-50%); }
   .t-scene--cut-up .t-contact { display: none; }
-  /* a scene with more than one group of points (c3-bridge) has too much for the 4:3 picture: its items go under the picture, as on a phone, into the room an upright tablet has there */
-  .t-scene--long > .sf-subtitle { order: 1; }
-  .t-scene--long .t-scene__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-3); }
-  .t-scene--long .t-over { position: static; max-width: none; left: auto; top: auto; } .t-scene--long .t-stack { display: contents; position: static; }
-  .t-scene--long .t-over .sf-lesson { width: auto; max-width: none; } .t-scene--long .t-over .sf-traits { flex-direction: row; flex-wrap: wrap; }   /* the lesson card as wide as the picture over it (the 640 px cap lifted here only) */
   /* question: the scenario gets as much width as the answers */
   .sf-split--question.t-q { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: var(--sf-space-5); }
   /* the state badge goes under the answer, as on a phone, so the answer keeps the column's width */
@@ -1170,9 +1052,9 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
 }
 html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so nothing to stop */
 
-/* Chapter 3's desk (MO-13; board "Motion", row 5; motion.js patch()). Only the steam over the cup moves: a small clip of that part of the
-   picture, placed in the picture's own pixels, its edges melting into the still (the clip is a touch softer than the still). It is seen
-   once it has a frame on the screen, plays one round and fades out, so the desk is still for the rest of the screen. */
+/* A clip over a scene's picture (MO-13; motion.js patch()): a small part of the picture (Chapter 3's steam until its redesign, 6 Dec 2026; no
+   screen uses one now), placed in the picture's own pixels, its edges melting into the still, seen once it has a frame, one round, then gone;
+   or a clip of the whole picture that holds its last frame (t-patch--whole: Chapter 6's bridge). */
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .sf-scene > video.t-patch { position: absolute; z-index: var(--sf-z-scene, 0); pointer-events: none; opacity: 0; object-fit: fill;
     /* soft on every side, the bottom too, where the patch crosses the cup's rim (ui review, 4 Dec 2026: the clip's rim is not quite the still's) */
@@ -1193,9 +1075,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
 }
 
 /* Story scenes (T03; MO-14; board "Motion", row 6). The picture pushes in slowly to 103% and rests, with one band of light across it;
-   the steam patch (MO-13) takes the same push about the picture's centre (motion.js patch()). People slide in from their side, then
-   breathe once. What the narration brings in arrives with it, as before, but moving: a bubble pops from its speaker's side, a lesson
-   card and the requests rise, the tags pop in. With motion off, the fade below (as built) stays. */
+   a clip over part of the picture (MO-13) would take the same push about the picture's centre (motion.js patch()). People slide in from their
+   side, then breathe once. What the narration brings in arrives with it, as before, but moving: a bubble pops from its speaker's side, a lesson
+   card rises, the tags pop in. With motion off, the fade below (as built) stays. */
 @keyframes t-slide   { from { opacity: 0; translate: -48px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-slide-r { from { opacity: 0; translate: 48px 0; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -1221,16 +1103,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 899.02px) {
   .sf-motion .t-scene--cut-up .t-cast { animation-name: t-slide, t-breath; } .sf-motion .t-scene--cut-up .t-cast--r-up { animation-name: t-slide-r, t-breath; } }
 
-/* The inbox (MO-15; board "Motion", row 6). The inbox's requests arrive one after another and the open request's pane rises after them;
-   the ready-to-open dot pulses as the Style guide has it (kept without end, decided 4 Dec 2026). Nothing moves once the learner is reading
-   a request or its feedback. */
-@media (prefers-reduced-motion: no-preference) {
-  /* Only the request rows move, 0.2 s apart (chosen 4 Dec 2026): not the heading (it takes focus as the screen opens), not the pane (its
-     buttons can take focus at once on a return, and on a phone it is moved into the list as a request opens and carries the docked
-     subtitle; a11y review, 4 Dec 2026). The row itself, not its list item, so the pane beside it on a phone is never carried. */
-  .sf-motion .t-inbox .sf-mailrow { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r, 0) * 2 * var(--sf-step-item)) backwards; }
-  .sf-motion .t-inbox .sf-mailrow:focus { animation-delay: calc(-1 * var(--sf-dur-drift)); }   /* focused while arriving: in place at once */
-}
 
 /* ---------- Chapter 5: a picture in depths, words on its surfaces, the grade and the moment marker (surface.js, scene.js; spec MO-16, MO-17,
    SC-11, SC-12; board "Chapter 5", approved 4 Dec 2026) ---------- */
@@ -2129,4 +2001,444 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-flow__gap { height: 38px; }
   .t-flow__arrow .sf-icon { width: 32px; height: 32px; padding: 7px; }
   .t-flow__check .sf-icon { width: 30px; height: 30px; padding: 6px; }
+}
+
+/* ===== T13 Chapter 3: Review and Approval Carry Responsibility (board "Chapter 3 redesign", approved 6 Dec 2026; Style guide: ControlChain,
+   DeskInbox, StampMark, NotePad, ApprovalClick; spec DK-01 to DK-14, IB-01 to IB-11). One busy morning: c3-bridge (chain), c3-inbox (desk),
+   c3-key (routine). Every motion is under .sf-motion and reduced motion's no-preference, and is still within 5 s of its cue (MO-15). A screen
+   seen before (.t-chain--seen, .t-rt--seen) shows its end state at once; the desk on a later visit opens with its window in place. ===== */
+
+/* ================= ControlChain (c3-bridge) ================= */
+.t-main--chain { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
+.t-chain { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: var(--sf-space-8); min-height: 0; }
+.t-chain__stage { position: relative; min-height: 0; border-radius: var(--sf-radius-xl); overflow: hidden;
+  background: radial-gradient(90% 70% at 20% 10%, var(--sf-bg-surface) 0%, transparent 70%), var(--sf-bg-soft); }
+.t-ch__svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--font-sans); }
+.t-chain__col { display: flex; flex-direction: column; justify-content: center; gap: var(--sf-space-4); min-width: 0; }
+.t-chain__lesson { margin: 0; color: var(--sf-fg-default); }
+.t-chain__duties { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sf-space-2); margin: 0; padding: 0; list-style: none; }
+.t-chain__duty { display: flex; align-items: center; gap: var(--sf-space-3); padding: 10px 12px; border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface);
+  border: 1px solid var(--sf-border-subtle); font-size: 15px; line-height: 1.3; font-weight: 700; }
+.t-chain__duty > .sf-icon { flex: none; width: 34px; height: 34px; padding: 7px; box-sizing: border-box; border-radius: var(--sf-radius-pill); background: var(--sf-bg-soft); color: var(--sf-fg-accent); }
+.t-chain__duty--wide { grid-column: 1 / -1; background: var(--sf-bg-highlight-soft); border-color: transparent; color: var(--sf-fg-on-highlight); }
+.t-chain__duty--wide > .sf-icon { background: var(--sf-signal); color: var(--sf-signal-edge); }
+.t-chain__review { display: flex; flex-direction: column; gap: var(--sf-space-2); }
+.t-chain__label { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; color: var(--sf-fg-accent); }
+.t-chain__review ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.t-chain__check { display: flex; align-items: center; gap: var(--sf-space-3); font-size: 16px; font-weight: 600; }
+.t-chain__cb { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; border: var(--sf-stroke) solid var(--sf-border-control); background: var(--sf-bg-surface); }
+.t-chain__cb .sf-icon { width: 18px; height: 18px; }
+.t-chain__check.is-on .t-chain__cb { background: var(--sf-signal); border-color: var(--sf-signal-edge); color: var(--sf-signal-edge); }
+.t-chain__check:not(.is-on) .t-chain__cb .sf-icon { visibility: hidden; }
+.t-chain__arrive { align-self: flex-start; margin: 0; display: inline-flex; align-items: center; gap: var(--sf-space-2); padding: 8px 16px 8px 12px; border-radius: var(--sf-radius-pill);
+  background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 15px; font-weight: 800; }
+.t-chain__lesson:not(.is-on), .t-chain__duty:not(.is-on), .t-chain__review:not(.is-on), .t-chain__arrive:not(.is-on) { visibility: hidden; }
+
+@media (min-width: 1024px) { .t-chain > .sf-subtitle:not(.is-docked) { position: absolute; left: calc((100% - 440px - var(--sf-space-8)) / 2); bottom: var(--sf-space-4); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 440px - var(--sf-space-8) - 48px)); margin: 0; } }
+/* the drawing */
+/* the triangle as Chapter 2 draws it (TriangleDiagram): navy sides, a pale fill, the word, numbered sides, corner dots */
+.t-ch__fill { fill: var(--sf-bg-soft); }
+.t-ch__side { stroke: var(--sf-bg-inverse); stroke-width: 14; stroke-linecap: round; }
+.t-ch__word { font-size: 28px; font-weight: 800; fill: var(--sf-fg-default); }
+.t-ch__dot { fill: var(--sf-bg-surface); stroke: var(--sf-bg-inverse); stroke-width: 3; }
+.t-ch__num circle { fill: var(--sf-bg-surface); stroke: var(--sf-bg-inverse); stroke-width: 2; }
+.t-ch__num text { font-size: 14px; font-weight: 800; fill: var(--sf-fg-default); }
+/* Opportunity's name rides on its side, as in Chapter 2 while it is spoken */
+.t-ch__tag rect { fill: var(--sf-bg-inverse); }
+.t-ch__tag circle { fill: var(--sf-bg-surface); }
+.t-ch__tagnum { font-size: 13px; font-weight: 800; fill: var(--sf-fg-default); }
+.t-ch__tagname { font-size: 16px; font-weight: 800; fill: var(--sf-fg-on-inverse); }
+.t-ch__base { stroke: var(--sf-fg-accent); stroke-width: 14; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 50%; }
+.t-ch__name { font-size: 17px; font-weight: 700; fill: var(--sf-fg-muted); }
+.t-ch__name--o { font-size: 19px; font-weight: 800; fill: var(--sf-fg-default); }
+.is-line .t-ch__tri, .is-line .t-ch__name--o { opacity: 0; }
+.is-line .t-ch__base { transform: translate(0, -48px) scale(2, 1); }
+.t-ch__gates:not(.is-on), .t-ch__env:not(.is-on) { visibility: hidden; }
+.t-ch__gate-in { transform-box: fill-box; transform-origin: 50% 50%; }
+.t-ch__disc { fill: var(--sf-bg-surface); stroke: var(--sf-signal-edge); stroke-width: 2.5; }
+.t-ch__gate { color: var(--sf-fg-default); }
+.t-ch__duty { opacity: 0; } .t-ch__gate.is-on .t-ch__duty { opacity: 1; } .t-ch__gate.is-on .t-ch__who { opacity: 0; }
+.t-ch__gate.is-gap:not(.is-on) .t-ch__disc { fill: transparent; stroke: var(--sf-border-control); stroke-dasharray: 6 6; }
+.t-ch__gate.is-gap:not(.is-on) .t-ch__who { opacity: .35; }
+.t-ch__gate.is-gap.is-on .t-ch__disc { fill: var(--sf-signal); }
+.t-ch__tick circle { fill: var(--sf-signal); stroke: var(--sf-signal-edge); stroke-width: 1.5; }
+.t-ch__tick { color: var(--sf-signal-edge); }
+.t-ch__env-in rect { fill: var(--sf-bg-surface); stroke: var(--sf-signal-edge); stroke-width: 2; }
+.t-ch__env-in { color: var(--sf-fg-default); }
+.t-ch__env { opacity: 0; }   /* it shows only while it travels */
+.t-ch__doc, .t-ch__tray { opacity: 0; }
+.t-ch__doc.is-on, .t-ch__tray.is-on { opacity: 1; }
+.is-doc .t-ch__gates, .is-doc .t-ch__base, .is-tray .t-ch__gates, .is-tray .t-ch__base { opacity: .2; }
+.is-tray .t-ch__doc { opacity: 0; }
+.t-ch__sheet { fill: var(--sf-bg-surface); filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--sf-bg-inverse) 22%, transparent)); }
+.t-ch__sheet-bar, .t-ch__sheet-bar2 { fill: var(--sf-bg-inverse); }
+.t-ch__row-ico { color: var(--sf-fg-accent); }
+.t-ch__bar { fill: var(--sf-border-subtle); }
+.t-ch__box { fill: var(--sf-bg-surface); stroke: var(--sf-border-control); stroke-width: 2; }
+.t-ch__boxtick { color: var(--sf-signal-edge); opacity: 0; }
+.t-ch__row.is-on .t-ch__box { fill: var(--sf-signal); stroke: var(--sf-signal-edge); }
+.t-ch__row.is-on .t-ch__boxtick { opacity: 1; }
+.t-ch__row.is-on .t-ch__bar { fill: var(--sf-fg-muted); }
+.t-ch__lid { fill: var(--sf-bg-surface); stroke: var(--sf-signal-edge); stroke-width: 3; }
+.t-ch__glass { fill: var(--sf-bg-soft); }
+.t-ch__deck { fill: var(--sf-bg-surface); stroke: var(--sf-signal-edge); stroke-width: 3; stroke-linejoin: round; }
+.t-ch__drop > g > rect:first-child { fill: var(--sf-bg-surface); stroke: var(--sf-border-subtle); stroke-width: 1.5; }
+.t-ch__drop circle { fill: var(--sf-signal); }
+.t-ch__ln { fill: var(--sf-fg-muted); } .t-ch__ln2 { fill: var(--sf-border-subtle); }
+.t-ch__badge circle { fill: var(--sf-signal); stroke: var(--sf-signal-edge); stroke-width: 2; }
+.t-ch__badge text { font-size: 24px; font-weight: 800; fill: var(--sf-signal-edge); }
+
+@keyframes t-env { 0% { opacity: 0; translate: 40px 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; translate: 690px 0; } }
+@keyframes t-tick { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+@keyframes t-miss { 0%, 100% { stroke: var(--sf-border-control); } 30%, 70% { stroke: var(--sf-incorrect-fg); stroke-width: 4; } }
+@keyframes t-drop { from { opacity: 0; translate: 40px 0; } to { opacity: 1; translate: 0 0; } }
+.t-ch__tick { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__tri, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__name--o { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__base { transition: transform var(--sf-dur-story) var(--sf-ease-in-out) var(--sf-dur-base), opacity var(--sf-dur-story); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on .t-ch__gate-in { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) calc(var(--sf-dur-story) + var(--k) * 90ms) both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__env.is-on { animation: t-env 3400ms cubic-bezier(.45, .05, .55, .95) 1000ms both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on .t-ch__tick { animation: t-tick var(--sf-dur-base) var(--sf-ease-pop) both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on [data-gate="0"] .t-ch__tick { animation-delay: 1430ms; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on [data-gate="1"] .t-ch__tick { animation-delay: 2060ms; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on [data-gate="3"] .t-ch__tick { animation-delay: 3340ms; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on [data-gate="4"] .t-ch__tick { animation-delay: 3980ms; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on .is-gap:not(.is-on) .t-ch__disc { animation: t-miss 700ms var(--sf-ease-in-out) 2500ms both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gate.is-on .t-ch__duty { transition: opacity var(--sf-dur-base); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gate.is-on .t-ch__gate-in { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__base { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__doc { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__doc:not(.is-on) { translate: 0 30px; }
+  .sf-motion .t-chain:not(.t-chain--seen).is-tray .t-ch__doc { translate: 0 -30px; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__row.is-on .t-ch__box, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__row.is-on .t-ch__boxtick { animation: t-pop var(--sf-dur-base) var(--sf-ease-pop) both; transform-box: fill-box; transform-origin: 50% 50%; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__tray.is-on .t-ch__drop { animation: t-drop var(--sf-dur-word) var(--sf-ease-pop) calc(var(--sf-dur-base) + var(--k) * 180ms) both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__tray.is-on .t-ch__badge { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) 1100ms both; transform-box: fill-box; transform-origin: 50% 50%; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-chain__col .is-on:is(.t-chain__lesson, .t-chain__duty, .t-chain__review, .t-chain__arrive) { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-chain__check.is-on .t-chain__cb { animation: t-pop var(--sf-dur-base) var(--sf-ease-pop) both; }
+}
+
+/* ================= DeskInbox (c3-inbox) and the room it shares with c3-key ================= */
+.t-main--desk, .t-main--routine { position: relative; overflow: hidden; display: flex; padding: var(--sf-space-4) var(--sf-space-8) var(--sf-space-5); }
+.t-desk__room { position: absolute; inset: 0; z-index: 0; overflow: hidden; transform-origin: 78% 52%; }
+.t-desk__veil { position: absolute; inset: 0; z-index: 5; opacity: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--sf-bg-inverse) 30%, transparent), color-mix(in srgb, var(--sf-bg-inverse) 52%, transparent)); }
+.is-in > .t-desk__room { transform: scale(1.22); }
+.is-in > .t-desk__room .t-desk__veil { opacity: 1; }
+.t-desk__screen { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 8px; box-sizing: border-box; }   /* the pops stack up from the screen's foot, inside its width */
+.t-desk__pop { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; align-items: center; width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 12px; background: var(--sf-bg-surface);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--sf-bg-inverse) 25%, transparent); font: 800 17px/1.15 var(--font-sans); white-space: nowrap; color: var(--sf-fg-default); opacity: 0; }
+.t-desk__pop b { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sf-signal); color: var(--sf-signal-edge); }
+.t-desk__pop span { min-width: 0; }
+.t-desk__pop i { font-style: normal; font-size: 14px; font-weight: 700; color: var(--sf-fg-muted); }
+.is-pops:not(.is-in) .t-desk__pop { opacity: 1; }
+.t-desk { position: relative; z-index: 1; flex: 1; display: flex; min-height: 0; }
+
+/* the window */
+.t-win { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); max-width: 1180px; margin-inline: auto; min-height: 0; border-radius: var(--sf-radius-xl); overflow: hidden;
+  background: var(--sf-bg-surface); box-shadow: 0 24px 60px color-mix(in srgb, var(--sf-bg-inverse) 38%, transparent); transform-origin: 0 0; }
+.t-main--desk:not(.is-in) .t-win { opacity: 0; pointer-events: none; }
+.t-win__bar { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--sf-space-4); padding: 10px var(--sf-space-5); border-bottom: 1px solid var(--sf-border-subtle); background: var(--sf-bg-canvas); }
+.t-win__dots { display: flex; gap: 6px; } .t-win__dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--sf-border-subtle); }
+.t-win__title { margin: 0; display: inline-flex; align-items: center; gap: var(--sf-space-2); font-size: 17px; font-weight: 800; }
+.t-win__title .sf-icon { color: var(--sf-fg-accent); }
+.t-win__day { padding-inline: var(--sf-space-4); }
+.t-win__track { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--sf-border-subtle); }
+.t-win__fill { position: absolute; inset: 0; border-radius: 3px; background: var(--sf-fg-accent); transform-origin: 0 50%; transform: scaleX(0); }
+.t-win__tick { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--sf-bg-surface); border: 2px solid var(--sf-border-control); box-sizing: border-box; }
+.t-win__tick.is-done { background: var(--sf-fg-accent); border-color: var(--sf-fg-accent); }
+.t-win__tick.is-off { background: var(--sf-incorrect-fg); border-color: var(--sf-incorrect-fg); border-radius: 3px; rotate: 45deg; }
+.t-win__tick.is-now { background: var(--sf-signal); border-color: var(--sf-signal-edge); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; rotate: 0deg; box-shadow: 0 0 0 3px var(--sf-bg-surface), 0 0 0 5px var(--sf-signal-edge); }
+.t-clock { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font: 800 16px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.t-clock__t { display: inline-flex; overflow: hidden; } .t-clock__t > span { display: inline-block; }
+.t-win__body { display: grid; grid-template-columns: minmax(220px, 270px) minmax(0, 1fr) minmax(320px, 400px); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+@media (min-width: 1024px) and (max-width: 1180px) { .t-win__body { grid-template-columns: 220px minmax(0, 1fr) 310px; } }   /* a narrow desktop: the email keeps room for its text and its two buttons (WebKit at 1024 × 768) */
+.t-win__list { padding: var(--sf-space-3); border-right: 1px solid var(--sf-border-subtle); overflow: auto; }
+.t-win__list .sf-mailrow { padding: 10px; }
+.t-win__list .sf-mailrow .sf-badge { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 3px 8px; line-height: 1.25; }
+.t-win__list .sf-mailrow__from { font-size: 13px; }
+.t-win__pane { position: relative; padding: var(--sf-space-5) var(--sf-space-6); overflow: auto; }
+.t-win__mail { gap: var(--sf-space-3); }
+.t-win__mail .sf-mail__actions .sf-btn { gap: var(--sf-space-2); }
+.t-win__mail .sf-mail__body { max-width: 52ch; }
+.t-fwd { margin-top: var(--sf-space-2); padding: 10px 14px; border-left: 3px solid var(--sf-border-subtle); background: var(--sf-bg-canvas); border-radius: 0 var(--sf-radius-md) var(--sf-radius-md) 0; }
+.t-fwd__by { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sf-fg-muted); font-weight: 700; }
+.t-fwd p { margin: 4px 0 0; font-size: 16px; }
+.t-att { margin: 0; display: inline-flex; align-items: center; gap: var(--sf-space-3); align-self: flex-start; padding: 6px 12px 6px 6px; border: 1px solid var(--sf-border-subtle); border-radius: var(--sf-radius-md); background: var(--sf-bg-surface); }
+.t-att img { width: 72px; height: 52px; border-radius: 6px; object-fit: cover; }
+.t-att figcaption { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--sf-fg-muted); }
+/* the marker: each word of a deciding phrase gets its own stroke, one after another */
+.t-mk { background: none; color: inherit; }
+.t-mk__w { position: relative; z-index: 0; font-weight: 700; }
+.t-mk__w::before { content: ""; position: absolute; z-index: -1; inset: .08em -.18em -.02em; border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; rotate: -1deg; }
+/* the stamp */
+.t-win__stamp { display: flex; justify-content: flex-end; margin-top: var(--sf-space-2); padding: var(--sf-space-2) var(--sf-space-3); }   /* room for its tilt and outline */
+.t-stamp { display: inline-flex; flex-direction: column; align-items: center; padding: 8px 18px; border: 3px solid currentColor; border-radius: 12px; outline: 1.5px solid currentColor; outline-offset: 3px;
+  rotate: -7deg; text-transform: uppercase; letter-spacing: .07em; font-weight: 900; line-height: 1.1; }
+.t-stamp.is-ok { color: var(--sf-correct-fg); background: color-mix(in srgb, var(--sf-correct-bg) 80%, transparent); }
+.t-stamp.is-off { color: var(--sf-incorrect-fg); background: color-mix(in srgb, var(--sf-incorrect-bg) 80%, transparent); }
+.t-stamp__a { font-size: 22px; } .t-stamp__b { font-size: 13px; letter-spacing: .12em; }
+.t-stamp:focus-visible { outline-offset: 6px; }
+/* the note */
+.t-pad { min-height: 0; overflow: auto; padding: var(--sf-space-4) var(--sf-space-3); background: var(--sf-bg-soft); border-left: 1px solid var(--sf-border-subtle); }
+.t-pad__in { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 100%; box-sizing: border-box; padding: 22px 18px 16px; border-radius: var(--sf-radius-lg); box-shadow: var(--sf-shadow-sm);
+  background: var(--sf-bg-surface); }
+.t-pad__in::before { content: ""; position: absolute; top: -9px; left: 50%; width: 96px; height: 22px; margin-left: -48px; rotate: -3deg; border-radius: 3px; background: color-mix(in srgb, var(--sf-signal) 75%, transparent); }
+.t-pad.is-empty .t-pad__in { justify-content: flex-start; padding-top: var(--sf-space-10); }   /* the hint high in the note: its foot is where the subtitle sits (LY-04) */
+.t-pad__hint { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-2); text-align: center; color: var(--sf-fg-muted); font-size: 15px; }
+.t-pad__hint .sf-icon { width: 28px; height: 28px; color: var(--sf-fg-accent); }
+.t-pad__verdict { margin: 0; display: flex; align-items: center; gap: var(--sf-space-2); font-size: 19px; font-weight: 800; }
+.t-pad__mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--sf-bg-surface); }
+.t-pad__mark .sf-icon { width: 18px; height: 18px; }
+.t-pad.is-ok .t-pad__mark { background: var(--sf-correct-fg); } .t-pad.is-off .t-pad__mark { background: var(--sf-incorrect-fg); }
+.t-pad.is-ok .t-pad__verdict { color: var(--sf-correct-fg); } .t-pad.is-off .t-pad__verdict { color: var(--sf-incorrect-fg); }
+.t-pad__body { margin: 0; font-size: 15px; line-height: 1.5; }
+.t-steps { position: relative; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.t-steps::before { content: ""; position: absolute; left: 15px; top: 16px; bottom: 16px; width: 2px; background: var(--sf-border-subtle); }
+.t-steps__step { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.t-steps__dot { grid-row: 1 / 3; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-bg-surface); border: 2px solid var(--sf-border-control); box-sizing: border-box; }
+.t-steps__dot .sf-icon { width: 18px; height: 18px; }
+.t-steps__word { font-size: 14.5px; font-weight: 800; line-height: 32px; }
+.t-steps__step:has(.t-steps__text) .t-steps__word { line-height: 1.3; padding-top: 1px; }
+.t-steps__text { grid-column: 2; font-size: 14px; line-height: 1.35; }
+.t-steps__step.is-on .t-steps__dot { background: var(--sf-signal); border-color: var(--sf-signal-edge); }
+.t-steps__step:not(.is-on) .t-steps__text, .t-steps__step:not(.is-on) .t-steps__word { visibility: hidden; }
+.t-pad.is-fresh .t-pad__pr:not(.is-on) { visibility: hidden; }
+.t-steps--rail { align-self: center; flex-direction: row; gap: var(--sf-space-4); }
+.t-steps--rail::before { left: 16px; right: 16px; top: 15px; bottom: auto; width: auto; height: 2px; }
+.t-steps--rail .t-steps__step { grid-template-columns: auto; justify-items: center; row-gap: 4px; }
+.t-steps--rail .t-steps__dot { grid-row: auto; color: var(--sf-fg-muted); }
+.t-steps.t-steps--rail .t-steps__step .t-steps__word { line-height: 1.2; color: var(--sf-fg-muted); visibility: visible; }
+.t-pad.is-empty .t-pad__in { gap: var(--sf-space-5); }
+.t-pad__pr b { display: block; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.t-pad__pr ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.t-pad__pr li { padding: 3px 9px; border-radius: var(--sf-radius-sm); background: var(--sf-bg-soft); font-size: 12.5px; font-weight: 700; }
+
+.t-desk > .sf-subtitle:not(.is-docked) { position: absolute; left: 50%; bottom: var(--sf-space-4); transform: translateX(-50%); z-index: 3; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }
+@media (min-width: 1024px) { .t-desk > .sf-subtitle:not(.is-docked) { left: auto; right: calc((100% - min(100%, 1180px)) / 2 + var(--sf-space-3)); bottom: var(--sf-space-5); transform: none; max-width: min(376px, 32%); text-align: left; } }   /* over the note's foot, which is empty until the first decision, not over the email (GUIDE 04, 08) */
+
+@keyframes t-popout { 0% { opacity: 0; translate: -40px 30px; scale: .6; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes t-stamp { 0% { opacity: 0; scale: 2.1; } 55% { opacity: 1; scale: .92; } 75% { scale: 1.04; } 100% { opacity: 1; scale: 1; } }
+@keyframes t-thud { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
+@keyframes t-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes t-roll { from { opacity: 0; translate: 0 70%; } to { opacity: 1; translate: 0 0; } }
+@keyframes t-stick { from { opacity: 0; scale: 1.4; } to { opacity: 1; scale: 1; } }
+@keyframes t-pad-in { from { opacity: 0; translate: 24px 0; rotate: 2deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-main--desk > .t-desk__room .t-plate--layers { animation: t-px-scale calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-main--desk > .t-desk__room .t-layer--far  { animation: t-px-l-far  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-main--desk > .t-desk__room .t-layer--mid  { animation: t-px-l-mid  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .t-main--desk > .t-desk__room .t-layer--near { animation: t-px-l-near calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
+  .sf-motion .is-pops:not(.is-in) .t-desk__pop { animation: t-popout var(--sf-dur-word) var(--sf-ease-pop) calc(500ms + var(--k) * 260ms) both; }
+  .sf-motion .is-in .t-desk__pop { transition: opacity var(--sf-dur-base) var(--sf-ease-out) var(--sf-dur-slow); }
+  .sf-motion .is-in .t-win__list > li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--sf-dur-story) + var(--r, 0) * 200ms) both; }
+  .sf-motion .t-win__stamp.is-fresh .t-stamp { animation: t-stamp 520ms var(--sf-ease-out) both; }
+  .sf-motion .t-win__mail.is-sweep { animation: t-thud 260ms var(--sf-ease-out) 280ms both; }
+  .sf-motion .t-win__mail.is-sweep .t-mk__w::before { animation: t-sweep 260ms var(--sf-ease-out) calc(350ms + var(--w) * 70ms) both; }
+  .sf-motion .t-clock.is-rolling .t-clock__t > span { animation: t-roll var(--sf-dur-word) var(--sf-ease-out) calc(var(--c) * 45ms) both; }
+  .sf-motion .t-win__fill { transition: transform var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-pad.is-fresh .t-pad__in { animation: t-pad-in var(--sf-dur-arrive) var(--sf-ease-out) 250ms both; }
+  .sf-motion .t-pad.is-fresh .t-pad__pr.is-on li { animation: t-stick var(--sf-dur-base) var(--sf-ease-pop) calc(var(--k) * 160ms) both; }
+  .sf-motion .t-steps__step.is-on .t-steps__dot { animation: t-pop var(--sf-dur-base) var(--sf-ease-pop) both; }
+  .sf-motion .t-steps__step.is-on .t-steps__word, .sf-motion .t-steps__step.is-on .t-steps__text { animation: t-in-left var(--sf-dur-base) var(--sf-ease-out) both; }
+}
+
+/* ================= ApprovalClick (c3-key) ================= */
+.t-main--routine > .t-desk__room .t-desk__veil { background: color-mix(in srgb, var(--sf-bg-inverse) 55%, transparent); }
+.t-rt { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--sf-space-3) var(--sf-space-8); align-items: center; max-width: 1120px; margin-inline: auto; }   /* row 2: the subtitle's own room, so it never lies over the words */
+.t-rt__words { display: flex; flex-direction: column; gap: var(--sf-space-5); padding: var(--sf-space-8); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
+.t-rt__head { margin: 0; font-size: 38px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
+.t-rt__res ul { margin: var(--sf-space-2) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sf-space-2); }
+.t-res { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--sf-space-3); row-gap: 2px; align-items: center; padding: 8px 10px; border-radius: var(--sf-radius-md); background: var(--sf-bg-canvas); }
+.t-res .sf-avatar { grid-row: 1 / 3; width: 32px; height: 32px; font-size: 13px; background: var(--sf-bg-soft); color: var(--sf-fg-default); }
+.t-res__sub { font-size: 14px; font-weight: 700; }
+.t-res__stamp { justify-self: start; padding: 1px 8px; border: 2px solid currentColor; border-radius: 6px; font-size: 12px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; rotate: -2deg; }   /* 12 px bold: the Style guide's smallest */
+.t-res__stamp.is-ok { color: var(--sf-correct-fg); } .t-res__stamp.is-off { color: var(--sf-incorrect-fg); }
+.t-rt__card { position: relative; justify-self: center; width: min(100%, 360px); rotate: -2.5deg; pointer-events: none; }
+.t-rt__req { border: 1px solid var(--sf-border-subtle); display: flex; flex-direction: column; gap: var(--sf-space-4); padding: var(--sf-space-6); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: 0 24px 60px color-mix(in srgb, var(--sf-bg-inverse) 40%, transparent); }
+.t-rt__lines { display: flex; flex-direction: column; gap: 8px; } .t-rt__lines i { height: 10px; border-radius: 5px; background: var(--sf-border-subtle); } .t-rt__lines i:nth-child(1) { width: 60%; height: 14px; background: var(--sf-fg-muted); } .t-rt__lines i:nth-child(3) { width: 80%; }
+.t-rt__checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.t-rt__checks li { display: flex; align-items: center; gap: var(--sf-space-3); font-size: 15px; font-weight: 700; }
+.t-rt__cb { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; border: var(--sf-stroke) solid var(--sf-border-control); }
+.t-rt__cb .sf-icon { width: 16px; height: 16px; visibility: hidden; }
+.is-stop .t-rt__cb { background: var(--sf-signal); border-color: var(--sf-signal-edge); } .is-stop .t-rt__cb .sf-icon { visibility: visible; }
+.t-rt__btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sf-space-2); height: 40px; border-radius: 10px; font-weight: 800; background: var(--sf-bg-soft); color: var(--sf-fg-muted); }
+.t-rt__btn .sf-icon { visibility: hidden; }
+.is-stop .t-rt__btn { background: var(--sf-correct-bg); color: var(--sf-correct-fg); } .is-stop .t-rt__btn .sf-icon { visibility: visible; }
+.t-rt__ptr { position: absolute; left: 62%; bottom: 14px; width: 34px; height: 34px; color: var(--sf-fg-default); filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--sf-bg-inverse) 40%, transparent)); }
+.t-rt__ptr .sf-icon { width: 34px; height: 34px; fill: var(--sf-bg-surface); }
+.t-rt:not(.is-go) .t-rt__ptr { opacity: 0; }
+.t-rt__who { grid-column: 2; grid-row: 1 / 3; align-self: stretch; position: relative; pointer-events: none; }
+.t-rt__card { grid-column: 2; grid-row: 1; }
+.t-rt__words { grid-column: 1; grid-row: 1; }
+.t-rt__next { position: absolute; left: 50%; top: 2%; height: 150%; translate: -50% 0; opacity: 0; filter: drop-shadow(var(--sf-shadow-character)); }
+.t-rt.is-next .t-rt__next { opacity: 1; }
+.t-rt.is-next .t-rt__card { opacity: 0; translate: -30px 0; }
+.t-rt.is-next .t-rt__who::after { content: ""; position: absolute; left: 50%; top: 0; translate: -50% 0; width: 90%; aspect-ratio: 1; border-radius: 50%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--sf-signal) 45%, transparent), transparent); }
+.t-rt > .sf-subtitle:not(.is-docked) { position: relative; grid-column: 1 / -1; grid-row: 2; justify-self: center; z-index: 3; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 48px)); margin: 0; }   /* centred under both columns, over Erica's legs */
+@keyframes t-ptr { 0% { opacity: 0; translate: 160px 140px; } 15% { opacity: 1; } 100% { opacity: 1; translate: 0 0; } }
+@keyframes t-press { 0%, 100% { scale: 1; } 50% { scale: .86; } }
+@keyframes t-btn-press { 0%, 100% { scale: 1; } 50% { scale: .96; } }
+@keyframes t-boxtick { 0%, 100% { scale: 1; } 45% { scale: 1.2; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-rt:not(.t-rt--seen) .t-rt__words { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
+  .sf-motion .t-rt:not(.t-rt--seen) .t-rt__req { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) 250ms both; }
+  .sf-motion .t-rt:not(.t-rt--seen) .t-res { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(900ms + var(--k) * 200ms) both; }
+  .sf-motion .t-rt.is-go:not(.t-rt--seen) .t-rt__ptr { animation: t-ptr 1900ms var(--sf-ease-in-out) 300ms both; }
+  .sf-motion .t-rt.is-stop:not(.t-rt--seen) .t-rt__checks li .t-rt__cb { transition: background-color var(--sf-dur-fast) calc(150ms + var(--k) * 330ms), border-color var(--sf-dur-fast) calc(150ms + var(--k) * 330ms); animation: t-boxtick var(--sf-dur-base) var(--sf-ease-pop) calc(150ms + var(--k) * 330ms) both; }   /* the empty box stays in view until its own tick */
+  .sf-motion .t-rt.is-stop:not(.t-rt--seen) .t-rt__checks li .t-rt__cb .sf-icon { animation: t-pop var(--sf-dur-base) var(--sf-ease-pop) calc(150ms + var(--k) * 330ms) both; }
+  .sf-motion .t-rt.is-stop:not(.t-rt--seen) .t-rt__btn .sf-icon { animation: t-pop var(--sf-dur-base) var(--sf-ease-pop) 1150ms both; }   /* Approve's tick only once all three checks are done */
+  .sf-motion .t-rt.is-stop:not(.t-rt--seen) .t-rt__btn { transition: background-color var(--sf-dur-base) 1150ms, color var(--sf-dur-base) 1150ms; animation: t-btn-press 300ms var(--sf-ease-out) 1500ms both; }
+  .sf-motion .t-rt.is-stop:not(.t-rt--seen) .t-rt__ptr { animation: t-ptr 1900ms var(--sf-ease-in-out) 300ms both, t-press 300ms var(--sf-ease-out) 1500ms; }
+  .sf-motion .t-rt:not(.t-rt--seen) .t-rt__next { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-rise) var(--sf-ease-out); }
+  .sf-motion .t-rt:not(.t-rt--seen):not(.is-next) .t-rt__next { translate: -50% 40px; }
+  .sf-motion .t-rt:not(.t-rt--seen) .t-rt__card { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
+}
+
+/* ================= Tablet and phone ================= */
+@media (max-width: 1023px) {
+  .t-main--chain { padding: var(--sf-space-4) var(--sf-space-6); }
+  .t-chain { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--sf-space-5); }
+  .t-chain__stage { aspect-ratio: 720 / 400; }
+  .t-chain__col { justify-content: flex-start; }
+  .t-chain > .sf-subtitle:not(.is-docked) { position: static; transform: none; margin: 0; width: auto; max-width: none; }
+  .t-main--desk, .t-main--routine { padding: var(--sf-space-4); overflow: visible; overflow-x: clip; }
+  .t-desk__room { position: fixed; top: var(--sf-header-h); bottom: var(--sf-footer-h); left: 0; right: 0; }   /* the desk fills the screen behind the window; the window scrolls over it */
+  .t-desk { padding-top: 150px; }
+  .t-win__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .t-win__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sf-space-2); border-right: 0; border-bottom: 1px solid var(--sf-border-subtle); }
+  .t-win__list .sf-mailrow { grid-template-columns: 32px minmax(0, 1fr); }
+  .t-win__list .sf-mailrow .sf-avatar { width: 32px; height: 32px; }
+  .t-win__list .sf-mailrow__subject, .t-win__list .sf-mailrow__from, .t-win__list .sf-mailrow .sf-badge { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read, not seen: the tab shows the avatar, the time and a result mark */
+  .t-win__list .sf-mailrow { position: relative; }
+  .t-win__list .sf-mailrow__time { justify-self: start; }
+  .t-win__day { display: none; }
+  .t-win__bar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .t-pad { border-left: 0; border-top: 1px solid var(--sf-border-subtle); }
+  .t-desk > .sf-subtitle:not(.is-docked) { top: var(--sf-space-4); bottom: auto; }   /* in the room above the window, clear of its title */
+  .t-rt { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-top: 150px; }
+  .t-rt__card, .t-rt__who { grid-column: 1; grid-row: 2; } .t-rt__words { grid-row: 1; }
+  .t-rt__who { min-height: 320px; } .t-rt__next { height: 460px; top: 16px; }
+  .t-rt > .sf-subtitle:not(.is-docked) { position: static; grid-column: 1; grid-row: auto; justify-self: auto; transform: none; margin: 0; }
+}
+/* a tablet held upright: the words on the left, the approval card and then Erica on the right, Erica tall (the user's ask, 5 Dec) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .t-rt { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--sf-space-5); padding-top: 64px; align-items: start; }
+  .t-rt__words { grid-column: 1; grid-row: 1; padding: var(--sf-space-6); }
+  .t-rt__head { font-size: 32px; }
+  .t-rt__card { grid-column: 2; grid-row: 1; margin-top: var(--sf-space-8); }
+  .t-rt__who { grid-column: 2; grid-row: 1 / 3; min-height: 0; align-self: stretch; overflow-y: clip; margin-bottom: calc(-1 * var(--sf-space-4)); }   /* Erica is cut at the footer, not left hanging below it */
+  .t-rt__next { top: 0; height: calc((100dvh - var(--sf-header-h) - var(--sf-footer-h)) * 1.15); }
+  .t-rt > .sf-subtitle:not(.is-docked) { position: relative; grid-column: 1 / -1; grid-row: 2; justify-self: center; }   /* centred at the foot, as on desktop */
+}
+/* a short tablet-range window (landscape): the words start higher */
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 800px) {
+  .t-rt { padding-top: var(--sf-space-8); }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 650px) {
+  .t-rt { padding-top: var(--sf-space-2); row-gap: var(--sf-space-3); }
+  .t-rt__words { gap: var(--sf-space-3); padding: var(--sf-space-4) var(--sf-space-5); }
+  .t-rt__head { font-size: 24px; }
+  .t-res { padding-block: 6px; }
+}
+@media (max-width: 767px) {
+  .t-chain__stage { aspect-ratio: 720 / 430; }
+  .t-chain__duties { grid-template-columns: 1fr; }
+  .t-chain__lesson { font-size: 21px; }
+  .t-win__dots { display: none; }
+  .t-win__bar { padding: 8px 12px; gap: var(--sf-space-2); }
+  .t-win__pane { padding: var(--sf-space-4); }
+  .t-rt { padding-top: 90px; gap: var(--sf-space-4); }
+  .t-rt__words { padding: var(--sf-space-5); }
+  .t-rt__head { font-size: 27px; }
+  .t-rt { padding-top: 0; } .t-main--routine { padding-top: 170px; }
+  .t-rt__who { position: absolute; grid-area: auto; top: -170px; right: -16px; width: 62%; height: 170px; min-height: 0; overflow: hidden; }
+  .t-rt__next { height: 440px; top: 14px; }
+}
+
+/* a short desktop window: the inbox's bar and paddings tighten */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .t-main--desk { padding-block: var(--sf-space-3); }
+  .t-win__bar { padding-block: 6px; }
+  .t-win__pane { padding: var(--sf-space-4) var(--sf-space-5); }
+  .t-pad__verdict { font-size: 17px; } .t-pad__mark { width: 26px; height: 26px; }
+}
+/* the window keeps to the free height on a desktop: what does not fit scrolls inside its own column */
+@media (min-width: 1024px) {
+  .t-main--desk .t-desk { flex: none; width: 100%; height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - var(--sf-space-4) - var(--sf-space-5)); }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .t-main--desk .t-desk { height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 2 * var(--sf-space-3)); }
+}
+
+/* the bridge: when the reviewer's three checks come, the duties retire to a row of small chips (their icons stay on the checkpoints), and stay so
+   through 'a busy morning', so
+   at most a few things are live in the column at once (GUIDE 04 redundancy, 08, 09) */
+.t-chain:is(.is-doc, .is-tray) .t-chain__duties { grid-template-columns: repeat(5, auto); justify-content: start; gap: 6px; }
+.t-chain:is(.is-doc, .is-tray) .t-chain__duty { padding: 0; border: 0; background: none; }
+.t-chain:is(.is-doc, .is-tray) .t-chain__duty--wide { grid-column: auto; }
+.t-chain:is(.is-doc, .is-tray) .t-chain__duty > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.t-chain:is(.is-doc, .is-tray) .t-chain__duty > .sf-icon { width: 30px; height: 30px; padding: 6px; }
+.t-chain:is(.is-doc, .is-tray) .t-chain__review { padding: var(--sf-space-4); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); }
+.t-chain:is(.is-doc, .is-tray) .t-chain__check { font-size: 17px; }
+
+/* the tabs' marks (tablet, phone): the result at a glance where the badge is hidden */
+.t-tabmark { display: none; }
+@media (max-width: 1023px) {
+  .t-tabmark { display: grid; place-items: center; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--sf-bg-surface); border-radius: 50%; color: var(--sf-bg-surface); }
+  .t-tabmark .sf-icon { width: 14px; height: 14px; }
+  .t-tabmark.is-ok { background: var(--sf-correct-fg); } .t-tabmark.is-off { background: var(--sf-incorrect-fg); }
+  .t-win__list .sf-mailrow { min-height: 52px; overflow: visible; }
+}
+/* a short desktop window: a smaller stamp */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .t-stamp { padding: 4px 12px; } .t-stamp__a { font-size: 17px; } .t-stamp__b { font-size: 11px; }
+  .t-win__stamp { margin-top: 0; }
+}
+/* phone: once the window is in, it starts near the top, so the email and its two buttons are in view (MailPane rule from 360 x 640) */
+@media (max-width: 767px) {
+  .t-main--desk { padding-top: var(--sf-space-2); }
+  .t-desk { flex-direction: column; gap: var(--sf-space-3); padding-top: 0; }
+  .t-desk > .sf-subtitle:not(.is-docked) { position: static; transform: none; width: auto; max-width: none; margin: 0; }   /* after the window; docked above the footer while its line plays */
+  .t-win__mail .sf-mail__actions { grid-template-columns: 1fr 1fr; gap: var(--sf-space-2); } .t-win__mail .sf-mail__actions .sf-btn { padding-inline: 10px; font-size: 15px; }
+}
+/* the bridge keeps to the free height on a desktop; in a short window its column tightens */
+@media (min-width: 1024px) {
+  .t-main--chain .t-chain { flex: none; width: 100%; height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - var(--sf-space-5) - var(--sf-space-6)); }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .t-main--chain { padding-block: var(--sf-space-3); }
+  .t-main--chain .t-chain { height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 2 * var(--sf-space-3)); }
+  .t-chain__col { gap: var(--sf-space-3); }
+  .t-chain__lesson { font-size: 22px; }
+  .t-chain__duty { padding: 6px 10px; font-size: 14px; }
+  .t-chain__duty > .sf-icon { width: 30px; height: 30px; padding: 6px; }
+}
+/* phone: the side names are too small on the drawing; the numbers stay, as on Chapter 2's phone triangle */
+@media (max-width: 599px) { .t-ch__name--p, .t-ch__name--r { display: none; } }
+
+/* c3-key in a short desktop window: the words tighten so they and the subtitle's row fit */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .t-rt__words { gap: var(--sf-space-4); padding: var(--sf-space-5) var(--sf-space-6); }
+  .t-rt__head { font-size: 30px; }
+}
+@media (min-width: 1024px) and (max-height: 630px) {
+  .t-rt__head { font-size: 28px; }
+  .t-res { padding-block: 6px; }
+}
+/* a small phone (360 x 640): the window's bar keeps the clock whole (the count is in the status line and the tabs' dots) and the email's
+   two buttons stay above the footer (MailPane rule) */
+@media (max-width: 399px) {
+  .t-win__bar #ib-count { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* no room in the bar: read, not seen (the tabs' dots and marks show it) */
+  .t-win__list { padding: var(--sf-space-2); }
+  .t-win__list .sf-mailrow { min-height: 44px; padding: 6px 8px; }
+  .t-win__pane { padding: var(--sf-space-3) var(--sf-space-4) var(--sf-space-4); }
+  .t-win__mail { gap: var(--sf-space-2); }
+  .t-win__mail .sf-mail__head .sf-avatar { width: 32px; height: 32px; }
+  .t-win__bar .t-clock { grid-column: -2 / -1; justify-self: end; }
+}
+/* the note fits its column on a desktop without scrolling, request C (the longest) included, at 1280 x 720 and up */
+@media (min-width: 1024px) {
+  .t-pad { padding-block: var(--sf-space-3); }
+  .t-pad__in { gap: 8px; padding: 18px 16px 12px; }
+  .t-pad__body { line-height: 1.45; }
+  .t-steps { gap: 4px; }
 }

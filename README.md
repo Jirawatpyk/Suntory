@@ -14,7 +14,6 @@ Needs only Node (no zip program, no packages), so it runs the same on Windows. E
 ## Test
 ```
 node test/scene.cjs # T03 Story scene with the Chapter 4 screens: timing, pause, replay, recorded sound, phone
-node test/inbox.cjs # T04 Inbox decision with the Chapter 3 screens: decisions, feedback, resume, keyboard focus, phone
 node test/question.cjs # T05 Question with Suntory's 10 assessment questions: keyboard, checking, feedback, resume, window sizes
 node test/result.cjs # T06 Result + review: scoring once, pass and fail, retake, a recorded pass is final, review list, window sizes
 node test/vote.cjs   # T11 Vote and chapter summary with the Chapter 7 screens
@@ -41,7 +40,7 @@ Both need Playwright (Chromium).
 ## Adding a chapter
 1. Write `src/data/chN.js`: `COURSE.built[N] = [ { id, template, title, … }, … ]`. Lines are copied from the VO script word for word; the VO ID is also the audio file name.
 2. Add `<script src="data/chN.js"></script>` to `src/index.html`, before `data/scaffold.js`. The placeholder screen for that chapter goes away by itself.
-3. Each template documents its data at the top of its file in `src/js/templates/`. Built so far: `intro` (T02), `scene` (T03), `inbox` (T04), `question` (T05), `result` (T06).
+3. Each template documents its data at the top of its file in `src/js/templates/`. Built so far: `intro` (T02), `scene` (T03), `desk` (T04, Chapter 3's inbox) with `chain` (T13) and `routine` (T14), `question` (T05), `result` (T06).
 
 Assessment questions live in `src/data/assessment.js`: Suntory's questions 1 to 10 (received 24 Nov 2026), word for word, checked against `test/fixtures/assessment-suntory.json` (its file, all 15; 11 to 15 are in reserve). Spoken lines are checked against `test/fixtures/vo-script-v1.2.json` (VO script v1.2, DxT's draft of Suntory's review of 24 Nov, not signed off yet).
 

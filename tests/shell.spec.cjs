@@ -273,7 +273,7 @@ test('footer or none: home, the chapter intro, the footer status beside the butt
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
   assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); check('[LY-06] the footer status sits right beside the buttons on story and assessment screens alike');
-  await go(p, 'c3-key'); await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson') && !__course.audio.playing);
+  await go(p, 'c4-trust'); await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson') && !__course.audio.playing);
   const hugged = await p.evaluate(() => { const c = document.querySelector('.t-beat.is-on .sf-lesson'), t = c.querySelector('.sf-lesson__text'), r = document.createRange(); r.selectNodeContents(t); const cs = getComputedStyle(c); return Math.round(c.getBoundingClientRect().right - r.getBoundingClientRect().right - parseFloat(cs.paddingRight)); });
   assert.ok(Math.abs(hugged) <= 3, 'the lesson card is ' + hugged + 'px wider than its text'); check('[LY-07] a lesson card on a scene is as wide as its words');
   await p.close();
@@ -340,8 +340,8 @@ test('a return visit: the gate, the Mute and Subtitles states, hovers and toolti
     await p.keyboard.press('Escape'); await p.waitForTimeout(50); assert.equal(await shown('subs'), 'hidden');
     assert.equal(await p.evaluate(() => document.querySelector('#ftr [data-act="subs"]').classList.contains('is-tip')), false);
     check('[CT-03] Escape hides a shown tip (on focus, under the pointer, after a press) without moving focus, and it shows again next time; tips are 14 px'); }
-  { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.sf-mailpane').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 && r.bottom <= side.bottom }; });
-    const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 48, 'inbox subtitle ' + JSON.stringify(a)); check('[LY-04] inbox: the subtitle sits at the bottom of the reading pane, ' + a.gap + 'px above the footer'); }
+  { await go(p, 'c3-inbox'); await p.waitForSelector('.sf-subtitle'); const at = () => p.evaluate(() => { const s = document.querySelector('.sf-subtitle'); if (!s) return null; const r = s.getBoundingClientRect(), f = document.querySelector('.sf-footer').getBoundingClientRect(), side = document.querySelector('.t-pad').getBoundingClientRect(), mail = document.querySelector('.t-win__mail').getBoundingClientRect(); return { gap: Math.round(f.top - r.bottom), inSide: r.left >= side.left - 1 && r.right <= side.right + 1 && r.bottom <= side.bottom && r.left >= mail.right }; });
+    const a = await at(); assert.ok(a.inSide && a.gap >= 8 && a.gap <= 64, 'inbox subtitle ' + JSON.stringify(a)); check('[LY-04] inbox: the subtitle sits over the note’s foot, beside the email and never over it, ' + a.gap + 'px above the footer'); }
   await p.close();
   assert.equal(checks(), 9, 'not every named check ran');
   assert.deepEqual(errors, []);

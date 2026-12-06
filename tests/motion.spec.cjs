@@ -615,8 +615,8 @@ test('reduced motion and the fast mode: Chapter 1 arrives at once, every state i
 test('a browser that cannot play WebM (Safari) is given the MP4 of a clip; one that plays neither is given none @MO-13', async ({ page }) => {
   await page.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = function (t) { return /mp4/.test(t) && window.__mp4 ? 'probably' : ''; }; });
   const errors = await openCourse(page, '');
-  const r = await page.evaluate(() => { const none = SF.motion.source('media/video/desk-steam'); window.__mp4 = true; return { none, mp4: SF.motion.source('media/video/desk-steam'), kept: SF.motion.source('media/video/desk-steam.webm') }; });
-  expect(r).toEqual({ none: null, mp4: 'media/video/desk-steam.mp4', kept: 'media/video/desk-steam.webm' });
+  const r = await page.evaluate(() => { const none = SF.motion.source('media/video/bg08-wake'); window.__mp4 = true; return { none, mp4: SF.motion.source('media/video/bg08-wake'), kept: SF.motion.source('media/video/bg08-wake.webm') }; });
+  expect(r).toEqual({ none: null, mp4: 'media/video/bg08-wake.mp4', kept: 'media/video/bg08-wake.webm' });
   expect(errors).toEqual([]);
 });
 
@@ -629,7 +629,7 @@ test('an arrival ended by focus is not played again when focus leaves: course ho
   expect(errors).toEqual([]);
 });
 
-// Chapter 3's desk (MO-13): the steam over the cup, one round.
+// A story scene opened with the narration held (MO-14).
 async function desk(page, id, size = SIZES.desktop) {
   await page.setViewportSize(size);
   const errors = await openCourse(page, '');
@@ -638,81 +638,9 @@ async function desk(page, id, size = SIZES.desktop) {
   await hold(page);
   await goTo(page, id);
   await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
-  await page.waitForFunction(() => document.querySelector('.sf-scene__bg').complete && document.querySelector('.sf-scene__bg').naturalWidth);   // read at once: a patch with no frame by 1 s goes
+  await page.waitForFunction(() => document.querySelector('.sf-scene__bg').complete && document.querySelector('.sf-scene__bg').naturalWidth);
   return errors;
 }
-const patchBox = () => {
-  const v = document.querySelector('video.t-patch'), img = document.querySelector('.sf-scene__bg'); if (!v) return null;
-  const W = img.clientWidth, H = img.clientHeight, k = Math.max(W / img.naturalWidth, H / img.naturalHeight), pos = getComputedStyle(img).objectPosition.split(' ');
-  const at = (p, free) => /%$/.test(p) ? free * parseFloat(p) / 100 : parseFloat(p) || 0;
-  const r = v.getBoundingClientRect(), i = img.getBoundingClientRect();
-  const want = { l: i.left + at(pos[0], W - img.naturalWidth * k) + 1147 * k, t: i.top + at(pos[1] || pos[0], H - img.naturalHeight * k) + 339 * k, w: 285 * k, h: 308 * k };
-  return { off: Math.max(Math.abs(r.left - want.l), Math.abs(r.top - want.t), Math.abs(r.width - want.w), Math.abs(r.height - want.h)), aria: v.getAttribute('aria-hidden'), tab: v.tabIndex, muted: v.muted };
-};
-
-for (const [name, size] of [...Object.entries(SIZES), ['small desktop', { width: 1024, height: 700 }]]) {
-  test(`Chapter 3 at ${name}: the steam is laid over the cup in the picture's own pixels @MO-13`, async ({ page }) => {
-    // The page's timers are held, so the clip's 1 s cut-off (its own test below) cannot take it away on a slow runner before it is measured:
-    // where it sits does not depend on when its first frame comes.
-    await page.clock.install();
-    const errors = await desk(page, 'c3-bridge', size);
-    const b = await page.evaluate(`(${patchBox})()`);
-    expect(b).not.toBeNull();
-    expect(b.off, JSON.stringify(b)).toBeLessThanOrEqual(0.5);
-    expect(b).toMatchObject({ aria: 'true', tab: -1, muted: true });
-    expect(errors).toEqual([]);
-  });
-}
-
-test('Chapter 3: the steam plays one round and is gone; c3-key, with the same picture, has none @MO-13 @MO-01', async ({ page }) => {
-  const errors = await desk(page, 'c3-bridge');
-  const plays = await page.evaluate(() => new Promise(done => {
-    const v = document.querySelector('video.t-patch'); if (!v) return done(false);
-    if (v.readyState >= 2) return done(true);
-    v.addEventListener('loadeddata', () => done(true)); v.addEventListener('error', () => done(false)); setTimeout(() => done(v.readyState >= 2), 4000);
-  }));
-  if (plays) {
-    await page.waitForFunction(() => document.querySelector('video.t-patch.is-on'));
-    expect(await page.evaluate(() => document.querySelector('video.t-patch').duration)).toBeLessThanOrEqual(4.5);
-    // its end, sought to just before it (a slow runner's decoding speed does not decide the test): it thins out and goes
-    await page.evaluate(() => { const v = document.querySelector('video.t-patch'); v.currentTime = v.duration - 0.3; });
-    await page.waitForFunction(() => !document.querySelector('video.t-patch'), null, { timeout: 5000 });
-  } else {
-    await page.waitForFunction(() => !document.querySelector('video.t-patch'), null, { timeout: 5000 });   // no frame: the clip goes, the still is all there is
-  }
-  await goTo(page, 'c3-key');
-  await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
-  expect(await page.evaluate(() => document.querySelectorAll('video').length)).toBe(0);
-  expect(errors).toEqual([]);
-});
-
-test('reduced motion and the fast mode: Chapter 3’s desk is still, no clip @MO-13 @MO-02', async ({ browser }) => {
-  for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
-    const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
-    const page = await context.newPage();
-    const errors = await openCourse(page, query);
-    await page.locator('#gate-go').click();
-    await page.locator('#home-t').waitFor();
-    await goTo(page, 'c3-bridge');
-    await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
-    expect(await page.evaluate(() => document.querySelectorAll('video').length), query || 'reduce').toBe(0);
-    expect(errors).toEqual([]);
-    await context.close();
-  }
-});
-
-test('Chapter 3: a steam clip that stalls is gone by the clock, within 5 s of the screen opening @MO-13 @MO-01', async ({ page, browserName }) => {
-  const errors = await desk(page, 'c3-bridge');
-  const t0 = await page.evaluate(() => performance.now());
-  const shown = await page.waitForFunction(() => document.querySelector('video.t-patch.is-on'), null, { timeout: 2000 }).then(() => true, () => false);
-  test.skip(!shown && browserName === 'webkit' && process.platform === 'win32', 'this WebKit plays no clip');
-  expect(shown).toBe(true);
-  await page.evaluate(() => document.querySelector('video.t-patch').pause());   // a stall: no 'ended' will come
-  await page.waitForFunction(() => !document.querySelector('video.t-patch'), null, { timeout: 6000 });
-  expect(await page.evaluate(t0 => performance.now() - t0, t0)).toBeLessThan(5200);   // gone at 4.9 s from the screen opening (read with a little slack)
-  expect(errors).toEqual([]);
-});
-
 // Story scenes (MO-14): the picture's push and band, people sliding in and breathing once, cues arriving with the narration.
 const sceneAnims = () => document.getAnimations().filter(a => !(a instanceof CSSTransition)).flatMap(a => {   // every running motion of the picture and the people, pseudo-elements too
   const el = a.effect.target, sel = ['.sf-scene__bg', '.sf-scene', '.t-cast', '.t-contact'].find(s => el.matches(s)); if (!sel) return [];
@@ -749,22 +677,6 @@ test('story scene: a cue arrives with its line and has ended within 1 s of it @M
   expect(errors).toEqual([]);
 });
 
-test('story scene: the steam takes the picture’s push and stays on the cup @MO-14 @MO-13', async ({ page }) => {
-  await page.clock.install();   // the clip's cut-off held: where it sits does not depend on when its frame comes
-  const errors = await desk(page, 'c3-bridge');
-  const off = await page.evaluate(() => {
-    const img = document.querySelector('.sf-scene__bg'), v = document.querySelector('video.t-patch');
-    [img, v].forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = 4499; }));   // at the end of the push, where a wrong centre is furthest off
-    const s = parseFloat(getComputedStyle(img).scale), W = img.clientWidth, H = img.clientHeight, k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-    const ir = img.getBoundingClientRect(), vr = v.getBoundingClientRect(), cx = ir.left + ir.width / 2, cy = ir.top + ir.height / 2;
-    const l = cx + ((W - img.naturalWidth * k) / 2 + 1147 * k - W / 2) * s, t = cy + ((H - img.naturalHeight * k) / 2 + 339 * k - H / 2) * s;   // the cup's corner, pushed about the picture's centre
-    return { s, off: Math.max(Math.abs(vr.left - l), Math.abs(vr.top - t), Math.abs(vr.width - 285 * k * s)) };
-  });
-  expect(off.s).toBeGreaterThan(1.029);
-  expect(off.off, JSON.stringify(off)).toBeLessThanOrEqual(0.3);
-  expect(errors).toEqual([]);
-});
-
 test('reduced motion and the fast mode: a story scene is as built, no push, no slide @MO-14 @MO-02', async ({ browser }) => {
   for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
     const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
@@ -790,26 +702,6 @@ test('story scene on an upright tablet: the person slides in from the side they 
   expect(errors).toEqual([]);
 });
 
-// The inbox (MO-15), read from the stylesheet (a slow runner may have finished them before the read).
-const arrivals = sel => [...document.querySelectorAll(sel)].map(el => { const cs = getComputedStyle(el); return [cs.animationName, Math.round(parseFloat(cs.animationDelay) * 1000), Math.round(parseFloat(cs.animationDuration) * 1000)]; });
-for (const [name, size] of Object.entries(SIZES)) {
-  test(`inbox at ${name}: the requests arrive in turn, in place within about 1 s @MO-15`, async ({ page }) => {
-    await page.setViewportSize(size);
-    const errors = await openCourse(page, '');
-    await page.locator('#gate-go').click();
-    await page.locator('#home-t').waitFor();
-    await hold(page);
-    await goTo(page, 'c3-inbox');
-    await page.locator('.sf-maillist > li').first().waitFor({ state: 'attached' });
-    const rows = await page.evaluate(`(${arrivals})('.t-inbox .sf-mailrow')`);
-    expect(rows).toEqual([['t-up', 0, 550], ['t-up', 200, 550], ['t-up', 400, 550]]);   // 0.2 s apart, still by 0.95 s
-    // the heading (focused as the screen opens), the list items and the pane (its buttons; on a phone, the docked subtitle) do not move
-    expect(await page.evaluate(`(${arrivals})('.t-inbox .t-inbox__head, .t-inbox .sf-maillist > li, .t-inbox .sf-mailpane')`)).toEqual([['none', 0, 0], ['none', 0, 0], ['none', 0, 0], ['none', 0, 0], ['none', 0, 0]]);
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(wide).toBe(0);
-    expect(errors).toEqual([]);
-  });
-}
 
 // Chapter 2 (MO-20): each side's picture, its key thing coming forward. The narration is held (hold()) and its lines are called by hand.
 async function tri(page, id = 'c2-triangle', size = SIZES.desktop) {
@@ -890,7 +782,7 @@ test('Chapter 2: the payoff lifts the open drawer away once, from its words, and
   expect(errors).toEqual([]);
 });
 
-test('reduced motion and the fast mode: the inbox and Chapter 2 as built @MO-15 @MO-20 @MO-02', async ({ browser }) => {
+test('reduced motion and the fast mode: Chapter 2 as built @MO-20 @MO-02', async ({ browser }) => {
   let n = 0;
   for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
     const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
@@ -898,9 +790,6 @@ test('reduced motion and the fast mode: the inbox and Chapter 2 as built @MO-15 
     const errors = await openCourse(page, query);
     await page.locator('#gate-go').click();
     await page.locator('#home-t').waitFor();
-    await goTo(page, 'c3-inbox');
-    await page.locator('.sf-mailrow').first().waitFor({ state: 'attached' });
-    expect(await page.evaluate(() => [...document.querySelectorAll('.sf-mailrow')].map(e => getComputedStyle(e).animationName).filter(x => x !== 'none')), (query || 'reduce') + ' c3-inbox').toEqual([]);
     await hold(page);
     await goTo(page, 'c2-triangle');
     await page.locator('.t-tri').waitFor();
