@@ -52,17 +52,19 @@
       var root = ctx.main.querySelector('.t-rt'), stopAt = Math.max(0, st(sc.stop, l1)), nextAt = Math.max(0, st(sc.next.at, l2));
       /* k: the line (0 C3-08, 1 C3-09), f: how far through it */
       var card = root.querySelector('.t-rt__card'), who = root.querySelector('.t-rt__who');
+      var nearAt = Math.max(0.05, stopAt - 0.12);   // is-near: just before the stop (no style of its own; it marks when the card was brought into view)
       function show(k, f) {
-        var go = !root.classList.contains('is-go') && (k > 0 || f >= 0.05), nx = !root.classList.contains('is-next') && k === 1 && f >= nextAt;
+        var near = !root.classList.contains('is-near') && (k > 0 || f >= nearAt), nx = !root.classList.contains('is-next') && k === 1 && f >= nextAt;
         root.classList.toggle('is-go', k > 0 || f >= 0.05);
+        root.classList.toggle('is-near', k > 0 || f >= nearAt);
         root.classList.toggle('is-stop', k > 0 || f >= stopAt);
         root.classList.toggle('is-next', k === 1 && f >= nextAt);
-        /* where the page scrolls (a phone) the card is under the words: it is brought into view as the pointer sets off, so the stop, the
-           ticks and the click are seen (DK-13); its top goes to the top of the room (the screen below it as `last`), so Approve at its foot is
+        /* where the page scrolls (a phone) the card is under the words: it is brought into view just before the pointer stops, once the
+           heading (the line itself) has been heard, so the stop, the ticks and the click are seen (DK-13; a11y review, 6 Dec 2026); its top goes to the top of the room (the screen below it as `last`), so Approve at its foot is
            clear of the subtitle docked over the page. When it goes, Erica, risen in the band above the words, is brought back into view */
-        if (go) SF.chrome.show(card, ctx.main); else if (nx) SF.chrome.show(who);
+        if (near) SF.chrome.show(card, ctx.main); else if (nx) SF.chrome.show(who);
       }
-      if (ctx.seen) { root.classList.add('is-go', 'is-stop', 'is-next', 't-rt--seen'); return {}; }   // the end at once, where it is: nothing arrives, so the page is not moved
+      if (ctx.seen) { root.classList.add('is-go', 'is-near', 'is-stop', 'is-next', 't-rt--seen'); return {}; }   // the end at once, where it is: nothing arrives, so the page is not moved
       return { onProgress: function (_l, k, f) { show(k, f); }, onLine: function (_l, k) { if (k === 0) show(0, 0); } };
     }
   };

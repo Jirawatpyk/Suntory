@@ -366,7 +366,9 @@ test.describe('with motion', () => {
       await line(page, 0, just(doc[1])); expect(await inView(page, '.t-chain__arrive'), w + ' the inbox line').toBe(true);
       await first(page, 'c3-key');
       expect(await inView(page, '.t-rt__btn'), w + ' before the pointer').toBe(false);
-      await line(page, 0, 0.06); expect(await inView(page, '.t-rt__btn'), w + ' Approve, as the pointer sets off').toBe(true);
+      const stop = await at(page, 'c3-key', 0, await page.evaluate(() => COURSE.screens.find(s => s.id === 'c3-key').stop));
+      await line(page, 0, 0.06); expect(await inView(page, '.t-rt__btn'), w + ' not as the pointer sets off: the heading is read first').toBe(false);
+      await line(page, 0, before(stop, 0.1)); expect(await inView(page, '.t-rt__btn'), w + ' Approve, just before the pointer stops').toBe(true);
       const nx = await at(page, 'c3-key', 1, await page.evaluate(() => COURSE.screens.find(s => s.id === 'c3-key').next.at));
       await line(page, 1, just(nx)); expect(await inView(page, '.t-rt__who'), w + ' Erica').toBe(true);
       n++;
@@ -409,6 +411,7 @@ test.describe('with motion', () => {
     const rooms = () => page.evaluate(() => ['.t-win__mail', '.t-pad', '.sf-mailrow'].map(s => [...document.querySelectorAll(s)].some(e => e.getAnimations().some(a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition) && a.playState === 'running'))));
     await page.click('[data-choice="p"]');
     expect((await rooms()).slice(0, 2), 'a decision: the email (on a tablet the tabs keep their height)').toEqual([true, false]);
+    expect(await page.evaluate(() => document.querySelector('.t-win__mail').getAnimations().filter(a => a.effect && a.effect.getKeyframes).map(a => a.effect.getKeyframes()[0].overflow).filter(Boolean)), 'the stamp, which has focus, is not cut while the email eases').toEqual(['visible']);
     await page.waitForFunction(() => !!document.querySelector('.t-pad__verdict'), null, { timeout: 4000 });
     expect((await rooms())[1], 'the note arriving').toBe(true);
     await end(page); await page.waitForSelector('.sf-mailrow.is-next'); await page.click('.sf-mailrow.is-next');

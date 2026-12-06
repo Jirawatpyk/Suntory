@@ -169,10 +169,10 @@
       /* a change that makes boxes taller or shorter (a decision, the buttons arriving, the note, opening a request): each box's room eases from
          the height it had, so what lies under it moves with it rather than jumping (Style guide 2.18.1, "Nothing jumps"; MO-15). On a desktop
          the window's panes keep their size, so there is nothing to ease; on a tablet and a phone the note under the email moves with it. */
-      function eased(boxes, change, then) {
+      function eased(boxes, change, then, o) {
         var was = boxes.map(function (b) { return b && b.isConnected ? b.getBoundingClientRect().height : null; });
         change();
-        var runs = boxes.map(function (b, k) { return b ? SF.motion.room(b, was[k]) : null; }).filter(Boolean);
+        var runs = boxes.map(function (b, k) { return b ? SF.motion.room(b, was[k], o) : null; }).filter(Boolean);
         /* then: what is brought into view is measured once the rooms have their new heights (Pause holds them, so it waits too) */
         if (!then) return;
         if (!runs.length) { then(); return; }
@@ -263,7 +263,7 @@
         var i = pane; if (ctx.listening || decided(i)) return;
         ans[i] = choice; ctx.answer = ans.join(''); ready = false; ctx.listening = true;   // nothing else can be pressed during the beat
         SF.audio.stop();
-        eased([mail].concat(rows), function () { drawMail(true); drawRows(); }); drawClock(i);
+        eased([mail].concat(rows), function () { drawMail(true); drawRows(); }, null, { visible: true }); drawClock(i);   // visible: the stamp, which takes focus, is never cut while the email's room eases
         ctx.status('Listen to the feedback, then continue.'); SF.chrome.syncPause();
         var res = mail.querySelector('.t-stamp'); if (res) res.focus({ preventScroll: true });
         SF.chrome.show(res || mail, mail);   // at once: the stamp is seen as it lands
