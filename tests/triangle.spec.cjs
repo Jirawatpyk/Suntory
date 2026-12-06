@@ -385,7 +385,7 @@ test.describe('with motion', () => {
         await new Promise(r => setTimeout(r)); return fb.hasAttribute('data-finish-on-hold'); }), true, 'the feedback stays marked while its room runs');
       // Pause ends what must not be held half way
       await p.evaluate(() => { document.querySelectorAll('#main *').forEach(e => e.getAnimations().forEach(a => { if (a.playState === 'paused') a.play(); })); SF.motion.hold(true); });
-      const heldNow = await p.evaluate((W) => { const f = eval(W); return [...document.querySelectorAll('.t-tri__q, .t-tri__fb, .t-tri__mid, .t-tri__stage, .t-tri__fig, .t-tri__leaving')].map(e => e.getAnimations().filter(a => a.playState === 'running' || a.playState === 'paused').length).reduce((a, b) => a + b, 0); }, String(WAAPI));
+      const heldNow = await p.evaluate((W) => { const f = eval(W); return [...document.querySelectorAll('.t-tri__q, .t-tri__fb, .t-tri__mid, .t-tri__stage, .t-tri__fig, .t-tri__leaving, .t-tri__plabel, .t-tri__plabel *')].map(e => e.getAnimations().filter(a => a.playState === 'running' || a.playState === 'paused').length).reduce((a, b) => a + b, 0); }, String(WAAPI));
       assert.equal(heldNow, 0, 'Pause ends the rooms, the slide and the copy at once');
       await p.evaluate(() => SF.motion.hold(false));
       await p.waitForFunction(() => !document.querySelector('.t-tri__leaving'));
@@ -430,7 +430,7 @@ test.describe('with motion', () => {
           tag: ta.length, tagAt0: tag.offsetWidth }; }, String(WAAPI));
       assert.deepEqual(swap, { copy: true, next: 'o', waits: true, tag: tagW ? 1 : 0, tagAt0: tagW }, at + ': the swap ' + JSON.stringify(swap));   // a phone's small triangle shows no tags
       await p.evaluate(() => SF.motion.hold(true));
-      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.t-tri__leaving, .t-tri__tag')].map(e => e.getAnimations().filter(a => a.playState === 'running').length).reduce((a, b) => a + b, 0)), 0, at + ': Pause ends the copy and the tag');
+      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.t-tri__leaving, .t-tri__tag, .t-tri__idea.is-on')].map(e => e.getAnimations().filter(a => a.playState === 'running' || a.playState === 'paused').length).reduce((a, b) => a + b, 0)), 0, at + ': Pause ends the copy, the tag and the waiting words');
       await p.evaluate(() => SF.motion.hold(false)); await p.waitForFunction(() => !document.querySelector('.t-tri__leaving'));
       await step(p, 3); await finish(p);
       const fig = await p.evaluate(() => { const r = document.querySelector('.t-tri__fig').getBoundingClientRect(); return [r.left, r.top].map(Math.round).join(); });

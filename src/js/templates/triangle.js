@@ -208,6 +208,7 @@
       if (step) P.root.classList.toggle('is-after', !!was.idea && i >= ALL);   // the list of all three waits for the last side's words to have faded
       if (change) {
         if (was.idea) leave(ideas[last], was.idea, box);
+        if (was.idea && cur >= 0) ideas[cur].getAnimations().forEach(function (a) { finishing(ideas[cur], a); });   // the new words, waiting for the old: Pause shows them whole, never an empty place (a11y review)
         tags.forEach(function (t, k) {
           if (t.classList.contains('is-now') === was.tags[k].now || !was.tags[k].w) return;
           var w = t.offsetWidth; if (Math.abs(w - was.tags[k].w) < 1) return;
@@ -239,10 +240,10 @@
     function labelsEase(was) {
       var dur = SF.motion.ms('--sf-dur-base'), ease = SF.motion.token('--sf-ease-out');
       P.q('.t-tri__plabel').forEach(function (l, i) {
-        if (Math.abs(l.offsetWidth - was[i].w) >= 1) l.animate([{ width: was[i].w + 'px' }, { width: l.offsetWidth + 'px' }], { duration: dur, easing: ease });   // its words slide inside it from where they were, so nothing needs clipping
+        if (Math.abs(l.offsetWidth - was[i].w) >= 1) finishing(l, l.animate([{ width: was[i].w + 'px' }, { width: l.offsetWidth + 'px' }], { duration: dur, easing: ease }));   // its words slide inside it from where they were, so nothing needs clipping
         Object.keys(was[i].x).forEach(function (c) { var e = l.querySelector('.' + c); if (!e) return; var dx = was[i].x[c] - e.getBoundingClientRect().left;
-          if (Math.abs(dx) >= 1) e.animate([{ translate: dx.toFixed(1) + 'px 0px' }, { translate: '0px 0px' }], { duration: dur, easing: ease }); });
-        var r = l.querySelector('.t-tri__radio'); if (r && r.getClientRects().length && !was[i].radio) r.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: dur, easing: ease });
+          if (Math.abs(dx) >= 1) finishing(e, e.animate([{ translate: dx.toFixed(1) + 'px 0px' }, { translate: '0px 0px' }], { duration: dur, easing: ease })); });
+        var r = l.querySelector('.t-tri__radio'); if (r && r.getClientRects().length && !was[i].radio) finishing(r, r.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: dur, easing: ease }));   // Pause never holds a label half way (a11y review)
       });
     }
     /* the boxes in the column: a flex box from 768 px (rooms open there, a gap and all); a phone lays them in the screen's one grid, where a
