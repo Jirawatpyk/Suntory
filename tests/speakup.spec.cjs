@@ -170,9 +170,10 @@ test.describe('with motion off', () => {
     const split = await at(page, 'c8-controls', 0, 'are now done by different people');
     await line(page, 0, before(split)); expect(await has(page, '.t-split', 'is-split')).toBe(false);
     await line(page, 0, just(split)); expect(await has(page, '.t-split', 'is-split')).toBe(true);
-    const r = await page.evaluate(() => ({ label: document.querySelector('.t-flow').getAttribute('aria-label'), checks: [...document.querySelectorAll('.t-flow__check')].map(c => getComputedStyle(c).opacity),
+    const r = await page.evaluate(() => ({ label: document.querySelector('.t-flow').getAttribute('aria-label'), steps: [...document.querySelectorAll('.t-flow__step')].map(s => s.querySelector('.t-flow__duty b').textContent + ': ' + [...s.querySelectorAll('.t-flow__name')].filter(n => n.getAttribute('aria-hidden') !== 'true').map(n => n.textContent).join('')), checks: [...document.querySelectorAll('.t-flow__check')].map(c => getComputedStyle(c).opacity),
       hidden: [...document.querySelectorAll('.t-flow__faces, .t-flow__gap')].every(e => e.getAttribute('aria-hidden') === 'true') }));
-    expect(r.label).toBe('Setting up suppliers: Procurement; Processing invoices: Accounts payable; Releasing payments: Treasury');
+    expect(r.label).toBe(null);   // no list name: each step reads who does it now
+    expect(r.steps).toEqual(['Setting up suppliers: Procurement', 'Processing invoices: Accounts payable', 'Releasing payments: Treasury']);
     expect(r.checks).toEqual(['1', '1']); expect(r.hidden).toBe(true);
   });
 
@@ -266,6 +267,17 @@ test.describe('with motion off', () => {
         expect(hits, (spacing ? 'with text spacing: ' : '') + name).toEqual([]); n++;
       }
       expect(n).toBe(2);
+    });
+  }
+
+  for (const [name, size] of Object.entries({ desktop: SIZES.desktop, 'short window': { width: 1280, height: 620 }, laptop: { width: 1024, height: 700 } })) {
+    test(`c8-prevent at ${name}, answered, with a reader's own text spacing: the pins on the line stay clear of the title @SU-09 @SU-10`, async ({ page }) => {
+      await open(page, size); await goTo(page, 'c8-prevent'); await page.waitForFunction(() => !__course.audio.playing);
+      await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
+      await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForFunction(() => !__course.audio.playing); await frames(page);
+      const r = await page.evaluate(() => { const h = document.querySelector('.t-case8__head').getBoundingClientRect(), pins = [...document.querySelectorAll('.t-tl__pins .t-pin')].map(p => p.getBoundingClientRect());
+        return { n: pins.length, clear: pins.every(p => p.top >= h.bottom - 1) }; });
+      expect(r).toEqual({ n: 5, clear: true });
     });
   }
 

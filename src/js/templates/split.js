@@ -31,10 +31,11 @@
       }).join('');
       ctx.main.innerHTML = '<div class="t-c8 t-split" data-subtitles><i class="t-split__light" aria-hidden="true"></i>' +
         '<div class="t-split__head"><p class="sf-eyebrow">' + h(sc.eyebrow) + '</p><h1 class="sf-h2">' + h(sc.title) + '</h1></div>' +
-        '<ol class="t-flow" aria-label="' + h(sc.duties.map(function (d, k) { return d.text + ': ' + sc.people[k]; }).join('; ')) + '">' + steps + '</ol></div>';
+        '<ol class="t-flow">' + steps + '</ol></div>';   // each step reads its duty and who does it then (no list name to contradict it before the split)
       var root = ctx.main.querySelector('.t-split'), lis = root.querySelectorAll('.t-flow__step');
       /* each step lights as it is named, all with the one person; then the people change, one step after another */
-      function at(f) { sc.duties.forEach(function (d, k) { lis[k].classList.toggle('is-named', !!d.at && f >= Math.max(0, SF.words.startOf(d.at, t))); }); var split = f >= from; root.classList.toggle('is-split', split);
+      var was = null;
+      function at(f) { sc.duties.forEach(function (d, k) { lis[k].classList.toggle('is-named', !!d.at && f >= Math.max(0, SF.words.startOf(d.at, t))); }); var split = f >= from; if (split === was) return; was = split; root.classList.toggle('is-split', split);
         /* a screen reader reads who does each step now: Erica before the split, the new person after (WCAG 1.3.1) */
         [].forEach.call(root.querySelectorAll('.t-flow__name--one'), function (n) { n.setAttribute('aria-hidden', String(split)); });
         [].forEach.call(root.querySelectorAll('.t-flow__name--new'), function (n) { n.setAttribute('aria-hidden', String(!split)); }); }

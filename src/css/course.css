@@ -1790,8 +1790,10 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-pq .sf-vote__btn.t-pq__mine, .t-pq .sf-vote__btn.t-pq__mine:disabled { position: relative; overflow: visible; opacity: 1; border-color: var(--sf-fg-accent); box-shadow: inset 0 0 0 2px var(--sf-fg-accent); background: var(--sf-bg-highlight-soft); color: var(--sf-fg-default); }
 .t-pq__you { position: absolute; top: -10px; right: 14px; padding: 1px 8px; border-radius: var(--sf-radius-pill); font-size: 12px; line-height: 1.5; background: var(--sf-fg-accent); color: var(--sf-fg-on-inverse); box-shadow: 0 0 0 2px var(--sf-bg-canvas); }
 .t-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px 18px; margin: 8px 0 0; padding: 0; list-style: none; }   /* every row the same height, so the gaps match */
-.t-checks li { display: flex; align-items: center; gap: 10px; opacity: .35; }
-.t-checks li.is-on { opacity: 1; }
+.t-checks li { display: flex; align-items: center; gap: 10px; }
+/* a check not yet spoken waits in the panel's muted colour, its word outlined: readable, not faded (UI review) */
+.t-checks li:not(.is-on) { color: var(--sf-fg-on-inverse-muted); }
+.t-checks li:not(.is-on) .t-pin { background: transparent; color: var(--sf-fg-on-inverse-muted); box-shadow: inset 0 0 0 2px var(--sf-border-on-inverse); }
 .t-checks .t-pin { min-width: 86px; justify-content: center; }
 .t-pq__reflect { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--sf-border-on-inverse); font-weight: 700; opacity: 0; }
 .t-pq__reflect .sf-icon { width: 20px; height: 20px; color: var(--sf-signal); flex: none; }
@@ -1885,7 +1887,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-case8--prevent:not(.t-c8--seen) .t-tl__fill { transition: width 1600ms var(--sf-ease-in-out); }
   .sf-motion .t-case8.is-rewound:not(.t-c8--seen) .t-tl__pt.is-first .t-tl__dot { transition-delay: 1500ms; }
   .sf-motion .t-tl__pins .t-pin { animation: t-c8-stamp var(--sf-dur-word) var(--sf-ease-pop) both; }
-  .sf-motion .t-checks li { transition: opacity var(--sf-dur-story); }
+  .sf-motion .t-checks li, .sf-motion .t-checks .t-pin { transition: color var(--sf-dur-story), background-color var(--sf-dur-story), box-shadow var(--sf-dur-story); }
   .sf-motion .t-pq__btns:not([hidden]), .sf-motion .t-pq__fb:not(:empty) { animation: t-c8-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
   .sf-motion .t-pq__reflect { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
   /* the split: the people change one step after another, each ring going with its own; then the checks */
@@ -1915,7 +1917,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-tl__dot { top: 98px; }
   .t-tl__pt { padding-top: 114px; }
   .t-tl__pins { top: 80px; }
-  .t-tl__pt.has-pic .t-tl__pins { top: 6px; }
+  .t-tl__pt.has-pic .t-tl__pins { top: 18px; }   /* the pins over a picture sit on its top edge, so they stay clear of the title, even with a reader's own text spacing (WCAG 1.4.12) */
   .t-tl__pt.is-first .t-tl__pins { top: 122px; }
   .t-pq { align-items: stretch; }
   .t-pq__fb, .t-pq__fb > .t-pq__panel { height: 100%; }
@@ -1957,7 +1959,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-tl__dot { top: 70px; }
   .t-tl__pt { padding-top: 84px; }
   .t-tl__pins { top: 54px; }
-  .t-tl__pt.has-pic .t-tl__pins { top: 2px; }
+  .t-tl__pt.has-pic .t-tl__pins { top: 14px; }
   .t-file { padding: var(--sf-space-3) var(--sf-space-5); }
   .t-file__badge img { height: 64px; }
   .t-file__item { font-size: 16px; }

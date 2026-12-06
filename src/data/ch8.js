@@ -5,7 +5,10 @@
    moments and its two ends ("Today", "You raise your concern"), which points each finding and check belong to, the findings' short
    wording ("Confirmed the services herself"…), the checks' one-word tags (Approval, Delivery, Payment, Handover, Review), the people's
    roles in the split, the headings after Yes and No, the folder's stamp "Confidential", the meter's heading "What you need to speak up",
-   the timeline's recall line, the hint before the question and the reflection after it, the labels "You" and "Check", and the alt texts.
+   the timeline's recall line, the hint before the question and the reflection after it, the labels "You", "Check" and "Your answer",
+   the wording of the line's first point ("Kestrel Supplies set up with a relative's details": the storyboard gives the fact, not the
+   words), the seal "In confidence" (shortened from C8-08), the placeholders for the hotline number and QR code (until Suntory supplies
+   them), and the alt texts.
    Pictures: P8-01, P8-02, BG-03 and BG-09, made by the user with Grok on 6 Dec 2026 (prompts in pictures-ch8.md), in depths from their segments. */
 (function () {
   var N = 'Narrator', IMG = 'media/img/';
@@ -83,7 +86,7 @@
     { id: 'c8-prevent', template: 'casefile', part: 'prevent', unlockNext: 'answered', title: 'The first warning sign', eyebrow: 'Looking back',
       points: POINTS, rewind: { at: 'seven years earlier' },
       ask: 'Could this have been prevented?', answers: [{ key: 'y', label: 'Yes' }, { key: 'n', label: 'No' }],
-      heads: { y: 'Looking back, it could have been.', n: 'Looking back, it could have been.' },
+      heads: { y: 'Looking back, it could have been.', n: 'Looking back, it could have been.' }, youLabel: 'Your answer',
       prompt: 'Look along the line before you answer.', reflect: 'Which of these checks could you ask about in your own team?',
       feedback: line('C8-12', 'Independent supplier approval, verification that services were delivered, and separate payment authorisation could have prevented or exposed the scheme earlier. Proper handovers and review of unusual transactions would have provided further opportunities to question it.'),
       gates: [{ tag: 'Approval', text: 'Independent supplier approval', at: 'Independent supplier approval', point: 'setup' },

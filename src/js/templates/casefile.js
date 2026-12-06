@@ -32,7 +32,7 @@
     check: function (sc, stop) {
       if (!Array.isArray(sc.points) || sc.points.length < 3) stop('points');
       if (sc.part === 'findings' && (!sc.badge || !sc.findings || !sc.findings.length)) stop('findings: badge and findings');
-      if (sc.part === 'prevent' && (!sc.ask || !sc.answers || !sc.heads || !sc.feedback || !sc.gates || !sc.rewind)) stop('prevent: ask, answers, heads, feedback, gates and rewind');
+      if (sc.part === 'prevent' && (!sc.ask || !sc.answers || !sc.heads || !sc.feedback || !sc.gates || !sc.rewind || !sc.youLabel)) stop('prevent: ask, answers, heads, feedback, gates, rewind and youLabel');
       if (sc.part !== 'findings' && sc.part !== 'prevent') stop('part: findings or prevent');
     },
     render: function (sc, ctx) {
@@ -71,7 +71,7 @@
         btns.forEach(function (b) {
           var v = b.getAttribute('data-v'), mine = v === vote;
           b.disabled = !!vote; b.setAttribute('aria-pressed', String(mine));
-          if (mine && !b.classList.contains('has-you')) { b.classList.add('has-you', 't-pq__mine'); b.insertAdjacentHTML('beforeend', '<span class="sf-visually-hidden">, your answer</span><span class="sf-badge t-pq__you" aria-hidden="true">' + h(sc.youLabel || 'Your answer') + '</span>'); }   // neutral: both answers lead to the same feedback (not marked right or wrong)
+          if (mine && !b.classList.contains('has-you')) { b.classList.add('has-you', 't-pq__mine'); b.insertAdjacentHTML('beforeend', '<span class="sf-visually-hidden"> (' + h(sc.youLabel.toLowerCase()) + ')</span><span class="sf-badge t-pq__you" aria-hidden="true">' + h(sc.youLabel) + '</span>'); }   // neutral: both answers lead to the same feedback (not marked right or wrong)
         });
         root.classList.toggle('is-answered', !!vote);
       }
