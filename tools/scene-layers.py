@@ -143,7 +143,7 @@ for n in cfg.get('near_hull_seg', []):   # a clipboard whose segment is its fram
     near = np.maximum(near, np.asarray(hm).astype(np.float32) / 255)
 if 'near_within' in cfg:   # keep only what lies in this box (a segment list that took in a second thing)
     x0, y0, x1, y1 = cfg['near_within']; keep = np.zeros_like(near); keep[y0:y1, x0:x1] = 1; near = near * keep
-if (cfg.get('near_light') or cfg.get('near_light_boxes') or cfg.get('near_hull')) and cfg.get('refine'): near = refine(near, int(cfg['refine']))
+if (cfg.get('near_light') or cfg.get('near_light_boxes') or cfg.get('near_hull')) and cfg.get('refine'): near = refine(near, int(cfg['refine']))   # a near_hull_seg hull is a clean polygon already and is left as it is (QP-04, as approved on the board)
 front = mask_of(cfg.get('front', []))
 near = near * (front < 0.98)   # the thing is behind what stands in front of it: cut where the front is solid, as the middle depth is cut under the near
 mid = mask_of(cfg['mid']) * (near < 0.98) * (front < 0.98)   # cut only where the near layer is solid: under its soft edge the middle depth stays, as at rest

@@ -34,6 +34,7 @@
     if (!sc.area || !sc.question || !sc.feedback || (typeof sc.feedback !== 'string' && (!sc.feedback.correct || !sc.feedback.incorrect))) stop('a field is empty');
     if (!sc.pic || !sc.pic.far || !sc.pic.near || !sc.pic.glow) stop('needs pic: { far, near, glow }');
     if (!(COURSE.areaIcons || {})[sc.area]) warn('area "' + sc.area + '" has no icon (COURSE.areaIcons)');
+    ['message', 'sample', 'picture'].forEach(function (k) { if (sc[k]) warn('"' + k + '" is no longer shown (retired with the redesign, 7 Dec 2026)'); });
   }
   function icon(area) { return SF.icon((COURSE.areaIcons || {})[area] || 'info', 'sf-icon'); }
   /* the rail: answered or not, never right or wrong */

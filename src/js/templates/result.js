@@ -19,7 +19,8 @@
      the score line says it). A pass: a seal stamps beside "You passed." once the ring has drawn. A fail: no seal, no red, the same calm ground.
    - AreaStrip: the ten questions' areas, each with its tick or cross ("Correct" / "Not quite" for a screen reader, the review list's words).
    - MissedRow: a row for each question answered wrong (its area, "Question N" and its principle chips), opening Review answers at that
-     question: a way to an existing button, not a new interactive moment. No new words.
+     question: a way to an existing button, not a new interactive moment. No new words. With more than three missed, the rows are a compact
+     grid of area and number only (the principles are in Review answers), so the result still fits a desktop.
    - The dial plays on this attempt's first look only; later visits, and the way back from the review, show it drawn. */
 (function () {
   'use strict';
@@ -34,11 +35,13 @@
       var open = Q.filter(function (q) { return !A.isAnswered(q); })[0];
       if (open) { main.innerHTML = ''; ctx.reopen(COURSE.screens.indexOf(open)); return; }
       var right = Q.filter(A.isRight).length, pct = Math.round(right / Q.length * 100), mark = Math.round(SF.scorm.passMark * 100), passed = pct >= mark;
+      /* Passed on an earlier attempt and these answers no longer give the score that was sent (they are not a pass, or the answer key changed and the score is no higher):
+         the recorded pass stands. Nothing more is sent and no attempt is counted. */
       var kept = R[2] === 1 && ctx.answer !== String(pct) && pct <= R[0];
       var fresh = ctx.answer !== String(pct) && !kept;   // this attempt's first look: the dial plays; later visits show it drawn
       if (kept) { pct = R[0]; passed = true; }
-      else if (ctx.answer !== String(pct)) ctx.record(pct, passed);
-      if (passed) ctx.done(true); else ctx.lockAfter();
+      else if (ctx.answer !== String(pct)) ctx.record(pct, passed);      // first time for this attempt: the score first, then the mark that it has been sent (if the LMS does not take it, opening this screen again sends it)
+      if (passed) ctx.done(true); else ctx.lockAfter();      // not passed: nothing after this screen is open
       ctx.save();
 
       function focus(el) { if (el) { if (!el.matches('button')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
@@ -52,7 +55,7 @@
       /* AreaStrip, then a MissedRow for each question answered wrong (none under a recorded pass that stands) */
       function areas() {
         var strip = '<ol class="t-arow" role="list">' + Q.map(function (q, i) {
-          var ok = kept || A.isRight(q);
+          var ok = A.isRight(q);   // the saved answers as they are, as in Review answers (a kept pass keeps its score, not these marks)
           return '<li class="t-arow__i' + (ok ? ' is-right' : ' is-again') + '" style="--k:' + i + '"><span class="t-arow__ic" aria-hidden="true">' + icon(q.area) + '<i class="t-arow__mk">' + SF.icon(ok ? 'check' : 'x', 'sf-icon') + '</i></span><span class="t-arow__name">' + h(q.area) + '</span><span class="sf-visually-hidden">: ' + (ok ? 'Correct' : 'Not quite') + '</span></li>';
         }).join('') + '</ol>';
         var missed = kept ? [] : Q.filter(function (q) { return !A.isRight(q); });

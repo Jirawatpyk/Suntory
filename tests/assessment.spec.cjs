@@ -137,9 +137,11 @@ test.describe('with motion off', () => {
     await goTo(page, 'a-q2');
     const caught = await page.evaluate(() => { const seen = [], keep = console.error; console.error = m => seen.push(String(m)); const i = COURSE.screens.findIndex(s => s.id === 'a-q2'), q = COURSE.screens[i], old = { o: q.options, c: q.correct, pr: q.principles, p: q.pic };
       q.options = q.options.slice(0, 3); q.correct = 'E'; q.principles = ['Be careful']; __course.engine.go(i); q.options = old.o; q.correct = old.c; q.principles = old.pr;
-      q.pic = null; __course.engine.go(i); q.pic = old.p; console.error = keep; __course.engine.go(i); return seen.join(' '); });
-    expect(caught).toMatch(/needs 4 options/); expect(caught).toMatch(/correct must be A, B, C or D/); expect(caught).toMatch(/principle "Be careful" is not one of the nine/); expect(caught).toMatch(/needs pic/);
-    ok('[QU-06] a question with three answers, a bad answer key, an unknown principle or no picture is reported when it loads');
+      q.pic = null; __course.engine.go(i); q.pic = old.p; q.message = { text: 'x' }; __course.engine.go(i); delete q.message;
+      const ai = COURSE.screens.findIndex(s => s.id === 'a-intro'), was = COURSE.screens[ai].pass; COURSE.screens[ai].pass = 'Pass mark: 70% (7 of 10 correct).'; __course.engine.go(ai); COURSE.screens[ai].pass = was;
+      console.error = keep; __course.engine.go(i); return seen.join(' '); });
+    expect(caught).toMatch(/needs 4 options/); expect(caught).toMatch(/correct must be A, B, C or D/); expect(caught).toMatch(/principle "Be careful" is not one of the nine/); expect(caught).toMatch(/needs pic/); expect(caught).toMatch(/"message" is no longer shown/); expect(caught).toMatch(/pass sentence does not say 80% \(8 of 10\)/);
+    ok('[QU-06] a question with three answers, a bad answer key, an unknown principle, no picture or a retired field (message) is reported when it loads; so is an opening whose pass sentence does not match the pass mark');
     expect(errors).toEqual([]);
   });
 

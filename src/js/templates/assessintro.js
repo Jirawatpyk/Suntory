@@ -10,8 +10,10 @@
 (function () {
   'use strict';
   var h = SF.h;
-  function check(sc, stop) {
+  function check(sc, stop, warn) {
     if (!sc.pass || !Array.isArray(sc.rules) || !sc.rules.length) stop('needs pass and rules');
+    var n = SF.assessment.questions().length, need = Math.round(SF.scorm.passMark * n);
+    if (sc.pass.indexOf(need + ' of ' + n) < 0 || sc.pass.indexOf(Math.round(SF.scorm.passMark * 100) + '%') < 0) warn('the pass sentence does not say ' + Math.round(SF.scorm.passMark * 100) + '% (' + need + ' of ' + n + '), the pass mark the dots show');
     sc.rules.forEach(function (r, k) { if (!r || !r.icon || !r.text) stop('rule ' + (k + 1) + ' needs an icon and a text'); });
   }
   SF.templates.assessintro = {
@@ -19,6 +21,7 @@
     render: function (sc, ctx) {
       var Q = SF.assessment.questions(), sec = (COURSE.sections || []).filter(function (s) { return s.key === 'assessment'; })[0] || {};
       var m = /(\d+)\s+(\D+)$/.exec(sec.title || '') || [null, String(Q.length), 'questions'];
+      m[1] = String(Q.length);   // the number is the questions there are; the word is the section title's
       ctx.header('page', { eyebrow: h(COURSE.title), title: sc.title });   // the eyebrow is set as HTML
       var pass = Math.round(SF.scorm.passMark * Q.length);
       var dots = Q.map(function (_q, i) { return '<i class="t-ai__dot' + (i < pass ? ' is-on' : '') + '" style="--k:' + i + '"></i>'; }).join('');
