@@ -98,6 +98,31 @@ test('390 px: after a check and a vote the feedback is in view above the footer;
   assert.deepEqual(errors, []); await p.close();
 });
 
+/* the answers that send keyboard focus on to Next (ctx.focusNext): a question card (T12), a vote, the triangle, the four colleagues */
+const ANSWERS = [['c8-prevent', '.t-pq__btns [data-v="y"]', '.t-pq__fb'], ['c7-vote-1', '.sf-vote__btn[data-v="a"]', '#main .sf-feedback'], ['c2-ask', '.t-tri__opt[data-side="o"]', '#main .sf-feedback'], ['c1-who', '.t-wd__panel:nth-child(3)', '.t-wd__panel-fb']];
+/* waits until the page has stopped moving (the feedback's arrival and its line's subtitle), then reads where Next and the feedback are */
+async function settled(p, fb) {
+  await p.evaluate(() => new Promise(done => { let last = -1, still = 0, n = 0; (function frame() { const y = Math.round(scrollY) + ',' + document.documentElement.scrollHeight; still = y === last ? still + 1 : 0; last = y; if (still > 20 || ++n > 400) done(); else requestAnimationFrame(frame); })(); }));
+  return p.evaluate((fb) => { const a = document.activeElement, r = a.getBoundingClientRect(), f = document.querySelector(fb), q = f && f.getBoundingClientRect();
+    return { next: a.getAttribute('data-act') === 'next', ring: a.matches(':focus-visible'), seen: Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height, fbTop: q ? q.top : null }; }, fb);
+}
+for (const [w, h] of [[640, 360], [844, 390]]) test(`${w}×${h}: an answer from the keyboard leaves its focus on Next in view; a click keeps the feedback's top in view @LY-12 @LY-17`, async ({ browser }) => {
+  const errors = [], p = await open(browser, errors, 'fast=1', { ctx: { viewport: { width: w, height: h } } }); let n = 0;
+  for (const [id, sel, fb] of ANSWERS) {
+    await go(p, id); await p.waitForSelector(sel + ':not([disabled]):not([aria-disabled])'); await idle(p);
+    await p.locator(sel).focus(); await p.keyboard.press('Enter'); await p.waitForSelector(fb);
+    const k = await settled(p, fb);
+    assert.ok(k.next && k.ring, `${id}: focus is not on Next with its ring after Enter`);
+    assert.ok(k.seen >= 0.5, `${id}: the focused Next is out of view after a keyboard answer (${Math.round(k.seen * 100)}% seen)`); n++;
+  }
+  /* a click shows no focus ring: the page keeps the tall feedback from its top, as before (c8-prevent's is the tallest) */
+  await p.evaluate(() => { delete __course.state.data.a['c8-prevent']; }); await go(p, 'c8-prevent'); await p.waitForSelector('.t-pq__btns [data-v="y"]:not([disabled])'); await idle(p);   // answered once above: asked afresh
+  await p.locator('.t-pq__btns [data-v="y"]').click(); await p.waitForSelector('.t-pq__fb');
+  const c = await settled(p, '.t-pq__fb');
+  assert.ok(!c.ring && c.fbTop !== null && c.fbTop >= 0 && c.fbTop < h / 2, `c8-prevent: after a click the feedback's top is not in view (${c.fbTop})`);
+  assert.equal(n, ANSWERS.length); assert.deepEqual(errors, []); await p.close();
+});
+
 test('after a checked question the footer shows the running count ("1 correct so far") @QU-07 @SH-18', async ({ browser }) => {
   const errors = [], p = await open(browser, errors, 'fast=1'); await go(p, 'a-q1'); assert.equal(await p.textContent('#ftr-status'), 'Choose an answer.');
   const k = await p.evaluate(() => COURSE.screens.find(s => s.id === 'a-q1').correct); await p.locator('.sf-option[data-k="' + k + '"], .sf-option').nth('ABCD'.indexOf(k)).click(); await p.click('[data-act="next"]');

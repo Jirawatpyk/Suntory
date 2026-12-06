@@ -18,7 +18,6 @@
 (function () {
   'use strict';
   var h = SF.h, BEAT = /[?&]fast=1/.test(location.search) ? 0 : 900;
-  function phone() { return window.matchMedia('(max-width: 767px)').matches; }
   function line(sc) {
     var n = sc.points.length;
     return '<div class="t-tl"><div class="t-tl__track" aria-hidden="true"><i class="t-tl__fill"></i><i class="t-tl__head"></i></div><ol class="t-tl__points">' + sc.points.map(function (p, k) {
@@ -83,7 +82,7 @@
         if (seen) { follow(1); root.classList.add('is-reflect'); }
         else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
         ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onProgress: function (_, i, f) { follow(f); } });
-        if (phone()) fb.scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' });
+        SF.chrome.show(fb, fb);   // brought into view where the page scrolls (LY-12), with Next in a very short window
       }
       group.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
