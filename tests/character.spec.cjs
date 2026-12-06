@@ -240,12 +240,12 @@ for (const [w, h, spacing] of [[360, 640], [320, 568], [640, 360], [390, 664, tr
     const errors = await start(page, { width: w, height: h });
     await goTo(page, ID); await idle(page);
     if (spacing) await page.addStyleTag({ content: SPACING });
-    await page.waitForTimeout(200);
-    const m = await page.evaluate(() => { const ps = [...document.querySelectorAll('.t-wd__panel')], last = ps[3].getBoundingClientRect();
+    // the floors come from the badges' heights as read once they change (a ResizeObserver), so the measure is polled, never slept for
+    await expect.poll(() => page.evaluate(() => { const ps = [...document.querySelectorAll('.t-wd__panel')], last = ps[3].getBoundingClientRect();
       return { ask: document.querySelector('.t-wd').classList.contains('is-ask'), roles: [...document.querySelectorAll('.t-wd__role')].every(r => getComputedStyle(r).position !== 'absolute'),
         cut: ps.map(p => { const P = p.getBoundingClientRect(), C = p.querySelector('.t-wd__card').getBoundingClientRect(); return Math.round(Math.max(0, P.top - C.top) + Math.max(0, C.bottom - P.bottom)); }),
-        sub: document.querySelector('.t-wd__sub').getBoundingClientRect().top >= last.bottom - 1, scrolls: document.documentElement.scrollHeight > innerHeight }; });
-    expect(m).toEqual({ ask: true, roles: true, cut: [0, 0, 0, 0], sub: true, scrolls: true });
+        sub: document.querySelector('.t-wd__sub').getBoundingClientRect().top >= last.bottom - 1, scrolls: document.documentElement.scrollHeight > innerHeight }; }), { timeout: 2000 })
+      .toEqual({ ask: true, roles: true, cut: [0, 0, 0, 0], sub: true, scrolls: true });
     await page.evaluate(() => document.getElementById('who-q').focus());
     for (let k = 0; k < 4; k++) {
       await page.keyboard.press('Tab');
