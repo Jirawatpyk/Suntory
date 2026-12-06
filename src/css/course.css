@@ -205,10 +205,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* a shorter window, or a narrower desktop (its answers wrap more): tighter rows, so the checked question with its verdict fits 640 high */
 @media (min-width: 900px) and (max-height: 760px), (min-width: 900px) and (max-width: 1199px) {
   .sf-main.t-main--sc { padding-block: var(--sf-space-3); }
-  .t-sc__q { font-size: 21px; } .t-sc--noscene .t-sc__q { font-size: 20px; } .t-sc__ask { gap: 8px; } .t-opts { margin-top: 7px; }   /* room for the badge on the first card's edge under a long question */
-  .t-opts { gap: 6px; } .t-opt { min-height: 48px; padding-top: 11px; padding-bottom: 6px; font-size: 15px; } .t-opt__key { width: 32px; height: 32px; }
+  .t-sc__q { font-size: 21px; } .t-sc--noscene .t-sc__q { font-size: 19px; } .t-sc__ask { gap: 8px; } .t-opts { margin-top: 7px; }   /* room for the badge on the first card's edge under a long question */
+  .t-opts { gap: 6px; } .t-opt { min-height: 48px; padding-top: 10px; padding-bottom: 5px; font-size: 15px; } .t-opt__key { width: 32px; height: 32px; }
   .t-sc__words { padding: var(--sf-space-3) var(--sf-space-4) var(--sf-space-4); min-height: calc(4 * 1.5 * 16px + var(--sf-space-3) + var(--sf-space-4)); } .t-sc__scenario { font-size: 16px; }
-  .t-verdict { padding: 10px var(--sf-space-4) 14px; gap: 5px; } .t-verdict__body { font-size: 14px; line-height: 1.45; } .t-verdict__head { font-size: 17px; } .t-verdict__pr { margin-top: 0; }
+  .t-verdict { padding: 10px var(--sf-space-4) 14px; gap: 5px; } .t-verdict__body { font-size: 14px; line-height: 1.4; } .t-verdict__head { font-size: 17px; } .t-verdict__pr { margin-top: 0; }
 }
 /* a narrower desktop (900 to 1199 px): the longest scenario takes five lines, so the box has room for five */
 @media (min-width: 900px) and (max-width: 1199px) { .t-sc__words { min-height: calc(5 * 1.5 * 17px + var(--sf-space-4) + var(--sf-space-5)); } }
