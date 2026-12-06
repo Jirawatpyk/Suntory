@@ -79,7 +79,7 @@
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
         '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') + (sc.surfaces || []).map(function (s) { return '<p' + (s.kind === 'mail' ? ' class="t-said--mail"' : '') + '>On screen: ' + h(s.said) + '</p>'; }).join('') +   // the inbox's sentence is not read where its list is shown (course.css)
           sc.vo.map(function (l) { return '<p>' + h(l.speaker) + ': ' + h(l.text) + '</p>'; }).join('') + '</div>' +
-        '<div class="t-hunt"><div class="sf-scene-area t-hunt__wrap"><p class="sf-hint t-hintline" role="status"></p><div class="t-hunt__stage"><div class="t-hunt__panbox"><div class="t-hunt__view"><div class="sf-scene t-hunt__pic">' +
+        '<div class="t-hunt"><div class="sf-scene-area t-hunt__wrap"><p class="sf-hint t-hintline" role="status" data-finish-on-hold></p><div class="t-hunt__stage"><div class="t-hunt__panbox"><div class="t-hunt__view"><div class="sf-scene t-hunt__pic">' +
             '<div class="t-hunt__plate" aria-hidden="true">' + SF.surface.plate(sc) + '</div>' +
             onPic.map(function (c) { var p = at[c.key];
               return '<span class="sf-scene__layer t-hot' + (c.mail !== undefined ? ' t-hot--mail' : '') + '" style="left:' + p.l.toFixed(2) + '%;top:' + p.t.toFixed(2) + '%">' + button(c) + '</span>'; }).join('') +
@@ -117,7 +117,7 @@
       function settle(was, top, from, asked) {
         var fresh = side.querySelector('.sf-clue-card') || asked;   // what takes its place: the next card, or the question just drawn
         if (was && !was.isConnected) {
-          was.classList.add('t-leaving'); was.setAttribute('aria-hidden', 'true'); was.setAttribute('inert', ''); was.style.top = top + 'px';
+          was.classList.remove('t-late'); was.classList.add('t-leaving'); was.setAttribute('aria-hidden', 'true'); was.setAttribute('inert', ''); was.style.top = top + 'px';   // leaving at once, even a card that came in late
           if (!UNDER.matches) was.style.maxHeight = Math.max(0, side.scrollHeight - top) + 'px';   // over the picture, or in a column that scrolls: never past the panel's new content (no scroll bar for a moment)
           side.appendChild(was);
           var gone = function () { was.remove(); }; was.addEventListener('animationend', gone); was.addEventListener('animationcancel', gone);
@@ -131,6 +131,8 @@
         room = side.animate([{ height: from + 'px', marginTop: -gap + 'px', overflow: 'hidden' }, { height: to + 'px', marginTop: '0px', overflow: 'hidden' }],
           { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') });
       }
+      function held() { return document.documentElement.classList.contains('sf-held'); }   // Pause holds the screen (motion.js hold())
+      function end(a) { try { a.finish(); } catch (e) { /* already over */ } }
       /* then, once the panel's room has opened (at once where it does not ease) */
       function opened(then) {
         var r = room; if (!r) { then(); return; }
@@ -155,6 +157,7 @@
           var k1 = PHONE.matches ? [Object.assign({ opacity: 0, overflow: 'hidden' }, at || { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap }), Object.assign({ opacity: 0, offset: 0.5, overflow: 'hidden' }, open1), Object.assign({ opacity: 1, overflow: 'hidden' }, open1)] : [{ opacity: 0 }, { opacity: 1 }];
           line.animate(k1, { duration: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
         }
+        if (held()) [].forEach.call(ctx.main.querySelectorAll('.t-hintline, .t-hintline--leaving'), function (el) { el.getAnimations().forEach(end); });
       }
       /* Everything that changes is changed in place: a marker keeps focus, the counter its live node (CL-04, CL-05). */
       var asked = '';   // the question as last drawn
@@ -183,6 +186,7 @@
         if (card) side.insertAdjacentHTML('beforeend', card);
         var hunt = ctx.main.querySelector('.t-hunt'); hunt.classList.toggle('has-side', !!side.innerHTML); hunt.classList.toggle('has-ask', !!ask);
         if (ease) settle(was, top, from, newAsk && side.querySelector('.t-ask'));
+        if (held()) side.getAnimations({ subtree: true }).forEach(end);   // pressed while Pause holds the screen: shown at once, never held unseen (a11y review, 6 Dec 2026)
         return cover();
       }
       /* Where the card or the question lies over the picture (a desktop), a marker under it cannot be seen or pressed: it is taken out of the
@@ -194,7 +198,7 @@
           var under = !!over && x > r.left - 22 && x < r.right + 22 && y > r.top - 22 && y < r.bottom + 22;
           if (under && t.contains(document.activeElement)) lost = true;
           if (under) t.setAttribute('inert', ''); else t.removeAttribute('inert'); });
-        var to = lost && side.firstElementChild; if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
+        var to = lost && (side.querySelector('.sf-clue-card:not(.t-leaving)') || side.firstElementChild); if (to) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }   // the card just opened, even under the question (a11y review, 6 Dec 2026)
         return !!to;
       }
       window.addEventListener('resize', function again() { if (!side.isConnected) { window.removeEventListener('resize', again); return; } cover(); });

@@ -130,6 +130,16 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a desktop at six of six: a decoy under the question opens its card, which takes focus and is read there @CL-02 @CL-06', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop);
+    await goTo(page, 'c5-hunt');
+    for (const k of await clueKeys(page)) await press(page, k);
+    await page.locator(`${visible}[data-k="phone"]`).focus(); await page.keyboard.press('Enter');   // by keyboard: a click does not focus a button in Safari
+    const f = await page.evaluate(() => { const a = document.activeElement; return { card: a.matches('.t-hunt__side > .sf-clue-card'), words: a.textContent.includes('Nothing unusual here') }; });
+    expect(f).toEqual({ card: true, words: true });
+    expect(errors).toEqual([]);
+  });
+
   for (const [name, size] of [['a tablet', SIZES.tablet], ['a phone', SIZES.phone]]) test(`at ${name}: nothing eases: no fading card, no hint line copy, no room @CL-11 @CL-02 @CL-05 @CL-06`, async ({ page }) => {
     {
       const errors = await open(page, size);
@@ -327,6 +337,12 @@ test.describe('with motion', () => {
     const r = await page.evaluate(S => { const s = document.querySelector('.t-hunt__side'), g = s.querySelector('.t-leaving');
       return { ghost: !!g, within: g ? g.offsetTop + g.offsetHeight <= s.scrollHeight : null, bar: s.scrollHeight <= s.clientHeight, room: s.getAnimations().filter(eval(S)).length }; }, SCRIPTED);
     expect(r).toEqual({ ghost: true, within: true, bar: true, room: 0 });
+    /* a card that itself came in late leaves at once too (a11y review, 6 Dec 2026) */
+    await page.waitForTimeout(700);
+    await page.evaluate(() => { const s = document.querySelector('.t-hunt__side');
+      new MutationObserver((ms, o) => { const g = s.querySelector('.t-leaving'); if (!g) return; o.disconnect(); window.__delay = getComputedStyle(g).animationDelay; }).observe(s, { childList: true }); });
+    await press(page, 'book');
+    expect(await page.evaluate(() => window.__delay)).toBe('0s');
     expect(errors).toEqual([]);
   });
 
@@ -342,6 +358,8 @@ test.describe('with motion', () => {
       return { running: s.getAnimations({ subtree: true }).filter(a => a.playState === 'running' || a.playState === 'paused').length, whole: Math.round(b.height) === s.scrollHeight && q.bottom <= b.bottom + 1, ghost: !!s.querySelector('.t-leaving') && getComputedStyle(s.querySelector('.t-leaving')).opacity !== '0' }; });
     expect(held).toEqual({ running: 0, whole: true, ghost: false });
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-ask')).animationDelay)).not.toBe('0s');   // the question waited for the sixth card to fade
+    await press(page, 'mug');   // a card that arrives while the screen is held is shown at once, never held unseen
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-hunt__side > .sf-clue-card:not(.t-leaving)')).opacity)).toBe('1');
     await page.click('#ftr [data-act="pause"]');   // Play
     await page.locator('.sf-vote__btn[data-a="y"]').click();
     await page.reload(); await page.locator('#gate-go').click();   // a reload resumes the hunt, finished
