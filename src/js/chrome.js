@@ -376,6 +376,14 @@ SF.chrome = (function () {
       if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
     if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
+  /* Whether el is wholly in view: under the header, above the footer and above a subtitle docked over the page. A screen that moves the page
+     to bring something to the top of the room (show(el, main)) asks this first, so a page that only scrolls a little is not nudged for what
+     the learner already sees (Chapter 3 on a tablet, 7 Dec 2026). */
+  function clear(el) {
+    if (!el || !el.isConnected) return true;
+    var a = el.getBoundingClientRect(), r = room(), d = document.querySelector('.sf-subtitle.is-docked:not([hidden])'), b = d ? Math.min(r.bottom + 12, d.getBoundingClientRect().top) : r.bottom + 12;
+    return a.top >= r.top - 12 && a.bottom <= b;
+  }
   function notice(kind) {
     var map = {
       save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
@@ -422,7 +430,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); },
-    notice: notice, clearNotice: clearNotice, show: show, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, clear: clear, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

@@ -62,7 +62,7 @@
         /* where the page scrolls (a phone) the card is under the words: it is brought into view just before the pointer stops, once the
            heading (the line itself) has been heard, so the stop, the ticks and the click are seen (DK-13; a11y review, 6 Dec 2026); its top goes to the top of the room (the screen below it as `last`), so Approve at its foot is
            clear of the subtitle docked over the page. When it goes, Erica, risen in the band above the words, is brought back into view */
-        if (near) SF.chrome.show(card, ctx.main); else if (nx) SF.chrome.show(who);
+        if (near) { if (!SF.chrome.clear(root.querySelector('.t-rt__btn'))) SF.chrome.show(card, ctx.main); } else if (nx) SF.chrome.show(who);   // Approve already in view (a tablet, a desktop): the page stays
       }
       if (ctx.seen) { root.classList.add('is-go', 'is-near', 'is-stop', 'is-next', 't-rt--seen'); return {}; }   // the end at once, where it is: nothing arrives, so the page is not moved
       return { onProgress: function (_l, k, f) { show(k, f); }, onLine: function (_l, k) { if (k === 0) show(0, 0); } };

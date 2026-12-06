@@ -390,6 +390,19 @@ test.describe('with motion', () => {
     expect(n).toBe(5); expect(errors).toEqual([]);
   });
 
+  test('a tablet: what arrives is already in view, so the page is not moved (the bridge\'s checks and line, c3-key\'s card) @DK-03 @DK-13 @LY-12', async ({ page }) => {
+    const errors = await open(page, SIZES.tablet, '');
+    await first(page, 'c3-bridge');
+    await page.waitForFunction(() => document.querySelector('.t-chain').classList.contains('is-tray'), null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => scrollY), 'the bridge').toBe(0);
+    await hold(page); await first(page, 'c3-key');
+    const stop = await at(page, 'c3-key', 0, await page.evaluate(() => COURSE.screens.find(s => s.id === 'c3-key').stop));
+    await line(page, 0, before(stop, 0.1)); await page.waitForTimeout(900);
+    expect(await page.evaluate(() => scrollY), 'c3-key').toBe(0);
+    expect(errors).toEqual([]);
+  });
+
   test('the bridge eases: the side straightens into the line (its transform, not only its fade), and the duties\' room closes to the chips rather than jumping @MO-15 @DK-03', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     await hold(page); await goTo(page, 'c3-bridge');
