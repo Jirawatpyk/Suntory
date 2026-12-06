@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796558967-0c15) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796568407-2d47) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # MailPane
 
@@ -19,10 +19,10 @@ The reading pane of the Chapter 3 inbox, inside DeskInbox’s window: the open r
 
 ## Rules
 - In DeskInbox the pane is the window’s middle column (the window carries the surface, radius and shadow).
-- Subject = `sf-h2` (22px / 800). Text = `sf-body` (16px / 1.55), at most 60 characters wide. Email text is on-screen only (not voiced).
+- Subject = `sf-h2` (22px / 800). Text = `sf-body` (16px / 1.55), at most 60 characters wide; under 400px wide the sender line is 14px and the text 15px, so request B keeps its two buttons above the footer at 360 × 640 with the email's top in view. Email text is on-screen only (not voiced).
 - **Approve** and **Pause and check**: secondary buttons at the standard size, side by side across the pane, equal weight: Pause is the expected answer to every request, so a stronger style would give it away.
 - While the Narrator gives the instruction the two buttons are not on the screen (`is-waiting`: `display: none`, `aria-disabled`, out of the tab order), and the hint line sits right under the text. When they arrive (`is-arriving`, the `sf-fade-in` move) the line under them moves down to make room; with reduced motion both simply appear.
-- After a decision the email stays as it was, its deciding words marked, with the stamp under it (StampMark). Request B shows its attachment (a 72 × 52 thumbnail, paperclip, "attached letter") and its forwarding note under the text.
+- After a decision the email stays as it was, its deciding words marked, with the stamp under it (StampMark). Request B shows its attachment (a 72 × 52 thumbnail, 56 × 40 under 400px, paperclip, "attached letter") and its forwarding note under the text.
 - Before the first decision the NotePad says where the feedback will come: "Your feedback will appear here after each decision."
 - Subtitles (the instruction only) sit over the note’s foot on a desktop, never over the email. No subtitle while the feedback is read: the note holds the words.
 - Tablet and phone: the requests are tabs above the pane. Phone: Approve and Pause and check sit side by side (two equal columns), both in view above the footer from 360 × 640.
