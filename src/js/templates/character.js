@@ -112,9 +112,22 @@
       function tracks(k, wide, narrow) {
         last = [k, wide, narrow];
         if (!wide && PHONE.matches && !root.classList.contains('is-chosen')) wide = '2fr';
-        group.style.setProperty('--tracks', panels.map(function (_, j) { return 'minmax(0, ' + (k === null || k < 0 ? '1fr' : j === k ? (wide || '2.6fr') : (narrow || '1fr')) + ')'; }).join(' '));
+        group.style.setProperty('--tracks', panels.map(function (_, j) { return 'minmax(auto, ' + (k === null || k < 0 ? '1fr' : j === k ? (wide || '2.6fr') : (narrow || '1fr')) + ')'; }).join(' '));
       }
       tracks(null);
+      /* a band is never shorter than its badge (a phone, before the choice; course.css): a short phone, or wider text spacing (WCAG 1.4.12),
+         makes the four taller and the page scrolls, instead of cutting the cards (a11y review, 6 Dec 2026). Each badge's height is read as it
+         changes (a role line folding, a tag, the text's spacing), without its transforms (the swing, the hop). */
+      if (window.ResizeObserver) {
+        var stage = root.querySelector('.t-wd__stage'), fits = panels.map(function () { return 0; });
+        var fit = new ResizeObserver(function (es) {
+          if (!root.isConnected) { fit.disconnect(); return; }
+          es.forEach(function (e) { var s = e.borderBoxSize && e.borderBoxSize[0], b = Math.ceil(s ? s.blockSize : e.target.offsetHeight), pn = e.target.parentNode;
+            fits[panels.indexOf(pn)] = b; pn.style.setProperty('--fit', b + 'px'); });
+          stage.style.setProperty('--fits', fits.reduce(function (a, b) { return a + b; }, 0) + 'px');   // all four: the stage's own floor
+        });
+        panels.forEach(function (p) { fit.observe(p.querySelector('.t-wd__badge')); });
+      }
       /* a window crossing the phone width (a tablet turned) takes the other layout's shares at once; the listener goes with its screen */
       function turned() { if (!root.isConnected) { PHONE.removeEventListener('change', turned); return; } tracks(last[0], last[1], last[2]); pin(); }
       /* the phone's tiles are pinned under the header; where the header scrolls away (a short window) they are pinned to the top */
