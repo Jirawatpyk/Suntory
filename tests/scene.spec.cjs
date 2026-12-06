@@ -379,6 +379,7 @@ test('a speaker change: the bubble that leaves fades where it was while the next
     if (fades) {
       await p.evaluate(() => SF.motion.hold(true));   // Pause ends the fade at once
       assert.strictEqual(await p.evaluate(() => document.querySelectorAll('.t-beat--leaving').length), 0, 'Pause ends the fading copy');
+      assert.strictEqual(await p.evaluate(() => { __n.o.onLine(__n.lines[0], 0); return document.querySelectorAll('.t-beat--leaving').length; }), 0, 'a line changed while held: no fade starts');
       await p.evaluate(() => SF.motion.hold(false));
     }
     await p.close();

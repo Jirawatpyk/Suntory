@@ -296,11 +296,11 @@ SF.chrome = (function () {
      jumping (user, 6 Dec 2026, from a side-by-side GIF): only where it was in the page and still is, after place() has docked it or not. Pause
      ends it at once (data-finish-on-hold): a held bar is never cut. */
   function grow(el, from) {
-    if (from === null || from === undefined || !el.isConnected || el.hidden) return;
+    if (from === null || from === undefined || !el.isConnected || el.hidden || document.documentElement.classList.contains('sf-held')) return;   // a held screen: its new height at once (AU-03)
     var to = flow(el); if (to === null || Math.abs(to - from) < 1) return;
-    var a = el.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
-    a.id = 'sf-sub-room';
+    ease(el, from, to, SF.motion.ms('--sf-dur-base'));
   }
+  function ease(el, from, to, ms) { var a = el.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: ms, easing: SF.motion.token('--sf-ease-out') }); a.id = 'sf-sub-room'; }
   /* While the subtitle is docked, the page keeps room under its content as tall as the bar, so the learner can scroll anything out from under it
      (board "Subtitles", P3, 2 Dec 2026). */
   function dockRoom(h, clear) {
@@ -316,8 +316,15 @@ SF.chrome = (function () {
   /* Place the subtitle again now, for a template that has just moved it (T03 putting a scene's items and subtitle under the picture, SC-07) */
   function replace() { var s = main && main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }
   function rest() { rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (s) s.classList.remove('is-docked'); }   // back in its own place; the room under the content stays (AU-01)
+  /* Docked or not is measured at the bar's own height, never part way (the room under the content only grows): an ease under way is taken off
+     for the measure and goes on from where it was for the time it had left, so a scroll in the middle of it (a redock) moves nothing at once. */
   function place(el) {
-    el.getAnimations().forEach(function (a) { if (a.id === 'sf-sub-room') a.finish(); });   // measured at its own height, never part way (the room under the content only grows)
+    var run = el.getAnimations().filter(function (a) { return a.id === 'sf-sub-room' && a.playState === 'running'; })[0], at = 0, left = 0;
+    if (run) { at = el.getBoundingClientRect().height; left = run.effect.getComputedTiming().endTime - run.currentTime; run.cancel(); }
+    placed(el);
+    if (run && left > 0 && el.isConnected && !el.hidden) { var to = flow(el); if (to !== null && Math.abs(to - at) >= 1) ease(el, at, to, left); }
+  }
+  function placed(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }
     function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
     el.classList.remove('is-docked');   /* measured in its own place; the room under the content stays while measuring, or the page would shrink and the window jump back to its top */
