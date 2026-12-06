@@ -112,7 +112,7 @@
            measured once the duties' room has its new height (Safari has no scroll anchoring to correct a move made while it shrinks) */
         /* the checks' top goes to the top of the room (the screen below as `last`), so they and the line under them are clear of the subtitle
            docked over the page */
-        var a = act; function bring() { if (root.isConnected && (a === 'is-doc' || a === 'is-tray')) SF.chrome.show(q('.t-chain__review'), ctx.main); }
+        var a = act; function bring() { if (root.isConnected && (a === 'is-doc' || a === 'is-tray') && !SF.chrome.clear(q(a === 'is-doc' ? '.t-chain__review' : '.t-chain__arrive'))) SF.chrome.show(q('.t-chain__review'), ctx.main); }   // already in view (a tablet): the page stays
         if (run) run.finished.then(bring, function () {}); else bring();
       }
       /* a later visit: the end at once (the narration still plays, and Replay plays it again) */
