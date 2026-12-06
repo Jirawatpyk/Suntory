@@ -98,13 +98,22 @@
         [[q('.t-chain__arrive'), at(sc.inbox.at)], [q('.t-ch__tray'), at(sc.inbox.at)]]);
       /* the drawing's acts: which picture is in front (the line of checkpoints, the request with its checks, the inbox) */
       var acts = [['is-line', at(sc.path)], ['is-doc', at(R.label)], ['is-tray', at(sc.inbox.at)]];
-      function show(f) {
-        beats.forEach(function (b) { b[0].classList.toggle('is-on', f >= b[1]); });
+      var duties = q('.t-chain__duties'), was = null;
+      function show(f, seen) {
         var act = null; acts.forEach(function (a) { if (f >= a[1]) act = a[0]; });
+        var turn = act !== was && !seen, h0 = turn ? duties.getBoundingClientRect().height : null;
+        beats.forEach(function (b) { b[0].classList.toggle('is-on', f >= b[1]); });
         acts.forEach(function (a) { root.classList.toggle(a[0], a[0] === act || (a[0] === 'is-line' && !!act)); });   // the line stays under the sheet and the inbox (the duties' chips)
+        if (!turn) return;
+        was = act;
+        /* the duties retire to chips (is-doc): their room eases, so the lesson and the checks move with it rather than jumping ("Nothing jumps") */
+        SF.motion.room(duties, h0);
+        /* what arrives with an act is brought into view where the page scrolls (a phone): the checks, then "Three requests are waiting" (DK-03) */
+        if (act === 'is-doc') SF.chrome.show(q('.t-chain__review'));
+        else if (act === 'is-tray') SF.chrome.show(q('.t-chain__review'), q('.t-chain__arrive'));
       }
       /* a later visit: the end at once (the narration still plays, and Replay plays it again) */
-      if (ctx.seen) { show(1); root.classList.add('t-chain--seen'); return {}; }
+      if (ctx.seen) { show(1, true); root.classList.add('t-chain--seen'); return {}; }
       return { onProgress: function (_l, _i, f) { show(f); }, onLine: function () { show(0); } };
     }
   };

@@ -347,6 +347,78 @@ test.describe('with motion', () => {
     expect(await page.evaluate(() => document.getAnimations().filter(a => { const t = a.effect && a.effect.getComputedTiming(); return t && (t.iterations === Infinity || t.endTime > 5000); }).map(a => (a.animationName || 'script') + ' ' + a.effect.target.className))).toEqual(['sf-pulse sf-mailrow__dot']);
   });
 
+  /* in view: below the header and above the footer, and above a subtitle docked over the page (its own place is then elsewhere) */
+  const inView = (page, sel) => page.waitForFunction(sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect().bottom,
+    f = document.querySelector('#ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked:not([hidden])'), b = d ? Math.min(f, d.getBoundingClientRect().top) : f;
+    return r.top >= Math.max(0, h) - 1 && r.bottom <= b + 1; }, sel, { timeout: 3000 }).then(() => true, () => false);
+
+  /* a first visit (seen = the screen is before the furthest one reached): the furthest screen is set back to this one */
+  const first = (page, id) => page.evaluate(id => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); scrollTo(0, 0); }, id).then(() => page.waitForTimeout(300));
+
+  test('phones: what arrives below the words is brought into view: the bridge\'s checks and "Three requests are waiting", the approval card as the pointer sets off (then Erica), and every request\'s buttons at 360 × 640 @DK-03 @DK-13 @IB-08 @LY-12', async ({ page }) => {
+    const errors = await open(page, SIZES.phone, ''); let n = 0;
+    for (const vp of [SIZES.phone, { width: 360, height: 640 }]) {
+      const w = vp.width + ' × ' + vp.height;
+      await page.setViewportSize(vp);
+      await hold(page); await first(page, 'c3-bridge');
+      const doc = await page.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c3-bridge'); return [SF.words.startOf(sc.review.label, sc.vo[0].text), SF.words.startOf(sc.inbox.at, sc.vo[0].text)]; });
+      await line(page, 0, just(doc[0])); expect(await inView(page, '.t-chain__review'), w + ' the checks').toBe(true);
+      await line(page, 0, just(doc[1])); expect(await inView(page, '.t-chain__arrive'), w + ' the inbox line').toBe(true);
+      await first(page, 'c3-key');
+      expect(await inView(page, '.t-rt__btn'), w + ' before the pointer').toBe(false);
+      await line(page, 0, 0.06); expect(await inView(page, '.t-rt__btn'), w + ' Approve, as the pointer sets off').toBe(true);
+      const nx = await at(page, 'c3-key', 1, await page.evaluate(() => COURSE.screens.find(s => s.id === 'c3-key').next.at));
+      await line(page, 1, just(nx)); expect(await inView(page, '.t-rt__who'), w + ' Erica').toBe(true);
+      n++;
+    }
+    // the three requests at 360 × 640: each one's two buttons above the footer once it is opened (request B, with its letter and the forwarded line, is the tallest)
+    await page.evaluate(() => { delete __course.state.data.a['c3-inbox']; }); await first(page, 'c3-inbox'); await end(page); await ready(page);
+    for (let k = 0; k < 3; k++) {
+      if (k) { await page.waitForSelector('.sf-mailrow.is-next'); await page.click('.sf-mailrow.is-next'); await ready(page); }
+      expect(await inView(page, '[data-choice="a"]') && await inView(page, '[data-choice="p"]'), 'request ' + 'ABC'[k]).toBe(true);
+      await page.click('[data-choice="p"]'); await page.waitForFunction(() => !!document.querySelector('.t-pad__verdict'), null, { timeout: 4000 }); await end(page); n++;
+    }
+    expect(n).toBe(5); expect(errors).toEqual([]);
+  });
+
+  test('the bridge eases: the side straightens into the line (its transform, not only its fade), and the duties\' room closes to the chips rather than jumping @MO-15 @DK-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await hold(page); await goTo(page, 'c3-bridge');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-ch__base')).transitionProperty.split(', '))).toContain('transform');
+    const doc = await page.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c3-bridge'); return [SF.words.startOf(sc.path, sc.vo[0].text), SF.words.startOf(sc.review.label, sc.vo[0].text)]; });
+    await line(page, 0, just(doc[0]));
+    expect(await page.evaluate(() => document.querySelector('.t-ch__base').getAnimations().some(a => a.transitionProperty === 'transform'))).toBe(true);
+    /* the cue and the read in one step: the room starts at the old height and eases from there (with no room it would be at its new height at once) */
+    const r = await page.evaluate(f => { const d = document.querySelector('.t-chain__duties'), h0 = d.getBoundingClientRect().height;
+      __n.o.onProgress(__n.lines[0], 0, f);
+      const a = d.getAnimations().filter(x => !(window.CSSAnimation && x instanceof CSSAnimation) && !(window.CSSTransition && x instanceof CSSTransition));
+      const now = d.getBoundingClientRect().height; a.forEach(x => x.finish()); return { eased: a.length, now, h0, end: d.getBoundingClientRect().height }; }, just(doc[1]));
+    expect(r.eased, 'the duties\' room eases').toBe(1);
+    expect(Math.abs(r.now - r.h0), 'it starts at the old height').toBeLessThan(1);
+    expect(r.h0 - r.end, 'and closes to the chips').toBeGreaterThan(40);
+    expect(errors).toEqual([]);
+  });
+
+  test('the desk eases: a decision, the note and opening a request ease the boxes that change height (a tablet: the note under the email); the requests rise only as the window grows, not on a later visit @MO-15 @DK-05 @IB-06', async ({ page }) => {
+    const errors = await open(page, SIZES.tablet, '');
+    await hold(page); await goTo(page, 'c3-inbox');
+    const dAt = await page.evaluate(() => SF.words.startOf('For each one', COURSE.screens.find(s => s.id === 'c3-inbox').intro[0].text));
+    await line(page, 0, just(dAt));
+    expect(await page.evaluate(() => [document.getElementById('main').classList.contains('is-dolly'), document.querySelector('.t-win__list > li').getAnimations().some(a => a.animationName === 't-up')])).toEqual([true, true]);
+    await end(page); await ready(page); await page.waitForTimeout(700);
+    const rooms = () => page.evaluate(() => ['.t-win__mail', '.t-pad', '.sf-mailrow'].map(s => [...document.querySelectorAll(s)].some(e => e.getAnimations().some(a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition) && a.playState === 'running'))));
+    await page.click('[data-choice="p"]');
+    expect((await rooms()).slice(0, 2), 'a decision: the email (on a tablet the tabs keep their height)').toEqual([true, false]);
+    await page.waitForFunction(() => !!document.querySelector('.t-pad__verdict'), null, { timeout: 4000 });
+    expect((await rooms())[1], 'the note arriving').toBe(true);
+    await end(page); await page.waitForSelector('.sf-mailrow.is-next'); await page.click('.sf-mailrow.is-next');
+    expect((await rooms()).slice(0, 2), 'opening request B: the email and the note').toEqual([true, true]);
+    // a later visit, part-way: the window is in place and the requests do not rise again
+    await unhold(page); await goTo(page, 'c3-key'); await goTo(page, 'c3-inbox'); await page.waitForTimeout(200);
+    expect(await page.evaluate(() => [document.getElementById('main').classList.contains('is-dolly'), document.querySelector('.t-win__list > li').getAnimations().length])).toEqual([false, 0]);
+    expect(errors).toEqual([]);
+  });
+
   test('the first visit: the notifications pop from the laptop, the dolly at "For each one"; Pause holds the dolly and the beat before the feedback, and Play lets them go on @DK-05 @DK-07 @AU-03', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     await hold(page); await goTo(page, 'c3-inbox');

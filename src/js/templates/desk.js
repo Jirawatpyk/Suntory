@@ -145,7 +145,7 @@
         var sx = scr.width / wr.width, sy = scr.height / wr.height, dx = scr.left - wr.left, dy = scr.top - wr.top;
         var ox = ((scr.left + scr.width / 2 - mr.left) / mr.width * 100).toFixed(1) + '% ', oy = ((scr.top + scr.height / 2 - mr.top) / mr.height * 100).toFixed(1) + '%';
         var D = SF.motion.ms('--sf-dur-story') + 250, E = SF.motion.token('--sf-ease-in-out');
-        settleIn();
+        settleIn(); ctx.main.classList.add('is-dolly');   // the requests rise in turn only as the window grows (MO-15), not on a later or part-way visit
         roomEl.style.transformOrigin = ox + oy;
         /* Web Animations, so Pause holds them with the rest of the screen (SF.motion.hold) */
         roomEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }], { duration: D + 300, easing: E, fill: 'backwards' });
@@ -165,6 +165,18 @@
       function stampHTML(i, focusable) {
         var res = SF.desk.result(sc, i, ans[i]), parts = res.text.split(' · ');
         return '<span class="t-stamp ' + (res.ok ? 'is-ok' : 'is-off') + '"' + (focusable ? ' tabindex="-1"' : '') + '><span class="t-stamp__a">' + h(parts[0]) + '</span><span class="sf-visually-hidden"> · </span><span class="t-stamp__b">' + h(parts[1]) + '</span></span>';
+      }
+      /* a change that makes boxes taller or shorter (a decision, the buttons arriving, the note, opening a request): each box's room eases from
+         the height it had, so what lies under it moves with it rather than jumping (Style guide 2.18.1, "Nothing jumps"; MO-15). On a desktop
+         the window's panes keep their size, so there is nothing to ease; on a tablet and a phone the note under the email moves with it. */
+      function eased(boxes, change, then) {
+        var was = boxes.map(function (b) { return b && b.isConnected ? b.getBoundingClientRect().height : null; });
+        change();
+        var runs = boxes.map(function (b, k) { return b ? SF.motion.room(b, was[k]) : null; }).filter(Boolean);
+        /* then: what is brought into view is measured once the rooms have their new heights (Pause holds them, so it waits too) */
+        if (!then) return;
+        if (!runs.length) { then(); return; }
+        Promise.all(runs.map(function (r) { return r.finished.catch(function () {}); })).then(function () { if (ctx.isCurrent() && win.isConnected) then(); });
       }
       function drawRows() {
         var nx = next();
@@ -223,7 +235,8 @@
       /* While the Narrator gives the instruction the two decisions are not there: a button that cannot be pressed reads as broken (IB-01) */
       function buttons() {
         var acts = mail.querySelector('.sf-mail__actions'); if (!acts) { waited = false; return; }
-        acts.classList.toggle('is-waiting', ctx.listening); if (!ctx.listening && waited) acts.classList.add('is-arriving');
+        var arrive = !ctx.listening && waited, h0 = arrive ? mail.getBoundingClientRect().height : null;
+        acts.classList.toggle('is-waiting', ctx.listening); if (arrive) { acts.classList.add('is-arriving'); SF.motion.room(mail, h0); }
         [].forEach.call(acts.children, function (b) { if (ctx.listening) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('tabindex'); } });
         waited = ctx.listening;
       }
@@ -250,26 +263,24 @@
         var i = pane; if (ctx.listening || decided(i)) return;
         ans[i] = choice; ctx.answer = ans.join(''); ready = false; ctx.listening = true;   // nothing else can be pressed during the beat
         SF.audio.stop();
-        drawMail(true); drawRows(); drawClock(i);
+        eased([mail].concat(rows), function () { drawMail(true); drawRows(); }); drawClock(i);
         ctx.status('Listen to the feedback, then continue.'); SF.chrome.syncPause();
         var res = mail.querySelector('.t-stamp'); if (res) res.focus({ preventScroll: true });
-        SF.chrome.show(res || mail, mail);
+        SF.chrome.show(res || mail, mail);   // at once: the stamp is seen as it lands
         function after() {
           if (!ctx.isCurrent() || !win.isConnected) return;
           if (SF.motion.held) { setTimeout(after, 200); return; }   // Pause holds the beat too
-          drawNote(true); announce(i); playFeedback(i);
-          SF.chrome.show(res || pad, pad);
+          eased([pad], function () { drawNote(true); }, function () { SF.chrome.show(res || pad, pad); }); announce(i); playFeedback(i);
         }
         if (BEAT) setTimeout(after, BEAT); else after();
       }
       function open(i) {     // the learner opens a request from the list
         if (ctx.listening || i === pane || !(decided(i) || i === next())) return;
         SF.audio.stop(); SF.chrome.subtitle(null);
-        pane = i; drawMail(false); drawNote(false); drawRows(); drawClock(i, true);
+        pane = i; eased([mail, pad].concat(rows), function () { drawMail(false); drawNote(false); drawRows(); }, function () { SF.chrome.show(mail, mail); }); drawClock(i, true);
         if (decided(i)) { announce(i); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
         else ctx.status(waiting());
         var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: true });
-        SF.chrome.show(mail, mail);
       }
       win.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
