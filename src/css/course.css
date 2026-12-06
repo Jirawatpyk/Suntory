@@ -1063,18 +1063,13 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
 }
 html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so nothing to stop */
 
-/* A clip over a scene's picture (MO-13; motion.js patch()): a small part of the picture (Chapter 3's steam until its redesign, 6 Dec 2026; no
-   screen uses one now), placed in the picture's own pixels, its edges melting into the still, seen once it has a frame, one round, then gone;
-   or a clip of the whole picture that holds its last frame (t-patch--whole: Chapter 6's bridge). */
+/* A clip of the whole picture over a scene's picture (MO-13; motion.js patch(): Chapter 6's bridge), placed in the picture's own pixels, seen
+   once it has a frame, held on its last frame. It is the picture's motion: no push-in under it, and none on the clip (user, 4 Dec 2026: the
+   clip looked zoomed). A clip of a small part with soft edges that played one round and went (Chapter 3's steam) was retired, 6 Dec 2026. */
 @media (prefers-reduced-motion: no-preference) {
-  .sf-motion .sf-scene > video.t-patch { position: absolute; z-index: var(--sf-z-scene, 0); pointer-events: none; opacity: 0; object-fit: fill;
-    /* soft on every side, the bottom too, where the patch crosses the cup's rim (ui review, 4 Dec 2026: the clip's rim is not quite the still's) */
-    -webkit-mask-image: radial-gradient(ellipse 50% 88% at 50% 88%, black 60%, transparent 100%), linear-gradient(to top, transparent, black 18%); -webkit-mask-composite: source-in;
-    mask-image: radial-gradient(ellipse 50% 88% at 50% 88%, black 60%, transparent 100%), linear-gradient(to top, transparent, black 18%); mask-composite: intersect; }
-  .sf-motion .sf-scene > video.t-patch--whole { -webkit-mask-image: none; mask-image: none; }   /* a clip of the whole picture: no soft edge, or the still would show through it (MO-13) */
-  .sf-motion .t-scene .sf-scene:has(> video.t-patch--whole) > .sf-scene__bg, .sf-motion .t-scene .sf-scene > video.t-patch.t-patch--whole { animation: none; }   /* a clip of the whole picture is the picture's motion: no push-in as well (user, 4 Dec 2026: the clip looked zoomed) */
+  .sf-motion .sf-scene > video.t-patch { position: absolute; z-index: var(--sf-z-scene, 0); pointer-events: none; opacity: 0; object-fit: fill; }
+  .sf-motion .t-scene .sf-scene:has(> video.t-patch) > .sf-scene__bg { animation: none; }
   .sf-motion .sf-scene > video.t-patch.is-on { opacity: 1; transition: opacity var(--sf-dur-base) var(--sf-ease-out); }   /* it comes in softly, so the clip's slightly softer picture does not change in one frame */
-  .sf-motion .sf-scene > video.t-patch.is-gone { opacity: 0; transition: opacity var(--sf-dur-light) var(--sf-ease-in-out); }
 }
 html:not(.sf-motion) video.t-patch { display: none; }
 /* a clip of the whole picture on an opening (Chapter 7, MO-13): placed on the still's box by motion.patch(), seen once it has
@@ -1092,7 +1087,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @keyframes t-slide   { from { opacity: 0; translate: -48px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-slide-r { from { opacity: 0; translate: 48px 0; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .sf-motion .t-scene .sf-scene__bg, .sf-motion .t-scene .sf-scene > video.t-patch { animation: t-push var(--sf-dur-drift) var(--sf-ease-in-out) both; }
+  .sf-motion .t-scene .sf-scene__bg { animation: t-push var(--sf-dur-drift) var(--sf-ease-in-out) both; }
   .sf-motion .t-scene .sf-scene__bg { transform-origin: 50% 50%; }
   .sf-motion .t-scene .sf-scene::after { content: ""; position: absolute; inset: 0; z-index: var(--sf-z-scene); pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--sf-bg-surface) 35%, transparent) 50%, transparent 65%); translate: -120% 0; animation: t-band calc(var(--sf-dur-light) + var(--sf-dur-slow)) var(--sf-ease-in-out) calc(8 * var(--sf-step-row)) forwards; }   /* 1.8 s from 0.4 s, as the board */
   /* after the page fade (as the chapter opening's Erica), so the slide is seen; one breath after it: still by 4.8 s */

@@ -22,7 +22,7 @@ SF.templates.intro = {
        MO-08; Chapter 7, the user's clip, 5 Dec 2026); w and h are the picture's size in pixels. Where nothing plays, the still and its push stay. */
     if (ch.img && ch.clip) {
       var still = ctx.main.querySelector('.t-intro__pic > img');
-      if (SF.motion.patch(still, { clip: ch.clip.src, x: 0, y: 0, w: ch.clip.w, h: ch.clip.h, hold: true })) still.parentNode.classList.add('has-clip');
+      if (SF.motion.patch(still, { clip: ch.clip.src, x: 0, y: 0, w: ch.clip.w, h: ch.clip.h })) still.parentNode.classList.add('has-clip');
     }
   }
 };
