@@ -126,17 +126,16 @@ SF.motion = (function () {
     var t = document.createElement('video');
     return t.canPlayType('video/webm; codecs="vp9"') ? base + '.webm' : t.canPlayType('video/mp4; codecs="avc1.42E01E"') ? base + '.mp4' : null;
   }
-  /* A small moving detail on a scene's picture (MO-13; Chapter 3's steam over the mug): a clip of that part of the picture laid over it, in
-     the picture's own pixels, so it stays on the mug wherever the crop or the cut puts it; the picture's push-in (MO-14) is given to the patch too, about the picture's centre. o: { clip (path without extension, as
-     source()), x, y, w, h: the patch in the picture's own pixels }. It is seen only once it has a frame on the screen, plays once, then
-     fades out over its last sf-dur-light (the class is-gone; course.css) and goes when it ends, so the picture is still for the rest of the screen;
-     with o.hold (a clip of the whole picture, Chapter 6's bridge) it stays on its last frame instead: its own length is its time (6 s there, the user's choice, 4 Dec 2026; Pause holds it, AU-03), and a stalled clip is stopped by the clock 0.5 s after
-     that at the latest. Returns the video, or null where
-     nothing would play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is. */
+  /* A clip of the whole picture (MO-13; Chapter 6's bridge, Chapter 7's opening) laid over the still in the picture's own pixels, so it stays
+     on its place wherever the crop or the cut puts it. o: { clip (path without extension, as source()), x, y, w, h: the clip in the picture's
+     own pixels }. It is seen only once it has a frame on the screen, plays once at its own speed and holds its last frame (6 s there, the
+     user's choice, 4 Dec 2026; Pause holds it, AU-03); a stalled clip is stopped where it is. Returns the video, or null where nothing would
+     play (motion off, no format the browser plays); a clip that fails, or has no frame within 1 s, is removed and the still is all there is.
+     (A clip of a small part of the picture that played one round and went, Chapter 3's steam, was retired with it, board D9, 6 Dec 2026.) */
   function patch(img, o) {
     if (!img || !on() || !window.HTMLVideoElement) return null;
     var src = source(o.clip); if (!src) return null;
-    var v = silent(src, 't-patch' + (o.hold ? ' t-patch--whole' : '')), born = Date.now();
+    var v = silent(src, 't-patch');
     img.parentNode.insertBefore(v, img.nextSibling);
     function place() {
       if (!v.isConnected) { if (ro) ro.disconnect(); return; }
@@ -148,34 +147,24 @@ SF.motion = (function () {
       var ox = img.offsetLeft + at(pos[0], W - nw * k), oy = img.offsetTop + at(pos[1] || pos[0], H - nh * k);
       v.style.left = (ox + o.x * k).toFixed(2) + 'px'; v.style.top = (oy + o.y * k).toFixed(2) + 'px';
       v.style.width = (o.w * k).toFixed(2) + 'px'; v.style.height = (o.h * k).toFixed(2) + 'px';
-      /* the picture's slow push (MO-14) scales it about its own centre: the patch takes the same centre, so it stays on the cup */
-      v.style.transformOrigin = (img.offsetLeft + W / 2 - (ox + o.x * k)).toFixed(2) + 'px ' + (img.offsetTop + H / 2 - (oy + o.y * k)).toFixed(2) + 'px';
     }
     var ro = window.ResizeObserver ? new ResizeObserver(place) : null;
     if (ro) ro.observe(img);
     img.addEventListener('load', place);
     place();
-    /* it thins out over its last sf-dur-light (it would otherwise stop with the steam still thick), and goes when it ends */
-    function fade() { if (v.duration && v.currentTime >= v.duration - ms('--sf-dur-light') / 1000) v.classList.add('is-gone'); }
-    function gone() { v.classList.add('is-gone'); v.remove(); if (ro) ro.disconnect(); }
-    if (!o.hold) v.addEventListener('timeupdate', fade);
-    else ['playing', 'pause', 'ended'].forEach(function (e) { v.addEventListener(e, function () { if (SF.chrome && SF.chrome.syncPause) SF.chrome.syncPause(); }); });   // the footer's Pause is there while a clip of the whole picture plays (loops())
+    ['playing', 'pause', 'ended'].forEach(function (e) { v.addEventListener(e, function () { if (SF.chrome && SF.chrome.syncPause) SF.chrome.syncPause(); }); });   // the footer's Pause is there while it plays (loops())
     function shown() { if (v.isConnected && !v.paused) { place(); v.classList.add('is-on'); } }
     v.addEventListener('playing', function () {
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { requestAnimationFrame(shown); });
       else requestAnimationFrame(function () { requestAnimationFrame(shown); });
     }, { once: true });
-    if (!o.hold) v.addEventListener('ended', gone, { once: true });
     v.addEventListener('error', function () { v.remove(); if (ro) ro.disconnect(); }, { once: true });
     var p = v.play(); if (p && p.catch) p.catch(function () {});
-    /* no frame on the screen within 1 s (a slow or failing load, as over an LMS's network): it goes, so its 4 s round never runs past 5 s
-       from the screen opening (MO-01) */
+    /* no frame on the screen within 1 s (a slow or failing load, as over an LMS's network): it goes and the still stays */
     setTimeout(function () { if (!v.classList.contains('is-on')) { v.remove(); if (ro) ro.disconnect(); } }, 1000);
-    /* and by the clock, whatever the clip does (it may stall, or be paused and resumed): thinning out from 3.5 s and gone at 4.9 s from
-       the screen opening, so nothing on the screen moves past 5 s (MO-01; a11y review, 4 Dec 2026) */
-    /* held: it plays to its end and stays on its last frame; while the screen is held (Pause) the clock waits, and Play goes on from where it
+    /* it plays to its end and stays on its last frame; while the screen is held (Pause) the clock waits, and Play goes on from where it
        was (a11y review, 4 Dec 2026: a clock that ran on through a Pause froze it mid-gesture); a clip that stalls is stopped where it is */
-    if (o.hold) v.addEventListener('loadedmetadata', function () {
+    v.addEventListener('loadedmetadata', function () {
       var was = -1;
       (function check() {
         if (!v.isConnected || v.ended) return;
@@ -184,8 +173,6 @@ SF.motion = (function () {
         was = v.currentTime; setTimeout(check, Math.max(500, (v.duration - v.currentTime) * 1000 + 500));
       })();
     }, { once: true });
-    else setTimeout(function () { v.classList.add('is-gone'); }, 5000 - 100 - ms('--sf-dur-light'));
-    if (!o.hold) setTimeout(function () { if (v.isConnected) gone(); }, 4900);
     return v;
   }
   /* A design token's value as the stylesheet has it (a duration in ms with ms(), an easing as written), for motion started by script. */
@@ -233,7 +220,7 @@ SF.motion = (function () {
      its own button (MO-09). */
   var LONG = 5000;
   function loops() {
-    if ([].some.call(document.querySelectorAll('#main video.t-patch--whole'), function (v) { return !v.paused && !v.ended; })) return true;
+    if ([].some.call(document.querySelectorAll('#main video.t-patch'), function (v) { return !v.paused && !v.ended; })) return true;
     return screenMotions().some(function (a) {
       var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
       if (!t || a.playState === 'finished' || a.playState === 'idle') return false;

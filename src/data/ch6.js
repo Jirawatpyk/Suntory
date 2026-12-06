@@ -18,7 +18,7 @@
        4 Dec 2026). DxT's Grok clip of BR-01, the whole 6 s at its own speed: they talk, then turn to the learner as C6-01 says they will tell the stories,
        and it holds there (the user's choice, 4 Dec 2026; Pause holds it, AU-03). Silent; the still is its first frame. */
     { id: 'c6-bridge', template: 'scene', title: 'Three more stories', bg: 'media/img/br01.webp', crop: '22% 50%',
-      detail: { clip: 'media/video/br01-talk', x: 0, y: 0, w: 1440, h: 608, hold: true },
+      detail: { clip: 'media/video/br01-talk', x: 0, y: 0, w: 1440, h: 608 },
       alt: 'Ryan, Jamie and Alex stand together in the open-plan office, talking.',
       vo: [{ id: 'C6-01', speaker: 'Narrator', text: 'Erica’s story isn’t unusual. Here are three more, told by the colleagues you met at the start.', keep: true,
         tags: [{ name: 'Ryan', role: 'Payroll', left: 5, top: 12, upright: { left: 0, top: 10 } },

@@ -5,8 +5,7 @@
      { id, template: 'scene', title, alt,                      // alt: one sentence describing the picture
        bg: 'media/img/….webp', crop: 'x% y%',               // crop: the part of the picture kept in view where it is cut, e.g. an upright tablet's 4:3 (LY-22)
        cut: { phone: '3 / 2', upright: '1 / 1' },            // a taller cut of the picture on a phone and on a tall upright tablet (SC-06); either may be left out
-       detail: { clip, x, y, w, h },                          // optional: a small moving part of the picture (MO-13), a clip (path without extension: a .webm and an .mp4 ship) of the patch x, y, w, h in the picture's own pixels
-                                                               // hold: true keeps it on its last frame (a clip of the whole picture: Chapter 6's bridge)
+       detail: { clip, x, y, w, h },                          // optional: a clip of the whole picture held on its last frame (MO-13: Chapter 6's bridge), a clip (path without extension: a .webm and an .mp4 ship) laid on x, y, w, h in the picture's own pixels
        cast: [{ img, left, bottom, height, shadow: { left, width },  // all positions in % of the scene
                 cut: { phone, upright } }],                  // with a screen cut: the character's centre in that cut, in % of its width (default 50)
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
@@ -58,7 +57,7 @@
       SF.surface.check(sc, stop);
       if (sc.grade !== undefined && !(sc.grade >= 0 && sc.grade <= 6 && sc.grade % 1 === 0)) stop('grade must be a whole number from 0 to 6: ' + JSON.stringify(sc.grade));
       if (sc.moment !== undefined) { var mo = sc.moment || {}; if (!(mo.of >= 1 && mo.of % 1 === 0 && mo.n >= 1 && mo.n <= mo.of && mo.n % 1 === 0) || typeof mo.label !== 'string' || !mo.label) stop('moment must be { n, of, label }, n from 1 to of'); }
-      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); if (d.hold !== undefined && d.hold !== true) stop('detail.hold is true or left out'); }
+      if (sc.detail !== undefined) { var d = sc.detail || {}; if (!d.clip || !['x', 'y', 'w', 'h'].every(function (k) { return typeof d[k] === 'number' && d[k] >= 0; }) || !(d.w > 0 && d.h > 0)) stop('detail needs a clip and x, y, w, h (the patch in the picture’s own pixels)'); if (d.hold !== undefined) stop('detail.hold is gone: every clip holds its last frame (MO-13)'); }
       if (sc.cut !== undefined) { if (!sc.cut || typeof sc.cut !== 'object') stop('screen.cut must be { phone, upright }');
         else ['phone', 'upright'].forEach(function (k) { if (sc.cut[k] !== undefined && !ratio(sc.cut[k])) stop('screen.cut.' + k + ' must be a ratio such as "3 / 2": ' + JSON.stringify(sc.cut[k])); }); }
       /* Places: a typing slip (a missing number, a word, 400 for 40) would put an item in the scene's corner with nothing to say so. Loose ranges:
@@ -147,7 +146,7 @@
           (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + (plated ? SF.surface.plate(sc) : SF.img(sc.bg, sc.crop, 'sf-scene__bg')) + inScene + '</div>' +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       if (plated) SF.surface.fit(ctx.main);
-      if (sc.detail) SF.motion.patch(ctx.main.querySelector('.sf-scene__bg'), sc.detail);   // MO-13: plays once as the screen opens; nothing with motion off
+      if (sc.detail) SF.motion.patch(ctx.main.querySelector('.sf-scene__bg'), sc.detail);   // MO-13: plays once as the screen opens and holds its last frame; nothing with motion off
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
       /* A lesson card is as wide as its words, not as wide as it is allowed to be (CSS cannot shrink a box to wrapped text). Not on a phone, where it is full width.

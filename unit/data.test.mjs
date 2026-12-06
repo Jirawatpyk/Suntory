@@ -199,3 +199,14 @@ test('[CA-08 AU-28] a case screen with a missing field, lines out of order or a 
   const e = course(); e.by('c6-case-2').vo[0].id = 'C6-99';   // silent and an id: one or the other
   expect(has(e.check(), 'c6-case-2', /line 1 needs an id and a text/, true)).toBe(true);
 });
+
+test('[MO-13] a scene\'s clip is the whole picture held on its last frame: a detail with the retired hold flag, or with no clip or a bad box, stops the screen', () => {
+  const c = course(), b = c.by('c6-bridge');
+  expect(b.detail && b.detail.clip).toBeTruthy();
+  b.detail = Object.assign({}, b.detail, { hold: true });
+  expect(has(c.check(), 'c6-bridge', /detail\.hold is gone/, true)).toBe(true);
+  b.detail = { clip: '', x: 0, y: 0, w: 1440, h: 608 };
+  expect(has(c.check(), 'c6-bridge', /detail needs a clip and x, y, w, h/, true)).toBe(true);
+  b.detail = { clip: 'media/video/br01-talk', x: 0, y: 0, w: 0, h: 608 };
+  expect(has(c.check(), 'c6-bridge', /detail needs a clip and x, y, w, h/, true)).toBe(true);
+});
