@@ -316,7 +316,26 @@ test.describe('with motion on, at real timing', () => {
     expect(errors).toEqual([]); await p.close();
   });
 
-  const top = () => Math.round(document.querySelector('.t-vote .sf-statement').getBoundingClientRect().top);   // the card's top
+  /* Armed before the vote's click, this reads the vote at its own moments, in the page: a read one round trip later can come after a
+     motion of 0.4 to 0.9 s has ended when the machine is busy (a full run did, 6 Dec 2026). Straight after the vote's own click handler
+     (registered before this one): the picture's colour easing has begun. 0.6 s into the beat (a timer set in the same click, ahead of the
+     feedback's 0.9 s one): the words have stepped down, no feedback yet. As the feedback arrives (in the same task, before a frame is drawn):
+     its room's easing is held at its start, to be seeked (frames are too few in a headless Firefox or WebKit to follow it live). */
+  const arm = () => {
+    const root = document.querySelector('.t-vote'), fb = root.querySelector('.t-vote__fb'), w = window.__vote = {};
+    const top = () => Math.round(root.querySelector('.sf-statement').getBoundingClientRect().top);   // the card's top
+    root.querySelector('.sf-vote').addEventListener('click', () => {
+      w.voted = root.classList.contains('is-voted');
+      w.eases = [...root.querySelectorAll('.t-vote__depth > img:not(.t-vote__glow)')].map(i => i.getAnimations().filter(a => a.transitionProperty === 'filter').length);
+      setTimeout(() => { w.inBeat = !fb.querySelector('.sf-feedback'); w.before = top(); }, 600);
+    }, { once: true });
+    new MutationObserver((_, o) => {
+      if (!fb.querySelector('.sf-feedback')) return; o.disconnect();
+      const a = w.room = fb.getAnimations().find(x => x.transitionProperty === 'grid-template-rows') || null;
+      if (a) { a.pause(); a.currentTime = 0; }
+      w.start = top();
+    }).observe(fb, { childList: true });
+  };
   const picEases = () => [...document.querySelectorAll('.t-vote__depth > img:not(.t-vote__glow)')].map(i => i.getAnimations().filter(a => a.transitionProperty === 'filter').length);
 
   test('the vote eases into its after state: the picture loses its colour over 0.7 s; on a desktop the feedback\'s room opens over 0.55 s, so the card moves up with it instead of jumping; Pause holds it; a return is drawn at rest @VT-04 @VT-12 @MO-01 @AU-03', async ({ browser }) => {
@@ -326,22 +345,27 @@ test.describe('with motion on, at real timing', () => {
       const p = await open(browser, errors, { query: '', motion: 'no-preference', size });
       for (const id of ['c7-vote-2', 'c7-vote-4']) {
         await go(p, id); await p.locator('.sf-vote__btn[data-v="a"]').waitFor({ state: 'visible' }); await p.waitForTimeout(1400);   // the votes have arrived (1.2 s)
-        await p.click('[data-v="a"]');
-        expect(await p.evaluate(picEases), 'the room and the thing ease to less colour').toEqual([1, 1]);
-        await p.waitForTimeout(600); const before = await p.evaluate(top);   // in the beat: the words have stepped down, no feedback yet
-        /* as the feedback arrives, its room's easing is held and seeked (frames are too few in a headless Firefox or WebKit to follow it live):
-           at its start the card has not moved (before, it leapt 79 px in that frame), half way it is between, and the end is the old end */
-        await p.waitForFunction(() => { const a = document.querySelector('.t-vote__fb').getAnimations().find(x => x.transitionProperty === 'grid-template-rows'); if (!a) return false; a.pause(); a.currentTime = 0; return true; }, null, { polling: 'raf', timeout: 5000 });
-        const at = (f) => p.evaluate(f => { const a = document.querySelector('.t-vote__fb').getAnimations().find(x => x.transitionProperty === 'grid-template-rows'); a.currentTime = f * a.effect.getComputedTiming().duration;
-          return Math.round(document.querySelector('.t-vote .sf-statement').getBoundingClientRect().top); }, f);
-        const start = await at(0), half = await at(0.08);   // early: sf-ease-out has covered most of the way by half its time
-        await p.evaluate(() => document.querySelector('.t-vote__fb').getAnimations().forEach(a => a.finish()));
-        await p.waitForFunction(() => document.querySelector('.t-vote__fb.is-open'), null, { timeout: 3000 }); const end = await p.evaluate(top);
-        expect(await p.evaluate(() => document.querySelector('.t-vote__fb .sf-feedback').getAnimations().filter(a => a.transitionProperty === 'box-shadow').length), 'the panel’s shadow fades in once the row is open, not in one frame').toBe(1);
+        await p.evaluate(arm); await p.click('[data-v="a"]');
+        await p.waitForFunction(() => window.__vote.start !== undefined, null, { timeout: 5000 });   // the feedback has arrived, its room held at its start
         const where = size.width + '×' + size.height + ' ' + id;
+        const { voted, eases, inBeat, before, start, room } = await p.evaluate(() => ({ ...window.__vote, room: !!window.__vote.room }));
+        expect([voted, inBeat], where + ': voted, and read in the beat before the feedback').toEqual([true, true]);
+        expect(eases, 'the room and the thing ease to less colour').toEqual([1, 1]);
+        /* the room's easing, held, is seeked: at its start the card has not moved (before, it leapt 79 px in that frame), early on it is
+           between, and the end is the old end; then the row is open and the panel's shadow fades in, read in the same call as the finish */
+        const half = room ? await p.evaluate(f => { const a = window.__vote.room; a.currentTime = f * a.effect.getComputedTiming().duration;
+          return Math.round(document.querySelector('.t-vote .sf-statement').getBoundingClientRect().top); }, 0.08) : null;   // early: sf-ease-out has covered most of the way by half its time
+        const { open, end, shadows } = await p.evaluate(async () => {
+          const fb = document.querySelector('.t-vote__fb'), all = fb.getAnimations(); all.forEach(a => a.finish());
+          await Promise.all(all.map(a => a.finished));   // the course's own wait for the room (vote.js opened()) was there first, so it has run
+          return { open: fb.classList.contains('is-open'), end: Math.round(document.querySelector('.t-vote .sf-statement').getBoundingClientRect().top),
+            shadows: fb.querySelector('.sf-feedback').getAnimations().filter(a => a.transitionProperty === 'box-shadow').length };
+        });
+        expect(open, where + ': the row is open once its room has opened').toBe(true);
         expect(Math.abs(start - before), where + ': the card has not moved as the feedback arrives').toBeLessThanOrEqual(2);
         expect(start - end, where + ': the card moves up as the room opens').toBeGreaterThan(40);
         expect(half < start - 5 && half > end + 5, where + ': early on it is between (' + [start, half, end].join(', ') + ')').toBe(true);
+        expect(shadows, where + ': the panel’s shadow fades in once the row is open, not in one frame').toBe(1);
         expect(await p.evaluate(() => ({ scroll: scrollY, clip: getComputedStyle(document.querySelector('.t-vote__fbin')).overflow, fits: document.querySelector('.t-vote__fb .sf-feedback').getBoundingClientRect().bottom <= document.querySelector('.sf-footer').getBoundingClientRect().top })), where)
           .toEqual({ scroll: 0, clip: 'visible', fits: true });   // the end as before: nothing scrolled, the panel's shadow not cut
       }
@@ -349,10 +373,12 @@ test.describe('with motion on, at real timing', () => {
       await go(p, 'c7-vote-2'); expect(await p.evaluate(() => [document.querySelector('.t-vote__fb.is-open') !== null, (() => { const fb = document.querySelector('.t-vote__fb'); return fb.getAnimations().filter(a => a.transitionProperty).length; })(), [...document.querySelectorAll('.t-vote__depth > img')].flatMap(i => i.getAnimations()).length])).toEqual([true, 0, 0]);
       await p.close();
     }
-    // Pause as the feedback arrives: the room holds, half open, until Play
+    // Pause as the feedback arrives (held in the same task as it arrives, as arm() reads it): the room holds, not yet open, until Play
     const p = await open(browser, errors, { query: '', motion: 'no-preference' });
-    await go(p, 'c7-vote-3'); await p.locator('.sf-vote__btn[data-v="n"]').waitFor({ state: 'visible' }); await p.waitForTimeout(1400); await p.click('[data-v="n"]');
-    await p.waitForFunction(() => { if (!document.querySelector('.t-vote__fb .sf-feedback')) return false; SF.motion.hold(true); return true; }, null, { polling: 'raf', timeout: 5000 });
+    await go(p, 'c7-vote-3'); await p.locator('.sf-vote__btn[data-v="n"]').waitFor({ state: 'visible' }); await p.waitForTimeout(1400);
+    await p.evaluate(() => { const fb = document.querySelector('.t-vote__fb'); new MutationObserver((_, o) => { if (!fb.querySelector('.sf-feedback')) return; o.disconnect(); SF.motion.hold(true); }).observe(fb, { childList: true }); });
+    await p.click('[data-v="n"]');
+    await p.waitForFunction(() => SF.motion.held, null, { timeout: 5000 });
     await p.waitForTimeout(900);
     expect(await p.evaluate(() => { const fb = document.querySelector('.t-vote__fb'), a = fb.getAnimations().filter(x => x.transitionProperty === 'grid-template-rows'); return [a.map(x => x.playState).join(), fb.classList.contains('is-open')]; })).toEqual(['paused', false]);
     await p.evaluate(() => SF.motion.hold(false));
