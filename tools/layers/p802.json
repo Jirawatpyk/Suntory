@@ -16,5 +16,6 @@
   "near": [
     "blue-folder.png"
   ],
-  "glow": "#ffd84a"
+  "glow": "#ffd84a",
+  "refine": 6
 }

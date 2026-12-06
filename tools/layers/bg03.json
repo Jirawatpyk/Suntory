@@ -20,5 +20,6 @@
     "yellow-lanyard.png",
     "id-badge.png"
   ],
-  "glow": "#ffd84a"
+  "glow": "#ffd84a",
+  "refine": 6
 }
