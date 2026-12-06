@@ -107,10 +107,13 @@
         if (!turn) return;
         was = act;
         /* the duties retire to chips (is-doc): their room eases, so the lesson and the checks move with it rather than jumping ("Nothing jumps") */
-        SF.motion.room(duties, h0);
-        /* what arrives with an act is brought into view where the page scrolls (a phone): the checks, then "Three requests are waiting" (DK-03) */
-        if (act === 'is-doc') SF.chrome.show(q('.t-chain__review'));
-        else if (act === 'is-tray') SF.chrome.show(q('.t-chain__review'), q('.t-chain__arrive'));
+        var run = SF.motion.room(duties, h0);
+        /* what arrives with an act is brought into view where the page scrolls (a phone): the checks, then "Three requests are waiting" (DK-03),
+           measured once the duties' room has its new height (Safari has no scroll anchoring to correct a move made while it shrinks) */
+        /* the checks' top goes to the top of the room (the screen below as `last`), so they and the line under them are clear of the subtitle
+           docked over the page */
+        var a = act; function bring() { if (root.isConnected && (a === 'is-doc' || a === 'is-tray')) SF.chrome.show(q('.t-chain__review'), ctx.main); }
+        if (run) run.finished.then(bring, function () {}); else bring();
       }
       /* a later visit: the end at once (the narration still plays, and Replay plays it again) */
       if (ctx.seen) { show(1, true); root.classList.add('t-chain--seen'); return {}; }

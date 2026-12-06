@@ -351,6 +351,10 @@ test.describe('with motion', () => {
   const inView = (page, sel) => page.waitForFunction(sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect().bottom,
     f = document.querySelector('#ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked:not([hidden])'), b = d ? Math.min(f, d.getBoundingClientRect().top) : f;
     return r.top >= Math.max(0, h) - 1 && r.bottom <= b + 1; }, sel, { timeout: 3000 }).then(() => true, () => false);
+  /* in view once every room has eased and the page has stopped moving (a poll would pass on the way past: Safari, with no scroll anchoring, can overshoot) */
+  const settled = async (page, sel) => { await page.waitForTimeout(1500); await page.waitForFunction(() => new Promise(r => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY === y))); }));
+    return page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect().bottom, f = document.querySelector('#ftr').getBoundingClientRect().top,
+      d = document.querySelector('.sf-subtitle.is-docked:not([hidden])'), b = d ? Math.min(f, d.getBoundingClientRect().top) : f; return r.top >= Math.max(0, h) - 1 && r.bottom <= b + 1; }, sel); };
 
   /* a first visit (seen = the screen is before the furthest one reached): the furthest screen is set back to this one */
   const first = (page, id) => page.evaluate(id => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); scrollTo(0, 0); }, id).then(() => page.waitForTimeout(300));
@@ -360,10 +364,13 @@ test.describe('with motion', () => {
     for (const vp of [SIZES.phone, { width: 360, height: 640 }]) {
       const w = vp.width + ' × ' + vp.height;
       await page.setViewportSize(vp);
-      await hold(page); await first(page, 'c3-bridge');
-      const doc = await page.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c3-bridge'); return [SF.words.startOf(sc.review.label, sc.vo[0].text), SF.words.startOf(sc.inbox.at, sc.vo[0].text)]; });
-      await line(page, 0, just(doc[0])); expect(await inView(page, '.t-chain__review'), w + ' the checks').toBe(true);
-      await line(page, 0, just(doc[1])); expect(await inView(page, '.t-chain__arrive'), w + ' the inbox line').toBe(true);
+      /* the bridge at real timing: its subtitle docked over the page and the page as long as a learner has it */
+      await unhold(page); await first(page, 'c3-bridge');
+      await page.waitForFunction(() => document.querySelector('.t-chain').classList.contains('is-doc'), null, { timeout: 60000 });
+      expect(await settled(page, '.t-chain__review'), w + ' the checks').toBe(true);
+      await page.waitForFunction(() => document.querySelector('.t-chain').classList.contains('is-tray'), null, { timeout: 60000 });
+      expect(await settled(page, '.t-chain__arrive'), w + ' the inbox line').toBe(true);
+      await hold(page);
       await first(page, 'c3-key');
       expect(await inView(page, '.t-rt__btn'), w + ' before the pointer').toBe(false);
       const stop = await at(page, 'c3-key', 0, await page.evaluate(() => COURSE.screens.find(s => s.id === 'c3-key').stop));
