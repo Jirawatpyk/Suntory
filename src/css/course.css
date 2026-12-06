@@ -755,9 +755,10 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-wd__lead { color: var(--sf-fg-accent); font-weight: 800; letter-spacing: .06em; }
 .t-wd__q { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--sf-fg-default); }
 .t-wd.is-first .t-wd__q { opacity: 0; }   /* the question waits unseen, in its place, until it is asked; it stays the heading (CC-01) */
-.t-wd:not(.is-first) .t-wd__lead { display: none; }
+.t-wd:not(.is-first) .t-wd__lead { visibility: hidden; opacity: 0; }   /* kept in its place under the question (it shares it), so it can fade */
+.t-wd.is-chosen .t-wd__lead { display: none; }   /* and out of the layout once the choice is made: the question is one line then */
 .t-wd__stage { grid-area: stage; position: relative; min-height: 0; }
-.t-wd__sub { grid-area: sub; min-height: 64px; display: flex; }   /* the subtitle's own place, kept while the four are introduced so nothing moves when a line ends */
+.t-wd__sub { grid-area: sub; min-height: 64px; display: flex; position: relative; }   /* the subtitle's own place, kept while the four are introduced so nothing moves when a line ends */
 .t-wd__sub > .sf-subtitle { margin: 0 auto; }
 .t-wd__fb { grid-area: fb; min-width: 0; min-height: 0; align-self: start; max-height: 100%; display: flex; }
 .t-wd__fb:empty { display: none; }
@@ -821,6 +822,8 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-wd.is-chosen { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: var(--sf-space-6); grid-template-areas: "top top" "stage fb" "stage fb"; }
 .t-wd.is-chosen .t-wd__sub { display: none; }
 .t-wd.is-chosen .t-wd__role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still read as part of the name */
+.sf-root .t-wd .t-wd__panel .t-wd__role.t-wd__role--fold { position: static; display: block; width: auto; height: auto; overflow: hidden; clip: auto; white-space: normal; }   /* folding away at the press (character.js fold()) */
+.t-wd__leaving { pointer-events: none; }   /* a copy fading where its original was (character.js fadeCopy()) */
 .t-wd.is-chosen .t-wd__card { padding: 7px 12px 6px; }
 .t-wd.is-chosen .t-wd__name { font-size: 15px; }
 .t-wd__panel-fb { width: 100%; max-height: 100%; overflow: auto; }
@@ -932,6 +935,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
   .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-wd-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
   .sf-motion .t-wd.is-arriving .t-wd__stage { animation: t-wd-arrive 380ms var(--sf-ease-out) both; }
+  .sf-motion .t-wd__lead { transition: opacity var(--sf-dur-instant) var(--sf-ease-out), visibility 0s linear var(--sf-dur-instant); }   /* the strip fades as the question comes, quickly: it shares the question's place, so it is gone before the first word shows (ui review, 6 Dec 2026) */
   .sf-motion .t-wd__panel-fb { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) 300ms backwards; }
   .sf-motion .t-wd__panel-fb .sf-feedback__body.is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out); }
   /* "you can't tell by looking": the lens passes over all four, once; "any of them could be the one": the four badges lift together */
@@ -1661,9 +1665,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-pq { align-self: start; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--sf-space-4) var(--sf-space-6); align-items: start; }
 .t-pq__q { grid-column: 1; font-size: 28px; line-height: 1.2; }
 .t-pq__prompt { grid-column: 1; margin: -6px 0 0; color: var(--sf-fg-muted); }
-.t-case8.is-answered .t-pq__prompt { display: none; }   /* the hint goes once you have answered */
+.t-case8.is-answered .t-pq__prompt { display: none; }   /* the hint goes once you have answered: the answers ease up into its room (casefile.js), which a 1024 × 700 window needs */
 .t-pq__btns { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; }
-.t-pq__btns[hidden] { display: none; }
+.t-pq__btns[hidden] { display: grid; visibility: hidden; }   /* while the line plays the answers keep their room (not focusable, not read): the bar under them does not drop when they come */
 .t-pq__fb { grid-column: 2; grid-row: 1 / span 3; }
 .t-pq__fb:empty { display: none; }
 .t-pq__panel { box-shadow: var(--sf-shadow-lg); }
@@ -1961,8 +1965,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-bar__weight small { display: none; }
   .t-bar__seal { font-size: 14px; }
   .t-meter { min-height: 200px; }
-  .t-meter__lv, .t-bar.is-low .t-meter__lv--low { font-size: 18px; }
-  .t-meter__lv--low { font-size: 17px; }
+  .t-meter__lv { font-size: 18px; }
+  .t-meter__lv--low, .t-bar.is-low .t-meter__lv--low { font-size: 17px; }   /* one size when it lights: at 18 px and bold it wrapped to a second line half way, a jump */
   .t-routes__grid { grid-template-columns: minmax(0, 1fr); gap: var(--sf-space-3); }
   .t-routes__you { justify-self: start; grid-auto-flow: column; align-items: center; }
   .t-routes__you .sf-icon { width: 48px; height: 48px; padding: 11px; box-shadow: none; }

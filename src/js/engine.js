@@ -189,7 +189,13 @@ SF.engine = (function () {
       /* the header's slot and the footer's tool, lent to this screen (chrome.js slot(), tool()): each returns its node, or null once the screen has gone */
       slot: function (html) { return i === cur ? SF.chrome.slot(html) : null; },
       tool: function (html) { return i === cur ? SF.chrome.tool(html) : null; },
-      focusNext: function () { var b = document.querySelector('#ftr [data-act="next"]'); if (b) b.focus({ preventScroll: true }); },   // a pressed control is now disabled: keep keyboard focus on the way on
+      focusNext: function () {   // a pressed control is now disabled: keep keyboard focus on the way on
+        var b = document.querySelector('#ftr [data-act="next"]'); if (!b) return;
+        b.focus({ preventScroll: true });   // the footer stays on the window: the page does not move
+        /* marked for SF.chrome.keyedNext until focus leaves Next: in a very short window the feedback's show() then brings Next into view with
+           it (LY-12), in one move, so the focus is seen (WCAG 2.4.7) */
+        b._answered = true; b.addEventListener('blur', function off() { b._answered = false; b.removeEventListener('blur', off); });
+      },
       stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
       isCurrent: function () { return cur === i; },
       forward: function () { SF.engine.next(); },   // as Next
