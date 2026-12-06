@@ -17,6 +17,7 @@ COURSE.chapters.forEach(function (ch) {
   COURSE.sections.forEach(function (sec) {
     var add = function (sc) { sc.chapter = sec.key; COURSE.screens.push(sc); };
     if (sec.key === 'assessment') {
+      if (COURSE.assessIntro) add(COURSE.assessIntro);   // the opening: the brief and the ten cases, before question 1 (AI-01)
       (COURSE.questions || []).forEach(function (q, i, all) {
         q.template = 'question'; q.title = 'Question ' + (i + 1); q.unlockNext = 'answered'; q.back = false;
         q.nextLabel = i === all.length - 1 ? 'See your result' : 'Next question';

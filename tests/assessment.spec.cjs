@@ -1,0 +1,344 @@
+// The Final Assessment: the opening (assessintro.js, AI-01 to AI-02), the ten questions (question.js, QU-01 to QU-13) and the result with its
+// review (result.js, RS-01 to RS-10), drawn to the board "After Chapter 8" (approved 6 Dec 2026). Moved here from test/question.cjs and
+// test/result.cjs with the rebuild (7 Dec 2026); their checks are kept, on the new look.
+'use strict';
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+
+test.describe.configure({ timeout: 180000 });
+const ok = n => test.info().annotations.push({ type: 'check', description: n });
+
+async function open(page, size = SIZES.desktop, query = 'fast=1') {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, query);
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  return errors;
+}
+const foot = page => page.evaluate(() => { const n = document.querySelector('[data-act="next"]'); return { label: n.textContent.trim(), locked: n.hasAttribute('aria-disabled'), status: document.getElementById('ftr-status').textContent }; });
+const saved = (page, id) => page.evaluate(id => __course.state.data.a[id], id);
+const scroll = page => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+const sideways = page => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+const check = async (page, i) => { await page.locator('.t-opt').nth(i).click(); await page.click('[data-act="next"]'); };
+/* the result with the given answers already saved (one letter per question, '-' for none), as if the last question had just been checked */
+const withAnswers = (page, letters) => page.evaluate(letters => { const d = __course.state.data, Q = SF.assessment.questions(), r = COURSE.screens.findIndex(s => s.id === 'a-result');
+  Q.forEach((q, i) => { if (letters[i] === '-') delete d.a[q.id]; else d.a[q.id] = letters[i]; }); d.m = Math.max(d.m, r); __course.engine.go(r); }, letters);
+const card = page => page.evaluate(() => ({ h1: document.querySelector('#main h1').firstChild.textContent, said: document.querySelector('#main h1').textContent + ' / ' + document.getElementById(document.querySelector('#main h1').getAttribute('aria-describedby')).textContent,
+  score: document.querySelector('.sf-result__score strong').textContent, line: document.querySelector('.sf-result__score span').textContent, note: (document.querySelector('.t-result__note') || {}).textContent || '',
+  buttons: [...document.querySelectorAll('.sf-result__actions button')].map(x => x.textContent.trim()).join(' | '), footer: document.getElementById('ftr').hidden, focus: document.activeElement.tagName }));
+const st = page => page.evaluate(() => { const d = __course.state.data; return { s: d.s.join(), res: d.a['a-result'], next: d.m > COURSE.screens.findIndex(s => s.id === 'a-result') }; });
+/* the longest any running animation on the screen still has to go, from now, in ms (a held or endless one counts as Infinity) */
+const longest = page => page.evaluate(() => Math.max(0, ...document.getAnimations().map(a => { const t = a.effect.getComputedTiming(); return t.endTime === Infinity ? Infinity : t.endTime - (a.currentTime || 0); })));
+
+test.describe('with motion off', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the questions are Suntory’s, word for word, with DxT’s two edits; together they use all nine principles @QU-11', async ({ page }) => {
+    const errors = await open(page);
+    const theirs = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'assessment-suntory.json'), 'utf8')).questions.slice(0, 10);
+    const ours = await page.evaluate(() => COURSE.questions.map(q => ({ area: q.area, title: q.review, text: (q.scenario ? q.scenario + ' ' : '') + q.question, options: q.options, correct: q.correct, feedback: q.feedback, principle: q.principles.join('; ') })));
+    const want = theirs.map(q => ({ area: q.area === 'P&C' ? 'People and Culture' : q.area, title: q.title, text: q.n === 2 ? q.text.replace(', but independent verification is still required.', '.') : q.text, options: q.options, correct: q.correct, feedback: q.feedback, principle: q.principle }));
+    expect(theirs[1].text.includes(', but independent verification is still required.')).toBe(true);
+    expect(ours).toEqual(want);
+    expect(await page.evaluate(() => { const used = new Set(COURSE.questions.flatMap(q => q.principles)); return SF.assessment.principles.filter(n => !used.has(n)); })).toEqual([]);
+    ok('[QU-11] the ten questions are Suntory’s questions 1 to 10, word for word, with DxT’s two edits only; together they use all nine Chapter 3 principles');
+    expect(errors).toEqual([]);
+  });
+
+  test('the opening: the brief, the ten cases, Start the assessment @AI-01', async ({ page }) => {
+    const errors = await open(page);
+    const order = await page.evaluate(() => COURSE.screens.filter(s => s.chapter === 'assessment').map(s => s.id + ':' + s.template));
+    expect(order.slice(0, 2)).toEqual(['a-intro:assessintro', 'a-q1:question']);
+    await goTo(page, 'a-intro');
+    const r = await page.evaluate(() => ({ h1: document.querySelector('#main h1').textContent, focus: document.activeElement.tagName, title: document.querySelector('#hdr strong').textContent,
+      dots: document.querySelectorAll('.t-ai__dot').length, on: document.querySelectorAll('.t-ai__dot.is-on').length, pass: document.querySelector('.t-ai__pass p').textContent,
+      rules: [...document.querySelectorAll('.t-ai__rules li')].map(l => l.textContent), icons: [...document.querySelectorAll('.t-ai__rules .t-ai__ic')].map(i => i.getAttribute('aria-hidden')).join(),
+      list: document.querySelector('.t-ai__cases').tagName + ':' + document.querySelector('.t-ai__cases').getAttribute('aria-label'), cases: [...document.querySelectorAll('.t-ai__area')].map(a => a.textContent).join('|'),
+      pics: [...document.querySelectorAll('.t-ai__pic')].every(p => p.getAttribute('aria-hidden') === 'true' && p.querySelectorAll('img').length === 2 && [...p.querySelectorAll('img')].every(i => i.getAttribute('alt') === '')),
+      back: document.querySelectorAll('[data-act="back"]').length, playing: __course.audio.playing, areas: COURSE.questions.map(q => q.area).join('|') }));
+    expect(r).toEqual({ h1: '10questions', focus: 'H1', title: 'Final Assessment', dots: 10, on: 8, pass: 'Pass mark: 80% (8 of 10 correct).',
+      rules: ['Once you check an answer, it can’t be changed.', 'If you don’t pass, you can retake the assessment.'], icons: 'true,true', list: 'OL:10 questions', cases: r.areas,
+      pics: true, back: 0, playing: false, areas: r.areas });
+    expect(await foot(page)).toEqual({ label: 'Start the assessment', locked: false, status: '' });
+    expect(await scroll(page)).toBe(0);
+    await page.click('[data-act="next"]'); await expect(page.locator('#hdr strong')).toHaveText('Question 1 of 10');
+    ok('[AI-01] the opening before question 1: "10 questions", eight of ten dots, the pass sentence, two rules, the ten cases as a list with their areas; Start the assessment open at once and going to question 1; no Back, no sound');
+    expect(errors).toEqual([]);
+  });
+
+  test('a question: opens, choose, check (wrong, right), the last one, coming back @QU-01 @QU-02 @QU-03 @QU-04 @QU-05 @QU-12 @SH-05', async ({ page }) => {
+    const errors = await open(page);
+    const Q1 = await page.evaluate(() => COURSE.questions[0]), Q2 = await page.evaluate(() => COURSE.questions[1]);
+    await goTo(page, 'a-q1');
+    const o = await page.evaluate(() => ({ eyebrow: document.querySelector('#hdr .sf-eyebrow').textContent, title: document.querySelector('#hdr strong').textContent, role: document.querySelector('.t-rail').getAttribute('role'),
+      now: document.querySelector('.t-rail').getAttribute('aria-valuenow'), max: document.querySelector('.t-rail').getAttribute('aria-valuemax'), text: document.querySelector('.t-rail').getAttribute('aria-valuetext'),
+      stops: document.querySelectorAll('.t-rail__stop').length, icons: document.querySelectorAll('.t-rail__stop svg').length, current: [...document.querySelectorAll('.t-rail__stop')].findIndex(s => s.classList.contains('is-current')),
+      radios: document.querySelectorAll('[role="radiogroup"] [role="radio"]').length, tab: [...document.querySelectorAll('.t-opt')].map(x => x.tabIndex).join(),
+      named: document.querySelector('[role="radiogroup"]').getAttribute('aria-labelledby') === document.querySelector('#main h1').id, h1: document.querySelector('#main h1').textContent,
+      back: document.querySelectorAll('[data-act="back"]').length, chapters: document.querySelectorAll('[data-act="chapters"]').length, playing: __course.audio.playing }));
+    expect(o).toEqual({ eyebrow: 'Final Assessment', title: 'Question 1 of 10', role: 'progressbar', now: '0', max: '10', text: 'Question 1 of 10', stops: 10, icons: 10, current: 0,
+      radios: 4, tab: '0,-1,-1,-1', named: true, h1: 'Question 1 of 10: ' + Q1.question, back: 0, chapters: 0, playing: false });
+    expect(await foot(page)).toEqual({ label: 'Check answer', locked: true, status: 'Choose an answer.' });
+    ok('[QU-01 QU-12] a question opens with its header and the AreaRail (a progressbar of ten area stops, the first current), four answers as a radio group, Check answer locked, no Back, no sound');
+    await page.click('[data-act="next"]', { force: true }); expect(await saved(page, 'a-q1')).toBeUndefined(); expect(await page.locator('.t-opt[data-state]').count()).toBe(0);
+    await page.locator('.t-opt').first().focus(); await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => ({ checked: [...document.querySelectorAll('.t-opt')].map(o => o.getAttribute('aria-checked')).join(), tab: [...document.querySelectorAll('.t-opt')].map(o => o.tabIndex).join(), focus: document.activeElement.getAttribute('data-i') })))
+      .toEqual({ checked: 'false,true,false,false', tab: '-1,0,-1,-1', focus: '1' });
+    await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); expect(await page.evaluate(() => document.activeElement.getAttribute('data-i'))).toBe('3');
+    expect(await foot(page)).toEqual({ label: 'Check answer', locked: false, status: '' }); expect(await saved(page, 'a-q1')).toBeUndefined();
+    ok('[QU-02] Check answer does nothing until an answer is chosen; choosing does not submit; arrow keys move, select and wrap round');
+    // a wrong answer, by keyboard
+    await page.locator('.t-opt').nth(0).click(); await page.locator('[data-act="next"]').focus(); await page.keyboard.press('Enter');
+    const wrong = await page.evaluate(() => { const o = [...document.querySelectorAll('.t-opt')]; return { states: o.map(x => x.getAttribute('data-state') || '-').join(), badges: o.map(x => (x.querySelector('.t-opt__badge') || {}).textContent || '-').join('|'), disabled: o.every(x => x.disabled),
+      named: o.map(x => x.querySelector('.t-opt__key').textContent).join(''), head: document.querySelector('.t-verdict__head').textContent.trim(), body: document.querySelector('.t-verdict__body').textContent,
+      pr: document.querySelector('.t-verdict__pr').textContent, focus: document.activeElement.getAttribute('data-act'), done: document.querySelector('.t-rail__stop.is-current').classList.contains('is-done'),
+      right: document.querySelectorAll('.t-rail [class*="correct"], .t-rail [class*="wrong"], .t-rail .is-right, .t-rail .is-again').length, now: document.querySelector('.t-rail').getAttribute('aria-valuenow') }; });
+    expect(Q1.correct).toBe('B');
+    expect(wrong).toEqual({ states: 'incorrect,correct,-,-', badges: 'Your answer|Correct answer|-|-', disabled: true, named: 'ABCD', head: 'Not quite.', body: Q1.feedback, pr: 'Principle:Understand your responsibilities', focus: 'next', done: true, right: 0, now: '1' });
+    expect(await saved(page, 'a-q1')).toBe('A'); expect(await foot(page)).toEqual({ label: 'Next question', locked: false, status: '0 correct so far' });
+    await page.waitForFunction(t => document.getElementById('live').textContent === t, 'Not quite. ' + Q1.feedback + ' Principle: Understand your responsibilities. The correct answer is B: ' + Q1.options[1], { timeout: 2000 });
+    expect(await scroll(page)).toBe(0);
+    ok('[QU-03 QU-12] a wrong answer: both answers marked with an icon and a badge, each keeping its letter; the verdict "Not quite." with the feedback and the principle, read out with the correct answer; saved; focus stays on the button; the rail fills the stop, never right or wrong');
+    // a right answer, two principles
+    await page.click('[data-act="next"]'); await expect(page.locator('#hdr strong')).toHaveText('Question 2 of 10'); expect(Q2.correct).toBe('D');
+    await check(page, 3);
+    expect(await page.evaluate(() => ({ badge: document.querySelector('.t-opt[data-state="correct"] .t-opt__badge').textContent, marked: document.querySelectorAll('.t-opt[data-state]').length, head: document.querySelector('.t-verdict__head').textContent.trim(),
+      score: SF.assessment.score(), done: document.querySelectorAll('.t-rail__stop.is-done').length, chips: [...document.querySelectorAll('.t-verdict__pr .t-chip')].length, pr: document.querySelector('.t-verdict__pr').textContent })))
+      .toEqual({ badge: 'Your answer', marked: 1, head: 'That’s right.', score: { right: 1, answered: 2, total: 10 }, done: 2, chips: 2, pr: 'Principles:Verify important information;Exercise independent judgement' });
+    await page.waitForFunction(t => document.getElementById('live').textContent === t, 'That’s right. ' + Q2.feedback + ' Principles: Verify important information; Exercise independent judgement.', { timeout: 2000 });
+    expect(await foot(page)).toEqual({ label: 'Next question', locked: false, status: '1 correct so far' }); expect(await scroll(page)).toBe(0);
+    ok('[QU-04] a right answer: "That’s right.", one of ten; two principles shown as two chips and read out as "Principles: …; …"; the button reads Next question');
+    // the last question
+    await page.evaluate(() => { const d = __course.state.data; COURSE.questions.slice(2, 9).forEach(q => { d.a[q.id] = q.correct; }); });
+    await goTo(page, 'a-q10'); await check(page, await page.evaluate(() => 'ABCD'.indexOf(COURSE.questions[9].correct)));
+    expect(await foot(page)).toEqual({ label: 'See your result', locked: false, status: '9 correct so far' }); expect(await scroll(page)).toBe(0);
+    await page.click('[data-act="next"]'); await expect(page.locator('#main h1')).toContainText('You passed.');
+    ok('[QU-04 SH-05] on the last question the button reads See your result, and goes to the result (9 of 10)');
+    // leaving and coming back
+    await page.evaluate(() => { __course.state.data.a = {}; __course.state.data.s = [0, 0, 0]; }); await goTo(page, 'a-q1'); await page.locator('.t-opt').nth(3).click();
+    await page.reload(); await page.locator('#gate-go').click(); await page.waitForTimeout(100);
+    if (await page.locator('#home-t').count()) await goTo(page, 'a-q1');
+    expect(await saved(page, 'a-q1')).toBeUndefined(); expect(await page.locator('.t-opt[aria-checked="true"]').count()).toBe(0);
+    await check(page, 1); await page.reload(); await page.locator('#gate-go').click(); await page.waitForTimeout(100);
+    if (await page.locator('#home-t').count()) await goTo(page, 'a-q1');
+    expect(await page.evaluate(() => ({ title: document.querySelector('#hdr strong').textContent, states: document.querySelectorAll('.t-opt[data-state]').length, disabled: [...document.querySelectorAll('.t-opt')].every(o => o.disabled), head: document.querySelector('.t-verdict__head').textContent.trim(), seen: document.querySelector('.t-sc').classList.contains('t-sc--seen') })))
+      .toEqual({ title: 'Question 1 of 10', states: 1, disabled: true, head: 'That’s right.', seen: true });
+    expect(await foot(page)).toEqual({ label: 'Next question', locked: false, status: '1 correct so far' });
+    const odd = await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'a-q2'); const d = __course.state.data; d.m = i; d.a['a-q2'] = 'AB'; __course.engine.go(i); const one = document.querySelectorAll('.t-opt[data-state]').length; d.a['a-q2'] = 'Z'; __course.engine.go(i); return one + document.querySelectorAll('.t-opt[data-state]').length + ' ' + document.querySelector('[data-act="next"]').textContent.trim() + ' ' + SF.assessment.score().answered; });
+    expect(odd).toBe('0 Check answer 1');
+    ok('[QU-05] a choice never checked is not kept; a checked answer is kept, locked, with its verdict and Next open; saved data that is not an answer counts as not answered');
+    expect(errors).toEqual([]);
+  });
+
+  test('the data check of every question @QU-06', async ({ page }) => {
+    const errors = await open(page);
+    await goTo(page, 'a-q2');
+    const caught = await page.evaluate(() => { const seen = [], keep = console.error; console.error = m => seen.push(String(m)); const i = COURSE.screens.findIndex(s => s.id === 'a-q2'), q = COURSE.screens[i], old = { o: q.options, c: q.correct, pr: q.principles, p: q.pic };
+      q.options = q.options.slice(0, 3); q.correct = 'E'; q.principles = ['Be careful']; __course.engine.go(i); q.options = old.o; q.correct = old.c; q.principles = old.pr;
+      q.pic = null; __course.engine.go(i); q.pic = old.p; console.error = keep; __course.engine.go(i); return seen.join(' '); });
+    expect(caught).toMatch(/needs 4 options/); expect(caught).toMatch(/correct must be A, B, C or D/); expect(caught).toMatch(/principle "Be careful" is not one of the nine/); expect(caught).toMatch(/needs pic/);
+    ok('[QU-06] a question with three answers, a bad answer key, an unknown principle or no picture is reported when it loads');
+    expect(errors).toEqual([]);
+  });
+
+  test('every question has its picture: two depths, decorative, one height, in view; nothing moves when checked @QU-08 @LY-01 @LY-03', async ({ page }) => {
+    const errors = await open(page);
+    for (const [w, h] of [[1280, 720], [1366, 640], [1024, 700]]) {
+      await page.setViewportSize({ width: w, height: h });
+      const heights = [];
+      for (const id of await page.evaluate(() => COURSE.questions.map(q => q.id))) {
+        await goTo(page, id); await page.waitForFunction(() => [...document.querySelectorAll('.t-sc__pic img')].every(i => i.complete && i.naturalWidth > 0));
+        const shape = () => page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), pic = document.querySelector('.t-sc__pic');
+          return { hidden: pic.querySelector('.t-sc__plate').getAttribute('aria-hidden'), alts: [...pic.querySelectorAll('img')].every(i => i.getAttribute('alt') === ''), layers: pic.querySelectorAll('.t-sc__far img, .t-sc__key > img').length >= 3,
+            area: pic.querySelector('.t-sc__area').textContent, h: Math.round(r('.t-sc__pic').height), ask: Math.round(r('.t-sc__ask').top), q: Math.round(r('#main h1').top) }; });
+        const a = await shape(); if (await page.evaluate(id => !!COURSE.screens.find(s => s.id === id).scenario, id)) heights.push(a.h);
+        expect(a.hidden).toBe('true'); expect(a.alts).toBe(true); expect(a.layers).toBe(true); expect(a.area).toBe(await page.evaluate(id => COURSE.screens.find(s => s.id === id).area, id)); expect(a.h).toBeGreaterThanOrEqual(110);
+        await check(page, 0); await page.waitForTimeout(80); const b = await shape();
+        expect([b.h, b.ask, b.q]).toEqual([a.h, a.ask, a.q]); expect(await scroll(page)).toBe(0);
+      }
+      expect(heights.length).toBe(9); expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);   // the nine with a scenario (question 8 has none: its picture takes the room)
+      await page.evaluate(() => { __course.state.data.a = {}; });
+    }
+    ok('[QU-08 LY-01] every question’s picture: far, key thing and glow, hidden from screen readers with no alt; its area on it; at least 110 px and one height from question to question; nothing moves and nothing scrolls when checked (1280 × 720, 1366 × 640, 1024 × 700)');
+    await page.setViewportSize(SIZES.tablet);
+    for (const id of await page.evaluate(() => COURSE.questions.map(q => q.id))) { await goTo(page, id); await check(page, 0); await page.waitForTimeout(400); expect(await scroll(page), id + ' scrolls on a tablet').toBe(0); }
+    await page.evaluate(() => { __course.state.data.a = {}; });
+    ok('[LY-01] 768 × 1024: all ten questions checked, with their verdicts, need no scroll');
+    await page.setViewportSize(SIZES.phone); await goTo(page, 'a-q2');
+    const ph = await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { pic: Math.round(r('.t-sc__pic').height), order: r('#hdr strong').bottom <= r('.t-rail').top, help: Math.abs(r('#hdr [data-act="help"]').top - r('#hdr .sf-header__title').top) < 30 }; });
+    expect(ph).toEqual({ pic: 136, order: true, help: true }); expect(await sideways(page)).toBe(false);
+    await check(page, 0); await page.waitForTimeout(700);
+    expect(await page.evaluate(() => { const v = document.querySelector('.t-verdict').getBoundingClientRect(), f = document.getElementById('ftr').getBoundingClientRect(); return v.bottom <= f.top + 1 && v.bottom > 0; })).toBe(true);
+    expect(await sideways(page)).toBe(false);
+    ok('[QU-08 LY-03] 390 px: the picture is a 136 px strip; the rail runs under the title, Help beside it; after checking, the verdict is brought into view above the footer; no sideways scroll');
+    expect(errors).toEqual([]);
+  });
+
+  test('result, not passed: the score, Review answers, Retake; the review; Retake, then a pass @RS-01 @RS-02 @RS-03 @RS-04 @RS-05 @RS-08 @RS-09 @RS-10 @SH-16 @SH-17', async ({ page }) => {
+    const errors = await open(page);
+    const KEY = await page.evaluate(() => COURSE.questions.map(q => q.correct).join('')); expect(KEY).toBe('BDACBADCAD');
+    const FAIL = 'AAB' + KEY.slice(3), Q = await page.evaluate(() => COURSE.questions);
+    await withAnswers(page, FAIL);
+    expect(await card(page)).toEqual({ h1: 'Not this time.', said: 'Not this time. You have not passed yet. / 70%7 of 10 correct · pass mark 80%', score: '70%', line: '7 of 10 correct · pass mark 80%', note: 'You can retake the assessment.', buttons: 'Review answers | Retake assessment', footer: true, focus: 'H1' });
+    expect(await st(page)).toEqual({ s: '70,1,0', res: '70', next: false });
+    ok('[RS-02 RS-09 SH-17] 7 of 10: "Not this time.", 70%, Review answers and Retake; no footer; one attempt counted; the heading carries "not passed" and the score for screen readers');
+    const parts = await page.evaluate(() => ({ seal: document.querySelectorAll('.t-seal').length, dial: document.querySelector('.t-dial').getAttribute('aria-hidden'), n: document.querySelector('.t-dial__n').textContent,
+      strip: [...document.querySelectorAll('.t-arow__i')].map(i => i.querySelector('.sf-visually-hidden').textContent).join(''), marks: document.querySelectorAll('.t-arow__mk svg').length,
+      rows: [...document.querySelectorAll('.t-miss__row')].map(r => r.getAttribute('data-q') + ':' + r.querySelector('.t-miss__words').textContent + ':' + r.querySelectorAll('.t-chip').length).join('|') }));
+    expect(parts).toEqual({ seal: 0, dial: 'true', n: '70%', strip: ': Not quite: Not quite: Not quite: Correct: Correct: Correct: Correct: Correct: Correct: Correct', marks: 10,
+      rows: Q.slice(0, 3).map((q, i) => i + ':' + q.area + 'Question ' + (i + 1) + ':' + q.principles.length).join('|') });
+    ok('[RS-10] not passed: the ring at 70% (hidden from screen readers), no seal; the strip of ten with "Correct" / "Not quite" for each; a row for each question answered wrong with its area, number and principles');
+    expect(await page.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'); __course.engine.go(r + 1); return __course.engine.current === r; })).toBe(true);
+    await page.evaluate(() => __course.engine.home()); expect(await page.textContent('#home-go')).toMatch(/^Resume Final Assessment/); expect(await page.locator('.sf-chapter--assessment.is-current').count()).toBe(1);
+    await page.click('#home-go'); expect((await card(page)).h1).toBe('Not this time.'); expect((await st(page)).s).toBe('70,1,0');
+    ok('[RS-02 RS-01] not passed: the Final Takeaways stay locked, home offers Resume Final Assessment; coming back counts no new attempt');
+    // review answers
+    await page.click('.sf-result__actions [data-do="review"]');
+    const rv = await page.evaluate(() => { const d = [...document.querySelectorAll('.sf-review__item')]; return { h1: document.querySelector('#main h1').textContent, focus: document.activeElement.tagName, sum: document.querySelector('.t-review__sum').textContent,
+      open: d.map(x => x.open).join(), nums: d.map(x => x.querySelector('.sf-review__num').textContent).join(' | '), names: d.map(x => x.querySelector('.sf-review__q').textContent).join(' | '), badges: d.map(x => x.querySelector('.sf-badge').textContent).join(),
+      first: [...d[0].querySelectorAll('.sf-review__body > p')].map(x => x.textContent), heads: d.map(x => x.querySelector('.sf-feedback__head').textContent.trim()).join(), list: document.querySelector('.sf-review').tagName }; });
+    expect(rv).toEqual({ h1: 'Review your answers', focus: 'H1', sum: '7 of 10 correct. Open a question to see the answers and why.', open: 'true,true,true,false,false,false,false,false,false,false',
+      nums: Q.map((q, i) => 'Question ' + (i + 1) + ' · ' + q.area + ': ').join(' | '), names: Q.map(q => q.review + ', ').join(' | '), badges: 'Not quite,Not quite,Not quite,Correct,Correct,Correct,Correct,Correct,Correct,Correct',
+      first: [Q[0].scenario, Q[0].question, 'Your answer: ' + Q[0].options[0], 'Correct answer: ' + Q[0].options[1]], heads: 'Not quite.,Not quite.,Not quite.,That’s right.,That’s right.,That’s right.,That’s right.,That’s right.,That’s right.,That’s right.', list: 'OL' });
+    await page.locator('.sf-review__item summary').nth(4).focus(); await page.keyboard.press('Enter'); expect(await page.locator('.sf-review__item').nth(4).evaluate(d => d.open)).toBe(true);
+    expect(await page.locator('[data-do="result"]').count()).toBe(2);
+    await page.locator('[data-do="result"]').first().click(); expect((await card(page)).focus).toBe('H1'); await expect(page.locator('#hdr strong')).toHaveText('Your result'); expect((await st(page)).s).toBe('70,1,0');
+    ok('[RS-08] Review answers: the ten in order under Suntory’s titles, the three wrong ones open with your answer, the correct answer and the feedback ("That’s right." / "Not quite."); a question opens from the keyboard; Back to your result above and below, returning to the same result with focus on its heading');
+    // a missed question's row opens the review at that question
+    await page.locator('.t-miss__row').nth(1).click();
+    expect(await page.evaluate(() => { const it = document.querySelectorAll('.sf-review__item')[1]; return { open: it.open, focus: document.activeElement === it.querySelector('summary') }; })).toEqual({ open: true, focus: true });
+    await page.locator('[data-do="result"]').first().click();
+    ok('[RS-08 RS-10] a missed question’s row opens Review answers at that question, open and focused');
+    // retake, then pass
+    await page.click('[data-do="retake"]');
+    expect(await page.evaluate(() => ({ title: document.querySelector('#hdr strong').textContent, a: JSON.stringify(__course.state.data.a), first: __course.state.data.m === COURSE.screens.findIndex(s => s.id === 'a-q1'), marked: document.querySelectorAll('.t-opt[data-state]').length })))
+      .toEqual({ title: 'Question 1 of 10', a: '{}', first: true, marked: 0 });
+    expect(await foot(page)).toEqual({ label: 'Check answer', locked: true, status: 'Choose an answer.' });
+    await page.evaluate(() => __course.engine.home()); await page.click('#home-go'); await expect(page.locator('#hdr strong')).toHaveText('Question 1 of 10');
+    ok('[RS-03] Retake: every answer cleared and progress back at question 1 (not the opening), so the assessment cannot be skipped from home');
+    for (let q = 0; q < 10; q++) { await check(page, 'ABCD'.indexOf(KEY[q])); await page.click('[data-act="next"]'); }
+    expect(await card(page)).toEqual({ h1: 'You passed.', said: 'You passed. / 100%10 of 10 correct · pass mark 80%', score: '100%', line: '10 of 10 correct · pass mark 80%', note: 'Continue to the final takeaways.', buttons: 'Review answers | Continue', footer: true, focus: 'H1' });
+    expect(await st(page)).toEqual({ s: '100,2,1', res: '100', next: true }); expect(await scroll(page)).toBe(0);
+    expect(await page.evaluate(() => ({ seal: document.querySelectorAll('.t-seal').length, rows: document.querySelectorAll('.t-miss__row').length }))).toEqual({ seal: 1, rows: 0 });
+    ok('[RS-04 RS-10] 10 of 10 after the retake: "You passed.", 100%, the seal, Continue, no Retake, no missed rows; the second attempt counted; the next screen open');
+    await page.click('[data-do="continue"]'); await expect(page.locator('#main')).toContainText('Final Takeaways');
+    await page.click('[data-act="back"]'); expect((await card(page)).h1).toBe('You passed.'); expect((await st(page)).s).toBe('100,2,1');
+    await page.evaluate(() => __course.engine.home()); expect(await page.locator('#home-reset').count()).toBe(0);
+    ok('[RS-04 RS-01 SH-16] Continue goes on to the Final Takeaways; coming back shows the same result and counts nothing; course home then has no Start over');
+    await withAnswers(page, FAIL); const kept = await card(page);
+    expect([kept.h1, kept.score, kept.line, kept.buttons]).toEqual(['You passed.', '100%', 'your best score · pass mark 80%', 'Review answers | Continue']); expect(await st(page)).toEqual({ s: '100,2,1', res: '100', next: true });
+    expect(await page.locator('.t-miss__row').count()).toBe(0);
+    ok('[RS-05] a recorded pass stands: answers that no longer pass do not lower it, and no missed rows show under it');
+    expect(errors).toEqual([]);
+  });
+
+  test('result: locked after, an unanswered question, the pass mark, window sizes @RS-02 @RS-06 @RS-07 @RS-08 @LY-01 @LY-03', async ({ page }) => {
+    const errors = await open(page);
+    const pulled = await page.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.questions.forEach((q, i) => { d.a[q.id] = i < 3 ? 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4] : q.correct; }); d.m = COURSE.screens.length; __course.engine.go(r); return [d.m === r, __course.engine.chapterState('takeaways'), __course.engine.chapterState('closing')].join(); });
+    expect(pulled).toBe('true,locked,locked');
+    ok('[RS-02] not passed: screens after the result are closed even if saved progress had them open');
+    await page.evaluate(() => { const d = __course.state.data; d.a = {}; d.s = [0, 0, 0]; d.m = 0; });
+    const KEY = await page.evaluate(() => COURSE.questions.map(q => q.correct).join(''));
+    await withAnswers(page, KEY[0] + '-' + KEY.slice(2));
+    await page.waitForFunction(() => document.querySelector('#hdr strong').textContent === 'Question 2 of 10');
+    expect(await page.evaluate(() => ({ s: __course.state.data.s.join(), res: __course.state.data.a['a-result'], at: COURSE.screens[__course.state.data.m].id }))).toEqual({ s: '0,0,0', res: undefined, at: 'a-q2' });
+    ok('[RS-07] an unanswered question: nothing is scored and the learner is taken to that question');
+    await withAnswers(page, 'AA' + KEY.slice(2)); expect([(await card(page)).h1, (await card(page)).score, (await card(page)).line]).toEqual(['You passed.', '80%', '8 of 10 correct · pass mark 80%']);
+    await page.evaluate(() => { delete __course.state.data.a['a-result']; __course.state.data.s = [0, 0, 0]; }); await withAnswers(page, 'AAB' + KEY.slice(3)); expect([(await card(page)).h1, (await card(page)).score]).toEqual(['Not this time.', '70%']);
+    ok('[RS-06] ten questions: 8 correct (80%) passes, 7 correct (70%) does not');
+    for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 640 }, { width: 1024, height: 700 }, { width: 1920, height: 1080 }, SIZES.tablet]) {
+      await page.setViewportSize(size); await page.waitForTimeout(80); expect(await scroll(page), 'result scrolls at ' + size.width + ' × ' + size.height).toBe(0);
+    }
+    ok('[LY-01] the result, not passed with its rows, needs no scroll at 1280 × 720, 1366 × 640, 1024 × 700, 1920 × 1080 and 768 × 1024');
+    await page.setViewportSize(SIZES.phone); await page.waitForTimeout(80);
+    const ph = await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { primaryFirst: r('[data-do="retake"]').top < r('.sf-result__actions [data-do="review"]').top, full: Math.abs(r('[data-do="retake"]').width - r('.sf-result__actions [data-do="review"]').width) < 1,
+      names: [...document.querySelectorAll('.t-arow__name')].every(n => n.getBoundingClientRect().width <= 1) }; });
+    expect(ph).toEqual({ primaryFirst: true, full: true, names: true }); expect(await sideways(page)).toBe(false);
+    await page.click('.sf-result__actions [data-do="review"]'); expect(await sideways(page)).toBe(false);
+    ok('[LY-03] 390 px: Retake on top, both buttons full width, the strip icons only (its names read out); no sideways scroll on the result or the review');
+    expect(errors).toEqual([]);
+  });
+
+  test('more than three missed: the rows are a compact grid, and the result still fits a desktop @RS-10 @LY-01', async ({ page }) => {
+    const errors = await open(page);
+    await withAnswers(page, 'AAAAAAAAAA');   // 3 right (questions 3, 6, 9), 7 wrong
+    const r = await page.evaluate(() => ({ compact: document.querySelector('.t-miss').classList.contains('t-miss--compact'), rows: document.querySelectorAll('.t-miss__row').length, chips: document.querySelectorAll('.t-miss .t-chip').length,
+      named: [...document.querySelectorAll('.t-miss__row')].map(b => b.textContent).join('|') }));
+    expect(r).toEqual({ compact: true, rows: 7, chips: 0, named: r.named });
+    expect(r.named.split('|')[0]).toBe('FinanceQuestion 1');
+    for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 640 }, { width: 1024, height: 700 }, { width: 1280, height: 620 }, SIZES.tablet]) {
+      await page.setViewportSize(size); await page.waitForTimeout(80); expect(await scroll(page), 'result scrolls at ' + size.width + ' × ' + size.height).toBe(0);
+    }
+    await page.evaluate(() => { const d = __course.state.data; delete d.a['a-result']; d.s = [0, 0, 0]; }); await withAnswers(page, await page.evaluate(() => COURSE.questions.map(q => 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4]).join('')));   // every one wrong
+    expect(await page.locator('.t-miss__row').count()).toBe(10);
+    for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 640 }]) { await page.setViewportSize(size); await page.waitForTimeout(80); expect(await scroll(page), 'ten missed scroll at ' + size.width).toBe(0); }
+    await page.locator('.t-miss__row').nth(6).click();
+    expect(await page.evaluate(() => { const it = document.querySelectorAll('.sf-review__item')[6]; return it.open && document.activeElement === it.querySelector('summary'); })).toBe(true);
+    ok('[RS-10 LY-01] 7 or 10 missed: compact rows of area and number (no chips), the result with no scroll at 1280 × 720, 1366 × 640, 1024 × 700, 1280 × 620 and 768 × 1024; a row still opens its question in the review');
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('with motion on', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('the opening deals in and rests by 3 s; a later visit is at rest @AI-02', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'a-intro'); await page.waitForTimeout(100);
+    const first = await page.evaluate(() => ({ cases: [...document.querySelectorAll('.t-ai__case')].filter(c => c.getAnimations().length).length, dots: [...document.querySelectorAll('.t-ai__dot.is-on')].filter(c => c.getAnimations().length).length }));
+    expect(first).toEqual({ cases: 10, dots: 8 });
+    expect(await longest(page)).toBeLessThanOrEqual(3000);
+    await page.waitForTimeout(3100); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
+    await goTo(page, 'a-q1'); await goTo(page, 'a-intro'); await page.waitForTimeout(50);
+    expect(await page.evaluate(() => ({ seen: document.querySelector('.t-ai').classList.contains('t-ai--seen'), running: [...document.querySelectorAll('.t-ai *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
+    ok('[AI-02] with motion on, the ten cases deal in and the eight dots light, all at rest by 3 s; a later visit shows it at rest');
+    expect(errors).toEqual([]);
+  });
+
+  test('a question’s picture: push, the key thing, one glow, the three motions of their own; at rest by 4.5 s; checked or returned at rest @QU-13 @QU-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    for (const id of ['a-q1', 'a-q2', 'a-q9', 'a-q10']) {
+      await goTo(page, id); await page.waitForTimeout(80);
+      const r = await page.evaluate(() => { const on = s => [...document.querySelectorAll(s)].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length; return { plate: on('.t-sc__plate'), key: on('.t-sc__key'), glow: on('.t-sc__glow'), own: on('.t-sc__over > img'), pieces: document.querySelectorAll('.t-sc__over > img').length }; });
+      const want = { 'a-q1': 0, 'a-q2': 1, 'a-q9': 1, 'a-q10': 9 }[id];
+      expect(r, id).toEqual({ plate: 1, key: 1, glow: 1, own: want, pieces: want });
+      expect(await longest(page), id).toBeLessThanOrEqual(4500);
+    }
+    ok('[QU-13] on arrival the picture pushes in, its key thing comes forward and glows once; questions 2, 9 and 10 add their own motion (one marked line, a see-through receipt, nine days); every motion at rest within 4.5 s');
+    await goTo(page, 'a-q1'); await page.waitForTimeout(4600);
+    await check(page, 1); await page.waitForTimeout(50);
+    expect(await page.evaluate(() => document.querySelector('.t-sc').classList.contains('is-checked'))).toBe(true);
+    expect(await longest(page)).toBeLessThanOrEqual(1500);
+    await page.waitForTimeout(1500);
+    await goTo(page, 'a-q2'); await goTo(page, 'a-q1'); await page.waitForTimeout(50);
+    expect(await page.evaluate(() => ({ seen: document.querySelector('.t-sc').classList.contains('t-sc--seen'), running: [...document.querySelectorAll('.t-sc *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
+    ok('[QU-13 QU-03] after Check answer the verdict’s room eases open within 1.5 s; a checked question, returned to, is at rest');
+    expect(errors).toEqual([]);
+  });
+
+  test('the result: the ring draws and the number counts on the first look; a later visit shows it drawn @RS-10', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    const KEY = await page.evaluate(() => COURSE.questions.map(q => q.correct).join(''));
+    await withAnswers(page, 'A' + KEY.slice(1)); await page.waitForTimeout(100);
+    expect(await page.evaluate(() => ({ arc: document.querySelector('.t-dial__arc').getAnimations().length, seal: document.querySelector('.t-seal').getAnimations().length, seen: document.querySelector('.t-rs').classList.contains('t-rs--seen') }))).toEqual({ arc: 1, seal: 1, seen: false });
+    expect(await longest(page)).toBeLessThanOrEqual(3400);
+    await page.waitForTimeout(3500); expect((await page.textContent('.t-dial__n')).startsWith('90%')).toBe(true);
+    await page.click('.sf-result__actions [data-do="review"]'); await page.locator('[data-do="result"]').first().click(); await page.waitForTimeout(50);
+    expect(await page.evaluate(() => ({ seen: document.querySelector('.t-rs').classList.contains('t-rs--seen'), running: [...document.querySelectorAll('.t-rs *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
+    ok('[RS-10] the first look plays (the ring draws, the number counts to 90%, the seal stamps; at rest by 3.4 s); back from the review it is drawn');
+    expect(errors).toEqual([]);
+  });
+
+  test('a double click or a held Enter on Check answer does not skip the verdict @QU-04', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await goTo(page, 'a-q1'); await page.locator('.t-opt').nth(2).click(); await page.dblclick('[data-act="next"]');
+    await expect(page.locator('#hdr strong')).toHaveText('Question 1 of 10'); expect(await page.locator('.t-verdict__head').count()).toBe(1);
+    await page.waitForTimeout(700); await page.click('[data-act="next"]'); await expect(page.locator('#hdr strong')).toHaveText('Question 2 of 10');
+    await page.locator('.t-opt').nth(2).click(); await page.locator('[data-act="next"]').focus(); await page.keyboard.down('Enter'); for (let i = 0; i < 5; i++) await page.keyboard.down('Enter'); await page.keyboard.up('Enter');
+    await expect(page.locator('#hdr strong')).toHaveText('Question 2 of 10'); expect(await page.locator('.t-verdict__head').count()).toBe(1);
+    ok('[QU-04] at real speed, a double click and a held Enter on Check answer stay on the question with its verdict');
+    expect(errors).toEqual([]);
+  });
+});

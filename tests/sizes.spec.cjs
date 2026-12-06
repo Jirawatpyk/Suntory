@@ -53,7 +53,7 @@ for (const [w, h, tier] of MATRIX) {
          when c8-prevent was first answered here, 6 Dec 2026). Every other template is measured as before. */
       if (tpl === 'casefile') await p.evaluate(() => { const b = document.querySelector('#ftr [data-act="subs"]'); if (b && b.getAttribute('aria-disabled') !== 'true') { b.click(); b.click(); } });
       let did = true;
-      if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
+      if (tpl === 'question') { await p.locator('.t-opt').first().click(); await p.click('[data-act="next"]'); }
       else if (tpl === 'vote' && await p.locator('.sf-vote__btn[data-v="a"]').count()) await p.locator('.sf-vote__btn[data-v="a"]').click();
       else if (tpl === 'desk') { await p.waitForFunction(() => document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); }
       else if (tpl === 'triangle' && await p.locator('.t-tri__opt').count()) { await p.waitForSelector('.t-tri__opt:not([aria-disabled])'); await p.locator('.t-tri__opt[data-side="p"]').click(); }
@@ -171,11 +171,11 @@ for (const [w, h, tall] of [[768, 1024, true], [820, 1180, true], [1010, 1366, t
       if (tall) { const hit = await p.evaluate(() => { document.querySelectorAll('.sf-scene__layer').forEach(e => e.classList.add('is-on')); const cs = [...document.querySelectorAll('.sf-scene__character')].map(e => e.getBoundingClientRect()), sc = document.querySelector('.sf-scene').getBoundingClientRect();
           return [...document.querySelectorAll('.sf-scene .sf-bubble')].map(e => e.getBoundingClientRect()).filter(r => r.right > sc.right + 1 || cs.some(c => r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top)).length; }); assert.equal(hit, 0, at + ' ' + id + ': a speech bubble overlaps a character or leaves the picture'); }
       if (tall) assert.deepEqual([Math.abs(v.ratio - v.want) <= 0.01, v.on, v.narrow], [true, true, true], at + ' ' + id + ': ' + JSON.stringify(v)); else assert.deepEqual([v.ratio > 2, v.under], [true, true], at + ' ' + id + ': ' + JSON.stringify(v)); }
-    if (tall) { await go('a-q2'); const q = await p.evaluate(() => { const a = document.querySelector('.t-q__scenario').getBoundingClientRect().width, c = document.querySelector('.t-q__answer').getBoundingClientRect().width; return a / c; }); assert.ok(q > 0.78 && q < 1.05, at + ': scenario to answers ' + q);
-      await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); await p.waitForTimeout(200);
-      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.sf-option > .sf-badge')].every(x => x.getBoundingClientRect().top >= x.parentElement.querySelector('.sf-option__text').getBoundingClientRect().bottom - 1)), true, at + ': an answer badge is not under its answer'); }
+    if (tall) { await go('a-q2'); const q = await p.evaluate(() => { const a = document.querySelector('.t-sc__case').getBoundingClientRect(), c = document.querySelector('.t-sc__ask').getBoundingClientRect(); return { ratio: a.width / c.width, under: c.top >= a.bottom - 1 }; }); assert.ok(q.ratio > 0.97 && q.ratio < 1.03 && q.under, at + ': one column, the answers under the case ' + JSON.stringify(q));
+      await p.locator('.t-opt').first().click(); await p.click('[data-act="next"]'); await p.waitForTimeout(200);
+      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.t-opt > .t-opt__badge')].every(x => x.getBoundingClientRect().bottom <= x.parentElement.querySelector('.t-opt__text').getBoundingClientRect().top + 1)), true, at + ': an answer badge covers its answer'); }
     await p.close();
-    ok(tall ? '[LY-19] ' + at + ': a scene is a 4:3 cut with its cards and bubble on the picture, none wider than 36% of it, no speech bubble over a character, and the subtitle under it; the scenario is nearly as wide as the answers and a state badge sits under its answer' : '[LY-19] ' + at + ': the cards are under the wide picture');
+    ok(tall ? '[LY-19] ' + at + ': a scene is a 4:3 cut with its cards and bubble on the picture, none wider than 36% of it, no speech bubble over a character, and the subtitle under it; a question is one column, the answers under the case, and a state badge never covers its answer' : '[LY-19] ' + at + ': the cards are under the wide picture');
     assert.deepEqual(errors, [], errors.join('\n'));
   });
 }

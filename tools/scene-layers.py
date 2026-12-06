@@ -16,10 +16,14 @@ middle and the near depth, and where to write. The script:
    a course opened from file:// (the tests, a local preview) could not load it;
 6. optionally ("front": segments) writes a front layer: what stands in front of the near thing (a desk before a person, Chapter 1's
    working days), cut out of the near and middle layers and stacked over them and over the glow, so the near thing can move behind it.
+7. the near layer for things Grok gave no clean segment of (the Final Assessment's pictures, 6 Dec 2026): "near_light" (segments) and
+   "near_light_boxes" (boxes) take a paper's white pixels ("light_b", "light_warm" tune what counts as white); "near_hull" (boxes) takes
+   the convex hull of a navy clipboard's frame, "near_hull_seg" (segments) the hull of a segment that is a frame only; "near_within" (a box)
+   keeps only what lies in it. A config with no middle depth ("mid": []) writes no mid layer.
 Needs numpy and Pillow."""
 import json, os, sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 cfg_path = sys.argv[1]
 cfg = json.load(open(cfg_path, encoding='utf-8'))
@@ -104,6 +108,42 @@ for x0, y0, x1, y1 in cfg.get('near_boxes', []): near[y0:y1, x0:x1] = 1   # piec
 for b in cfg.get('near_yellow', []):   # a yellow note with no segment: its yellow pixels
     x0, y0, x1, y1 = b; r = master[y0:y1, x0:x1]
     near[y0:y1, x0:x1] = np.maximum(near[y0:y1, x0:x1], ((r[:, :, 0] > 200) & (r[:, :, 2] < 170)).astype(np.float32))
+for n in cfg.get('near_light', []):   # a paper Grok gave only as a flat patch with the desk round it ("illegible"): its paper-white pixels (After Chapter 8)
+    x, y, alpha, err = locate(os.path.join(seg_dir, n)); h, w = alpha.shape; r = master[y:y + h, x:x + w]
+    white = ((r[:, :, 2] > cfg.get('light_b', 226)) & (r[:, :, 0] - r[:, :, 2] < cfg.get('light_warm', 14))).astype(np.float32)
+    white = np.asarray(Image.fromarray((white * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))).astype(np.float32) / 255
+    near[y:y + h, x:x + w] = np.maximum(near[y:y + h, x:x + w], white)
+for x0, y0, x1, y1 in cfg.get('near_light_boxes', []):   # the same, in a box given by hand (a segment that matched in the wrong place)
+    r = master[y0:y1, x0:x1]
+    white = ((r[:, :, 2] > cfg.get('light_b', 226)) & (r[:, :, 0] - r[:, :, 2] < cfg.get('light_warm', 14))).astype(np.float32)
+    white = np.asarray(Image.fromarray((white * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))).astype(np.float32) / 255
+    near[y0:y1, x0:x1] = np.maximum(near[y0:y1, x0:x1], white)
+def hull(pts):
+    pts = sorted(set(pts))
+    if len(pts) < 3: return pts
+    def cross(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0: lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0: up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+for x0, y0, x1, y1 in cfg.get('near_hull', []):   # a navy clipboard with no segment of its own: the convex hull of its navy frame (the paper inside comes with it)
+    r = master[y0:y1, x0:x1]
+    navy = (r[:, :, 2] > r[:, :, 0] + 25) & (r[:, :, 0] < 130)
+    navy = np.asarray(Image.fromarray((navy * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
+    ys, xs = np.nonzero(navy)
+    hm = Image.new('L', (W, H), 0); ImageDraw.Draw(hm).polygon([(int(x) + x0, int(y) + y0) for x, y in hull(list(zip(xs[::3].tolist(), ys[::3].tolist())))], fill=255)
+    near = np.maximum(near, np.asarray(hm).astype(np.float32) / 255)
+for n in cfg.get('near_hull_seg', []):   # a clipboard whose segment is its frame only: the frame's convex hull, so the paper inside comes too
+    x, y, alpha, err = locate(os.path.join(seg_dir, n)); ys, xs = np.nonzero(alpha > 0.5)
+    hm = Image.new('L', (W, H), 0); ImageDraw.Draw(hm).polygon([(int(a) + x, int(b) + y) for a, b in hull(list(zip(xs[::2].tolist(), ys[::2].tolist())))], fill=255)
+    near = np.maximum(near, np.asarray(hm).astype(np.float32) / 255)
+if 'near_within' in cfg:   # keep only what lies in this box (a segment list that took in a second thing)
+    x0, y0, x1, y1 = cfg['near_within']; keep = np.zeros_like(near); keep[y0:y1, x0:x1] = 1; near = near * keep
+if (cfg.get('near_light') or cfg.get('near_light_boxes') or cfg.get('near_hull')) and cfg.get('refine'): near = refine(near, int(cfg['refine']))
 front = mask_of(cfg.get('front', []))
 near = near * (front < 0.98)   # the thing is behind what stands in front of it: cut where the front is solid, as the middle depth is cut under the near
 mid = mask_of(cfg['mid']) * (near < 0.98) * (front < 0.98)   # cut only where the near layer is solid: under its soft edge the middle depth stays, as at rest
@@ -116,7 +156,7 @@ nearer = np.maximum(np.maximum(near, mid), front)
 known = (grow(nearer, 5) < 0.02).astype(np.float32)   # no trace of a nearer layer's edge stays behind it
 far = fill(master, known)
 p = cfg['prefix']
-save(master, mid, p + '-mid.webp', 88)
+if cfg['mid']: save(master, mid, p + '-mid.webp', 88)
 save(master, near, p + '-near.webp', 90)
 if 'glow' in cfg:
     rgb = np.array([int(cfg['glow'][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
@@ -135,10 +175,10 @@ if 'clouds' in cfg:
     save(far, None, p + '-far.webp', 86)
     save(master, clouds, p + '-clouds.webp', 90)
     save(far, 1 - skyall, p + '-far-front.webp', 88)
-    stack = [Image.open(os.path.join(out, p + n)).convert('RGBA') for n in ['-far.webp', '-clouds.webp', '-far-front.webp', '-mid.webp', '-near.webp']]
+    stack = [Image.open(os.path.join(out, p + n)).convert('RGBA') for n in ['-far.webp', '-clouds.webp', '-far-front.webp'] + (['-mid.webp'] if cfg['mid'] else []) + ['-near.webp']]
 else:
     save(far, None, p + '-far.webp', 86)
-    stack = [Image.open(os.path.join(out, p + n)).convert('RGBA') for n in ['-far.webp', '-mid.webp', '-near.webp']]
+    stack = [Image.open(os.path.join(out, p + n)).convert('RGBA') for n in ['-far.webp'] + (['-mid.webp'] if cfg['mid'] else []) + ['-near.webp']]
 if 'front' in cfg: stack.append(Image.open(os.path.join(out, p + '-front.webp')).convert('RGBA'))
 comp = stack[0]
 for s in stack[1:]: comp.alpha_composite(s)

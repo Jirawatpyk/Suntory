@@ -1,0 +1,39 @@
+/* AssessmentIntro (Style guide 2.19.0): the Final Assessment's opening screen, a-intro (board "After Chapter 8", E1 and E14 = A, 6 Dec 2026).
+   It tells the learner what changes before question 1 (GUIDE 03 event 2, expectations; GUIDE 09, lower anxiety). No narration and nothing to
+   do on the screen, so it adds no interactive moment (the course stays at 7 of 8).
+   - Left, the brief: the big "10" and "questions" (the section's own title), ten dots with as many filled as the pass mark needs, the pass
+     sentence, and the two rules, each with its icon.
+   - Right, the cases: each question's own picture (far and near layers, whole) with its area, dealt in one by one, so the learner sees the
+     whole test before it starts. The pictures are decorative; the area names are read out as a list.
+   - The footer's main button starts it (nextLabel).
+   Data: { id, template: 'assessintro', title, pass, rules: [{ icon, text }], nextLabel } */
+(function () {
+  'use strict';
+  var h = SF.h;
+  function check(sc, stop) {
+    if (!sc.pass || !Array.isArray(sc.rules) || !sc.rules.length) stop('needs pass and rules');
+    sc.rules.forEach(function (r, k) { if (!r || !r.icon || !r.text) stop('rule ' + (k + 1) + ' needs an icon and a text'); });
+  }
+  SF.templates.assessintro = {
+    layout: 'page', mainClass: 't-main--ai', check: check,
+    render: function (sc, ctx) {
+      var Q = SF.assessment.questions(), sec = (COURSE.sections || []).filter(function (s) { return s.key === 'assessment'; })[0] || {};
+      var m = /(\d+)\s+(\D+)$/.exec(sec.title || '') || [null, String(Q.length), 'questions'];
+      ctx.header('page', { eyebrow: h(COURSE.title), title: sc.title });   // the eyebrow is set as HTML
+      var pass = Math.round(SF.scorm.passMark * Q.length);
+      var dots = Q.map(function (_q, i) { return '<i class="t-ai__dot' + (i < pass ? ' is-on' : '') + '" style="--k:' + i + '"></i>'; }).join('');
+      var cases = Q.map(function (q, i) {
+        var p = q.pic || {};
+        return '<li class="t-ai__case" style="--k:' + i + '"><span class="t-ai__pic" aria-hidden="true">' + (p.far ? [p.far, p.near].map(function (src) { return '<img src="' + h(SF.asset(src)) + '" alt="" style="object-position:' + h(p.origin || '50% 50%') + '">'; }).join('') : '') + '</span>' +
+          '<span class="t-ai__area">' + SF.icon((COURSE.areaIcons || {})[q.area] || 'info', 'sf-icon') + '<span>' + h(q.area) + '</span></span></li>';
+      }).join('');
+      ctx.main.innerHTML = '<div class="t-ai' + (ctx.seen ? ' t-ai--seen' : '') + '">' +
+        '<section class="t-ai__brief" aria-labelledby="ai-t">' +
+        '<h1 id="ai-t" class="t-ai__h"><span class="t-ai__n">' + h(m[1]) + '</span><span class="t-ai__w">' + h(m[2]) + '</span></h1>' +
+        '<div class="t-ai__pass"><span class="t-ai__dots" aria-hidden="true">' + dots + '</span><p>' + h(sc.pass) + '</p></div>' +
+        '<ul class="t-ai__rules" role="list">' + sc.rules.map(function (r, k) { return '<li style="--k:' + k + '"><span class="t-ai__ic" aria-hidden="true">' + SF.icon(r.icon, 'sf-icon') + '</span>' + h(r.text) + '</li>'; }).join('') + '</ul></section>' +
+        '<ol class="t-ai__cases" role="list" aria-label="' + h(m[1] + ' ' + m[2]) + '">' + cases + '</ol></div>';
+      ctx.done(true); ctx.next(true, '');
+    }
+  };
+})();

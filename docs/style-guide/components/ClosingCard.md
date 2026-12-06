@@ -1,0 +1,22 @@
+> Copied from the Style guide design system (version 1796573903-7334) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+
+# ClosingCard
+
+The closing screen's card over the course's first place, Chapter 1's team area. It holds the "Course complete" badge, C9-04 as the heading, the score and the ten areas done. Finish is in the footer.
+
+## Use
+- **The badge:** course home's "Course complete", with badge-check.
+- **The heading:** C9-04 as spoken ("Thank you for completing this course."), so the screen has no subtitle bar.
+- **Under it:**
+  - the first sentence of course home's done line, with the best score;
+  - the ten area icons, in blue, meaning done (green on the result means right).
+- **Finish** is the footer's main button. It opens once C9-04 has been heard.
+- **What Finish does** is in `spec/technical.md` (LMS-14, LMS-18): save, report, exit suspended.
+- The course draws it in its own CSS (`course.css`, `.t-close`).
+
+## Looks and motion
+- The picture pushes in slowly (`sf-dur-drift`) and the card rises.
+- The badge stamps once as C9-04 starts; the icons deal in, 70 ms apart.
+- At rest 4.5 s after the cue, and Pause holds it.
+- A later visit shows it all at once.
+- Rules: `spec/behaviour.md` (CL-*).

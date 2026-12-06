@@ -58,6 +58,14 @@ describe('coming back', () => {
     expect(l[w.SF.state.data.c]).toBe('c8-notice');
   });
 
+  test('[AI-02 SH-08] progress saved on a stale assessment id resumes on question 1, not on the opening (a-intro, 7 Dec 2026)', () => {
+    const w = withCourse(), l = ids(w), first = l.findIndex(id => /^a-/.test(id));
+    expect(l.slice(first, first + 2)).toEqual(['a-intro', 'a-q1']);
+    w.SF.state.load(JSON.stringify({ v: 1, m: 'a-gone', c: 'a-gone', a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0 }));
+    expect(l[w.SF.state.data.m]).toBe('a-q1');
+    expect(l[w.SF.state.data.c]).toBe('a-q1');
+  });
+
   test('[SH-22] broken text starts fresh and raises no error', () => {
     const w = withCourse();
     expect(w.SF.state.load('{not json')).toBe(false);

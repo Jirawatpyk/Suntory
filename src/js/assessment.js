@@ -18,12 +18,13 @@
     isAnswered: function (sc) { return isLetter(SF.state.data.a[sc.id]); },
     isRight: function (sc) { return SF.state.data.a[sc.id] === sc.correct; },
     score: function () { var q = questions(); return { right: q.filter(SF.assessment.isRight).length, answered: q.filter(function (s) { return isLetter(SF.state.data.a[s.id]); }).length, total: q.length }; },
-    feedbackText: function (sc, right) { return (typeof sc.feedback === 'string' ? sc.feedback : sc.feedback[right ? 'correct' : 'incorrect']).replace(/^(Correct|Not quite)\.\s*/, ''); },
+    verdict: function (right) { return right ? 'That’s right.' : 'Not quite.'; },   // the storyboard's words after an answer (board "After Chapter 8", E2): the verdict, its announcement and the review list
+    feedbackText: function (sc, right) { return (typeof sc.feedback === 'string' ? sc.feedback : sc.feedback[right ? 'correct' : 'incorrect']).replace(/^(Correct|That’s right|Not quite)\.\s*/, ''); },
     principleNames: names,
     principleWords: function (sc) { var n = names(sc); return (n.length > 1 ? 'Principles: ' : 'Principle: ') + n.join('; ') + '.'; },
     feedbackHtml: function (sc, right) {
       var body = SF.assessment.feedbackText(sc, right);
-      return '<div class="sf-feedback sf-feedback--' + (right ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right ? 'check' : 'x') + ' ' + (right ? 'Correct.' : 'Not quite.') + '</div>' +
+      return '<div class="sf-feedback sf-feedback--' + (right ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right ? 'check' : 'x') + ' ' + SF.assessment.verdict(right) + '</div>' +
         '<p class="sf-feedback__body">' + h(body) + '</p><p class="sf-feedback__principle"><b>' + (names(sc).length > 1 ? 'Principles:' : 'Principle:') + '</b> ' + names(sc).map(function (n, i, all) { return '<span>' + h(n) + (i < all.length - 1 ? '<i class="sf-visually-hidden">;</i>' : '') + '</span>'; }).join(' ') + '</p></div>';   // the ";" is for a screen reader: the names are pills to the eye
     }
   };

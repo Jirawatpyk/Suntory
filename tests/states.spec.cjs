@@ -11,7 +11,7 @@ const { courseUrl, newPage, watch } = require('./helpers.cjs');
 
 const ALLOW = [
   // selector, why it need not change under the pointer
-  ['.sf-option[aria-checked="true"]', 'the selected answer already carries the strongest state; the others react'],
+  ['.t-opt[aria-checked="true"]', 'the selected answer already carries the strongest state; the others react'],
 ];
 const base = courseUrl();
 test.describe.configure({ timeout: 300000 });   // every control hovered and focused one by one
@@ -89,8 +89,9 @@ test('every control on the light screens, in a learner\'s order', { tag: ['@CT-0
   await go('c7-vote-2'); await run('vote, ready'); await p.click('[data-v="a"]'); await idle(); await run('vote, after a wrong vote');
   await go('c7-summary'); await idle(); await run('chapter summary');
   await p.evaluate(() => __course.engine.home()); await run('course home, in progress'); await p.click('#home-reset'); await run('Start over dialog'); await p.keyboard.press('Escape');
-  await go('a-q1'); await run('question, nothing chosen'); await p.locator('.sf-option').nth(0).click(); await run('question, an answer chosen'); await p.click('[data-act="next"]'); await run('question, checked');
-  await go('a-q2'); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]'); await p.evaluate(() => { COURSE.questions.slice(2).forEach(q => { __course.state.data.a[q.id] = 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4]; }); }); await go('a-result'); await run('result, not passed');
+  await go('a-intro'); await run('assessment opening');
+  await go('a-q1'); await run('question, nothing chosen'); await p.locator('.t-opt').nth(0).click(); await run('question, an answer chosen'); await p.click('[data-act="next"]'); await run('question, checked');
+  await go('a-q2'); await p.locator('.t-opt').nth(0).click(); await p.click('[data-act="next"]'); await p.evaluate(() => { COURSE.questions.slice(2).forEach(q => { __course.state.data.a[q.id] = 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4]; }); }); await go('a-result'); await run('result, not passed');
   await p.click('[data-do="review"]'); await run('review answers');
   await p.evaluate(() => { __course.state.data.m = COURSE.screens.length; __course.state.data.s = [100, 1, 1]; __course.engine.home(); }); await run('course home, complete');
   await go('c4-meet'); await p.click('[data-act="chapters"]'); await run('Chapters menu, after a pass'); await p.keyboard.press('Escape'); await p.evaluate(() => __course.engine.home());

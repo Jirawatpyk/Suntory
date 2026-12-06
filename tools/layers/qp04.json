@@ -1,0 +1,16 @@
+{
+  "about": "QP-04.jpg, the picture of question 4 (board “After Chapter 8”, 6 Dec 2026): two depths: far = the picture with the key thing filled out; near = the key thing (with its glow).",
+  "master": "../../../Backgrounds/QP-04.jpg",
+  "segments": "../../../Backgrounds/segments QP-04",
+  "out": "../../src/media/img",
+  "prefix": "qp04",
+  "mid": [],
+  "near": [
+    "pen.png"
+  ],
+  "glow": "#ffd84a",
+  "refine": 3,
+  "near_hull_seg": [
+    "clipboard.png"
+  ]
+}

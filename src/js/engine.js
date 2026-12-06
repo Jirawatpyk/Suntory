@@ -255,12 +255,13 @@ SF.engine = (function () {
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
   var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request mark': 70, 'forward line': 40, 'attachment label': 20, statement: 142,
-    scenario: 215, 'chat message': 90, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'bubble quote': 20, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
+    scenario: 215, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'bubble quote': 20, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
     'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20,
     'note text': 26, 'folder text': 22, 'mail sender': 20, 'mail subject': 32, 'clue label': 32, 'clue line': 110, 'hint place': 24, 'decoy line': 40, 'answer': 12,   // the clue hunt (T09)
     'case heading': 30, 'case point': 52, 'figure': 16, 'figure label': 36, 'case lesson': 116, principle: 60, 'case question': 36, 'teller line': 60, 'case label': 40,   // the case study (T10)
     'vote tag': 14, 'statement chip': 14,   // the vote's tag on the expected answer, the summary's chip label (T11)
-    duty: 40, 'independent check': 62, 'review heading': 40, 'review check': 40, 'inbox heading': 30, 'card check': 40 };   // Chapter 3's bridge (T13) and key screen (T14)
+    duty: 40, 'independent check': 62, 'review heading': 40, 'review check': 40, 'inbox heading': 30, 'card check': 40,   // Chapter 3's bridge (T13) and key screen (T14)
+    'pass sentence': 40, 'opening rule': 70 };   // the Final Assessment's opening (T05a)
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
@@ -268,7 +269,8 @@ SF.engine = (function () {
       (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { arr(g && g.items).forEach(function (t) { add('trait', t && typeof t === 'object' ? t.text : t); }); }); });
     arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('pause step', r.pause); add('check step', r.check); add('ask step', r.ask); arr(r.marks).forEach(function (q) { add('request mark', q); }); if (r.forward) { add('forward line', r.forward.by); add('forward line', r.forward.text); } if (r.attach) add('attachment label', r.attach.label); });
     add('statement', sc.statement); add('scenario', sc.scenario); add(sc.scenario ? 'question' : 'question alone', sc.question);   // a question under a scenario is short ("What should you do?"); one with no scenario carries the situation itself
-    arr(sc.options).forEach(function (o) { add('option', o); }); add('review title', sc.review); if (sc.message) add('chat message', sc.message.text);
+    if (sc.template === 'assessintro') { add('pass sentence', sc.pass); arr(sc.rules).forEach(function (r) { if (r) add('opening rule', r.text); }); }
+    arr(sc.options).forEach(function (o) { add('option', o); }); add('review title', sc.review);
     if (sc.feedback) typeof sc.feedback === 'string' ? add('feedback', sc.feedback) : (add('feedback', sc.feedback.correct), add('feedback', sc.feedback.incorrect));
     arr(sc.sides).forEach(function (x) { if (!x) return; add('side name', x.name); add('lead line', x.lead); (typeof x.words === 'string' ? x.words.split(' · ') : []).forEach(function (w) { add(x.inside ? 'bubble quote' : 'key words', w); }); });   // words said inside the picture are written on it (Chapter 2's bubble): one line each, in its narrow box
     if (sc.fact) add('fact', sc.fact.text);
