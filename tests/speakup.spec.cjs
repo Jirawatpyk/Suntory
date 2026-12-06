@@ -402,11 +402,12 @@ test.describe('with motion', () => {
     const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page); await page.waitForTimeout(700);   // the answers' arrival ends
     const top = () => page.evaluate(() => document.querySelector('.t-pq__btns').getBoundingClientRect().top);
     const was = await top();
-    await page.click('.t-pq__btns [data-v="y"]');
-    const r = await page.evaluate(() => { const g = document.querySelector('.t-pq__btns'), a = g.getAnimations().find(x => x.effect.getKeyframes().some(k => /translateY/.test(k.transform || '')));
+    /* the press and the reading in one task, so a busy machine cannot let the ease run on in between */
+    const r = await page.evaluate(() => { const g = document.querySelector('.t-pq__btns'); g.querySelector('[data-v="y"]').click();
+      const a = g.getAnimations().find(x => x.effect.getKeyframes().some(k => /translateY/.test(k.transform || '')));
       return { easing: !!a, from: a ? parseFloat(a.effect.getKeyframes()[0].transform.replace(/[^0-9.-]/g, '')) : null, now: g.getBoundingClientRect().top }; });
     expect(r.easing).toBe(true);
-    expect(was - r.now).toBeLessThan(r.from * 0.6);   // just after the answer they are still on their way, not already up (a jump would be all the way)
+    expect(Math.abs(r.now - was)).toBeLessThan(2);   // at the press they are still where they were (a jump would be all the way up)
     await page.waitForTimeout(600); const after = await top();
     expect(after).toBeLessThan(was - 10); expect(Math.abs(was - after - r.from)).toBeLessThan(2);
     expect(errors).toEqual([]);
