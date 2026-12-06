@@ -2330,7 +2330,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on .is-gap:not(.is-on) .t-ch__disc { animation: t-miss 700ms var(--sf-ease-in-out) 2500ms both; }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gate.is-on .t-ch__duty { transition: opacity var(--sf-dur-base); }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gate.is-on .t-ch__gate-in { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) both; }
-  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__base { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__tray { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }   /* the base keeps its own transition above (its transform: the side straightening into the line) */
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__doc { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__doc:not(.is-on) { translate: 0 30px; }
   .sf-motion .t-chain:not(.t-chain--seen).is-tray .t-ch__doc { translate: 0 -30px; }
@@ -2445,6 +2445,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @keyframes t-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes t-roll { from { opacity: 0; translate: 0 70%; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-stick { from { opacity: 0; scale: 1.4; } to { opacity: 1; scale: 1; } }
+@keyframes t-pop-off { from { opacity: 1; } to { opacity: 0; } }
 @keyframes t-pad-in { from { opacity: 0; translate: 24px 0; rotate: 2deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-main--desk > .t-desk__room .t-plate--layers { animation: t-px-scale calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
@@ -2452,14 +2453,15 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-main--desk > .t-desk__room .t-layer--mid  { animation: t-px-l-mid  calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
   .sf-motion .t-main--desk > .t-desk__room .t-layer--near { animation: t-px-l-near calc(var(--sf-dur-drift) + var(--sf-dur-slow)) var(--sf-ease-out) both; }
   .sf-motion .is-pops:not(.is-in) .t-desk__pop { animation: t-popout var(--sf-dur-word) var(--sf-ease-pop) calc(500ms + var(--k) * 260ms) both; }
-  .sf-motion .is-in .t-desk__pop { transition: opacity var(--sf-dur-base) var(--sf-ease-out) var(--sf-dur-slow); }
-  .sf-motion .is-in .t-win__list > li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--sf-dur-story) + var(--r, 0) * 200ms) both; }
+  .sf-motion .is-pops.is-in .t-desk__pop { animation: t-pop-off var(--sf-dur-base) var(--sf-ease-out) both; }   /* they fade as the window grows over them, from where the pop left them (a transition cannot: the pop's animation held them) */
+  .sf-motion .is-dolly .t-win__list > li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--sf-dur-story) + var(--r, 0) * 200ms) both; }
   .sf-motion .t-win__stamp.is-fresh .t-stamp { animation: t-stamp 520ms var(--sf-ease-out) both; }
   .sf-motion .t-win__mail.is-sweep { animation: t-thud 260ms var(--sf-ease-out) 280ms both; }
   .sf-motion .t-win__mail.is-sweep .t-mk__w::before { animation: t-sweep 260ms var(--sf-ease-out) calc(350ms + var(--w) * 70ms) both; }
   .sf-motion .t-clock.is-rolling .t-clock__t > span { animation: t-roll var(--sf-dur-word) var(--sf-ease-out) calc(var(--c) * 45ms) both; }
   .sf-motion .t-win__fill { transition: transform var(--sf-dur-story) var(--sf-ease-out); }
   .sf-motion .t-pad.is-fresh .t-pad__in { animation: t-pad-in var(--sf-dur-arrive) var(--sf-ease-out) 250ms both; }
+  .sf-motion .t-pad.is-fresh .t-pad__pr.is-on b { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) both; }   /* "Principles:" comes with its stickers, not before them */
   .sf-motion .t-pad.is-fresh .t-pad__pr.is-on li { animation: t-stick var(--sf-dur-base) var(--sf-ease-pop) calc(var(--k) * 160ms) both; }
   .sf-motion .t-steps__step.is-on .t-steps__dot { animation: t-pop var(--sf-dur-base) var(--sf-ease-pop) both; }
   .sf-motion .t-steps__step.is-on .t-steps__word, .sf-motion .t-steps__step.is-on .t-steps__text { animation: t-in-left var(--sf-dur-base) var(--sf-ease-out) both; }
@@ -2658,6 +2660,11 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-win__mail { gap: var(--sf-space-2); }
   .t-win__mail .sf-mail__head .sf-avatar { width: 32px; height: 32px; }
   .t-win__bar .t-clock { grid-column: -2 / -1; justify-self: end; }
+  /* request B (the attachment and the forwarded line) keeps its two buttons above the footer too, with the email's top in view (IB-08) */
+  .t-win__mail .sf-mail__from { font-size: 14px; }
+  .t-win__mail .sf-mail__body p { font-size: 15px; }
+  .t-att img { width: 56px; height: 40px; }
+  .t-fwd { padding: var(--sf-space-2) var(--sf-space-3); } .t-fwd p { font-size: 15px; }
 }
 /* the note fits its column on a desktop without scrolling, request C (the longest) included, at 1280 x 720 and up */
 @media (min-width: 1024px) {

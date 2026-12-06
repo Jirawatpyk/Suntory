@@ -139,17 +139,8 @@
     var a = el.getAnimations().filter(function (x) { return x.animationName === 'sf-fade-in'; })[0], off = function () { el.classList.remove('is-arriving'); };
     if (a) { finishing(el, a); a.finished.then(off, off); } else off();
   }
-  /* a copy of what leaves, hidden from everyone and from the keyboard, fading over the place it had (inside host, so its own styles hold) */
-  function leave(el, box, host) {
-    var hb = host.getBoundingClientRect(), g = el.cloneNode(true);
-    [g].concat([].slice.call(g.querySelectorAll('[id]'))).forEach(function (e) { e.removeAttribute('id'); });
-    g.classList.add('t-tri__leaving'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('inert', ''); g.setAttribute('data-finish-on-hold', '');
-    g.style.left = (box.left - hb.left) + 'px'; g.style.top = (box.top - hb.top) + 'px'; g.style.width = box.width + 'px';
-    host.appendChild(g);
-    var gone = function () { g.remove(); };
-    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SF.motion.ms('--sf-dur-fast') * 1.5, easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
-    return g;
-  }
+  /* a copy of what leaves, fading over the place it had, inside host so its own styles hold (motion.js leave()) */
+  function leave(el, box, host) { return SF.motion.leave(el, { cls: 't-tri__leaving', box: box, host: host, ms: SF.motion.ms('--sf-dur-fast') * 1.5 }); }
   /* once the rooms have opened (cancelled or not), then fn */
   function opened(rooms, fn) {
     rooms = rooms.filter(Boolean); if (!rooms.length) { fn(); return; }

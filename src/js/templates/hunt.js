@@ -142,10 +142,9 @@
         if (closing && text && !had && PHONE.matches) { var cc = getComputedStyle(closing); at = { height: cc.height, paddingTop: cc.paddingTop, paddingBottom: cc.paddingBottom, marginBottom: cc.marginBottom }; }   // the room it has now
         [].forEach.call(ctx.main.querySelectorAll('.t-hintline--leaving'), function (g) { g.remove(); });
         if (ease && had && !text) {
-          var g = line.cloneNode(true); g.removeAttribute('role'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-hintline--leaving'); line.after(g);
-          var hg = g.offsetHeight, cs = getComputedStyle(g), shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap, opacity: 0 };
+          var hg = line.offsetHeight, cs = getComputedStyle(line), shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap, opacity: 0 };   // the line as it is, before its words go
           var k = PHONE.matches ? [{ height: hg + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom, opacity: 1 }, { height: hg + 'px', opacity: 0, offset: 0.4 }, shut] : [{ opacity: 1 }, { opacity: 0 }];
-          g.animate(k, { duration: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-fast'), easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(function () { g.remove(); }, function () { g.remove(); });
+          SF.motion.leave(line, { cls: 't-hintline--leaving', keyframes: k, ms: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-fast') });
         }
         line.textContent = text;
         if (ease && text && !had) {

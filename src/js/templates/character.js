@@ -90,13 +90,9 @@
       /* Something on the screen fades where it was: a copy of it, hidden from everyone, over its place (or, docked, where the bar is docked),
          from the opacity it has now (a docked bar may be fading home already, chrome.js rest()). */
       function fadeCopy(el, ms) {
-        var cs = getComputedStyle(el), g = el.cloneNode(true), from = +cs.opacity;
-        g.removeAttribute('aria-live'); g.setAttribute('aria-hidden', 'true'); g.classList.add('t-wd__leaving'); g.classList.remove('is-docked');   // never taken for the bar (chrome.js looks for a docked one)
-        if (cs.position === 'fixed') { var b = el.getBoundingClientRect(); g.style.position = 'fixed'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; g.style.width = b.width + 'px'; g.style.bottom = 'auto'; g.style.margin = '0'; }
-        if (cs.position !== 'fixed') { g.style.position = 'absolute'; g.style.left = el.offsetLeft + 'px'; g.style.top = el.offsetTop + 'px'; g.style.width = el.offsetWidth + 'px'; g.style.margin = '0'; }
-        el.after(g);
-        var gone = function () { g.remove(); };
-        g.animate([{ opacity: from }, { opacity: 0 }], { duration: ms, easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
+        var cs = getComputedStyle(el), fixed = cs.position === 'fixed';
+        SF.motion.leave(el, { cls: 't-wd__leaving', ms: ms, from: +cs.opacity, box: el.getBoundingClientRect(), fixed: fixed,
+          tidy: function (g) { g.classList.remove('is-docked'); if (fixed) g.style.bottom = 'auto'; } });   // never taken for the bar (chrome.js looks for a docked one)
       }
       /* the feedback panel goes from the height it had to its new one (a line, the figure), so nothing near it jumps; the words fade in as before.
          Pause ends it at once (data-finish-on-hold on the panel): a held panel is never cut. */
