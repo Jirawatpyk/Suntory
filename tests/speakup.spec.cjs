@@ -208,9 +208,9 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
-  test('c8-prevent: a return after answering shows the answer, the feedback and every pin at once; a return after only hearing the question shows Yes and No without playing it again @SU-09', async ({ page }) => {
+  test('c8-prevent: a return after the feedback has been heard shows the answer, the feedback and every pin at once; a return after only hearing the question shows Yes and No without playing it again @SU-09', async ({ page }) => {
     await open(page, SIZES.desktop); await hold(page);
-    await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'n'; });
+    await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'n'; __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c8-prevent') + 1; });   // heard: the screen is complete
     await goTo(page, 'c8-prevent');
     const r = await page.evaluate(() => ({ pressed: document.querySelector('[data-v="n"]').getAttribute('aria-pressed'), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin').length,
       rewound: document.querySelector('.t-case8').classList.contains('is-rewound'), head: document.querySelector('.sf-feedback__head').textContent.trim() }));
@@ -220,6 +220,32 @@ test.describe('with motion off', () => {
     const q = await page.evaluate(() => ({ played: !!(window.__n && window.__n.lines.some(l => l.id === 'C8-11')), btns: !document.querySelector('.t-pq__btns').hidden, rewound: document.querySelector('.t-case8').classList.contains('is-rewound') }));
     expect(q).toEqual({ played: false, btns: true, rewound: true });
   });
+
+  test('c8-prevent: a return after answering, before the feedback was heard (left during the beat), plays the feedback as the first time: announced, its pins with its words, Next locked until it ends @SU-09', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop); await hold(page);
+    await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'y'; window.__n = null; });
+    await goTo(page, 'c8-prevent');
+    const r = await page.evaluate(() => ({ played: !!(window.__n && window.__n.lines.some(l => l.id === 'C8-12')), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin').length,
+      reflect: document.querySelector('.t-case8').classList.contains('is-reflect'), told: document.getElementById('sr-polite') ? document.getElementById('sr-polite').textContent : null }));
+    expect({ ...r, told: undefined }).toEqual({ played: true, fb: true, pins: 0, reflect: false, told: undefined });
+    await line(page, 0, 1); expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length)).toBe(5);
+    await end(page); expect(await has(page, '.t-case8', 'is-reflect')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [name, size] of Object.entries({ desktop: SIZES.desktop, tablet: SIZES.tablet, phone: SIZES.phone })) {
+    test(`c8-prevent at ${name}: Yes and No keep their room while the question plays, so the subtitle bar under them does not drop when they come @SU-09`, async ({ page }) => {
+      await open(page, size); await hold(page); await goTo(page, 'c8-prevent');
+      const where = () => page.evaluate(() => { const b = document.querySelector('.t-pq__btns').getBoundingClientRect(), s = document.querySelector('#main .sf-subtitle'); SF.chrome.subtitle({ speaker: 'Narrator', text: 'A line to place the bar, as long as a line of the feedback may be.' });
+        const r = s && !s.classList.contains('is-docked') ? Math.round(s.getBoundingClientRect().top) : null; SF.chrome.subtitle(null); return { btns: Math.round(b.top + scrollY), bar: r === null ? null : r + Math.round(scrollY) }; });
+      await line(page, 0, 0.5); const waiting = await where();
+      expect(await page.locator('.t-pq__btns').isHidden()).toBe(true);
+      expect(await page.evaluate(() => document.querySelector('.t-pq__btns [data-v="y"]').getBoundingClientRect().height)).toBeGreaterThan(40);   // its room, kept
+      await end(page); const asked = await where();
+      expect(asked.btns).toBe(waiting.btns);
+      if (waiting.bar !== null) expect(asked.bar).toBe(waiting.bar);   // while a line plays the bar may be docked
+    });
+  }
 
   test('Replay starts each screen again: what arrived with the words goes, and arrives with them again (a pov screen during its first line, the routes, the findings, the rewind) @AU-04 @SU-03 @SU-06 @SU-07 @SU-09', async ({ page }) => {
     await open(page, SIZES.desktop); let n = 0;
@@ -236,6 +262,13 @@ test.describe('with motion off', () => {
       n++;
     }
     expect(n).toBe(4);   // c8-report's folder and bubble come with C8-06's first word, so they are back at once
+    /* the feedback on c8-prevent: its pins go and come with its words again */
+    await hold(page); await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'y'; __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c8-prevent') + 1; });
+    await goTo(page, 'c8-prevent'); await line(page, 0, 1);
+    const pinned = () => page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length + document.querySelectorAll('.t-checks li.is-on').length);
+    expect(await pinned()).toBe(10);
+    await line(page, 0); expect(await pinned(), 'c8-prevent feedback after Replay').toBe(0);
+    await line(page, 0, 1); expect(await pinned()).toBe(10);
   });
 
   for (const [name, size] of Object.entries({ desktop: SIZES.desktop, 'short window': { width: 1280, height: 620 }, 'wide short': { width: 1366, height: 640 }, laptop: { width: 1024, height: 700 }, 'laptop 768': { width: 1024, height: 768 }, tablet: SIZES.tablet })) {
@@ -353,6 +386,20 @@ test.describe('with motion', () => {
     await hold(page); await goTo(page, 'c8-report'); await page.waitForTimeout(500);
     await page.evaluate(() => SF.chrome.syncPause()); await frames(page);
     expect(await label(page)).toBe('Play');   // a 4.5 s settle: no Pause after the line
+    expect(errors).toEqual([]);
+  });
+
+  test('c8-prevent: as the hint goes with the answer, Yes and No ease up into its room from where they were, not at once @SU-09', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page); await page.waitForTimeout(700);   // the answers' arrival ends
+    const top = () => page.evaluate(() => document.querySelector('.t-pq__btns').getBoundingClientRect().top);
+    const was = await top();
+    await page.click('.t-pq__btns [data-v="y"]');
+    const r = await page.evaluate(() => { const g = document.querySelector('.t-pq__btns'), a = g.getAnimations().find(x => x.effect.getKeyframes().some(k => /translateY/.test(k.transform || '')));
+      return { easing: !!a, from: a ? parseFloat(a.effect.getKeyframes()[0].transform.replace(/[^0-9.-]/g, '')) : null, now: g.getBoundingClientRect().top }; });
+    expect(r.easing).toBe(true);
+    expect(was - r.now).toBeLessThan(r.from * 0.6);   // just after the answer they are still on their way, not already up (a jump would be all the way)
+    await page.waitForTimeout(600); const after = await top();
+    expect(after).toBeLessThan(was - 10); expect(Math.abs(was - after - r.from)).toBeLessThan(2);
     expect(errors).toEqual([]);
   });
 });

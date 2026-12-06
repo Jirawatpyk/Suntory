@@ -81,17 +81,23 @@
         var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= Math.max(0, SF.words.startOf(g.at, t))) pin(k); }); };
         if (seen) { follow(1); root.classList.add('is-reflect'); }
         else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
-        ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onProgress: function (_, i, f) { follow(f); } });
+        /* Replay: the feedback again takes its pins off, so they come with their words again, as the findings' stamps do (AU-04) */
+        var went = false, unpin = function () { [].forEach.call(root.querySelectorAll('.t-tl__pins .t-pin, .t-checks li.is-on'), function (el) { if (el.tagName === 'LI') el.classList.remove('is-on'); else el.remove(); }); };
+        ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onLine: function () { if (went) unpin(); went = true; }, onProgress: function (_, i, f) { follow(f); } });
         SF.chrome.show(fb, fb);   // brought into view where the page scrolls (LY-12), with Next in a very short window
       }
       group.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
+        var y0 = group.getBoundingClientRect().top;
         vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw(); ctx.focusNext();
+        /* the hint has gone: the answers ease up into its room rather than jump (a jump found by a layout-shift walk, 6 Dec 2026) */
+        var dy = y0 - group.getBoundingClientRect().top;
+        if (dy > 1 && SF.motion.on()) group.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
         if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
         setTimeout(function () { if (!ctx.isCurrent()) return; feedback(false); }, BEAT);
       });
       var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
-      if (vote) { rewound(true); draw(); feedback(true); return; }
+      if (vote) { rewound(true); draw(); feedback(!!ctx.seen); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words
       if (heard || ctx.seen) { rewound(true); draw(); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
       var heardOnce = false;   // Replay of the question before an answer: the line runs forward from Today again (AU-04)
       ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); SF.chrome.announce(sc.ask); }, {
