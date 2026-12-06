@@ -260,7 +260,7 @@ test.describe('with motion off', () => {
     await line(page, 0); expect(await st()).toBe('');   // Replay
     await line(page, 1, 1); await end(page);
     await goTo(page, 'c3-inbox'); await goTo(page, 'c3-key');
-    expect(await page.evaluate(() => document.querySelector('.t-rt').className)).toBe('t-rt is-go is-stop is-next t-rt--seen');
+    expect(await page.evaluate(() => document.querySelector('.t-rt').className)).toBe('t-rt is-go is-near is-stop is-next t-rt--seen');
     expect(errors).toEqual([]);
   });
 
@@ -415,14 +415,16 @@ test.describe('with motion', () => {
     await line(page, 0, just(dAt));
     expect(await page.evaluate(() => [document.getElementById('main').classList.contains('is-dolly'), document.querySelector('.t-win__list > li').getAnimations().some(a => a.animationName === 't-up')])).toEqual([true, true]);
     await end(page); await ready(page); await page.waitForTimeout(700);
-    const rooms = () => page.evaluate(() => ['.t-win__mail', '.t-pad', '.sf-mailrow'].map(s => [...document.querySelectorAll(s)].some(e => e.getAnimations().some(a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition) && a.playState === 'running'))));
-    await page.click('[data-choice="p"]');
-    expect((await rooms()).slice(0, 2), 'a decision: the email (on a tablet the tabs keep their height)').toEqual([true, false]);
-    expect(await page.evaluate(() => document.querySelector('.t-win__mail').getAnimations().filter(a => a.effect && a.effect.getKeyframes).map(a => a.effect.getKeyframes()[0].overflow).filter(Boolean)), 'the stamp, which has focus, is not cut while the email eases').toEqual(['visible']);
-    await page.waitForFunction(() => !!document.querySelector('.t-pad__verdict'), null, { timeout: 4000 });
-    expect((await rooms())[1], 'the note arriving').toBe(true);
-    await end(page); await page.waitForSelector('.sf-mailrow.is-next'); await page.click('.sf-mailrow.is-next');
-    expect((await rooms()).slice(0, 2), 'opening request B: the email and the note').toEqual([true, true]);
+    /* sel clicked (or nothing) and the rooms read in the same step: the ease lasts 0.45 s, a round trip later it may be over on a loaded machine */
+    const rooms = sel => page.evaluate(sel => { if (sel) document.querySelector(sel).click();
+      const eased = ['.t-win__mail', '.t-pad', '.sf-mailrow'].map(s => [...document.querySelectorAll(s)].some(e => e.getAnimations().some(a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition) && a.playState === 'running')));
+      return eased.concat([document.querySelector('.t-win__mail').getAnimations().filter(a => a.effect && a.effect.getKeyframes).map(a => a.effect.getKeyframes()[0].overflow).filter(Boolean).join()]); }, sel);
+    const decided = await rooms('[data-choice="p"]');
+    expect(decided.slice(0, 2), 'a decision: the email (on a tablet the tabs keep their height)').toEqual([true, false]);
+    expect(decided[3], 'the stamp, which has focus, is not cut while the email eases').toBe('visible');
+    expect(await page.waitForFunction(() => { if (!document.querySelector('.t-pad__verdict')) return false; return document.querySelector('.t-pad').getAnimations().some(a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)) ? 'eased' : 'none'; }, null, { timeout: 4000, polling: 'raf' }).then(h => h.jsonValue()), 'the note arriving').toBe('eased');
+    await end(page); await page.waitForSelector('.sf-mailrow.is-next');
+    expect((await rooms('.sf-mailrow.is-next')).slice(0, 2), 'opening request B: the email and the note').toEqual([true, true]);
     // a later visit, part-way: the window is in place and the requests do not rise again
     await unhold(page); await goTo(page, 'c3-key'); await goTo(page, 'c3-inbox'); await page.waitForTimeout(200);
     expect(await page.evaluate(() => [document.getElementById('main').classList.contains('is-dolly'), document.querySelector('.t-win__list > li').getAnimations().length])).toEqual([false, 0]);
