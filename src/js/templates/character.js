@@ -11,8 +11,8 @@
    - The feedback (C1-07 to C1-09) word for word in the panel, no subtitle bar: a lens passes once over the four at "you can't tell by looking";
      the badges lift together at "Any of them"; on the revealed person's name their panel widens, they come nearer, one glow, a ring and the
      reveal badge, the others fade; at the last line the four come back; when it has been spoken, the research figure counts up.
-   Nothing jumps (user, 6 Dec 2026, from side-by-side GIFs): as the question is asked the last subtitle and the strip fade out; at the press
-   the badges' role lines fold away instead of vanishing; and the feedback panel's height eases to each new line (and to the figure), so the
+   Nothing jumps (user, 6 Dec 2026, from side-by-side GIFs): as the question is asked the last subtitle and the strip fade out and the role
+   lines the narrow badges hid unfold; at the press they fold away again instead of vanishing; and the feedback panel's height eases to each new line (and to the figure), so the
    four above it on a tablet move with it.
    Every motion is still within 5 s of its cue, none plays under reduced motion, Pause holds it (the waits below run on an animation's clock),
    and Replay plays the picture's motion again (motion.js PICTURE).
@@ -102,7 +102,8 @@
       var room = null;
       function grow(box, from) {
         if (room) { room.cancel(); room = null; }
-        var to = box.getBoundingClientRect().height; if (from === null || Math.abs(to - from) < 1) return;
+        if (from === null) return;   // a panel just made (or motion off): no layout is read, so WebKit sizes the step-aside's grid afresh (it kept the old height)
+        var to = box.getBoundingClientRect().height; if (Math.abs(to - from) < 1) return;
         room = box.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') });
       }
       /* the tracks: equal, or the one in focus wider (columns on a desktop and a tablet, rows on a phone); never wider than its share, so a
@@ -126,12 +127,12 @@
          tracks ease to their new shares (course.css). On a return after choosing (quiet) the end state is drawn at once and nothing is
          played again. */
       var curK = -1, met = {}, quiet = pick !== null, drawn = false;   // drawn: the screen's first state is in (nothing eases into it)
-      function paint() { roles(function () {
+      function paint() {
         root.classList.toggle('has-current', curK >= 0); root.classList.toggle('is-bridge', bridge);
         panels.forEach(function (c, j) { c.classList.toggle('is-current', j === curK); c.classList.toggle('is-met', !!met[j]); });
         if (curK >= 0) tracks(curK); else if (revealed && !bridge) tracks(sc.reveal, '2.2fr', '.7fr'); else tracks(null);
         mark();
-      }); }
+      }
       function swap(then) { paint(); if (then) then(); }
       function current(k) { if (k === curK) return; curK = k; if (k >= 0) met[k] = true; swap(); }
       function mark() {
@@ -187,9 +188,9 @@
       function cue(cls) { root.classList.remove(cls); void root.offsetWidth; root.classList.add(cls); }
       function ask() { roles(function () { root.classList.remove('is-first'); root.classList.add('is-met-all'); mark(); }); if (!ctx.seen) ctx.status(PROMPT); }
       function open() {
-        if (pick === null) { heard = true; ctx.answer = 'i'; } current(-1);
+        if (pick === null) { heard = true; ctx.answer = 'i'; }
         var bar = SF.motion.on() && ctx.main.querySelector('.t-wd__sub > .sf-subtitle:not([hidden])'); if (bar && bar.textContent) fadeCopy(bar, SF.motion.ms('--sf-dur-base'));   // the last line fades as the question comes
-        SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT);
+        roles(function () { current(-1); SF.chrome.subtitle(null); ask(); }); SF.chrome.announce(PROMPT);
       }
       /* The four step aside for the feedback: a quick fade out where they are, then in at their new place. Squeezing them across changed
          their height and width together, so the pictures seemed to zoom and the question re-wrapped half way (user, 5 Dec 2026). */
@@ -215,8 +216,9 @@
             },
             onProgress: function (l, j, p) { if (j === sc.revealAt && p >= REV) reveal(); if (j === 0 && !any && announce !== null && ANY >= 0 && p >= ANY) { any = true; cue('is-any'); } } });
       }
-      /* A role line that a change hides (a narrow badge keeps only the name: the press, the next person introduced on a phone) folds away
-         instead of vanishing, and one a change shows (the question) unfolds, from wherever it is; it is read as part of the name either way.
+      /* A role line that the press hides (a narrow badge keeps only the name) folds away instead of vanishing, and one the question shows
+         unfolds, from wherever it is; it is read as part of the name either way. While the four are introduced a badge changes at once, at the
+         line's start (MO-10: nothing on a badge changes half way through the widening).
          roles(change) makes the change and eases each role line whose state it turned; a change made inside another is part of it. */
       var ROLES = [].slice.call(root.querySelectorAll('.t-wd__role')), nest = 0;
       function open1(r) { var f = r.classList.contains('t-wd__role--fold'); if (f) r.classList.remove('t-wd__role--fold'); var o = getComputedStyle(r).position !== 'absolute'; if (f) r.classList.add('t-wd__role--fold'); return o; }   // what the classes ask for now

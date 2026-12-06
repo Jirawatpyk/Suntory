@@ -72,7 +72,7 @@ test('when C1-06 ends the question comes into sight and the panels open, every b
   const errors = await start(page);
   await goTo(page, ID); await idle(page);
   await page.waitForFunction(() => document.getElementById('live').textContent === 'Choose one person.');
-  const ready = await page.evaluate(() => ({ h1Seen: document.querySelector('#main h1').getBoundingClientRect().width > 2, lead: getComputedStyle(document.querySelector('.t-wd__lead')).visibility === 'visible' ? 1 : 0,   // gone from sight (it keeps its place under the question, to fade) status: document.getElementById('ftr-status').textContent,
+  const ready = await page.evaluate(() => ({ h1Seen: document.querySelector('#main h1').getBoundingClientRect().width > 2, lead: getComputedStyle(document.querySelector('.t-wd__lead')).visibility === 'visible' ? 1 : 0, status: document.getElementById('ftr-status').textContent,
     open: [...document.querySelectorAll('.t-wd__panel')].every(c => !c.hasAttribute('aria-disabled') && !c.disabled), sub: !!document.querySelector('.sf-subtitle:not([hidden])'),
     roles: [...document.querySelectorAll('.t-wd__role')].every(r => r.getBoundingClientRect().width > 20) }));
   expect(ready).toEqual({ h1Seen: true, lead: 0, status: 'Choose one person.', open: true, sub: false, roles: true });
