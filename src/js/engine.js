@@ -192,11 +192,9 @@ SF.engine = (function () {
       focusNext: function () {   // a pressed control is now disabled: keep keyboard focus on the way on
         var b = document.querySelector('#ftr [data-act="next"]'); if (!b) return;
         b.focus({ preventScroll: true });   // the footer stays on the window: the page does not move
-        b._answered = true; b.addEventListener('blur', function off() { b._answered = false; b.removeEventListener('blur', off); });   // for SF.chrome.keyedNext, until focus leaves Next
-        /* in a very short window the footer scrolls with the page (LY-14): after a keyboard answer, Next comes into view so its focus is seen
-           (WCAG 2.4.7); after a tap or a click there is no focus ring to see, and the page stays where it is */
-        var r = b.getBoundingClientRect();
-        if (SF.chrome.keyedNext() && (r.bottom > innerHeight || r.top < 0)) b.scrollIntoView({ block: 'nearest', behavior: SF.motion && SF.motion.on() ? 'smooth' : 'auto' });
+        /* marked for SF.chrome.keyedNext until focus leaves Next: in a very short window the feedback's show() then brings Next into view with
+           it (LY-12), in one move, so the focus is seen (WCAG 2.4.7) */
+        b._answered = true; b.addEventListener('blur', function off() { b._answered = false; b.removeEventListener('blur', off); });
       },
       stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
       isCurrent: function () { return cur === i; },

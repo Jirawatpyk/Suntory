@@ -47,10 +47,11 @@ for (const [w, h, tier] of MATRIX) {
       if (a.footStay && a.foot && a.room < h * 0.5) add('room', S + ' ' + id + ' ' + a.room);
       if (tier === 'phone' && a.foot && (a.rows > 1 || a.foot > 104 || a.small)) add('footer', S + ' ' + id + ' rows ' + a.rows + ', ' + a.foot + ' px, small ' + a.small);
       const so = await sub(); if (so) { subs++; if (!so.vis) add('subtitle-out-of-view', S + ' ' + id); if (so.hit && !so.docked) add('subtitle-covers', S + ' ' + id + ' ' + so.hit); if (so.docked && !so.solid) add('dock-not-solid', S + ' ' + id); }
-      /* the probe's line (165 characters) is longer than any cue the course shows (90 at most), so on a tight screen it docks, and the room
-         kept under the content for a docked bar stays until the screen changes (AU-01). Subtitles off and on gives that room back, as a
-         learner can, so what is measured after the act is the screen's own (found when c8-prevent was first answered here, 6 Dec 2026). */
-      await p.evaluate(() => { const b = document.querySelector('#ftr [data-act="subs"]'); if (b && b.getAttribute('aria-disabled') !== 'true') { b.click(); b.click(); } });
+      /* the probe's line (165 characters) is longer than any cue the course shows (140 at most on a desktop, 90 on a phone: audio.js), so on
+         c8-prevent's tight left column it docks, and the room kept under the content for a docked bar stays until the screen changes (AU-01).
+         There Subtitles off and on gives that room back, as a learner can, so what is measured after the answer is the screen's own (found
+         when c8-prevent was first answered here, 6 Dec 2026). Every other template is measured as before. */
+      if (tpl === 'casefile') await p.evaluate(() => { const b = document.querySelector('#ftr [data-act="subs"]'); if (b && b.getAttribute('aria-disabled') !== 'true') { b.click(); b.click(); } });
       let did = true;
       if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
       else if (tpl === 'vote' && await p.locator('.sf-vote__btn[data-v="a"]').count()) await p.locator('.sf-vote__btn[data-v="a"]').click();

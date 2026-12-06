@@ -99,7 +99,9 @@ test('390 px: after a check and a vote the feedback is in view above the footer;
 });
 
 /* the answers that send keyboard focus on to Next (ctx.focusNext): a question card (T12), a vote, the triangle, the four colleagues */
-const ANSWERS = [['c8-prevent', '.t-pq__btns [data-v="y"]', '.t-pq__fb'], ['c7-vote-1', '.sf-vote__btn[data-v="a"]', '#main .sf-feedback'], ['c2-ask', '.t-tri__opt[data-side="o"]', '#main .sf-feedback'], ['c1-who', '.t-wd__panel:nth-child(3)', '.t-wd__panel-fb']];
+/* 'next': Next comes into view with the feedback; 'feedback': the triangle's feedback sits far over its answers, so the two cannot share the
+   window: the feedback keeps its top in view, as after a click, and focus stays on Next (LY-12) */
+const ANSWERS = [['c8-prevent', '.t-pq__btns [data-v="y"]', '.t-pq__fb', 'next'], ['c7-vote-1', '.sf-vote__btn[data-v="a"]', '#main .sf-feedback', 'next'], ['c2-ask', '.t-tri__opt[data-side="o"]', '#main .sf-feedback', 'feedback'], ['c1-who', '.t-wd__panel:nth-child(3)', '.t-wd__panel-fb', 'next']];
 /* waits until the page has stopped moving (the feedback's arrival and its line's subtitle), then reads where Next and the feedback are */
 async function settled(p, fb) {
   await p.evaluate(() => new Promise(done => { let last = -1, still = 0, n = 0; (function frame() { const y = Math.round(scrollY) + ',' + document.documentElement.scrollHeight; still = y === last ? still + 1 : 0; last = y; if (still > 20 || ++n > 400) done(); else requestAnimationFrame(frame); })(); }));
@@ -108,14 +110,16 @@ async function settled(p, fb) {
 }
 for (const [w, h] of [[640, 360], [844, 390]]) test(`${w}×${h}: an answer from the keyboard leaves its focus on Next in view; a click keeps the feedback's top in view @LY-12 @LY-17`, async ({ browser }) => {
   const errors = []; let n = 0;
-  for (const [id, sel, fb] of ANSWERS) {   // a fresh page each: a screen opened straight from course home (the triangle's bridge then comes with a later show)
+  for (const [id, sel, fb, want] of ANSWERS) {   // a fresh page each: a screen opened straight from course home (the triangle's bridge then comes with a later show)
     const q = await open(browser, errors, 'fast=1', { ctx: { viewport: { width: w, height: h } } });
     await go(q, id); await q.waitForSelector(sel + ':not([disabled]):not([aria-disabled])'); await idle(q);
     await q.locator(sel).focus(); await q.keyboard.press('Enter'); await q.waitForSelector(fb);
-    await q.waitForTimeout(300); await idle(q);   // the feedback's lines have ended, with whatever they bring into view
+    await q.waitForSelector('#ftr [data-act="next"]:not([disabled]):not([aria-disabled="true"])');   // the feedback's lines have ended, with whatever they bring into view
     const k = await settled(q, fb);
     assert.ok(k.next && k.ring, `${id}: focus is not on Next with its ring after Enter`);
-    assert.ok(k.seen >= 0.5, `${id}: the focused Next is out of view after a keyboard answer (${Math.round(k.seen * 100)}% seen)`); n++;
+    if (want === 'next') assert.ok(k.seen >= 0.5, `${id}: the focused Next is out of view after a keyboard answer (${Math.round(k.seen * 100)}% seen)`);
+    else assert.ok(k.fbTop !== null && k.fbTop >= 0 && k.fbTop < h - 60, `${id}: the feedback's top is not in view after a keyboard answer (${k.fbTop})`);
+    n++;
     await q.close();
   }
   const p = await open(browser, errors, 'fast=1', { ctx: { viewport: { width: w, height: h } } });

@@ -332,11 +332,14 @@ SF.chrome = (function () {
     /* in a very short window the footer scrolls with the page (LY-14). When an answer given from the keyboard has sent focus on to Next
        (focusNext), Next comes into view with what arrived, even where that pushes the top of a tall feedback above the window, so the
        focus is seen (WCAG 2.4.7; a11y review of Chapter 8, 6 Dec 2026). A tap or a click leaves no focus ring: the feedback keeps its top. */
-    var key = keyedNext(); if (key) last = key;
-    var r = room(), a = first.getBoundingClientRect(), b = last.getBoundingClientRect(), d = 0;
+    var key = keyedNext(), r = room(), a = first.getBoundingClientRect();
+    if (key) { var k = key.getBoundingClientRect(), z = last.getBoundingClientRect(), up = Math.max(0, k.bottom - r.bottom);
+      /* only while some of what arrived (first to last) stays in view with it; where Next is far below all of it (the triangle's feedback
+         sits over its answers, T08) the page keeps what arrived from its top, as after a click (UI and a11y reviews, 6 Dec 2026) */
+      if (Math.min(Math.max(a.bottom, z.bottom) - up, r.bottom) - Math.max(a.top - up, r.top) < 48) key = null; else last = key; }
+    var b = last.getBoundingClientRect(), d = 0;
     if (b.bottom > r.bottom) d = key ? b.bottom - r.bottom : Math.min(b.bottom - r.bottom, a.top - r.top);
     else if (a.top < r.top) d = a.top - r.top;
-    if (key) d = Math.max(d, b.bottom - r.bottom);   // never so far up that the focused Next leaves the window (a later show, e.g. T08's bridge)
     var prev = first.previousElementSibling;
     if (d > 0 && prev) { var p = prev.getBoundingClientRect(), edge = r.top - 12;   /* edge = the header's lower edge: what is cut by it goes wholly under it */
       if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
