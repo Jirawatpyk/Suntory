@@ -336,6 +336,7 @@ SF.chrome = (function () {
     var r = room(), a = first.getBoundingClientRect(), b = last.getBoundingClientRect(), d = 0;
     if (b.bottom > r.bottom) d = key ? b.bottom - r.bottom : Math.min(b.bottom - r.bottom, a.top - r.top);
     else if (a.top < r.top) d = a.top - r.top;
+    if (key) d = Math.max(d, b.bottom - r.bottom);   // never so far up that the focused Next leaves the window (a later show, e.g. T08's bridge)
     var prev = first.previousElementSibling;
     if (d > 0 && prev) { var p = prev.getBoundingClientRect(), edge = r.top - 12;   /* edge = the header's lower edge: what is cut by it goes wholly under it */
       if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
