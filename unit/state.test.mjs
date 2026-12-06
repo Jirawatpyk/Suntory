@@ -50,6 +50,14 @@ describe('coming back', () => {
     expect(w.SF.state.data.c).toBe(first + 1);
   });
 
+  test('[SU-01 SH-08] progress saved on c8-stub (Chapter 8\'s placeholder before 6 Dec 2026) resumes on c8-notice', () => {
+    const w = withCourse(), l = ids(w);
+    expect(l).not.toContain('c8-stub');
+    w.SF.state.load(JSON.stringify({ v: 1, m: 'c8-stub', c: 'c8-stub', a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0 }));
+    expect(l[w.SF.state.data.m]).toBe('c8-notice');
+    expect(l[w.SF.state.data.c]).toBe('c8-notice');
+  });
+
   test('[SH-22] broken text starts fresh and raises no error', () => {
     const w = withCourse();
     expect(w.SF.state.load('{not json')).toBe(false);

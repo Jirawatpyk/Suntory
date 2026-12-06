@@ -35,7 +35,7 @@ test('notices share one row and are ranked (not connected > save > sound > revie
 });
 
 test('the only live region is the fixed one (and the notice row): subtitles are aria-live off, the reason under Next is its description, on five kinds of screen @SH-28 @SH-18', async ({ browser }) => {
-  const errors = [], p = await open(browser, errors, 'fast=1'), live = [], ids = ['c8-stub', 'c3-inbox', 'c4-meet', 'c7-vote-1', 'a-q1'];
+  const errors = [], p = await open(browser, errors, 'fast=1'), live = [], ids = ['c8-concern', 'c3-inbox', 'c4-meet', 'c7-vote-1', 'a-q1'];
   for (const id of ids) { await go(p, id); await p.waitForTimeout(60);
     live.push(await p.evaluate(() => [...document.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]')].filter(e => e.id !== 'live' && !e.closest('#notice')).map(e => e.className || e.tagName))); }
   assert.equal(live.length, ids.length); assert.deepEqual(live.flat(), []);
@@ -57,7 +57,7 @@ test('with reduced motion the vote feedback appears without animation; without i
 });
 
 test('Help on a phone: its scrolling body is a named Tab stop that scrolls with the keyboard; the Chapters list, which scrolls but holds links, is not @SH-30 @SH-18', async ({ browser }) => {
-  const errors = [], p = await open(browser, errors, 'fast=1', { ctx: { viewport: { width: 390, height: 640 } } }); await go(p, 'c8-stub'); await p.click('[data-act="help"]');
+  const errors = [], p = await open(browser, errors, 'fast=1', { ctx: { viewport: { width: 390, height: 640 } } }); await go(p, 't-takeaways'); await p.click('[data-act="help"]');
   const r = await p.evaluate(() => { const b = document.querySelector('dialog[open] .sf-dialog__body'); return { scrolls: b.scrollHeight > b.clientHeight, tab: b.tabIndex, role: b.getAttribute('role'), named: b.getAttribute('aria-labelledby') }; });
   assert.deepEqual(r, { scrolls: true, tab: 0, role: 'group', named: 'dlg-help-t' });
   for (let k = 0; k < 3 && !/sf-dialog__body/.test(await p.evaluate(() => document.activeElement.className)); k++) await p.keyboard.press('Tab');   // on from the ✕ in the head, which has the focus when Help opens

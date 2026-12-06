@@ -1,0 +1,29 @@
+{
+  "about": "P8-01, Chapter 8 (c8-notice): from your desk across the office to Erica. Mid: Erica and her desk; near: the yellow folders in her tray (the key thing, MO and SU-03); front: your own desk. Then tools/soft.py makes the there and here layers and the soft copies for the focus pull (SU-02). docs/pictures-ch8.md",
+  "master": "../../../Backgrounds/P8-01.jpg",
+  "segments": "../../../Backgrounds/segments P8-01",
+  "out": "../../src/media/img",
+  "prefix": "p801",
+  "mid": [
+    "woman-with-glasses.png",
+    "lanyard.png",
+    "white-desk/white-desk-1.png",
+    "blue-office-chair/blue-office-chair-1.png",
+    "blue-office-chair/blue-office-chair-4.png",
+    "blue-cubicle-partition/blue-cubicle-partition-1.png",
+    "computer-monitor/computer-monitor-2.png",
+    "wooden-drawer-unit/wooden-drawer-unit-2.png"
+  ],
+  "near": [
+    "yellow-folders.png"
+  ],
+  "glow": "#ffd84a",
+  "front": [
+    "computer-monitor/computer-monitor-1.png",
+    "white-mug.png",
+    "closed-notebook/closed-notebook-1.png",
+    "keyboard/keyboard-1.png",
+    "white-desk/white-desk-3.png"
+  ],
+  "refine": 6
+}

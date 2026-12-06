@@ -228,21 +228,29 @@ SF.motion = (function () {
   }
   /* Something on the screen moves without end (the inbox's ready-to-open dot, a scene's clouds), or a clip of the whole picture is still
      playing its 6 s (Chapter 6's bridge, Chapter 7's opening: longer than 5 s, so Pause must be able to stop it, WCAG 2.2.2, a11y review of
-     5 Dec 2026): then Pause stays Pause after the narration has finished (or where there is none), and holds the screen still (AU-27). The
-     start gate's wave has its own button (MO-09). */
+     5 Dec 2026), or a one-off motion longer than 5 s is still under way (Chapter 8's long picture scenes, sf-dur-scene, AU-29): then Pause
+     stays Pause after the narration has finished (or where there is none), and holds the screen still (AU-27). The start gate's wave has
+     its own button (MO-09). */
+  var LONG = 5000;
   function loops() {
     if ([].some.call(document.querySelectorAll('#main video.t-patch--whole'), function (v) { return !v.paused && !v.ended; })) return true;
     return screenMotions().some(function (a) {
       var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
-      return !!t && t.iterations === Infinity && a.playState !== 'finished' && a.playState !== 'idle';
+      if (!t || a.playState === 'finished' || a.playState === 'idle') return false;
+      return t.iterations === Infinity || (t.endTime > LONG && t.localTime !== null && t.localTime < t.endTime);
     });
   }
+  /* when a long one-off motion ends, Pause gives way to Replay again (the footer is read again, AU-29) */
+  document.addEventListener('animationend', function (e) {
+    if (e.elapsedTime * 1000 <= LONG) return;   // only a long one ends a reason to keep Pause: every other chapter's motion is left as before
+    if (e.target.closest && e.target.closest('#main') && SF.chrome && SF.chrome.syncPause) SF.chrome.syncPause();
+  }, true);
 
   /* Replay plays the screen's timeline again (AU-04): the picture's opening motion (the push, the band, the layers, the people sliding in
      and breathing) starts again from its first frame with the narration, whose cues bring their parts in again as they are spoken. What the
      learner has done stays (a choice, a find, a vote), and so does what lives outside the picture. A one-round clip is not played again:
      it stays on its last frame or the still (MO-05, MO-11, MO-13). */
-  var PICTURE = '.sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic, .t-wd__pic, .t-tri--form .t-tri__stage, .t-tri--form .t-tri__fig';   // not the question's pictures: after the answer, Replay must not play the payoff again (CB-10)
+  var PICTURE = '.t-pov__pic, .sf-scene, .t-intro__pic, .sf-hero__character, .sf-hero__cast, .t-vote__pic, .t-wd__pic, .t-tri--form .t-tri__stage, .t-tri--form .t-tri__fig';   // not the question's pictures: after the answer, Replay must not play the payoff again (CB-10)
   function again() {
     if (!on()) return;
     screenMotions().forEach(function (a) {

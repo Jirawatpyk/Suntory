@@ -30,12 +30,12 @@ test('1920 × 1080: the stage is centred on every kind of screen, and the Chapte
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // large window: the stage is centred, on every kind of screen
   p = await page({ width: 1920, height: 1080 });
-  for (const id of [null, 'c8-stub', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
+  for (const id of [null, 't-takeaways', 'c4-meet', 'c3-inbox', 'a-q1']) { if (id) await go(p, id);
     const g = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(); return { v: Math.round(s.top - (innerHeight - s.bottom)), h: Math.round(s.left - (innerWidth - s.right)), top: Math.round(s.top) }; });
     assert.ok(Math.abs(g.v) <= 2 && Math.abs(g.h) <= 2 && g.top >= 100, (id || 'home') + ' ' + JSON.stringify(g)); }
   check('[LY-02] 1920 x 1080: the stage is centred top to bottom and left to right (home, placeholder, scene, inbox, question)');
   // dialogs stay inside the stage
-  await go(p, 'c8-stub'); await p.click('[data-act="chapters"]');
+  await go(p, 't-takeaways'); await p.click('[data-act="chapters"]');
   d = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('dialog[open]').getBoundingClientRect(); return x.top >= s.top && x.bottom <= s.bottom && x.left >= s.left && x.right <= s.right; });
   assert.equal(d, true); check('[LY-02] 1920 x 1080: the Chapters menu stays inside the stage'); await p.keyboard.press('Escape'); await p.close();
 
@@ -219,7 +219,7 @@ test('the rows after the chapters in the Chapters menu: locked, open, started an
       await q.click('[data-act="chapters"]');
       const r = await q.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-chapters--after > li > *')].map(e => [e.classList.contains('is-locked') ? 'locked' : e.classList.contains('is-done') ? 'done' : 'open', e.querySelector('.sf-chapter__mark').innerHTML.includes('M20 6 9 17l-5-5') ? 'tick' : e.querySelector('.sf-chapter__mark').innerHTML.includes('M5 12h14') ? 'arrow' : 'lock', (e.querySelector('.sf-chapter__meta, .sf-badge') || { textContent: '' }).textContent.trim()].join(' ').trim()));
       await q.keyboard.press('Escape'); await q.waitForTimeout(80); return r.join(' / '); };
-    assert.equal(await rows('c8-stub', [0, 0, 0]), 'locked lock Unlocks after Chapter 8 / locked lock Unlocks after a pass');
+    assert.equal(await rows('c8-notice', [0, 0, 0]), 'locked lock Unlocks after Chapter 8 / locked lock Unlocks after a pass');
     assert.equal(await rows('a-q1', [0, 0, 0]), 'open arrow 6 min / locked lock Unlocks after a pass');
     assert.equal(await rows('a-q3', [0, 0, 0]), 'open arrow In progress / locked lock Unlocks after a pass');
     assert.equal(await rows('t-takeaways', [90, 1, 1]), 'done tick Best score 90% / open arrow');
@@ -269,7 +269,7 @@ test('footer or none: home, the chapter intro, the footer status beside the butt
       hidden: document.querySelector('.t-intro__pic').getAttribute('aria-hidden'), wave: !!document.querySelector('.t-intro .sf-wave'), ground: getComputedStyle(document.querySelector('.t-intro')).backgroundColor }; });
   assert.deepEqual(ci, { fills: true, onPlain: true, people: 1, clear: true, cut: true, hidden: 'true', wave: false, ground: 'rgb(216, 241, 248)' });
   check('[SH-06] chapter intro: the panel fills the screen with its one sentence and "Select Next to begin."; with a picture, the picture fills the card, the words stay on the plain left side and clear of the character, who is cut by the card at the hips (no full figure standing on the picture), and the picture is decorative');
-  await go(p, 'c8-stub'); await p.waitForFunction(() => !__course.audio.playing);
+  await go(p, 'c8-concern'); await p.waitForFunction(() => !__course.audio.playing);
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
   assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); check('[LY-06] the footer status sits right beside the buttons on story and assessment screens alike');
