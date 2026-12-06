@@ -249,9 +249,9 @@ for (const [w, h, spacing] of [[360, 640], [320, 568], [640, 360], [390, 664, tr
     await page.evaluate(() => document.getElementById('who-q').focus());
     for (let k = 0; k < 4; k++) {
       await page.keyboard.press('Tab');
-      const seen = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), hd = document.getElementById('hdr').getBoundingClientRect(), ft = document.getElementById('ftr').getBoundingClientRect();
-        return a.dataset.k + ':' + (r.top >= Math.max(0, hd.bottom) - 1 && r.bottom <= Math.min(innerHeight, ft.top) + 1); });
-      expect(seen, 'band ' + k + ' in view when focused').toBe(k + ':true');
+      // the course checks the place a frame after the browser's own scroll (Firefox), so the band may need a moment
+      await expect.poll(() => page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), hd = document.getElementById('hdr').getBoundingClientRect(), ft = document.getElementById('ftr').getBoundingClientRect();
+        return a.dataset.k + ':' + (r.top >= Math.max(0, hd.bottom) - 1 && r.bottom <= Math.min(innerHeight, ft.top) + 1); }), { message: 'band ' + k + ' in view when focused', timeout: 1000 }).toBe(k + ':true');
     }
     expect(errors).toEqual([]);
   });
