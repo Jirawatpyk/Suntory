@@ -317,7 +317,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri--form:not(.is-all) .t-tri__plabel, .t-tri--form.is-hero .t-spot__box { visibility: hidden; }   /* the labels belong to C2-05: not seen at C2-01, nor while the faint three fade out */
 .t-tri__panel { position: relative; overflow: hidden; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--sf-bg-soft); font: inherit; color: inherit; text-align: left; }
 .t-tri__panel .t-spot__say, .t-tri__panel .t-spot__boxname { display: none; }
-.t-tri__plabel { position: absolute; z-index: 3; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); font-size: 15px; font-weight: 800; line-height: 1.2; }
+.t-tri__plabel { position: absolute; z-index: 3; left: 12px; top: 12px; display: inline-flex; white-space: nowrap; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); font-size: 15px; font-weight: 800; line-height: 1.2; }
 .t-tri__panel.is-out { opacity: .32; translate: 0 4%; }
 .t-tri__panel.is-out > .t-spot { filter: grayscale(1); }
 .t-tri__panel.is-out .t-tri__plabel .t-tri__optname, .t-tri__panel.is-out .t-tri__plabel { text-decoration: line-through; }
@@ -363,7 +363,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri__src { margin: 0; font-size: 14px; line-height: 1.4; color: var(--sf-fg-muted); }
 
 /* ---------- the words of a side (form) ---------- */
-.t-tri__ideas { display: grid; min-height: 148px; }
+.t-tri__ideas { position: relative; display: grid; min-height: 148px; }   /* relative: a side's words that leave fade over their place in it */
 .t-tri__idea, .t-tri__recap { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
 .t-tri__idea.is-on, .t-tri.is-all .t-tri__recap { visibility: visible; opacity: 1; }
 .t-tri__name { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 24px; line-height: 1.2; font-weight: 800; }
@@ -399,12 +399,16 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri__figcell .t-tri__ghost { width: 100%; }
 .t-tri__bridge { text-wrap: balance; margin: 0; padding: var(--sf-space-3) var(--sf-space-4); border-left: 4px solid var(--sf-bg-inverse); background: var(--sf-bg-surface); border-radius: 0 var(--sf-radius-md) var(--sf-radius-md) 0; font-size: 17px; line-height: 1.4; font-weight: 800; }
 .t-tri__fb .sf-feedback { box-shadow: var(--sf-shadow-lg); }
-.t-tri.is-answered .t-tri__q { padding: var(--sf-space-3) var(--sf-space-5); }
-.t-tri.is-answered .t-tri__q .sf-statement__text { font-size: 17px; }
+.t-tri.is-answered .t-tri__q:not(.t-tri__leaving) { padding: var(--sf-space-3) var(--sf-space-5); }
+.t-tri.is-answered .t-tri__q:not(.t-tri__leaving) .sf-statement__text { font-size: 17px; }
 .t-tri--ask .t-tri__q { order: 1; } .t-tri--ask .t-tri__mid { order: 2; } .t-tri--ask .t-tri__fb { order: 3; }
 .t-tri.is-answered .t-tri__mid { grid-template-columns: 170px minmax(0, 1fr); justify-content: stretch; order: 3; }
 .t-tri.is-answered .t-tri__fb { order: 2; }
-.t-tri.is-answered .t-tri__q .sf-statement__top { display: none; }
+.t-tri.is-answered .t-tri__q:not(.t-tri__leaving) .sf-statement__top { display: none; }
+/* what leaves fades where it was (triangle.js leave()): a copy hidden from everyone, over the place it had, as it looked (the question card
+   before the answer, a side's words) */
+.t-tri .t-tri__leaving { position: absolute; z-index: 3; margin: 0; pointer-events: none; }
+.t-tri.t-tri--form .t-tri__idea.t-tri__leaving { display: block; visibility: visible; opacity: 1; animation: none; }
 .t-tri.is-answered .t-tri__figcell .t-tri__src { display: none; }
 
 .t-tri__opt { cursor: pointer; }
@@ -541,6 +545,8 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .t-tri--form .t-tri__tag--p { transition-delay: .7s, .7s, 0s, 0s; }
   .sf-motion .t-tri__chip, .sf-motion .t-spot__quote { transition: opacity var(--sf-dur-base) var(--sf-ease-out), translate var(--sf-dur-word) var(--sf-ease-out); }
   .sf-motion .t-tri__idea.is-on { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri__idea.is-on.is-after { animation-delay: calc(var(--sf-dur-fast) * 1.5); }   /* a new side's words wait for the last side's to have faded (they share a place) */
+  .sf-motion .t-tri .is-arriving { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) var(--sf-dur-fast) backwards; }   /* the feedback, the triangle, a second line: after what leaves */
   .sf-motion .t-tri--form .t-tri__idea[data-side="p"].is-on { animation-delay: .45s; }   /* Pressure's words wait for the fly, so the triangle does not pass over them (recheck, 6 Dec 2026) */
   .sf-motion .t-tri.is-all .t-tri__recap li { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) backwards; }
   .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(2) { animation-delay: .1s; } .sf-motion .t-tri.is-all .t-tri__recap li:nth-child(3) { animation-delay: .2s; }

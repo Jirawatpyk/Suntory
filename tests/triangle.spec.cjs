@@ -329,3 +329,118 @@ test('under 1024 px: nothing wider than the screen, the picture first, the subti
   check('[CB-12 CB-02 CB-07 LY-12] at 900×600, 768×1024, 390×664 and 360×640 nothing is wider than the screen and no name is cut on any line or once answered; the picture is above the side\'s words and the subtitle is in view while a line plays; on a phone Rationalisation\'s quotes come under the picture and (from 390 px) the subtitle covers none of the side\'s words; once answered the order on a phone is the question, the feedback, the triangle with the bridge, then the answers (on a tablet the answers under the question and the feedback); every key thing has at least its middle in its picture');
   assert.equal(checks(), 1); assert.deepEqual(errors, []);
 });
+
+/* With motion on, nothing jumps (the user, 6 Dec 2026, from side-by-side GIFs): the marks fade in as the answers open and go as they are
+   answered, the names sliding; at the answer the card's old words fade where they were while the feedback (and on a phone the triangle) open
+   their room or fade in, the answers sliding down on a phone; the second line opens its room; on c2-triangle the last side's words fade where
+   they were, a tag eases its width, and on a phone the triangle slides to its place with all three. Pause ends what must not be held half way;
+   a return draws the end at once. The narration is held as above. */
+test.describe('with motion', () => {
+  // not the fast mode: motion is on there only with real timing (MO-02); the narration is still held
+  const slow = courseUrl('');
+  const pager = (browser, errors) => async (vp, opts) => { const p = await newPage(browser, Object.assign({ viewport: vp }, opts || {}));
+    p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
+    await p.goto(slow); await p.click('#gate-go'); await p.locator('#home-t').waitFor(); return p; };
+  const WAAPI = a => !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition);
+  const moving = (p, sel) => p.evaluate(([sel, W]) => { const f = eval(W); const e = document.querySelector(sel); return e ? e.getAnimations().filter(f).length : -1; }, [sel, String(WAAPI)]);
+  const seek0 = (p) => p.evaluate((W) => { const f = eval(W); document.querySelectorAll('#main *').forEach(e => e.getAnimations().filter(f).forEach(a => { if (a.effect.target === e) { a.pause(); a.currentTime = 0; } })); }, String(WAAPI));
+  const finish = (p) => p.evaluate(() => document.querySelectorAll('#main *').forEach(e => e.getAnimations().forEach(a => { if (a.effect.target === e && a.playState !== 'finished') try { a.finish(); } catch (x) { /* an endless one */ } })));
+  const boxes = (p) => p.evaluate(() => { const o = {}; for (const s of ['.t-tri__q', '.t-tri__fb', '.t-tri__mid', '.t-tri__fig', '.t-tri__stage']) { const e = document.querySelector(s); const r = e && e.getClientRects().length ? e.getBoundingClientRect() : null; o[s] = r ? [r.left, r.top + scrollY, r.width, r.height].map(Math.round).join() : '-'; } return o; });
+
+  for (const [w, h] of [[1280, 720], [390, 664]]) {
+    test(`${w} × ${h}, c2-ask: the marks come and go with the names sliding; the answer's card fades where it was while the feedback comes in without a jump; the second line opens its room; Pause ends them; the end is the one motion off gives @CB-05 @CB-06 @CB-07 @CB-10 @AU-03`, async ({ browser }) => {
+      const errors = [], page = pager(browser, errors), phone = w < 768;
+      const p = await page({ width: w, height: h }, { reducedMotion: 'no-preference' });
+      assert.equal(await held(p, ASK), 'C2-06');
+      const names = () => p.evaluate(() => [...document.querySelectorAll('.t-tri__optname')].map(n => Math.round(n.getBoundingClientRect().left)).join());
+      const before = await names();
+      // the answers open: the marks (read in the same step: the fade is short and a loaded runner is slow)
+      const opened = await p.evaluate((W) => { const f = eval(W); __course.audio.play = __course.audio.__play; const cb = __n.o.onEnd; __n.o.onEnd = null; cb();
+        const radio = document.querySelector('.t-tri__radio').getAnimations().filter(f).length;
+        document.querySelectorAll('#main *').forEach(e => e.getAnimations().filter(f).forEach(a => { if (a.effect.target === e) { a.pause(); a.currentTime = 0; } }));
+        return { radio, names: [...document.querySelectorAll('.t-tri__optname')].map(n => Math.round(n.getBoundingClientRect().left)).join() }; }, String(WAAPI));
+      assert.deepEqual(opened, { radio: 1, names: before }, 'the round mark fades in and the names start where they were');
+      await finish(p);
+      assert.notEqual(await names(), before, 'and end after the marks');
+      check('[CB-05] with motion on the round marks fade in as the answers open and the names slide over from where they were');
+      // the answer
+      const was = await p.evaluate(() => { const q = document.querySelector('.t-tri__q').getBoundingClientRect(), st = document.querySelector('.t-tri__stage').getBoundingClientRect(); return { q: [q.left, q.top, q.width, q.height].map(Math.round).join(), stage: Math.round(st.top) }; });
+      await hold(p);
+      const at0 = await p.evaluate(([W, phone]) => { const f = eval(W), q0 = document.querySelector('.t-tri__q').getBoundingClientRect(), s0 = document.querySelector('.t-tri__stage').getBoundingClientRect();   // read in the same step: the page may still be scrolling
+        document.querySelector('.t-tri__opt[data-side="p"]').click();
+        const g = document.querySelector('.t-tri > .t-tri__leaving'), q = document.querySelector('.t-tri__q:not(.t-tri__leaving)'), fb = document.querySelector('.t-tri__fb'), st = document.querySelector('.t-tri__stage');
+        document.querySelectorAll('#main *').forEach(e => e.getAnimations().filter(f).forEach(a => { if (a.effect.target === e) { a.pause(); a.currentTime = 0; } }));
+        const r = g && g.getBoundingClientRect();
+        return { copy: !!g && g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('inert') && !g.querySelector('[id]') && !g.id, at: r ? [r.left, r.top, r.width, r.height].map(Math.round).join() : '', top: !!g && getComputedStyle(g.querySelector('.sf-statement__top')).display !== 'none',
+          rooms: phone ? null : [Math.round(q.getBoundingClientRect().height), Math.round(fb.getBoundingClientRect().height)], stage: Math.round(st.getBoundingClientRect().top),
+          was: { q: [q0.left, q0.top, q0.width, q0.height].map(Math.round).join(), stage: Math.round(s0.top) } }; }, [String(WAAPI), phone]);
+      Object.assign(was, at0.was);
+      const near = (a, b) => String(a).split(',').every((x, i) => Math.abs(+x - +String(b).split(',')[i]) <= 1);   // within a pixel (sub-pixel rounding differs by engine)
+      assert.deepEqual({ copy: at0.copy, at: near(at0.at, was.q), top: at0.top }, { copy: true, at: true, top: true }, 'the old card is copied where it was, as it was, hidden from everyone ' + JSON.stringify([at0, was]));
+      if (phone) assert.ok(near(at0.stage, was.stage), 'on a phone the answers start where they were ' + at0.stage + ' ' + was.stage);
+      else assert.ok(near(at0.rooms.join(), [+was.q.split(',')[3], 0].join()), 'in the column the card starts at its old height and the feedback at none ' + at0.rooms);
+      check('[CB-06 CB-07] with motion on, at the answer the card\'s old words fade where they were (a copy hidden from everyone) while the feedback comes in: its room opens in the column, the answers slide down on a phone');
+      // Pause ends what must not be held half way
+      await p.evaluate(() => { document.querySelectorAll('#main *').forEach(e => e.getAnimations().forEach(a => { if (a.playState === 'paused') a.play(); })); SF.motion.hold(true); });
+      const heldNow = await p.evaluate((W) => { const f = eval(W); return [...document.querySelectorAll('.t-tri__q, .t-tri__fb, .t-tri__mid, .t-tri__stage, .t-tri__fig, .t-tri__leaving')].map(e => e.getAnimations().filter(a => a.playState === 'running' || a.playState === 'paused').length).reduce((a, b) => a + b, 0); }, String(WAAPI));
+      assert.equal(heldNow, 0, 'Pause ends the rooms, the slide and the copy at once');
+      await p.evaluate(() => SF.motion.hold(false));
+      await p.waitForFunction(() => !document.querySelector('.t-tri__leaving'));
+      check('[AU-03] Pause in the middle of the answer ends the rooms, the slide and the fading copy at once');
+      // the second line: the why-not line and the bridge
+      const fbH = await p.evaluate(() => Math.round(document.querySelector('.t-tri__fb').getBoundingClientRect().height));
+      const second = await p.evaluate((W) => { const f = eval(W); __course.audio.play = __course.audio.__play; const cb = __n.o.onEnd; __n.o.onEnd = null; cb();
+        const fb = document.querySelector('.t-tri__fb'), w = document.querySelector('.t-tri__whynot'), a = fb.getAnimations().filter(f);
+        a.forEach(x => { x.pause(); x.currentTime = 0; });
+        return { room: a.length, at0: Math.round(fb.getBoundingClientRect().height), fading: w.classList.contains('is-arriving'), hold: fb.hasAttribute('data-finish-on-hold') }; }, String(WAAPI));
+      assert.deepEqual(Object.assign({}, second, { at0: near(second.at0, fbH) }), { room: 1, at0: true, fading: true, hold: true }, 'the room of the feedback opens from its old height as the why-not line fades in ' + JSON.stringify(second) + ' ' + fbH);
+      await finish(p);
+      check('[CB-10] with motion on the why-not line fades in as the feedback opens its room from the height it had; the room ends at once under Pause');
+      const end1 = await boxes(p);
+      // the same answer with motion off ends in the same place
+      const off = await page({ width: w, height: h }, { reducedMotion: 'reduce' });
+      await held(off, ASK); await end(off); await hold(off); await off.locator('.t-tri__opt[data-side="p"]').click(); await end(off); await off.waitForTimeout(100);
+      await p.evaluate(() => scrollTo(0, 0)); await off.evaluate(() => scrollTo(0, 0));
+      assert.deepEqual(await boxes(p), await boxes(off), 'the end is the one motion off gives');
+      assert.equal(await off.evaluate(() => document.querySelectorAll('.t-tri__leaving, .is-arriving').length), 0, 'motion off: nothing fades');
+      check('[CB-07 MO-02] the end of every ease is the layout motion off gives; with motion off nothing is copied or faded');
+      assert.ok(end1['.t-tri__fb'] !== '-');
+      await off.close(); await p.close();
+      assert.equal(checks(), 5); assert.deepEqual(errors, []);
+    });
+  }
+
+  test('c2-triangle: the last side\'s words fade where they were and the next wait for them; a tag eases its width; on a phone the triangle slides to its place with all three; Pause ends them; a return draws the end at once @CB-02 @CB-03 @AU-03', async ({ browser }) => {
+    const errors = [], page = pager(browser, errors);
+    for (const [w, h] of [[768, 1024], [390, 664]]) {
+      const p = await page({ width: w, height: h }, { reducedMotion: 'no-preference' }), at = w + '×' + h;
+      await held(p, FORM);
+      await step(p, 0); await step(p, 1); await p.waitForTimeout(1500); await step(p, 1, 1); await finish(p);   // Pressure, its words in
+      const tagW = await p.evaluate(() => document.querySelector('.t-tri__tag--p').offsetWidth);
+      const swap = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[2], 2);
+        const g = document.querySelector('.t-tri__ideas > .t-tri__leaving'), next = document.querySelector('.t-tri__idea.is-on'), tag = document.querySelector('.t-tri__tag--p'), ta = tag.getAnimations().filter(f);
+        ta.forEach(a => { a.pause(); a.currentTime = 0; });
+        return { copy: !!g && g.getAttribute('aria-hidden') === 'true' && g.hasAttribute('inert') && g.querySelector('.t-tri__name').textContent.includes('Pressure'), next: next.getAttribute('data-side'), waits: next.classList.contains('is-after') && parseFloat(getComputedStyle(next).animationDelay) > 0,
+          tag: ta.length, tagAt0: tag.offsetWidth }; }, String(WAAPI));
+      assert.deepEqual(swap, { copy: true, next: 'o', waits: true, tag: tagW ? 1 : 0, tagAt0: tagW }, at + ': the swap ' + JSON.stringify(swap));   // a phone's small triangle shows no tags
+      await p.evaluate(() => SF.motion.hold(true));
+      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.t-tri__leaving, .t-tri__tag')].map(e => e.getAnimations().filter(a => a.playState === 'running').length).reduce((a, b) => a + b, 0)), 0, at + ': Pause ends the copy and the tag');
+      await p.evaluate(() => SF.motion.hold(false)); await p.waitForFunction(() => !document.querySelector('.t-tri__leaving'));
+      await step(p, 3); await finish(p);
+      const fig = await p.evaluate(() => { const r = document.querySelector('.t-tri__fig').getBoundingClientRect(); return [r.left, r.top].map(Math.round).join(); });
+      const all = await p.evaluate((W) => { const f = eval(W); __n.o.onLine(__n.lines[4], 4); const e = document.querySelector('.t-tri__fig'), a = e.getAnimations().filter(f);
+        a.forEach(x => { x.pause(); x.currentTime = 0; }); const r = e.getBoundingClientRect(); return { slides: a.length, at0: [r.left, r.top].map(Math.round).join(), copy: !!document.querySelector('.t-tri__ideas > .t-tri__leaving') }; }, String(WAAPI));
+      if (w < 768) assert.deepEqual(all, { slides: 1, at0: fig, copy: true }, at + ': with all three the triangle slides from its place');
+      else assert.deepEqual({ slides: all.slides, copy: all.copy }, { slides: 0, copy: true }, at + ': with all three the last side\'s words fade; the triangle has not moved');
+      await finish(p); await end(p);
+      // a return draws the end at once: nothing copied, nothing easing
+      await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c2-ask'); __course.engine.go(i); });
+      await hold(p); await go(p, FORM); await p.waitForTimeout(200);
+      assert.deepEqual(await p.evaluate((W) => { const f = eval(W); return [document.querySelectorAll('.t-tri__leaving').length, [...document.querySelectorAll('.t-tri *')].filter(e => e.getAnimations().filter(f).length).length]; }, String(WAAPI)), [0, 0], at + ': a return is at rest');
+      await p.close();
+    }
+    check('[CB-02] with motion on, at a new side the last side\'s words fade where they were (a copy hidden from everyone) and the next wait for them, and a tag eases its width; Pause ends both');
+    check('[CB-03] with motion on, with all three on a phone the triangle slides from its place to its new one (it does not move from 768 px); a return draws the end at once');
+    assert.equal(checks(), 2); assert.deepEqual(errors, []);
+  });
+});

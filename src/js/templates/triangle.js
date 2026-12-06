@@ -117,6 +117,41 @@
     }
   };
 
+  /* Nothing jumps (the user, 6 Dec 2026, from side-by-side GIFs): what changes size or place on these screens eases there, only with motion on
+     and nothing held, and never on a return (its end state is drawn at once). Every duration and easing is a token. An ease that must not be
+     held half way (a room that would cut its words, a box sliding over another) is marked for Pause while it runs (motion.js hold() ends it). */
+  function easing() { return SF.motion.on() && !SF.motion.held; }
+  function boxOf(el) { return el && el.getClientRects().length ? el.getBoundingClientRect() : null; }
+  function finishing(el, a) { if (!a) return a; el.setAttribute('data-finish-on-hold', ''); var off = function () { el.removeAttribute('data-finish-on-hold'); }; a.finished.then(off, off); return a; }
+  function slide(el, from, to, o) {   // from its old box to its new one (translate; scale where the size changed): o.ms, o.scale
+    o = o || {}; var dx = from.left - to.left, dy = from.top - to.top, k = o.scale && to.width ? from.width / to.width : 1;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < 0.01) return null;
+    var a = { translate: dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px' }, b = { translate: '0px 0px' };
+    if (o.scale) { a.scale = k.toFixed(3); b.scale = '1'; a.transformOrigin = b.transformOrigin = '0 0'; }
+    return finishing(el, el.animate([a, b], { duration: o.ms || SF.motion.ms('--sf-dur-arrive'), easing: SF.motion.token('--sf-ease-out') }));
+  }
+  function fadeIn(el) {   // the words fade in where they are (course.css .is-arriving)
+    el.classList.remove('is-arriving'); void el.offsetWidth; el.classList.add('is-arriving');
+    var a = el.getAnimations().filter(function (x) { return x.animationName === 'sf-fade-in'; })[0], off = function () { el.classList.remove('is-arriving'); };
+    if (a) { finishing(el, a); a.finished.then(off, off); } else off();
+  }
+  /* a copy of what leaves, hidden from everyone and from the keyboard, fading over the place it had (inside host, so its own styles hold) */
+  function leave(el, box, host) {
+    var hb = host.getBoundingClientRect(), g = el.cloneNode(true);
+    [g].concat([].slice.call(g.querySelectorAll('[id]'))).forEach(function (e) { e.removeAttribute('id'); });
+    g.classList.add('t-tri__leaving'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('inert', ''); g.setAttribute('data-finish-on-hold', '');
+    g.style.left = (box.left - hb.left) + 'px'; g.style.top = (box.top - hb.top) + 'px'; g.style.width = box.width + 'px';
+    host.appendChild(g);
+    var gone = function () { g.remove(); };
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SF.motion.ms('--sf-dur-fast') * 1.5, easing: SF.motion.token('--sf-ease-out'), fill: 'forwards' }).finished.then(gone, gone);
+    return g;
+  }
+  /* once the rooms have opened (cancelled or not), then fn */
+  function opened(rooms, fn) {
+    rooms = rooms.filter(Boolean); if (!rooms.length) { fn(); return; }
+    Promise.all(rooms.map(function (a) { return a.finished.catch(function () {}); })).then(fn);
+  }
+
   function parts(ctx) {
     var root = ctx.main.querySelector('.t-tri'), q = function (s) { return [].slice.call(root.querySelectorAll(s)); };
     return { root: root, q: q, fig: root.querySelector('.t-tri__fig'), ghost: root.querySelector('.t-tri__ghost'), stage: root.querySelector('.t-tri__stage') };
@@ -140,16 +175,23 @@
         from = startOf(all.from, all.vo.text), ALL = sides.length + 1,
         slides = P.q('.t-tri__slide'), bars = P.q('.t-tri__bar'), dots = P.q('.t-tri__dots'), tags = P.q('.t-tri__tag'), ideas = P.q('.t-tri__idea'), recap = P.root.querySelector('.t-tri__recap'),
         panels = P.q('.t-tri__panel'), cues = sides.map(function (s) { return s.words.split(' · ').map(function (w) { return startOf(w, s.vo.text); }); });
-    var last = -1;
-    /* What the screen shows follows from where the narration is (line i, f of the way through), so Replay rebuilds it from the start. */
-    function view(i, f) {
+    var last = -1, box = P.root.querySelector('.t-tri__ideas');
+    /* What the screen shows follows from where the narration is (line i, f of the way through), so Replay rebuilds it from the start.
+       live: a step of the narration as it plays (never the first draw, nor the end drawn at once on a return): where the side changes, the
+       last side's words fade where they were and the new ones wait for them, a tag eases its width as its name comes or goes, and with all
+       three the triangle slides to its new place where it has one (a phone). */
+    function view(i, f, live) {
       var gone = i === ALL && f >= from, cur = i >= 1 && i < ALL ? i - 1 : -1;
+      var step = live && cur !== last && easing() && !P.root.classList.contains('is-hero'),
+          was = step ? { idea: last >= 0 && ideas[last].classList.contains('is-on') ? ideas[last].getBoundingClientRect() : null, fig: boxOf(P.fig),
+            tags: tags.map(function (t) { return { now: t.classList.contains('is-now'), w: t.offsetWidth }; }), all: P.root.classList.contains('is-all') } : null;
       hero(P, i === 0);
       P.root.classList.toggle('is-all', i >= ALL); P.root.classList.toggle('is-gone', gone);
       sides.forEach(function (s, k) {
         var drawn = k < i, out = gone && k === away;
         bars[k].classList.toggle('is-on', drawn); bars[k].classList.toggle('is-now', k === cur); bars[k].classList.toggle('is-out', out); dots[k].classList.toggle('is-shown', out);
         tags[k].classList.toggle('is-on', drawn); tags[k].classList.toggle('is-now', k === cur); tags[k].classList.toggle('is-out', out);
+        ideas[k].classList.toggle('is-after', !!(was && was.idea) && k === cur);
         ideas[k].classList.toggle('is-on', k === cur);
         [].forEach.call(ideas[k].querySelectorAll('.t-tri__chip'), function (c, j) { c.classList.toggle('is-on', k < cur || (k === cur && f >= cues[k][j])); });
         [].forEach.call(slides[k].querySelectorAll('.t-spot__quote'), function (c, j) { c.classList.toggle('is-on', k < cur || (k === cur && f >= cues[k][j])); });
@@ -159,6 +201,15 @@
         panels[k].classList.toggle('is-out', out);
         recap.children[k].classList.toggle('is-out', out);
       });
+      if (step) {
+        if (was.idea) leave(ideas[last], was.idea, box);
+        tags.forEach(function (t, k) {
+          if (t.classList.contains('is-now') === was.tags[k].now || !was.tags[k].w) return;
+          var w = t.offsetWidth; if (Math.abs(w - was.tags[k].w) < 1) return;
+          finishing(t, t.animate([{ width: was.tags[k].w + 'px', overflow: 'hidden', whiteSpace: 'nowrap' }, { width: w + 'px', overflow: 'hidden', whiteSpace: 'nowrap' }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') }));
+        });
+        if (!was.all && P.root.classList.contains('is-all') && was.fig) slide(P.fig, was.fig, P.fig.getBoundingClientRect());
+      }
       last = cur;
     }
     /* the empty triangle is placed over the stage by measuring both: again whenever either changes size (a resize, the font arriving, the column filling) */
@@ -166,7 +217,7 @@
     if (size) { size.observe(P.stage); size.observe(P.ghost); } else window.addEventListener('resize', function again() { if (!P.root.isConnected) { window.removeEventListener('resize', again); return; } if (P.root.classList.contains('is-hero')) hero(P, true); });
     view(0, 0);
     ctx.listen(lines, 'Listen, then continue.', function (quiet) { view(ALL, 1); ctx.done(quiet); },
-      { onLine: function (l, i) { view(i, 0); }, onProgress: function (l, i, f) { view(i, f); } });
+      { onLine: function (l, i) { view(i, 0, true); }, onProgress: function (l, i, f) { view(i, f, true); } });
   }
 
   function quiz(sc, ctx) {
@@ -175,8 +226,24 @@
     var answer = keys.indexOf(ctx.answer) >= 0 ? ctx.answer : null, heard = ctx.answer === 'i', won = keys.indexOf(sc.answer), ready = false,
         payFrom = sc.payoff ? startOf(sc.payoff.from, sc.why.text) : 1, paid = false,
         opts = P.root.querySelector('.t-tri__opts'), btns = P.q('.t-tri__opt'), fb = P.root.querySelector('.t-tri__fb'), bridge = P.root.querySelector('.t-tri__bridge'),
-        bars = P.q('.t-tri__bar'), dots = P.q('.t-tri__dots'), tags = P.q('.t-tri__tag');
+        bars = P.q('.t-tri__bar'), dots = P.q('.t-tri__dots'), tags = P.q('.t-tri__tag'),
+        Q = P.root.querySelector('.t-tri__q'), mid = P.root.querySelector('.t-tri__mid'), fig = mid.querySelector('.t-tri__fig');
     sides.forEach(function (s, k) { bars[k].classList.add('is-on'); tags[k].classList.add('is-on'); });
+    /* the boxes in the column: a flex box from 768 px (rooms open there, a gap and all); a phone lays them in the screen's one grid, where a
+       room cannot hide a row's gap, so there they fade in at their place and the answers slide down from where they were */
+    /* the answers' labels: the pill eases its width and the number and name slide from where they were (a mark comes or goes before them) */
+    function labelsNow() { return P.q('.t-tri__plabel').map(function (l) { var x = {}; ['t-tri__num', 't-tri__optname'].forEach(function (c) { var e = l.querySelector('.' + c); if (e) x[c] = e.getBoundingClientRect().left; }); return { w: l.offsetWidth, x: x }; }); }
+    function labelsEase(was) {
+      var dur = SF.motion.ms('--sf-dur-base'), ease = SF.motion.token('--sf-ease-out');
+      P.q('.t-tri__plabel').forEach(function (l, i) {
+        if (Math.abs(l.offsetWidth - was[i].w) >= 1) l.animate([{ width: was[i].w + 'px' }, { width: l.offsetWidth + 'px' }], { duration: dur, easing: ease });   // its words slide inside it from where they were, so nothing needs clipping
+        Object.keys(was[i].x).forEach(function (c) { var e = l.querySelector('.' + c); if (!e) return; var dx = was[i].x[c] - e.getBoundingClientRect().left;
+          if (Math.abs(dx) >= 1) e.animate([{ translate: dx.toFixed(1) + 'px 0px' }, { translate: '0px 0px' }], { duration: dur, easing: ease }); });
+        var r = l.querySelector('.t-tri__radio'); if (r && r.getClientRects().length && !was[i].radio) r.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: dur, easing: ease });
+      });
+    }
+    function inColumn() { var p = fb.parentElement; return getComputedStyle(p).display !== 'contents'; }
+    function gap(el) { return parseFloat(getComputedStyle(el.parentElement).rowGap) || 0; }
     /* pointing at an answer, or tabbing to it, lights its side of the triangle */
     function hot(key) { if (key && (answer || !ready)) key = ''; P.root.setAttribute('data-hot', key || ''); }
     opts.addEventListener('pointerover', function (e) { var b = e.target.closest('.t-tri__opt'); hot(b ? b.getAttribute('data-side') : ''); });
@@ -189,7 +256,15 @@
       bars[won].classList.add('is-out'); dots[won].classList.add('is-shown'); P.root.classList.add('is-paid');
       btns[won].querySelector('.t-spot').classList.add(now ? 'is-take' : 'is-gone');
     }
-    function settle(quiet) { reveal(); payoff(!quiet); var w = fb.querySelector('.t-tri__whynot'); if (w) w.hidden = false; if (bridge) bridge.hidden = false; if (!quiet) SF.chrome.show(fb, bridge || fb); }   // the bridge, the chapter's last word, is brought into view where the page scrolls
+    /* the why-not line and the bridge: each box opens its room from the height it had as its line fades in (a line already shown, as after a
+       Replay, stays); the bridge, the chapter's last word, is brought into view once the rooms are open, where the page scrolls */
+    function settle(quiet) {
+      reveal(); payoff(!quiet);
+      var go = !quiet && easing(), was = go ? { fb: fb.getBoundingClientRect().height, mid: boxOf(mid) && mid.getBoundingClientRect().height } : null;
+      [fb.querySelector('.t-tri__whynot'), bridge].forEach(function (l) { if (l && l.hidden) { l.hidden = false; if (go) fadeIn(l); } });
+      var rooms = go ? [finishing(fb, SF.motion.room(fb, was.fb)), was.mid ? finishing(mid, SF.motion.room(mid, was.mid)) : null] : [];
+      if (!quiet) opened(rooms, function () { SF.chrome.show(fb, bridge || fb); });
+    }
     /* The learner's own answer is marked at once; where it was not the answer, the answer is shown when the Narrator gives it (C2-09), so the
        verdict is heard before it is seen. */
     var shown = false;
@@ -200,8 +275,10 @@
       b.setAttribute('data-state', 'correct'); b.classList.add('is-expected');
       b.querySelector('.t-tri__plabel').innerHTML = SF.mark('correct') + '<span class="t-tri__optname">' + h(s.name) + '<span class="sf-visually-hidden">, correct answer</span></span>';
     }
-    function mark() {
+    function mark(fresh) {
       if (!answer || fb.getAttribute('data-for')) return;
+      var go = fresh && easing(), was = go ? { q: Q.getBoundingClientRect(), mid: boxOf(mid), fig: boxOf(fig), stage: P.stage.getBoundingClientRect(), labels: labelsNow() } : null;
+      if (go) leave(Q, was.q, P.root);   // the card's old words (the label, the larger question) fade where they were
       fb.setAttribute('data-for', answer); hot('');
       var ok = answer === sc.answer;
       sides.forEach(function (s, k) {
@@ -217,10 +294,32 @@
       fb.innerHTML = '<div class="sf-feedback sf-feedback--' + (ok ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(ok ? 'check' : 'x') + ' ' + h((ok ? sc.right : sc.wrong).text) + '</div><p class="sf-feedback__body">' + h(sc.why.text) + '</p>' +
         (!ok && sc.whyNot && sc.whyNot[answer] ? '<p class="sf-feedback__body t-tri__whynot" hidden>' + h(sc.whyNot[answer]) + '</p>' : '') +
         (sc.fact ? '<p class="sf-feedback__fact">' + h(sc.fact.text) + ' <span>Source:&nbsp;' + h(sc.fact.source) + (sc.fact.cite ? ', <cite>' + h(sc.fact.cite) + '</cite>' : '') + '</span></p>' : '') + '</div>';
+      return go ? arrive(was) : [];
+    }
+    /* The answer arrives: in a column the card takes its new size and the feedback (and the triangle, where it was hidden) open their rooms,
+       so what is under them moves with them; the small triangle goes from its old box to its new one inside its cell. On a phone the feedback
+       and the triangle fade in at their place and the answers slide down from where they were. Returns the rooms. */
+    function arrive(was) {
+      var rooms = [];
+      labelsEase(was.labels.map(function (l) { l.radio = true; return l; }));   // the round marks go: the names slide back
+      fadeIn(Q); fadeIn(fb); if (!was.mid) fadeIn(mid);   // the card's new words come in after its old ones have faded
+      if (inColumn()) {
+        rooms.push(finishing(Q, SF.motion.room(Q, was.q.height)), finishing(fb, SF.motion.room(fb, 0, { gap: gap(fb) })));
+        if (!was.mid) rooms.push(finishing(mid, SF.motion.room(mid, 0, { gap: gap(mid) })));
+        else {
+          rooms.push(finishing(mid, SF.motion.room(mid, was.mid.height)));
+          var m = mid.getBoundingClientRect(), f = fig.getBoundingClientRect();   // the figure's place in its cell, then and now
+          slide(fig, { left: was.fig.left - was.mid.left, top: was.fig.top - was.mid.top, width: was.fig.width }, { left: f.left - m.left, top: f.top - m.top, width: f.width }, { scale: true });
+        }
+      } else slide(P.stage, was.stage, P.stage.getBoundingClientRect());
+      return rooms;
     }
     /* the question has been heard: the pictures are answers now */
     function open(arrive) {
+      /* the marks: each fades in and the number and name slide over to make room (only as the question ends, never on a return) */
+      var go = arrive && easing(), was = go ? labelsNow() : null;
       ready = true; P.root.classList.add('is-ready');
+      if (go) labelsEase(was);
       btns.forEach(function (b) { if (!answer) { b.removeAttribute('aria-disabled'); b.removeAttribute('aria-describedby'); } });   // until now the footer said why ("Listen, then answer.")
       if (!ctx.seen && !answer) ctx.status(PROMPT);
       var hover = window.matchMedia && window.matchMedia('(hover: hover)').matches,   // a tap leaves :hover and focus behind; only a real pointer or the keyboard counts
@@ -230,12 +329,12 @@
     }
     function feedback(announce) {
       var ok = answer === sc.answer, said = [ok ? sc.right : sc.wrong, sc.why], not = !ok && sc.whyNot ? sc.whyNot[answer] : '', f = sc.fact;
-      open(false); mark();
+      open(false); var rooms = mark(announce);
       if (announce) SF.chrome.announce([said[0].text, said[1].text, not, f ? f.text + ' Source: ' + f.source + (f.cite ? ', ' + f.cite : '') + '.' : '', sc.bridge || ''].filter(Boolean).join(' '));
       ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { settle(quiet); ctx.done(quiet); },
         { onLine: function (l, i) { if (i === 1) reveal(); }, onProgress: function (l, i, at) { if (i === 1) reveal(); if (i === 1 && at >= payFrom) payoff(true); } });
       if (!announce) reveal();
-      if (announce) SF.chrome.show(fb, fb);
+      if (announce) opened(rooms, function () { SF.chrome.show(fb, fb); });   // brought into view once the rooms are open
     }
     opts.addEventListener('click', function (e) {
       var b = e.target.closest('.t-tri__opt'); if (!b || !ready || answer || b.disabled) return;
