@@ -164,11 +164,12 @@ SF.chrome = (function () {
     built = true; requestAnimationFrame(function () { built = false; });   // a footer just built gets its first status before it is drawn: that one is not eased (it would dip from the empty footer's height)
     o = o || {};
     if (kind === 'none') { ftr.hidden = true; ftr.innerHTML = ''; return; }
-    var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
+    var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + (o.nextIcon === 'arrow-left' ? ic('arrow-left', 'sf-icon sf-icon--btn') + ' ' + h(o.nextLabel || 'Next') : h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn')) + '</button>';   // a main button that goes back (the review's last case) has its arrow first, pointing back
     var back = o.back === false ? '' : '<button type="button" class="sf-btn sf-btn--secondary sf-btn--collapse" data-act="back">' + ic('arrow-left', 'sf-icon sf-icon--btn') + ' <span class="sf-btn__label">Back</span></button>';
     if (kind === 'page') {
-      ftr.className = 'sf-footer sf-footer--page';
-      ftr.innerHTML = '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
+      ftr.className = 'sf-footer sf-footer--page' + (o.pager ? ' sf-footer--pager' : '');
+      ftr.innerHTML = (o.lead ? '<button type="button" class="sf-btn sf-btn--text sf-footer__lead" data-act="lead">' + ic('arrow-left', 'sf-icon sf-icon--btn') + ' ' + h(o.lead) + '</button>' : '') +   // a pager's text button at the start (ctx.pager)
+        '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     } else {
       ftr.className = 'sf-footer';
       ftr.innerHTML = '<button type="button" class="sf-icon-btn" aria-label="Replay" data-act="replay">' + ic('rotate-ccw') + '</button>' +
@@ -214,6 +215,8 @@ SF.chrome = (function () {
     else if (act === 'leave') openLeave();
     else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
     else if (act === 'back') SF.engine.back();
+    else if (act === 'lead') SF.engine.lead();
+    else if (act === 'to') SF.engine.to(+b.getAttribute('data-to'));   // a header button of a screen's pager (ctx.pager): the review's ReviewRail
     else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce(SUBS_WHY + '.'); b.classList.remove('is-tip-off'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
     else if (act === 'replay') A.replay();
     else if (act === 'pause') {   // Pause and Play hold and free the whole screen (AU-03); after the last line, Play starts the narration again, or frees a held screen (AU-27)

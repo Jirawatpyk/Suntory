@@ -5,10 +5,12 @@ window.SF = window.SF || {};
 SF.templates = {};
 SF.engine = (function () {
   'use strict';
-  var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, holdUntil = 0,
+  var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
       CALM = /[?&]fast=1/.test(location.search), part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   function S() { return SF.state.data; }
+  /* A pager's step (ctx.pager) is a move too: a double click or a held Enter steps once, and the second press does not land on what the step drew (the review's last case returns to the result) */
+  function held() { if (Date.now() < moved) return true; moved = Date.now() + (HOLD ? 400 : 0); return false; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
   function last(ch) { for (var i = screens().length - 1; i >= 0; i--) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -98,7 +100,7 @@ SF.engine = (function () {
       '<span>Erica and ' + who.length + ' colleagues</span></div>';
   }
   function home() {
-    cur = -1; S().c = -1; override = null; SF.audio.stop(); SF.music.screen(null); theme(false);
+    cur = -1; S().c = -1; override = null; pager = null; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
     var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
@@ -155,7 +157,7 @@ SF.engine = (function () {
     if (i > S().m || i >= screens().length) return;
     var from = screens()[cur], kept = Math.abs(i - cur) === 1 && samePlace(from, screens()[i]) ? SF.motion.keep(main) : null;   // MO-19
     SF.audio.stop();
-    cur = i; S().c = i; override = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
+    cur = i; S().c = i; override = null; pager = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
     report(sc);
     var ch = typeof sc.chapter === 'number' ? COURSE.chapters[sc.chapter - 1] : null, sec = section(sc.chapter);
@@ -180,6 +182,17 @@ SF.engine = (function () {
         if (label) SF.chrome.setNext(!!enabled, null);
       },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
+      quiet: function () { return Date.now() < moved; },   // the double-click hold after a move (a screen, or a pager's step) is still running: a screen's own buttons wait it out
+      /* A view of a hub screen that steps through items (CaseReview, T06) lends itself the page footer: pager({ lead: {label, fn}, back: fn,
+         next: {label, icon, fn}, to: fn }). lead is a text button at the footer's start; back and next are the footer's own Back and main
+         button; to(n) answers a header button with data-act="to" data-to="n". pager(null) takes the footer away again. */
+      pager: function (o) {
+        if (i !== cur) return;
+        pager = o || null;
+        if (!o) { SF.chrome.setFooter('none'); return; }
+        SF.chrome.setFooter('page', { pager: true, lead: o.lead && o.lead.label, back: o.back ? undefined : false, nextLabel: (o.next || {}).label, nextIcon: (o.next || {}).icon });
+        SF.chrome.setNext(true, '');
+      },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
       answerOf: function (id) { return S().a[id]; },   // read only: another screen's saved answer (a scene showing the results of an inbox, T03)
       say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); },
@@ -358,8 +371,10 @@ SF.engine = (function () {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
     problems: [], check: checkAll, limits: LIMITS, texts: texts,
     go: go, home: home,
-    next: function () { if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
-    back: function () { if (Date.now() < moved) return; go(cur - 1); },
+    next: function () { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    back: function () { if (pager && pager.back) { if (!held()) pager.back(); return; } if (Date.now() < moved) return; go(cur - 1); },
+    lead: function () { if (pager && pager.lead && !held()) pager.lead.fn(); },   // the pager's text button (ctx.pager)
+    to: function (n) { if (pager && pager.to && !held()) pager.to(n); },   // a header button data-act="to" (ctx.pager)
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
     chapterState: chapterState, chaptersDone: chaptersDone, section: section,
     chapterStarted: function (ch) { return S().m > first(ch); },

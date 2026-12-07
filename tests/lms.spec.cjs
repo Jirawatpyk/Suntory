@@ -136,8 +136,11 @@ for (const ver of ['1.2', '2004']) {
       assert.ok((await p.locator('#main h1').textContent()).startsWith('Not this time.')); assert.equal(st[K.raw], '70');
       if (ver === '1.2') assert.equal(st[K.status], 'failed'); else { assert.equal(st['cmi.success_status'], 'failed'); assert.equal(st[K.status], 'incomplete'); assert.equal(st['cmi.score.scaled'], '0.70'); }
       assert.equal(JSON.parse(st['cmi.suspend_data']).s.join(), '70,1,0'); ok('[LMS-08] 7 of 10 on the screens: score 70 and failed reach the LMS, not completed');
-      { const lv = () => p.locator('#hdr [data-act="leave"]').count(); const onResult = await lv(); await p.click('[data-do="review"]'); const onReview = await lv(); await p.click('[data-do="result"]'); assert.deepEqual([onResult, onReview], [1, 1]); ok('[SH-24] the result and the review carry Leave course in the header'); }
-      await p.click('[data-do="review"]'); await p.click('[data-do="result"]'); await p.evaluate(() => __course.engine.go(__course.engine.current));
+      { const hd = () => p.evaluate(() => [document.querySelectorAll('#hdr [data-act="chapters"]').length, document.querySelectorAll('#hdr [data-act="leave"]').length].join());
+        const onResult = await hd(); await p.click('[data-do="review"]'); const onReview = await hd();
+        await p.click('#hdr [data-act="chapters"]'); const inMenu = await p.locator('#dlg-chapters button:has-text("Leave course")').count(); await p.keyboard.press('Escape');
+        await p.click('#ftr [data-act="lead"]'); assert.deepEqual([onResult, onReview, inMenu], ['1,0', '1,0', 1]); ok('[SH-24] the result and the review have the Chapters menu, with Leave course in it'); }
+      await p.click('[data-do="review"]'); await p.click('#ftr [data-act="lead"]'); await p.evaluate(() => __course.engine.go(__course.engine.current));
       assert.equal(await raws(), '70'); assert.equal(await p.evaluate(() => __course.state.data.s[1]), 1); ok('[LMS-11] looking at the result again sends nothing and counts no new attempt');
       await p.click('[data-do="retake"]'); st = await p.evaluate(() => __store);
       assert.equal(JSON.parse(st['cmi.suspend_data']).m, 'a-q1'); assert.deepEqual(JSON.parse(st['cmi.suspend_data']).a, {}); ok('[LMS-12] Retake: answers cleared and progress back at question 1, saved to the LMS');

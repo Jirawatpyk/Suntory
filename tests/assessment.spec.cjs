@@ -29,6 +29,12 @@ const card = page => page.evaluate(() => ({ h1: document.querySelector('#main h1
   score: document.querySelector('.sf-result__score strong').textContent, line: document.querySelector('.sf-result__score span').textContent, note: (document.querySelector('.t-result__note') || {}).textContent || '',
   buttons: [...document.querySelectorAll('.sf-result__actions button')].map(x => x.textContent.trim()).join(' | '), footer: document.getElementById('ftr').hidden, focus: document.activeElement.tagName }));
 const st = page => page.evaluate(() => { const d = __course.state.data; return { s: d.s.join(), res: d.a['a-result'], next: d.m > COURSE.screens.findIndex(s => s.id === 'a-result') }; });
+/* the review (CaseReview): the case shown, the footer's buttons as seen, focus, and the live region */
+const rvState = page => page.evaluate(() => ({ title: document.querySelector('#hdr strong').textContent, eyebrow: document.querySelector('#hdr .sf-eyebrow').textContent,
+  ftr: [...document.querySelectorAll('#ftr button')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent.trim()).join(' | '),
+  focus: document.activeElement.id || document.activeElement.getAttribute('data-to') || document.activeElement.getAttribute('data-act') || document.activeElement.tagName,
+  current: (document.querySelector('[data-act="to"][aria-current="step"]') || {}).getAttribute ? document.querySelector('[data-act="to"][aria-current="step"]').getAttribute('data-to') : null }));
+const live = page => page.waitForFunction(() => document.getElementById('live').textContent).then(() => page.evaluate(() => document.getElementById('live').textContent));
 /* the longest any running animation on the screen still has to go, from now, in ms (a held or endless one counts as Infinity) */
 const longest = page => page.evaluate(() => Math.max(0, ...document.getAnimations().map(a => { const t = a.effect.getComputedTiming(); return t.endTime === Infinity ? Infinity : t.endTime - (a.currentTime || 0); })));
 
@@ -178,7 +184,7 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
-  test('result, not passed: the score, Review answers, Retake; the review; Retake, then a pass @RS-01 @RS-02 @RS-03 @RS-04 @RS-05 @RS-08 @RS-09 @RS-10 @SH-16 @SH-17', async ({ page }) => {
+  test('result, not passed: the score, Review answers, Retake; the review; Retake, then a pass @RS-01 @RS-02 @RS-03 @RS-04 @RS-05 @RS-08 @RS-09 @RS-10 @RS-12 @RS-13 @SH-16 @SH-17', async ({ page }) => {
     const errors = await open(page);
     const KEY = await page.evaluate(() => COURSE.questions.map(q => q.correct).join('')); expect(KEY).toBe('BDACBADCAD');
     const FAIL = 'AAB' + KEY.slice(3), Q = await page.evaluate(() => COURSE.questions);
@@ -196,23 +202,40 @@ test.describe('with motion off', () => {
     await page.evaluate(() => __course.engine.home()); expect(await page.textContent('#home-go')).toMatch(/^Resume Final Assessment/); expect(await page.locator('.sf-chapter--assessment.is-current').count()).toBe(1);
     await page.click('#home-go'); expect((await card(page)).h1).toBe('Not this time.'); expect((await st(page)).s).toBe('70,1,0');
     ok('[RS-02 RS-01] not passed: the Final Takeaways stay locked, home offers Resume Final Assessment; coming back counts no new attempt');
-    // review answers
+    // review answers, one case at a time (CaseReview, RS-08) and its rail (RS-12)
     await page.click('.sf-result__actions [data-do="review"]');
-    const rv = await page.evaluate(() => { const d = [...document.querySelectorAll('.sf-review__item')]; return { h1: document.querySelector('#main h1').textContent, focus: document.activeElement.tagName, sum: document.querySelector('.t-review__sum').textContent,
-      open: d.map(x => x.open).join(), nums: d.map(x => x.querySelector('.sf-review__num').textContent).join(' | '), names: d.map(x => x.querySelector('.sf-review__q').textContent).join(' | '), badges: d.map(x => x.querySelector('.sf-badge').textContent).join(),
-      first: [...d[0].querySelectorAll('.sf-review__body > p')].map(x => x.textContent), heads: d.map(x => x.querySelector('.sf-feedback__head').textContent.trim()).join(), list: document.querySelector('.sf-review').tagName }; });
-    expect(rv).toEqual({ h1: 'Review your answers', focus: 'H1', sum: '7 of 10 correct. Open a question to see the answers and why.', open: 'true,true,true,false,false,false,false,false,false,false',
-      nums: Q.map((q, i) => 'Question ' + (i + 1) + ' · ' + q.area + ': ').join(' | '), names: Q.map(q => q.review + ', ').join(' | '), badges: 'Not quite,Not quite,Not quite,Correct,Correct,Correct,Correct,Correct,Correct,Correct',
-      first: [Q[0].scenario, Q[0].question, 'Your answer: ' + Q[0].options[0], 'Correct answer: ' + Q[0].options[1]], heads: 'Not quite.,Not quite.,Not quite.,That’s right.,That’s right.,That’s right.,That’s right.,That’s right.,That’s right.,That’s right.', list: 'OL' });
-    await page.locator('.sf-review__item summary').nth(4).focus(); await page.keyboard.press('Enter'); expect(await page.locator('.sf-review__item').nth(4).evaluate(d => d.open)).toBe(true);
-    expect(await page.locator('[data-do="result"]').count()).toBe(2);
-    await page.locator('[data-do="result"]').first().click(); expect((await card(page)).focus).toBe('H1'); await expect(page.locator('#hdr strong')).toHaveText('Your result'); expect((await st(page)).s).toBe('70,1,0');
-    ok('[RS-08] Review answers: the ten in order under Suntory’s titles, the three wrong ones open with your answer, the correct answer and the feedback ("That’s right." / "Not quite."); a question opens from the keyboard; Back to your result above and below, returning to the same result with focus on its heading');
-    // a missed question's row opens the review at that question
+    expect(await rvState(page)).toEqual({ title: 'Question 1 of 10', eyebrow: 'Review your answers · 7 of 10 correct', ftr: 'Back to your result | Next question', focus: 'q-t', current: '0' });
+    expect(await longest(page)).toBe(0); ok('[RS-13] reduced motion: the review shows its end at once');
+    const c1 = await page.evaluate(() => ({ h1: document.querySelector('#main h1').textContent, list: document.querySelector('.t-opts').getAttribute('role'), cards: [...document.querySelectorAll('.t-opt')].map(o => (o.getAttribute('data-state') || '-') + ':' + o.textContent.trim()),
+      verdict: document.querySelector('.t-verdict__head').textContent, chips: document.querySelectorAll('.t-verdict .t-chip').length, pic: !!document.querySelector('.t-sc__pic .t-sc__key'), scenario: document.querySelector('.t-sc__scenario').textContent,
+      stops: [...document.querySelectorAll('[data-act="to"]')].map(b => b.textContent).join(' | ') }));
+    expect(c1).toEqual({ h1: 'Question 1 of 10, ' + Q[0].area + ', Not quite: ' + Q[0].question, list: 'list',
+      cards: ['incorrect:AA' + Q[0].options[0] + ' (your answer)Your answer', 'correct:BB' + Q[0].options[1] + ' (correct answer)Correct answer', '-:C' + Q[0].options[2], '-:D' + Q[0].options[3]],   // a marked card's letter twice: for screen readers and the staged reveal's
+      verdict: 'Not quite.', chips: Q[0].principles.length, pic: true, scenario: Q[0].scenario,
+      stops: Q.map((q, i) => 'Question ' + (i + 1) + ' · ' + q.area + ': ' + (i < 3 ? 'Not quite' : 'Correct')).join(' | ') });
+    ok('[RS-08 RS-12] Review answers opens on the first missed case, drawn as answered: the picture, the scenario, the four answers (a list; the learner’s "Your answer", the right one "Correct answer", each named for screen readers), the verdict and its principles; "Review your answers · 7 of 10 correct", "Question 1 of 10"; the rail names each stop and marks the current one');
+    await page.click('#ftr [data-act="next"]');
+    expect(await rvState(page)).toEqual({ title: 'Question 2 of 10', eyebrow: 'Review your answers · 7 of 10 correct', ftr: 'Back to your result | Back | Next question', focus: 'next', current: '1' });
+    expect(await live(page)).toBe('Question 2 of 10, ' + Q[1].area + ': Not quite');
+    await page.click('#ftr [data-act="back"]'); expect((await rvState(page)).title).toBe('Question 1 of 10');
+    await page.locator('[data-act="to"][data-to="4"]').focus(); await page.keyboard.press('Enter');
+    expect(await rvState(page)).toMatchObject({ title: 'Question 5 of 10', focus: '4', current: '4' });
+    expect(await page.evaluate(() => [document.querySelectorAll('.t-opt[data-state]').length, document.querySelector('.t-opt[data-state]').textContent.trim()])).toEqual([1, 'BB' + Q[4].options[1] + ' (your answer, correct)Your answer']);
+    await page.locator('[data-act="to"][data-to="9"]').click();
+    expect(await rvState(page)).toMatchObject({ title: 'Question 10 of 10', ftr: 'Back | Back to your result', current: '9' });
+    expect(await page.locator('#main [data-do="result"]').count()).toBe(0);
+    expect(await page.evaluate(() => { const c8 = COURSE.screens.findIndex(s => s.id === 'a-intro') - 1; __course.engine.go(c8); __course.engine.next(); return COURSE.screens[__course.engine.current].id; })).toBe('a-intro');
+    await page.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'a-result'))); await page.click('.sf-result__actions [data-do="review"]'); await page.locator('[data-act="to"][data-to="9"]').click();
+    ok('[RS-08 RS-12] Next and Back step through the ten in order, focus staying on the button and the case announced; a stop opens its case from the keyboard with focus kept on it; a right case marks one card "Your answer"; the last case has one Back to your result, the main button');
+    await page.click('#ftr [data-act="next"]'); expect((await card(page)).focus).toBe('H1'); await expect(page.locator('#hdr strong')).toHaveText('Your result'); expect((await st(page)).s).toBe('70,1,0');
+    expect(await page.evaluate(() => document.getElementById('ftr').hidden)).toBe(true);
+    await page.click('.sf-result__actions [data-do="review"]'); await page.click('#ftr [data-act="lead"]'); expect((await card(page)).focus).toBe('H1');
+    ok('[RS-08 SH-17] Back to your result (the main button on the last case, the footer’s text button on the others) returns to the same result with focus on its heading; the result has no footer again; nothing counted');
+    // a missed question's row opens the review at that case
     await page.locator('.t-miss__row').nth(1).click();
-    expect(await page.evaluate(() => { const it = document.querySelectorAll('.sf-review__item')[1]; return { open: it.open, focus: document.activeElement === it.querySelector('summary') }; })).toEqual({ open: true, focus: true });
-    await page.locator('[data-do="result"]').first().click();
-    ok('[RS-08 RS-10] a missed question’s row opens Review answers at that question, open and focused');
+    expect(await rvState(page)).toMatchObject({ title: 'Question 2 of 10', focus: 'q-t', current: '1' });
+    await page.click('#ftr [data-act="lead"]');
+    ok('[RS-08 RS-10] a missed question’s row opens Review answers at that case, focus on its question');
     // retake, then pass
     await page.click('[data-do="retake"]');
     expect(await page.evaluate(() => ({ title: document.querySelector('#hdr strong').textContent, a: JSON.stringify(__course.state.data.a), first: __course.state.data.m === COURSE.screens.findIndex(s => s.id === 'a-q1'), marked: document.querySelectorAll('.t-opt[data-state]').length })))
@@ -259,7 +282,15 @@ test.describe('with motion off', () => {
       names: [...document.querySelectorAll('.t-arow__name')].every(n => n.getBoundingClientRect().width <= 1) }; });
     expect(ph).toEqual({ primaryFirst: true, full: true, names: true }); expect(await sideways(page)).toBe(false);
     await page.click('.sf-result__actions [data-do="review"]'); expect(await sideways(page)).toBe(false);
-    ok('[LY-03] 390 px: Retake on top, both buttons full width, the strip icons only (its names read out); no sideways scroll on the result or the review');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-rvw__top')).display !== 'none' && getComputedStyle(document.querySelector('.sf-footer__lead')).display === 'none')).toBe(true);
+    await page.click('#ftr [data-act="next"]'); expect(await sideways(page)).toBe(false);
+    const beside = () => page.evaluate(() => { const b = document.querySelector('#ftr [data-act="back"]').getBoundingClientRect(), n = document.querySelector('#ftr [data-act="next"]').getBoundingClientRect(); return n.left - b.right < 20 && b.left > 40; });   // not at the footer's far left (16 px)
+    expect(await beside()).toBe(true);   // Back beside Next question, as on the board
+    await page.click('.t-rvw__top'); expect((await card(page)).h1).toBe('Not this time.');
+    await page.click('.sf-result__actions [data-do="review"]'); await page.locator('[data-act="to"][data-to="9"]').click();
+    expect(await beside()).toBe(true); expect(await page.locator('.t-rvw__top').count()).toBe(0);   // the last case: Back beside Back to your result, and no top button
+    await page.click('#ftr [data-act="next"]'); expect((await card(page)).h1).toBe('Not this time.');
+    ok('[LY-03 RS-08] 390 px: Retake on top, both buttons full width, the strip icons only (its names read out); no sideways scroll on the result or the review, also after Next; Back to your result at the top of the page, not in the footer');
     expect(errors).toEqual([]);
   });
 
@@ -276,8 +307,8 @@ test.describe('with motion off', () => {
     await page.evaluate(() => { const d = __course.state.data; delete d.a['a-result']; d.s = [0, 0, 0]; }); await withAnswers(page, await page.evaluate(() => COURSE.questions.map(q => 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4]).join('')));   // every one wrong
     expect(await page.locator('.t-miss__row').count()).toBe(10);
     for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 640 }]) { await page.setViewportSize(size); await page.waitForTimeout(80); expect(await scroll(page), 'ten missed scroll at ' + size.width).toBe(0); }
-    await page.locator('.t-miss__row').nth(6).click();
-    expect(await page.evaluate(() => { const it = document.querySelectorAll('.sf-review__item')[6]; return it.open && document.activeElement === it.querySelector('summary'); })).toBe(true);
+    const q7 = +(await page.locator('.t-miss__row').nth(6).getAttribute('data-q')); await page.locator('.t-miss__row').nth(6).click();
+    expect(await rvState(page)).toMatchObject({ title: 'Question ' + (q7 + 1) + ' of 10', focus: 'q-t' });
     ok('[RS-10 LY-01] 7 or 10 missed: compact rows of area and number (no chips), the result with no scroll at 1280 × 720, 1366 × 640, 1024 × 700, 1280 × 620 and 768 × 1024; a row still opens its question in the review');
     expect(errors).toEqual([]);
   });
@@ -327,7 +358,7 @@ test.describe('with motion on', () => {
     expect(await page.evaluate(() => ({ arc: document.querySelector('.t-dial__arc').getAnimations().length, seal: document.querySelector('.t-seal').getAnimations().length, seen: document.querySelector('.t-rs').classList.contains('t-rs--seen') }))).toEqual({ arc: 1, seal: 1, seen: false });
     expect(await longest(page)).toBeLessThanOrEqual(3400);
     await page.waitForTimeout(3500); expect((await page.textContent('.t-dial__n')).startsWith('90%')).toBe(true);
-    await page.click('.sf-result__actions [data-do="review"]'); await page.locator('[data-do="result"]').first().click(); await page.waitForTimeout(50);
+    await page.click('.sf-result__actions [data-do="review"]'); await page.click('#ftr [data-act="lead"]'); await page.waitForTimeout(50);
     expect(await page.evaluate(() => ({ seen: document.querySelector('.t-rs').classList.contains('t-rs--seen'), running: [...document.querySelectorAll('.t-rs *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
     ok('[RS-10] the first look plays (the ring draws, the number counts to 90%, the seal stamps; at rest by 3.4 s); back from the review it is drawn');
     expect(errors).toEqual([]);
@@ -343,21 +374,58 @@ test.describe('with motion on', () => {
     ok('[QU-04] at real speed, a double click and a held Enter on Check answer stay on the question with its verdict');
     expect(errors).toEqual([]);
   });
-  test('the way back from Review answers shows the score drawn, not counting again; a missed row opens the review straight at its question @RS-10 @RS-08', async ({ page }) => {
+  test('the way back from Review answers shows the score drawn, not counting again; a missed row opens the review at its case @RS-10 @RS-08', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     const key = await page.evaluate(() => SF.assessment.questions().map(q => q.correct));
     const wrong = l => 'ABCD'[('ABCD'.indexOf(l) + 1) % 4];
     await withAnswers(page, key.map((l, i) => i < 7 ? wrong(l) : l).join(''));   // 3 of 10: seven missed, the compact grid
     await page.waitForTimeout(4800);   // the first look plays out
-    await page.click('.t-rs__actions [data-do="review"]'); await page.locator('.t-rv').waitFor();
-    const back = await page.evaluate(() => { document.querySelector('[data-do="result"]').click(); return { countup: !!document.querySelector('.t-countup'), n: document.querySelector('.t-dial__n').textContent }; });
+    await page.click('.t-rs__actions [data-do="review"]'); await page.locator('.t-sc--review').waitFor();
+    const back = await page.evaluate(() => { document.querySelector('[data-act="lead"]').click(); return { countup: !!document.querySelector('.t-countup'), n: document.querySelector('.t-dial__n').textContent }; });
     expect(back).toEqual({ countup: false, n: '30%' });
     await page.waitForTimeout(600); expect(await page.evaluate(() => document.querySelector('.t-dial__n').textContent)).toBe('30%');
-    /* the last missed row: the list opens at that question at once (a smooth scroll streamed the whole list past) */
-    const y = await page.evaluate(() => { const rows = document.querySelectorAll('.t-miss__row'); rows[rows.length - 1].click(); return scrollY; });
-    expect(y).toBeGreaterThan(100);
-    await page.waitForTimeout(400); expect(await page.evaluate(() => scrollY)).toBe(y);
-    expect(await page.evaluate(() => document.activeElement.closest('.t-rv__item') === document.querySelectorAll('.t-rv__item')[6])).toBe(true);
+    /* the last missed row: the review opens at that case, at the top of the page */
+    const y = await page.evaluate(() => { const rows = document.querySelectorAll('.t-miss__row'); rows[rows.length - 1].click(); return [scrollY, document.querySelector('#hdr strong').textContent]; });
+    expect(y).toEqual([0, 'Question 7 of 10']);
+    expect(errors).toEqual([]);
+  });
+
+  test('the review: a missed case’s first visit stages its reveal; a right case, a case seen again and a phone draw at once; at rest by 4.6 s; never wider than the page @RS-13', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    const key = await page.evaluate(() => SF.assessment.questions().map(q => q.correct));
+    const wrong = l => 'ABCD'[('ABCD'.indexOf(l) + 1) % 4];
+    await withAnswers(page, key.map((l, i) => i < 3 ? wrong(l) : l).join(''));
+    await page.waitForTimeout(4800);
+    /* opened: question 1, missed, its first visit: the learner's answer, then the right one, then the verdict */
+    const t0 = await page.evaluate(() => { document.querySelector('.sf-result__actions [data-do="review"]').click(); return performance.now(); });
+    const at = ms => page.waitForFunction(([t0, ms]) => performance.now() - t0 >= ms, [t0, ms]).then(() => page.evaluate(() => {
+      const o = s => +getComputedStyle(document.querySelector(s)).opacity;
+      return { drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), mine: o('.t-opt[data-state="incorrect"] .t-opt__badge'), good: o('.t-opt[data-state="correct"] .t-opt__badge'), verdict: o('.t-verdict') }; }));
+    /* the order is read from the animations' own delays (sampling opacity at a moment is at the mercy of each engine's timing) */
+    const order = await page.evaluate(() => { const d = s => Math.max(...document.querySelector(s).getAnimations().map(a => a.effect.getTiming().delay)); return [d('.t-opt[data-state="incorrect"] .t-opt__badge'), d('.t-opt[data-state="correct"] .t-opt__badge'), d('.t-verdict')]; });
+    expect(order[0]).toBeLessThan(order[1]); expect(order[1]).toBeLessThan(order[2]);
+    const early = await at(500);
+    expect(early.drawn).toBe(false); expect(early.mine).toBeLessThan(0.5); expect(early.good).toBeLessThan(0.5); expect(early.verdict).toBeLessThan(0.5);
+    expect(await longest(page)).toBeLessThanOrEqual(4600 - 500 + 200);
+    await page.waitForTimeout(3500); expect(await at(4700)).toEqual({ drawn: false, mine: 1, good: 1, verdict: 1 });
+    ok('[RS-13] a missed case’s first visit: the learner’s answer is marked before the right one, the verdict after both; the review at rest by 4.6 s');
+    /* a case seen again, and a right one: drawn at once */
+    await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450); await page.click('#ftr [data-act="back"]'); await page.waitForTimeout(450);   // a step holds 0.4 s against a double click
+    const again = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity }));
+    await page.locator('[data-act="to"][data-to="4"]').click();
+    const right = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity, moving: document.querySelector('.t-sc__case').getAnimations().length > 0,
+      letters: [...document.querySelectorAll('.t-opt__l')].filter(l => getComputedStyle(l).display !== 'none').length }));
+    expect([again, right]).toEqual([{ drawn: true, verdict: 1 }, { drawn: true, verdict: 1, moving: true, letters: 0 }]);   // a drawn card shows its tick or cross, never the staged reveal's letter over it
+    ok('[RS-13] a case seen again and a right case show their answers and verdict at once; only the case card moves');
+    /* a phone, 320 px: drawn at once, and a case's slide never widens the page */
+    await page.waitForTimeout(450); await page.setViewportSize({ width: 320, height: 568 }); await page.click('#ftr [data-act="next"]');
+    for (let k = 0; k < 8; k++) { expect(await sideways(page), 'sideways at frame ' + k).toBe(false); await page.waitForTimeout(60); }
+    expect(await page.evaluate(() => document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'))).toBe(true);
+    ok('[RS-13] 320 px: a case after Next is drawn at once and never makes the page scroll sideways while it slides in');
+    await page.setViewportSize(SIZES.desktop); await page.waitForTimeout(450); await page.locator('[data-act="to"][data-to="9"]').click(); await page.waitForTimeout(450);
+    await page.locator('#ftr [data-act="next"]').dblclick({ force: true });
+    expect(await page.evaluate(() => ({ h1: document.querySelector('#main h1').firstChild.textContent, s: __course.state.data.s.join(), view: document.querySelector('.t-rs') ? 'result' : 'other' }))).toEqual({ h1: 'Not this time.', s: '70,1,0', view: 'result' });
+    ok('[RS-08] a double click on the last case’s Back to your result returns once; the second press does nothing on the result under it');
     expect(errors).toEqual([]);
   });
 

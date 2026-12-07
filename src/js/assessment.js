@@ -18,14 +18,28 @@
     isAnswered: function (sc) { return isLetter(SF.state.data.a[sc.id]); },
     isRight: function (sc) { return SF.state.data.a[sc.id] === sc.correct; },
     score: function () { var q = questions(); return { right: q.filter(SF.assessment.isRight).length, answered: q.filter(function (s) { return isLetter(SF.state.data.a[s.id]); }).length, total: q.length }; },
-    verdict: function (right) { return right ? 'That’s right.' : 'Not quite.'; },   // the storyboard's words after an answer (board "After Chapter 8", E2): the verdict, its announcement and the review list
+    verdict: function (right) { return right ? 'That’s right.' : 'Not quite.'; },   // the storyboard's words after an answer (board "After Chapter 8", E2): the verdict, its announcement and the review
     feedbackText: function (sc, right) { return (typeof sc.feedback === 'string' ? sc.feedback : sc.feedback[right ? 'correct' : 'incorrect']).replace(/^(Correct|That’s right|Not quite)\.\s*/, ''); },
     principleNames: names,
     principleWords: function (sc) { var n = names(sc); return (n.length > 1 ? 'Principles: ' : 'Principle: ') + n.join('; ') + '.'; },
-    feedbackHtml: function (sc, right) {
-      var body = SF.assessment.feedbackText(sc, right);
-      return '<div class="sf-feedback sf-feedback--' + (right ? 'correct' : 'incorrect') + '"><div class="sf-feedback__head">' + SF.icon(right ? 'check' : 'x') + ' ' + SF.assessment.verdict(right) + '</div>' +
-        '<p class="sf-feedback__body">' + h(body) + '</p><p class="sf-feedback__principle"><b>' + (names(sc).length > 1 ? 'Principles:' : 'Principle:') + '</b> ' + names(sc).map(function (n, i, all) { return '<span>' + h(n) + (i < all.length - 1 ? '<i class="sf-visually-hidden">;</i>' : '') + '</span>'; }).join(' ') + '</p></div>';   // the ";" is for a screen reader: the names are pills to the eye
+    /* The case as the question screen draws it, shared by the question (T05) and the review (T06, CaseReview): the area's icon, the picture
+       (ScenarioCard: a plate laid over its frame as object-fit: cover would be, in container units, so the key thing stays on its place) and the
+       verdict (VerdictPanel: the storyboard's words, the feedback and the principle chips). */
+    areaIcon: function (area) { return SF.icon((COURSE.areaIcons || {})[area] || 'info', 'sf-icon'); },
+    pictureHtml: function (sc) {
+      var p = sc.pic;
+      var imgs = function (list) { return (list || []).map(function (o) { return '<img' + (o.cls ? ' class="' + h(o.cls) + '"' : '') + (o.k !== undefined ? ' style="--k:' + o.k + '"' : '') + ' src="' + h(SF.asset(o.src)) + '" alt="">'; }).join(''); };
+      return '<div class="t-sc__pic' + (p.sig ? ' t-sig--' + h(p.sig) : '') + '" style="--cx:' + (p.cx === undefined ? 0.5 : p.cx) + ';--cy:' + (p.cy === undefined ? 0.5 : p.cy) + '">' +
+        '<div class="t-sc__plate" aria-hidden="true"><div class="t-sc__far"><img src="' + h(SF.asset(p.far)) + '" alt=""></div>' +
+        '<div class="t-sc__key" style="transform-origin:' + h(p.origin || '50% 50%') + '"><img src="' + h(SF.asset(p.near)) + '" alt=""><img class="t-sc__glow" src="' + h(SF.asset(p.glow)) + '" alt="">' +
+        (p.over ? '<div class="t-sc__over">' + imgs(p.over) + '</div>' : '') + '</div></div>' +
+        '<span class="t-sc__area">' + SF.assessment.areaIcon(sc.area) + h(sc.area) + '</span></div>';
+    },
+    verdictHtml: function (sc, right) {
+      var n = names(sc);
+      return '<div class="t-verdict t-verdict--' + (right ? 'right' : 'wrong') + '"><p class="t-verdict__head"><span class="t-verdict__ic">' + SF.icon(right ? 'check' : 'x') + '</span>' + h(SF.assessment.verdict(right)) + '</p>' +
+        '<p class="t-verdict__body">' + h(SF.assessment.feedbackText(sc, right)) + '</p>' +
+        '<p class="t-verdict__pr"><b>' + (n.length > 1 ? 'Principles:' : 'Principle:') + '</b>' + n.map(function (nm, i, all) { return '<span class="t-chip" style="--k:' + i + '">' + h(nm) + (i < all.length - 1 ? '<i class="sf-visually-hidden">;</i>' : '') + '</span>'; }).join('') + '</p></div>';
     }
   };
 })();
