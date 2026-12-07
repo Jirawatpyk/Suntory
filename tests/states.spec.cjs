@@ -43,6 +43,7 @@ async function setUp(browser, browserName, query) {
     const hs = await p.locator(scope + 'button, ' + scope + 'a[href], ' + scope + 'summary').elementHandles(); let n = 0;
     for (const h of hs) {
       if (!(await h.isVisible())) continue;
+      if (await h.evaluate(e => !!e.closest('[inert]'))) continue;   // out of reach by design: course home under the start gate's veil (SH-37)
       const info = await h.evaluate((e, allow) => ({ name: (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) || e.className, off: e.disabled === true || e.getAttribute('aria-disabled') === 'true',
         allowed: allow.some(a => e.matches(a[0])), cursor: getComputedStyle(e).cursor === 'auto' && e.matches('a[href]') ? 'pointer' : getComputedStyle(e).cursor,   /* WebKit reports 'auto' for a link and draws the hand itself */ focusable: !e.disabled && e.tabIndex >= 0 }), ALLOW);
       await p.mouse.move(640, 3); await p.waitForTimeout(120); const rest = await look(h);

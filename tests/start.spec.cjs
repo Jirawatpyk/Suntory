@@ -10,7 +10,7 @@ for (const [name, size] of Object.entries(SIZES)) {
   test(`first visit opens on the start gate and its button opens course home (${name})`, { tag: '@SH-01' }, async ({ page }) => {
     await page.setViewportSize(size);
     const errors = await openCourse(page);
-    await expect(page.locator('h1')).toHaveText('Before you start');
+    await expect(page.locator('#gate-t')).toHaveText('Before you start');   // course home's own heading is under the veil, hidden (SH-37)
     await page.locator('#gate-go').click();
     await expect(page.locator('#home-go')).toBeVisible();
     await expect(page.locator('#main h1')).toHaveCount(1);

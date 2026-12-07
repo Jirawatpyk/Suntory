@@ -554,7 +554,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-main--quiet { position: relative; overflow: hidden; }
 .t-main--quiet > .sf-wave { left: 0; bottom: 0; width: 100%; height: clamp(110px, 26%, 190px); z-index: 0; }
 .t-main--quiet > .sf-panel { position: relative; z-index: 1; }
-.t-gate__place { margin: calc(-1 * var(--sf-space-2)) 0 0; color: var(--sf-fg-default); }   /* a return visit: where the place is, close under "Welcome back" (board "Welcome back on a phone", 2 Dec 2026) */
 .sf-start { max-width: min(560px, 100%); min-width: 0; } .sf-start > #gate-go { max-width: 100%; white-space: normal; text-align: left; }   /* a long Resume ("Resume Final Assessment") wraps inside the card on a narrow phone instead of widening it */
 
 
@@ -1389,19 +1388,66 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
   .sf-motion .t-intro .sf-wave .front { animation: t-drift-s var(--sf-dur-drift) var(--sf-ease-in-out) reverse; }
 }
 
-/* Start gate (MO-09; board "Motion", row 7). The wave behind the card sways without end, one round every sf-dur-sway, the front layer a
-   quarter round (2 s) ahead of the back one, so they never line up; each round ends where it began, so the loop never jumps. The course's one
-   motion that loops, so the header has a button that stops it (WCAG 2.2.2; engine.js gate()). The sway is in the wave's own units (its
-   viewBox is 760 wide and stretched to the wave's width): 50 units is about 100 px on the widest stage (sf-stage-w, 1280 px, so a wave
-   1520 px wide), inside the 120 px it reaches past each side, so its ends never show. A wider stage or a longer sway needs a wider reach. Not the "progress saved" screen, which keeps its wave still. */
-@keyframes t-sway { 0%, 100% { translate: 0 0; } 50% { translate: -50px 8px; } }
-@media (prefers-reduced-motion: no-preference) {
-  .sf-motion .t-gate > .sf-wave { left: -120px; width: calc(100% + 240px); }
-  .sf-motion .t-gate > .sf-wave path { animation: t-sway var(--sf-dur-sway) var(--sf-ease-in-out) infinite; }
-  .sf-motion .t-gate > .sf-wave .front { animation-delay: calc(var(--sf-dur-sway) / -4); }
-  .sf-motion .t-gate.is-still > .sf-wave path { animation-play-state: paused; }
+/* Start gate (board "Start gate", approved 7 Dec 2026, direction A; SH-37, MO-09). A card on a veil over the screen the press opens: course
+   home (drawn at its end and still: t-veil-home), or on a return to a chapter that chapter's opening picture. Under the veil Erica stays sharp,
+   the headline nearly so, the rest of home is softer and the chapter list softest and tinted, so it does not look like controls; the blur is
+   on home's own parts, not a backdrop filter, so every browser draws it the same. The card arrives once, its rows in turn; nothing loops, so
+   there is no pause button (G2). The press: the card lifts away (sf-dur-fast), then the veil and the blurs clear (sf-dur-slow, from
+   sf-dur-base) and course home wakes; a resume: the card lifts away, then the screen transition into the place. */
+.sf-main.t-veiled { position: relative; height: calc(100dvh - var(--t-veil-top, var(--sf-header-h))); overflow: hidden; }
+html.t-veil-on { overflow: hidden; }   /* the window under the veil does not scroll; a card taller than the room scrolls in the veil (a class, not :has(), for Firefox ESR 115) */
+.t-veil { position: absolute; inset: 0; z-index: calc(var(--sf-z-chrome) + 1); display: grid; place-items: center; padding: var(--sf-space-6);
+  background: color-mix(in srgb, var(--sf-bg-canvas) 38%, transparent); }
+@media (min-width: 1024px) { .t-veil { justify-items: end; padding-inline: clamp(24px, 4vw, 64px); } .t-veiled:has(.t-gate__place-pic) .t-veil { justify-items: start; } }
+@media (max-width: 1023px) { .t-veil { display: flex; flex-direction: column; align-items: center; overflow-y: auto; } .t-veil > .t-gate__card { margin-top: auto; flex: none; } }
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) { .t-veil { align-items: flex-end; padding: var(--sf-space-4) var(--sf-space-5); } .t-veil > .t-gate__card { margin-block: auto; } }
+@media (max-width: 767px) { .t-veil { padding: var(--sf-space-4); } }
+
+.t-gate__card.sf-start { width: 100%; max-width: min(560px, 100%); padding: 40px 44px 36px; gap: var(--sf-space-5); border: 0; box-shadow: var(--sf-shadow-lg); }
+.t-gate__card .sf-title { margin: 0; font-size: 30px; line-height: 1.2; }
+.t-gate__card .t-gate__place { margin: calc(-1 * var(--sf-space-3)) 0 0; font-size: 18px; color: var(--sf-fg-default); }   /* a return visit: where the place is, close under "Welcome back" */
+.t-gate__card .t-gate__list { gap: var(--sf-space-3); }
+.t-gate__list .t-gate__row { gap: var(--sf-space-4); font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+.t-gate__ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--sf-bg-soft); color: var(--sf-fg-accent); }
+.t-gate__ic .sf-icon { width: 20px; height: 20px; }
+.t-gate__card #gate-go { margin-top: var(--sf-space-2); }
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
+  .t-gate__card.sf-start { max-width: 430px; padding: 26px 28px 24px; gap: var(--sf-space-3); }
+  .t-gate__card .sf-title { font-size: 24px; } .t-gate__list .t-gate__row { font-size: 15px; } .t-gate__ic { width: 34px; height: 34px; }
 }
-html:not(.sf-motion) #gate-motion { display: none; }   /* nothing moves, so nothing to stop */
+@media (max-width: 767px) {
+  .t-gate__card.sf-start { padding: 28px 22px 24px; gap: var(--sf-space-4); }
+  .t-gate__card .sf-title { font-size: 24px; } .t-gate__card .t-gate__place { font-size: 16px; }
+  .t-gate__list .t-gate__row { gap: var(--sf-space-3); font-size: 15px; }
+  .t-gate__ic { width: 34px; height: 34px; } .t-gate__ic .sf-icon { width: 18px; height: 18px; }
+}
+@media (max-width: 359px) { .t-gate__card.sf-start { padding: 22px 18px 20px; gap: var(--sf-space-3); } .t-gate__card .sf-title { font-size: 22px; } }
+
+/* Course home under the veil: still, its own Start hidden until the veil clears (the welcome's Start would show twice otherwise). */
+.t-veil-home > .sf-split, .t-veil-home > .sf-split *, .t-veil-home > .sf-split *::before, .t-veil-home > .sf-split *::after { animation: none !important; }   /* pseudo-elements too: the hero's band of light, the headline's mark */
+.sf-motion .t-veil-home .t-word__mark::after { scale: 1 1; }   /* the mark's width comes from its arrival: held off, it is drawn at its end (UI review) */
+.t-veiled .sf-hero .sf-h1 { filter: blur(1.5px); }
+.t-veiled .sf-hero__content > :not(.sf-h1), .t-veiled .sf-hero__cast, .t-veiled .sf-hero > .sf-wave { filter: blur(4px); }
+.t-veiled .sf-home-list { filter: blur(6px); opacity: .5; }
+.t-veiled:not(.t-veiled--open) .sf-hero__actions { opacity: 0; visibility: hidden; }
+/* A return to a chapter: its opening picture (as the chapter's opening crops it), blurred, under a soft fade where the card stands. */
+.t-gate__place-pic { position: absolute; inset: 0; overflow: hidden; filter: blur(3px); }
+.t-gate__place-pic > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-gate__place-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sf-bg-soft) 70%, transparent) 0%, transparent 60%); }
+.t-gate__who { position: absolute; right: 22%; bottom: -40%; height: 130%; width: auto; }
+@media (max-width: 767px) { .t-gate__who { right: 6%; bottom: 30%; height: 70%; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-gate__card { animation: t-fa-rise var(--sf-dur-slow) var(--sf-ease-out) backwards; }   /* backwards, not both: a held end would keep its opacity over the press's fade (verify, 7 Dec 2026) */
+  .sf-motion .t-gate__card .t-gate__row { animation: t-fa-rise var(--sf-dur-base) var(--sf-ease-out) calc(200ms + var(--r) * 90ms) both; }
+  .sf-motion .t-veiled--open .t-gate__card, .sf-motion .t-veiled--leaving .t-gate__card { opacity: 0; translate: 0 -12px;
+    transition: opacity var(--sf-dur-fast) var(--sf-ease-out), translate var(--sf-dur-fast) var(--sf-ease-out); }
+  .sf-motion .t-veiled--open .t-veil { opacity: 0; transition: opacity var(--sf-dur-slow) var(--sf-ease-out) var(--sf-dur-base); }
+  .sf-motion .t-veiled--open .sf-hero .sf-h1, .sf-motion .t-veiled--open .sf-hero__content > :not(.sf-h1), .sf-motion .t-veiled--open .sf-hero__cast,
+  .sf-motion .t-veiled--open .sf-hero > .sf-wave { filter: blur(0); transition: filter var(--sf-dur-slow) var(--sf-ease-out) var(--sf-dur-base); }
+  .sf-motion .t-veiled--open .sf-home-list { filter: blur(0); opacity: 1; transition: filter var(--sf-dur-slow) var(--sf-ease-out) var(--sf-dur-base), opacity var(--sf-dur-slow) var(--sf-ease-out) var(--sf-dur-base); }
+  .sf-motion .t-veiled--open .sf-hero__actions { visibility: visible; opacity: 1; transition: opacity var(--sf-dur-base) var(--sf-ease-out) calc(var(--sf-dur-base) + var(--sf-dur-fast)); }   /* after the card's Start has gone (UI review); done as the veil goes */
+}
 
 /* A clip of the whole picture over a scene's picture (MO-13; motion.js patch(): Chapter 6's bridge), placed in the picture's own pixels, seen
    once it has a frame, held on its last frame. It is the picture's motion: no push-in under it, and none on the clip (user, 4 Dec 2026: the

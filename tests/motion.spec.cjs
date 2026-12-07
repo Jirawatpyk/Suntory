@@ -8,12 +8,21 @@ const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was 
 
 test.use({ reducedMotion: 'no-preference' });   // the suite's default is reduce (playwright.config): motion is what these look at
 
-// Course home on a first visit, opened at real timing. Returns when home has rendered; its animations start now.
-async function home(page, size = SIZES.desktop) {
+// The first visit at real timing: the start gate's press clears its veil onto course home, which is already in place (SH-37) and wakes: the
+// welcome plays, Erica's clip starts. Returns when the veil has gone; window.__t0 is when course home woke.
+async function firstVisit(page, size = SIZES.desktop) {
   await page.setViewportSize(size);
   const errors = await openCourse(page, '');
-  await page.locator('#gate-go').waitFor();
-  await page.evaluate(() => { document.getElementById('gate-go').click(); window.__t0 = performance.now(); });   // when course home opened
+  await page.locator('#gate-go').click();
+  await page.waitForFunction(() => !document.querySelector('.t-veil'));
+  await page.evaluate(() => { window.__t0 = performance.now(); });
+  return errors;
+}
+// Course home opened from a screen at real timing, so its arrival plays (MO-04; after the gate on a first visit it is already in place).
+// Returns when home has rendered; its animations start now.
+async function home(page, size = SIZES.desktop) {
+  const errors = await firstVisit(page, size);
+  await page.evaluate(() => { __course.engine.home(); window.__t0 = performance.now(); });   // when course home opened
   await page.locator('#home-t').waitFor();
   return errors;
 }
@@ -145,7 +154,7 @@ test('a clip that cannot load leaves the still picture seen @MO-05', async ({ pa
 
 test('Start course glows three times when the welcome has played through, then keeps a still ring; not on a later visit @MO-04 @MO-01', async ({ page }) => {
   test.slow();   // the welcome plays at its real length (about 11 s)
-  const errors = await home(page);
+  const errors = await firstVisit(page);
   await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 40000 });
   const glow = await page.evaluate(() => {
     const b = document.getElementById('home-go');
@@ -167,8 +176,15 @@ test('Start course glows three times when the welcome has played through, then k
 
 test('on a phone Start rises into its bar and never drops into it; its glow is seen in the window @MO-04 @MO-01 @LY-07', async ({ page }) => {
   test.slow();   // the welcome plays at its real length (about 11 s)
-  const errors = await home(page, SIZES.phone);
-  // every frame while the screen arrives: Start only rises into its place (a moving row would carry the fixed button and drop it at the end)
+  const errors = await firstVisit(page, SIZES.phone);
+  // when the welcome has played through, the glow's ring (5 px outside the button) is inside the window
+  await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 40000 });
+  const ring = await page.evaluate(() => { const b = document.getElementById('home-go'), r = b.getBoundingClientRect();
+    return { on: b.classList.contains('is-glowing'), inside: r.top - 8 >= 0 && r.bottom + 8 <= innerHeight && r.left - 8 >= 0 && r.right + 8 <= innerWidth }; });
+  expect(ring).toEqual({ on: true, inside: true });
+  // course home opened again (its arrival plays): every frame while the screen arrives, Start only rises into its place (a moving row would
+  // carry the fixed button and drop it at the end)
+  await page.evaluate(() => __course.engine.home());
   const path = await page.evaluate(() => new Promise(done => {
     const t0 = performance.now(), seen = [];
     (function frame() { const b = document.getElementById('home-go').getBoundingClientRect(); seen.push([Math.round(b.left), b.top]); if (performance.now() - t0 < 1700) requestAnimationFrame(frame); else done(seen); })();
@@ -177,11 +193,6 @@ test('on a phone Start rises into its bar and never drops into it; its glow is s
   const lefts = new Set(path.map(p => p[0])), steps = path.slice(1).map((p, i) => p[1] - path[i][1]);
   expect([...lefts], 'Start moved sideways').toHaveLength(1);
   expect(steps.filter(s => s > 0.5), 'Start moved down (dropped into the bar)').toEqual([]);   // its own rise may step several px a frame on a slow machine: only a move down gives a drop away
-  // when the welcome has played through, the glow's ring (5 px outside the button) is inside the window
-  await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 40000 });
-  const ring = await page.evaluate(() => { const b = document.getElementById('home-go'), r = b.getBoundingClientRect();
-    return { on: b.classList.contains('is-glowing'), inside: r.top - 8 >= 0 && r.bottom + 8 <= innerHeight && r.left - 8 >= 0 && r.right + 8 <= innerWidth }; });
-  expect(ring).toEqual({ on: true, inside: true });
   expect(errors).toEqual([]);
 });
 
@@ -190,7 +201,8 @@ async function opening(page, id, size, plain) {
   await page.setViewportSize(size);
   const errors = await openCourse(page, '');
   await page.locator('#gate-go').click();
-  await page.locator('#main h1').waitFor();   // course home, or on a later pass the screen the last one left (a reload resumes)
+  await page.waitForFunction(() => !document.querySelector('.t-veil'));   // course home, or on a later pass the screen the last one left (a reload resumes)
+  await page.locator('#main h1').first().waitFor();
   /* every chapter has a picture since Chapter 8 was built (6 Dec 2026): an opening with no picture is tested on Chapter 8's with its picture taken away */
   if (plain) await page.evaluate(() => { const c = COURSE.chapters.find(x => x.n === 8); delete c.img; delete c.crop; });
   await goTo(page, id);
@@ -275,110 +287,121 @@ test('reduced motion and the fast mode show course home as built: no motion, no 
   }
 });
 
-// The start gate (MO-09): the wave sways without end, and the header has a button that stops it.
-const sway = () => [...document.querySelectorAll('#main > .sf-wave path')].map(p => p.getAnimations().map(a => {
-  const t = a.effect.getComputedTiming();
-  return { name: a.animationName, on: p.getAttribute('class'), duration: t.duration, delay: t.delay, iterations: t.iterations, state: a.playState };
-})).flat();
+// The start gate (MO-09, SH-37; board "Start gate", direction A, approved 7 Dec 2026): a card on a veil over course home (or, on a return to
+// a chapter, over that chapter's picture). The card arrives once; nothing loops, so there is no pause button; the press clears the veil.
+const gateState = () => {
+  const main = document.getElementById('main'), under = main.querySelector(':scope > .sf-split, :scope > .t-gate__place-pic'), d = document.documentElement;
+  const reach = [...main.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(e => !e.closest('[inert]')).map(e => e.id || e.textContent.trim().slice(0, 20));
+  return { under: under ? under.className : null, inert: !!under && under.hasAttribute('inert'), hidden: under && under.getAttribute('aria-hidden'),
+    heading: [...main.querySelectorAll('h1')].filter(h => !h.closest('[aria-hidden="true"]')).map(h => h.id), focus: document.activeElement.id, reach,
+    pause: !!document.getElementById('gate-motion'), hdr: [...document.querySelectorAll('#hdr button')].map(b => b.id || b.getAttribute('data-act')),
+    scroll: d.scrollHeight - d.clientHeight, wide: d.scrollWidth - d.clientWidth, playing: SF.audio.playing, clip: !!main.querySelector('video') };
+};
 
 for (const [name, size] of [...Object.entries(SIZES), ['wide', { width: 1920, height: 1080 }]]) {
-  test(`start gate at ${name}: the wave sways without end, its ends never show; the pause button sits just before Help @MO-09 @MO-01`, async ({ page }) => {
+  test(`start gate at ${name}: the card arrives once and rests by about 1 s; nothing loops or moves under the veil; no pause button; nothing scrolls @MO-09 @MO-01 @SH-37`, async ({ page }) => {
     await page.setViewportSize(size);
     const errors = await openCourse(page, '');
     await page.locator('#gate-go').waitFor();
-    expect(await page.evaluate(`(${sway})()`)).toEqual([
-      { name: 't-sway', on: 'back', duration: 8000, delay: 0, iterations: Infinity, state: 'running' },
-      { name: 't-sway', on: 'front', duration: 8000, delay: -2000, iterations: Infinity, state: 'running' }
-    ]);
-    // every other motion on the gate is a one-off that has ended within 5 s
-    const others = (await page.evaluate(`(${anims})()`)).filter(a => a.name !== 't-sway');
-    expect(others.every(a => Number.isFinite(a.end) && a.end <= 5000), JSON.stringify(others)).toBe(true);
-    const r = await page.evaluate(() => {
-      const hdr = [...document.querySelectorAll('#hdr button')].map(b => b.id || b.getAttribute('data-act'));
-      const m = document.getElementById('main').getBoundingClientRect(), b = document.getElementById('gate-motion').getBoundingClientRect();
-      const ends = t => [...document.querySelectorAll('#main > .sf-wave path')].map(p => {
-        p.getAnimations().forEach(a => { a.pause(); a.currentTime = t; });
-        const r = p.getBoundingClientRect(); return Math.min(Math.round(m.left - r.left), Math.round(r.right - m.right));
-      });
-      return { hdr, name: document.getElementById('gate-motion').getAttribute('aria-label'), size: [Math.round(b.width), Math.round(b.height)],
-        ends: [0, 2000, 4000, 6000].map(ends).flat(), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-    });
-    expect(r.hdr.slice(-2)).toEqual(['gate-motion', 'help']);
-    expect(r.name).toBe('Pause background motion');
-    expect(r.size).toEqual([44, 44]);
-    expect(Math.min(...r.ends), JSON.stringify(r.ends)).toBeGreaterThan(0);   // both layers reach past both sides of the screen through a round
-    expect(r.wide).toBe(0);
+    const list = await page.evaluate(`(${anims})()`);   // read at once, while the card's arrival is still listed
+    expect(list.length, 'the card and its rows arrive').toBeGreaterThan(4);
+    expect(list.every(a => Number.isFinite(a.end) && a.end <= 1100), JSON.stringify(list)).toBe(true);   // the card's rows; nothing of course home under the veil
+    expect(await page.evaluate(() => document.getAnimations().filter(a => !a.effect.target.closest('.t-veil')).length)).toBe(0);
+    const r = await page.evaluate(gateState);
+    expect(r).toMatchObject({ under: 'sf-split sf-split--hero', inert: true, hidden: 'true', heading: ['gate-t'], focus: 'gate-t', reach: ['gate-go'], pause: false, scroll: 0, wide: 0, playing: false, clip: false });
+    expect(r.hdr[r.hdr.length - 1]).toBe('help');
     expect(errors).toEqual([]);
   });
 }
 
-test('start gate: the button pauses and plays the wave, keeps focus, and Escape hides its tip; Start ends the motion @MO-09 @CT-03', async ({ page }) => {
+test('start gate: the press clears the veil onto course home, which then wakes (the welcome, focus, Leave course); nothing sounds before it; a double press opens it once @SH-37 @SH-01 @AU-14 @MO-09', async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   const errors = await openCourse(page, '');
-  const btn = page.locator('#gate-motion');
-  for (let i = 0; i < 6 && await page.evaluate(() => document.activeElement.id !== 'gate-motion'); i++) await page.keyboard.press('Shift+Tab');   // real keyboard focus, so it is :focus-visible in every engine
-  expect(await page.evaluate(() => document.activeElement.id)).toBe('gate-motion');
-  await page.keyboard.press('Escape');
-  expect(await btn.evaluate(b => b.classList.contains('is-tip-off'))).toBe(true);
-  await page.keyboard.press('Enter');
-  const paused = await page.evaluate(() => ({ focus: document.activeElement.id, name: document.getElementById('gate-motion').getAttribute('aria-label'), icon: !!document.querySelector('#gate-motion svg polygon') }));   // the play icon is a triangle; the pause icon has none
-  expect(paused.focus).toBe('gate-motion');
-  expect(paused.name).toBe('Play background motion');
-  expect(paused.icon).toBe(true);
-  expect((await page.evaluate(`(${sway})()`)).map(a => a.state)).toEqual(['paused', 'paused']);
-  await btn.click();
-  expect(await btn.getAttribute('aria-label')).toBe('Pause background motion');
-  expect((await page.evaluate(`(${sway})()`)).map(a => a.state)).toEqual(['running', 'running']);
-  await page.locator('#gate-go').click();
-  await page.locator('#home-t').waitFor();
-  const home = await page.evaluate(() => ({ btn: !!document.getElementById('gate-motion'), endless: document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length }));
-  expect(home).toEqual({ btn: false, endless: 0 });
+  await page.locator('#gate-go').waitFor();
+  await page.waitForTimeout(1200);   // the card at rest
+  expect(await page.evaluate(gateState)).toMatchObject({ playing: false, clip: false });
+  const t = await page.evaluate(() => new Promise(done => {
+    const b = document.getElementById('gate-go'), card = document.querySelector('.t-gate__card'), t0 = performance.now(); b.click(); b.click(); window.__t0 = t0;
+    const r = { open: document.getElementById('main').classList.contains('t-veiled--open'), saved: __course.state.data.w }; let least = 1;
+    (function frame() { if (!card.isConnected) return done({ ...r, faded: least < 0.5 }); least = Math.min(least, +getComputedStyle(card).opacity); requestAnimationFrame(frame); })();
+  }));
+  expect(t).toEqual({ open: true, saved: 0, faded: true });   // the welcome is not marked heard until course home wakes; the card fades before it goes
+  await page.waitForFunction(() => !document.querySelector('.t-veil'));
+  const took = await page.evaluate(() => performance.now() - window.__t0);
+  expect(took).toBeLessThan(1000);
+  const r = await page.evaluate(() => ({ focus: document.activeElement.id, playing: SF.audio.playing, inert: !!document.querySelector('#main [inert]'), cur: __course.engine.current,
+    leave: !!document.querySelector('#hdr [data-act="leave"], #hdr [data-leave]'), start: getComputedStyle(document.getElementById('home-go')).visibility, w: __course.state.data.w,
+    endless: document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length }));
+  expect(r).toEqual({ focus: 'home-t', playing: true, inert: false, cur: -1, leave: true, start: 'visible', w: 1, endless: 0 });
   expect(errors).toEqual([]);
 });
 
-test('"Welcome back" sways too, and a pause lasts only for that visit; "Your progress is saved" keeps its wave still @MO-09', async ({ page }) => {
+test('start gate under reduced motion: at rest at once; the press clears the veil at once and course home wakes @MO-09 @MO-02 @SH-37', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(SIZES.phone);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').waitFor();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  expect(await page.evaluate(gateState)).toMatchObject({ inert: true, heading: ['gate-t'], reach: ['gate-go'], scroll: 0, wide: 0 });
+  const r = await page.evaluate(() => { document.getElementById('gate-go').click(); return { veil: !!document.querySelector('.t-veil'), focus: document.activeElement.id, playing: SF.audio.playing }; });
+  expect(r).toEqual({ veil: false, focus: 'home-t', playing: true });
+  expect(errors).toEqual([]);
+});
+
+test('start gate, return visits: to a chapter over its opening picture, the press lands there; to course home over course home; a notice row keeps it from scrolling @SH-37 @SH-07 @LY-08', async ({ page }) => {
+  await page.setViewportSize(SIZES.desktop);
+  const errors = await openCourse(page, '');
+  await page.locator('#gate-go').click();
+  await page.locator('#home-t').waitFor();
+  await page.waitForFunction(() => !document.querySelector('.t-veil'));
+  await goTo(page, 'c3-intro');
+  await page.reload();
+  await expect(page.locator('#gate-t')).toHaveText('Welcome back');
+  const pic = await page.evaluate(() => ({ src: (document.querySelector('#main > .t-gate__place-pic > img') || {}).getAttribute && document.querySelector('#main > .t-gate__place-pic > img').getAttribute('src'), want: COURSE.chapters[2].img }));
+  expect(pic.src).toContain(pic.want);
+  expect(await page.evaluate(gateState)).toMatchObject({ under: 't-gate__place-pic', inert: true, heading: ['gate-t'], reach: ['gate-go'], scroll: 0, playing: false });
+  await page.locator('#gate-go').click();
+  await page.waitForFunction(() => __course.engine.current >= 0 && COURSE.screens[__course.engine.current].id === 'c3-intro');
+  expect(await page.evaluate(() => ({ veil: !!document.querySelector('.t-veil'), top: document.getElementById('main').style.getPropertyValue('--t-veil-top') }))).toEqual({ veil: false, top: '' });
+  await page.evaluate(() => __course.engine.home());
+  await page.reload();
+  await expect(page.locator('#gate-t')).toHaveText('Welcome back');
+  await expect(page.locator('#gate-go')).toHaveText(/Resume course/);
+  await page.evaluate(() => SF.chrome.notice('lms'));   // a warning that arrives after the gate: the veil fits under its row
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(gateState)).toMatchObject({ under: 'sf-split sf-split--hero', inert: true, scroll: 0, wide: 0 });
+  await page.locator('#gate-go').click();
+  await page.waitForFunction(() => !document.querySelector('.t-veil'));
+  expect(await page.evaluate(() => [document.activeElement.id, __course.engine.current])).toEqual(['home-t', -1]);
+  expect(errors).toEqual([]);
+});
+
+test('"Your progress is saved" keeps its wave, still @MO-09', async ({ page }) => {
   await page.setViewportSize(SIZES.phone);
   await page.addInitScript(() => { window.close = () => { window.__closeAsked = true; }; });   // Leave calls window.close(), which Firefox under automation obeys (helpers.cjs keepOpen)
   const errors = await openCourse(page, '');
-  await page.locator('#gate-motion').click();   // paused on the first visit
   await page.locator('#gate-go').click();
   await page.locator('#home-t').waitFor();
   await goTo(page, 'c5-intro');
-  await page.reload();
-  await expect(page.locator('#gate-t')).toHaveText('Welcome back');
-  expect((await page.evaluate(`(${sway})()`)).map(a => a.name + ' ' + a.state)).toEqual(['t-sway running', 't-sway running']);
-  await expect(page.locator('#gate-motion')).toBeVisible();
-  await expect(page.locator('#gate-motion')).toHaveAttribute('aria-label', 'Pause background motion');
-  await page.locator('#gate-go').click();
   await page.locator('#hdr [data-act="chapters"]').click();
   await page.locator('#dlg-chapters').getByRole('button', { name: /Leave course/ }).click();
   await page.locator('#dlg-leave [data-go]').click();
   await page.locator('#bye-t').waitFor();
-  expect(await page.evaluate(`(${sway})()`)).toEqual([]);
+  expect(await page.evaluate(() => [document.querySelectorAll('#main > .sf-wave path').length, document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length])).toEqual([2, 0]);
   expect(errors).toEqual([]);
 });
 
-test('reduced motion and the fast mode: the gate\'s wave is still and the pause button is not shown @MO-09 @MO-02', async ({ browser }) => {
+test('reduced motion and the fast mode: nothing moves on the gate and there is no pause button @MO-09 @MO-02', async ({ browser }) => {
   for (const [query, reducedMotion] of [['', 'reduce'], ['fast=1', 'no-preference']]) {
     const context = await browser.newContext({ viewport: SIZES.desktop, reducedMotion });
     const page = await context.newPage();
     const errors = await openCourse(page, query);
     await page.locator('#gate-go').waitFor();
-    const r = await page.evaluate(() => ({ anims: document.getAnimations().length, shown: !!document.getElementById('gate-motion').offsetParent, tabs: [...document.querySelectorAll('#hdr button')].filter(b => b.offsetParent).length }));
+    const r = await page.evaluate(() => ({ anims: document.getAnimations().length, shown: !!document.getElementById('gate-motion'), tabs: [...document.querySelectorAll('#hdr button')].filter(b => b.offsetParent).length }));
     expect(r, query || 'reduce').toEqual({ anims: 0, shown: false, tabs: 1 });
     expect(errors).toEqual([]);
     await context.close();
   }
-});
-
-test('reduced motion switched on while the pause button has focus: focus moves to Help @MO-09', async ({ page }) => {
-  await page.setViewportSize(SIZES.desktop);
-  const errors = await openCourse(page, '');
-  await page.locator('#gate-motion').focus();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('#gate-motion')).toBeHidden();
-  expect(await page.evaluate(() => document.activeElement.getAttribute('data-act'))).toBe('help');
-  expect(errors).toEqual([]);
 });
 
 // Chapter 1 (MO-10 to MO-12), WorkdayPanels. The narration is held: its lines are started by hand (as .claude/skills/verify/course.cjs
