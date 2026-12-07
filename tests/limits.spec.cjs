@@ -13,7 +13,7 @@ const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 6
 test.describe.configure({ timeout: 180000 });
 /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
 const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', ''], ['c2-ask', 'ask'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'desk'],
-  ['c7-vote-4', 'vote'], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'message'], ['a-q8', 'question'], ['a-result', 'review'],
+  ['c7-vote-4', 'vote'], ['a-intro', ''], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'question'], ['a-q8', 'question'], ['a-result', 'review'],
   ['c5-scene-4', ''], ['c5-scene-6', ''], ['c5-reflect', ''], ['c5-hunt', 'hunt'], ['c5-debrief', ''],
   ['c6-bridge', ''], ['c6-case-1', ''], ['c6-case-2', ''], ['c6-case-3', '']];
 
@@ -27,7 +27,6 @@ for (const [w, h, desk] of SIZES) {
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const w = t.replace(/[.?!”’]+$/, '').split(' '); let k = 0; while (s.length < n) s = s.replace(/[.?!]?$/, '') + ' ' + w[k++ % w.length].toLowerCase() + (/[.?!]$/.test(t) ? '.' : ''); return s.slice(0, n).replace(/\s+\S*$/, m => m.length > 12 ? '' : m).trim(); };
       const fix = (o, k, kind) => { if (o && typeof o[k] === 'string') o[k] = pad(o[k], L[kind]); };
       const four = COURSE.screens.find(s => s.id === 'c4-trust'); four.vo[0].tag = { name: 'Erica', role: 'Senior Accounts Officer', left: 60, top: 10 }; four.vo[1].fact = { figure: '43%', text: 'of frauds are detected by a tip', source: 'Occupational Fraud 2026: A Report to the Nations', left: 60, top: 40 };
-      const q6 = COURSE.screens.find(s => s.id === 'a-q6'); q6.message = { from: 'Colleague', time: '15:20', avatar: 'C', text: 'Can you approve it today?' };
       COURSE.chapters.forEach(c => { fix(c, 'title', 'chapter title'); fix(c, 'intro', 'chapter sentence'); });
       const used = new Set();
       COURSE.screens.forEach(sc => {
@@ -38,7 +37,8 @@ for (const [w, h, desk] of SIZES) {
           r.marks = [r.body[0].slice(0, L['request mark']).replace(/\s+\S*$/, '')];   /* a marked phrase as long as allowed, taken from the padded email so it is found and marked */ if (r.check) r.why = r.vo.text; });
         if (sc.template === 'chain') { sc.duties.forEach(d => fix(d, 'text', 'duty')); fix(sc.independent, 'text', 'independent check'); fix(sc.review, 'label', 'review heading'); sc.review.items.forEach(d => fix(d, 'text', 'review check')); fix(sc.inbox, 'head', 'inbox heading'); }
         if (sc.template === 'routine') sc.checks = sc.checks.map(c => pad(c, L['card check']));
-        fix(sc, 'statement', 'statement'); if (sc.message) fix(sc.message, 'text', 'chat message'); fix(sc, 'scenario', 'scenario'); fix(sc, 'question', sc.scenario ? 'question' : 'question alone'); fix(sc, 'review', 'review title');
+        if (sc.template === 'assessintro') { fix(sc, 'pass', 'pass sentence'); sc.rules.forEach(r => fix(r, 'text', 'opening rule')); }
+        fix(sc, 'statement', 'statement'); fix(sc, 'scenario', 'scenario'); fix(sc, 'question', sc.scenario ? 'question' : 'question alone'); fix(sc, 'review', 'review title');
         if (sc.options) sc.options = sc.options.map(o => pad(o, L.option)); if (typeof sc.feedback === 'string') fix(sc, 'feedback', 'feedback');
         (sc.sides || []).filter(x => x && typeof x === 'object').forEach(x => { fix(x, 'name', 'side name'); fix(x, 'lead', 'lead line'); x.words = x.words.split(' · ').map(t => pad(t, L[x.inside ? 'bubble quote' : 'key words'])).join(' · '); });
         if (sc.fact) fix(sc.fact, 'text', 'fact');
@@ -60,7 +60,7 @@ for (const [w, h, desk] of SIZES) {
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .t-stamp, .t-att figcaption, .sf-fact, .sf-mailrow, .sf-option, .sf-picopt, .t-tri__plabel, .t-tri__chip, .t-spot__quote, .t-tri__tag, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .t-stamp, .t-att figcaption, .sf-fact, .sf-mailrow, .t-opt, .sf-picopt, .t-tri__plabel, .t-tri__chip, .t-spot__quote, .t-tri__tag, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0] + ' "' + e.textContent.trim().slice(0, 30) + '"');
@@ -81,7 +81,7 @@ for (const [w, h, desk] of SIZES) {
       if (act === 'desk') for (let k = 0; k < 3; k++) { await p.waitForSelector('[data-choice="a"]:not([aria-disabled])'); await p.locator('[data-choice="a"]').click(); await p.waitForFunction(() => !__course.audio.playing); if (k < 2) await p.click('[data-row="' + (k + 1) + '"]'); }
       if (act === 'who') { await p.waitForSelector('.t-wd__panel:not([aria-disabled])'); await p.locator('.t-wd__panel').nth(3).click(); }
       if (act === 'vote') await p.locator('.sf-vote__btn[data-v="n"]').click();
-      if (act === 'question' || act === 'message') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); }
+      if (act === 'question') { await p.locator('.t-opt').first().click(); await p.click('[data-act="next"]'); }
       if (act === 'review') { await p.click('[data-do="review"]'); await p.waitForTimeout(150); }
       if (act === 'hunt') { await p.evaluate(() => { const k = COURSE.screens.find(s => s.id === 'c5-hunt').clues.map(c => c.key); [...document.querySelectorAll('.sf-hotspot[data-k]')].filter(b => b.getClientRects().length && k.includes(b.dataset.k)).forEach(b => b.click()); });
         await p.locator('.sf-vote__btn').last().click(); }

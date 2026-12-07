@@ -56,7 +56,7 @@ for (const [w, h] of SIZES) {
       await basics(id, true); await axe(id);
       // the same screen after its activity: answered, voted, decided, review open
       const tpl = await p.evaluate(() => COURSE.screens[__course.engine.current].template); let did = '';
-      if (tpl === 'question') { await p.locator('.sf-option').first().click(); await p.click('[data-act="next"]'); did = 'answer checked'; }
+      if (tpl === 'question') { await p.locator('.t-opt').first().click(); await p.click('[data-act="next"]'); did = 'answer checked'; }
       else if (tpl === 'vote') { await p.locator('.sf-vote__btn[data-v="a"]').click(); did = 'voted'; }
       else if (tpl === 'desk') { for (let i = 0; i < 3; i++) { if (i) { await p.waitForFunction((i) => !__course.audio.playing && document.querySelector('[data-row="' + i + '"].is-next'), i); await p.locator('[data-row="' + i + '"]').click(); } await p.waitForFunction(() => !__course.audio.playing && document.querySelector('[data-choice]:not([aria-disabled])')); await p.locator('[data-choice]:not([aria-disabled])').first().click(); } did = 'all decided'; }
       else if (tpl === 'triangle' && await p.locator('.t-tri__opt').count()) { await p.waitForSelector('.t-tri__opt:not([aria-disabled])'); await p.locator('.t-tri__opt[data-side="p"]').click(); did = 'answered'; }

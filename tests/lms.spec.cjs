@@ -121,7 +121,7 @@ for (const ver of ['1.2', '2004']) {
     test('the assessment through the screens: fail, look again, retake, pass', { tag: ['@LMS-08', '@SH-24', '@LMS-11', '@LMS-12', '@LMS-09', '@LMS-10', '@LMS-13', '@SH-18'] }, async ({ browser }) => {
       const p = await opener(browser)({}); await p.click('#gate-go');
       const N = await p.evaluate(() => COURSE.questions.length); assert.equal(N, 10);   /* a fail here is the first three wrong: 7 of 10 */
-      const answer = async (right) => { for (let q = 0; q < N; q++) { const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.sf-option').nth(right || q >= 3 ? k : (k + 1) % 4).click(); await p.click('[data-act="next"]'); await p.click('[data-act="next"]'); } };
+      const answer = async (right) => { for (let q = 0; q < N; q++) { const k = await p.evaluate(() => 'ABCD'.indexOf(COURSE.screens[__course.engine.current].correct)); await p.locator('.t-opt').nth(right || q >= 3 ? k : (k + 1) % 4).click(); await p.click('[data-act="next"]'); await p.click('[data-act="next"]'); } };
       const raws = () => p.evaluate((k) => __calls.filter(c => c.indexOf('set ' + k + '=') === 0).map(c => c.split('=')[1]).join(), K.raw);
       await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'a-q1'); __course.state.data.m = i; __course.engine.go(i); });
       await answer(false); let st = await p.evaluate(() => __store);

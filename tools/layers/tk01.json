@@ -1,0 +1,24 @@
+{
+  "about": "TK-01.jpg, the picture of the Final Takeaways (board “After Chapter 8”, 6 Dec 2026): two depths: far = the picture with the key thing filled out; near = the key thing (with its glow).",
+  "master": "../../../Backgrounds/TK-01.jpg",
+  "segments": "../../../Backgrounds/segments TK-01",
+  "out": "../../src/media/img",
+  "prefix": "tk01",
+  "mid": [],
+  "near": [
+    "computer-monitor/computer-monitor-1.png",
+    "checklist-interface.png",
+    "yellow-button/yellow-button-1.png",
+    "yellow-button/yellow-button-2.png",
+    "yellow-button/yellow-button-3.png",
+    "yellow-button/yellow-button-4.png"
+  ],
+  "glow": "#ffd84a",
+  "refine": 3,
+  "near_within": [
+    860,
+    360,
+    1110,
+    580
+  ]
+}

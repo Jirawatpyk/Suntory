@@ -5,7 +5,7 @@
    sentence, so it has no scenario). `review` is Suntory's title of the question, shown in the Review answers list.
    One feedback text serves a right and a wrong answer: the panel's heading says which it was.
    `principles`: Suntory's own. Questions 1 to 8 use the nine Chapter 3 principles and cover all of them; 9 and 10 carry Suntory's names for spotting warning signs.
-   Pictures: two exist (the quotation for question 4, the login for question 6); the other eight are still to be made in Grok, and until then those questions show the plain panel. */
+   Pictures: one per question, set at the end of this file (`pic`). */
 COURSE.questions = [
   { id: 'a-q1', area: 'Finance',
     review: 'Reviewing an expense claim',
@@ -42,7 +42,6 @@ COURSE.questions = [
     principles: ['Maintain accurate records', 'Respond to pressure appropriately'] },
   { id: 'a-q4', area: 'Marketing',
     review: 'Splitting a purchase',
-    picture: { src: 'media/img/qp-purchase.webp', crop: '50% 62%' },
     scenario: 'A marketing agency’s quotation exceeds your manager’s approval limit. Your manager suggests splitting the same purchase into two invoices so both fall within the limit.',
     question: 'What should you do?',
     options: ['Proceed because the total cost remains within the department’s budget.',
@@ -65,7 +64,6 @@ COURSE.questions = [
     principles: ['Declare conflicts of interest'] },
   { id: 'a-q6', area: 'IT',
     review: 'Sharing access during leave',
-    picture: { src: 'media/img/qp-login.webp', crop: '55% 44%' },
     scenario: 'Your teammate is going on leave and offers you their password so you can approve requests while they are away.',
     question: 'What should you do?',
     options: ['Arrange an authorised delegate or the appropriate access through the approved process.',
@@ -119,3 +117,40 @@ COURSE.questions = [
     feedback: 'Several warning signs together deserve closer attention. They provide a reason to question and review the transactions, rather than a basis for assuming guilt.',
     principles: ['Recognise combinations of red flags'] }
 ];
+
+/* Each question's picture (DxT's QP-01 to QP-10, 6 Dec 2026; board "After Chapter 8"), in two depths made by tools/scene-layers.py
+   (tools/layers/qp01.json …): far (the scene, the key thing filled out), near (the key thing) and its glow. `origin`: where the key thing
+   comes forward from; `cx`, `cy`: what of the picture stays in view. The key thing is only what the scenario says, never the answer (QU-08).
+   `sig` and `over`: the small motion of their own of q2, q9 and q10 after the glow (E12), their pieces cut by tools/qp-pieces.py.
+   And the ten business areas' icons: the AreaRail, the opening's cases, the result's strip and the closing (Style guide 2.19.0). */
+(function () {
+  'use strict';
+  var IMG = 'media/img/';
+  function pic(n, origin, cx, cy, more) {
+    var p = { far: IMG + n + '-far.webp', near: IMG + n + '-near.webp', glow: IMG + n + '-glow.webp', origin: origin, cx: cx, cy: cy };
+    for (var k in more) p[k] = more[k];
+    return p;
+  }
+  var PIC = {
+    'a-q1': pic('qp01', '49.1% 62.6%', 0.49, 0.7),
+    'a-q2': pic('qp02', '49.3% 55.1%', 0.49, 0.58, { sig: 'mark', over: [{ src: IMG + 'qp02-bar.webp', cls: 't-sc__mark' }] }),
+    'a-q3': pic('qp03', '38.1% 66.5%', 0.31, 0.76),
+    'a-q4': pic('qp04', '32.6% 57.7%', 0.22, 0.62),
+    'a-q5': pic('qp05', '42.6% 62.4%', 0.38, 0.7),
+    'a-q6': pic('qp06', '49.3% 55.0%', 0.49, 0.58),
+    'a-q7': pic('qp07', '49.1% 57.8%', 0.49, 0.62),
+    'a-q8': pic('qp08', '48.8% 59.3%', 0.48, 0.65),
+    'a-q9': pic('qp09', '42.2% 64.2%', 0.38, 0.73, { sig: 'twins', over: [{ src: IMG + 'qp09-l.webp', cls: 't-sc__ghost' }] }),
+    'a-q10': pic('qp10', '48.3% 53.0%', 0.47, 0.55, { sig: 'days', over: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return { src: IMG + 'qp10-cell-' + k + '.webp', cls: 't-sc__day', k: k }; }) })
+  };
+  COURSE.questions.forEach(function (q) { q.pic = PIC[q.id]; });
+  COURSE.areaIcons = { 'Finance': 'calculator', 'Treasury': 'landmark', 'Warehouse': 'warehouse', 'Marketing': 'megaphone', 'Procurement': 'handshake',
+    'IT': 'laptop', 'Production': 'factory', 'People and Culture': 'users', 'Sales': 'briefcase', 'Supply Chain': 'truck' };
+})();
+
+/* The assessment's opening screen (a-intro, board "After Chapter 8", E1 and E14 = A, 6 Dec 2026): what changes before question 1. Its big
+   "10" and "questions" are the section's own title ("Final Assessment · 10 questions", course.js); `pass` is the storyboard's sentence.
+   DxT drafts, for Suntory's review: the two rules and the button "Start the assessment". */
+COURSE.assessIntro = { id: 'a-intro', template: 'assessintro', title: 'Final Assessment', back: false, nextLabel: 'Start the assessment',
+  pass: 'Pass mark: 80% (8 of 10 correct).',
+  rules: [{ icon: 'lock', text: 'Once you check an answer, it can’t be changed.' }, { icon: 'rotate-ccw', text: 'If you don’t pass, you can retake the assessment.' }] };

@@ -220,7 +220,7 @@ test('the rows after the chapters in the Chapters menu: locked, open, started an
       const r = await q.evaluate(() => [...document.querySelectorAll('dialog[open] .sf-chapters--after > li > *')].map(e => [e.classList.contains('is-locked') ? 'locked' : e.classList.contains('is-done') ? 'done' : 'open', e.querySelector('.sf-chapter__mark').innerHTML.includes('M20 6 9 17l-5-5') ? 'tick' : e.querySelector('.sf-chapter__mark').innerHTML.includes('M5 12h14') ? 'arrow' : 'lock', (e.querySelector('.sf-chapter__meta, .sf-badge') || { textContent: '' }).textContent.trim()].join(' ').trim()));
       await q.keyboard.press('Escape'); await q.waitForTimeout(80); return r.join(' / '); };
     assert.equal(await rows('c8-notice', [0, 0, 0]), 'locked lock Unlocks after Chapter 8 / locked lock Unlocks after a pass');
-    assert.equal(await rows('a-q1', [0, 0, 0]), 'open arrow 6 min / locked lock Unlocks after a pass');
+    assert.equal(await rows('a-intro', [0, 0, 0]), 'open arrow 6 min / locked lock Unlocks after a pass');   // the assessment's first screen is its opening (AI-01)
     assert.equal(await rows('a-q3', [0, 0, 0]), 'open arrow In progress / locked lock Unlocks after a pass');
     assert.equal(await rows('t-takeaways', [90, 1, 1]), 'done tick Best score 90% / open arrow');
     assert.equal(await rows('$', [90, 1, 1]), 'done tick Best score 90% / done tick Done');
@@ -234,15 +234,15 @@ test('the rows after the chapters in the Chapters menu: locked, open, started an
 test('screen readers and zoom on a question: letters kept, the last announcement cleared, the heading says where you are, the focused option stays in view at 200% @LY-09 @QU-01 @QU-03 @SH-10 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // screen readers: nothing stale in the live region; headings say where you are
-  p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.sf-option').nth(0).click(); await p.click('[data-act="next"]');
+  p = await page({ width: 1280, height: 720 }); await go(p, 'a-q1'); await p.locator('.t-opt').nth(0).click(); await p.click('[data-act="next"]');
   await p.waitForFunction(() => document.getElementById('live').textContent.startsWith('Not quite.'));
-  const named = await p.evaluate(() => [...document.querySelectorAll('.sf-option')].map(o => o.querySelector('.sf-option__key').textContent).join(''));
+  const named = await p.evaluate(() => [...document.querySelectorAll('.t-opt')].map(o => o.querySelector('.t-opt__key').textContent).join(''));
   assert.equal(named, 'ABCD'); check('[QU-03] after checking, every option still carries its letter for screen readers');
   await p.click('[data-act="next"]'); await p.waitForTimeout(120);
-  const q2 = await p.evaluate(() => ({ live: document.getElementById('live').textContent, h1: document.querySelector('#main h1').textContent, desc: document.getElementById(document.querySelector('#main h1').getAttribute('aria-describedby')).textContent.slice(0, 20), bar: document.querySelector('.sf-steps').getAttribute('aria-valuetext') }));
+  const q2 = await p.evaluate(() => ({ live: document.getElementById('live').textContent, h1: document.querySelector('#main h1').textContent, desc: document.getElementById(document.querySelector('#main h1').getAttribute('aria-describedby')).textContent.slice(0, 20), bar: document.querySelector('.t-rail').getAttribute('aria-valuetext') }));
   assert.deepEqual(q2, { live: '', h1: 'Question 2 of 10: What should you do?', desc: 'A regular supplier e', bar: 'Question 2 of 10' }); check('[SH-10 QU-01] a new screen clears the last announcement; the question heading says "Question 2 of 10" and points to the scenario');
   // keyboard at 200% zoom (640 x 360): the focused option is not under the header or the footer
-  await p.setViewportSize({ width: 640, height: 360 }); await p.locator('.sf-option').first().focus();
+  await p.setViewportSize({ width: 640, height: 360 }); await p.locator('.t-opt').first().focus();
   for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(60);
     const vis = await p.evaluate(() => { const o = document.activeElement.getBoundingClientRect(), h = document.querySelector('#hdr').getBoundingClientRect(), f = document.querySelector('#ftr').getBoundingClientRect(); return o.top >= h.bottom - 1 && o.bottom <= f.top + 1; });
     assert.equal(vis, true, 'option ' + (i + 2) + ' is under a sticky bar'); }

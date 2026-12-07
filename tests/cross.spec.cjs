@@ -93,7 +93,7 @@ test('390 px: after a check and a vote the feedback is in view above the footer;
   /* on a phone the requests are tabs over the email (IB-08): the opened email comes into view under the header, its heading above the footer */
   const r = await p.evaluate(() => { const c = document.querySelector('.t-win__pane').getBoundingClientRect(), m = document.querySelector('.sf-mail__subject').getBoundingClientRect(); return [c.top, m.bottom, document.querySelector('#ftr').getBoundingClientRect().top, document.querySelector('#hdr').getBoundingClientRect().bottom, document.activeElement.id, m.top]; });
   assert.ok(r[5] >= r[3] - 1 && r[1] < r[2] && r[4] === 'ib-m', 'next request: ' + r.join());
-  await go(p, 'a-q1'); await p.locator('.sf-option').nth(1).click(); await p.click('[data-act="next"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'question feedback');
+  await go(p, 'a-q1'); await p.locator('.t-opt').nth(1).click(); await p.click('[data-act="next"]'); await p.waitForTimeout(600); assert.ok(await inView('.t-verdict'), 'question verdict');
   await go(p, 'c7-vote-4'); await idle(p); await p.click('[data-v="n"]'); await p.waitForTimeout(150); assert.ok(await inView('.sf-feedback'), 'vote feedback');
   assert.deepEqual(errors, []); await p.close();
 });
@@ -133,7 +133,7 @@ for (const [w, h] of [[640, 360], [844, 390]]) test(`${w}×${h}: an answer from 
 
 test('after a checked question the footer shows the running count ("1 correct so far") @QU-07 @SH-18', async ({ browser }) => {
   const errors = [], p = await open(browser, errors, 'fast=1'); await go(p, 'a-q1'); assert.equal(await p.textContent('#ftr-status'), 'Choose an answer.');
-  const k = await p.evaluate(() => COURSE.screens.find(s => s.id === 'a-q1').correct); await p.locator('.sf-option[data-k="' + k + '"], .sf-option').nth('ABCD'.indexOf(k)).click(); await p.click('[data-act="next"]');
+  const k = await p.evaluate(() => COURSE.screens.find(s => s.id === 'a-q1').correct); await p.locator('.t-opt[data-k="' + k + '"], .t-opt').nth('ABCD'.indexOf(k)).click(); await p.click('[data-act="next"]');
   assert.equal(await p.textContent('#ftr-status'), '1 correct so far');
   assert.deepEqual(errors, []); await p.close();
 });
