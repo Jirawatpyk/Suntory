@@ -400,6 +400,10 @@ SF.chrome = (function () {
        (focusNext), Next comes into view with what arrived, even where that pushes the top of a tall feedback above the window, so the
        focus is seen (WCAG 2.4.7; a11y review of Chapter 8, 6 Dec 2026). A tap or a click leaves no focus ring: the feedback keeps its top. */
     var key = keyedNext(), r = room(), a = first.getBoundingClientRect();
+    /* Not while keyboard focus rests on a header or footer control that scrolls with the page (a very short window, LY-17) and was not sent
+       there by the answer itself: moving the page for what arrived would take the focused control out of the window (c2-ask's answers opening
+       while the learner tabs through the footer, a11y review of #102, 7 Dec 2026; as TK-04's bring()). */
+    if (!key && barFocus()) { var fv; try { fv = document.activeElement.matches(':focus-visible'); } catch (e) { fv = true; } if (fv) return; }   // keyboard focus only: a template's focusNext after a click shows no ring and lets the page move
     if (key) { var k = key.getBoundingClientRect(), z = last.getBoundingClientRect(), up = Math.max(0, k.bottom - r.bottom);
       /* only while some of what arrived (first to last) stays in view with it; where Next is far below all of it (the triangle's feedback
          sits over its answers, T08) the page keeps what arrived from its top, as after a click (UI and a11y reviews, 6 Dec 2026) */
