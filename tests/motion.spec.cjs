@@ -173,7 +173,7 @@ test('on a phone Start rises into its bar and never drops into it; its glow is s
     const t0 = performance.now(), seen = [];
     (function frame() { const b = document.getElementById('home-go').getBoundingClientRect(); seen.push([Math.round(b.left), b.top]); if (performance.now() - t0 < 1700) requestAnimationFrame(frame); else done(seen); })();
   }));
-  expect(path.length).toBeGreaterThan(20);
+  expect(path.length).toBeGreaterThan(2);   // WebKit in the CI container may draw only about 4 frames a second (7 in 1.7 s, 7 Dec 2026); a drop into the bar still shows as a move down
   const lefts = new Set(path.map(p => p[0])), steps = path.slice(1).map((p, i) => p[1] - path[i][1]);
   expect([...lefts], 'Start moved sideways').toHaveLength(1);
   expect(steps.filter(s => s > 0.5), 'Start moved down (dropped into the bar)').toEqual([]);   // its own rise may step several px a frame on a slow machine: only a move down gives a drop away
