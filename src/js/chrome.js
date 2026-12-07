@@ -51,6 +51,9 @@ SF.chrome = (function () {
     var st = E.chapterState(key), name = '<span class="sf-chapter__name">' + h(sec.title || sec.name) + '</span>';
     if (st === 'locked') return '<li><div class="sf-chapter is-locked sf-chapter--assessment"><span class="sf-chapter__mark">' + ic('lock') + '</span>' + name + '<span class="sf-chapter__meta">' + h(whyLocked) + '</span></div></li>';
     if (st === 'done') return '<li><a href="#" class="sf-chapter is-done sf-chapter--assessment" data-chapter="' + key + '"><span class="sf-chapter__mark">' + ic('check') + '</span>' + name + '<span class="sf-chapter__meta">' + (key === 'assessment' ? '<span class="sf-visually-hidden">Best score </span>' : '') + h(doneMeta()) + '</span></a></li>';
+    var fail = key === 'assessment' ? E.failedAttempt() : null;   // an attempt scored and not passed (SH-12): its score, with a cross, not "In progress"
+    if (fail !== null) return '<li><a href="#" class="sf-chapter is-current is-again sf-chapter--assessment" aria-current="step" data-chapter="' + key + '"><span class="sf-chapter__mark">' + ic('x', 'sf-icon sf-icon--sm') + '</span>' + name +
+      '<span class="sf-badge sf-badge--incorrect"><span class="sf-visually-hidden">You have not passed yet. </span>' + fail + '%</span></a></li>';
     return '<li><a href="#" class="sf-chapter is-current sf-chapter--assessment" aria-current="step" data-chapter="' + key + '"><span class="sf-chapter__mark">' + ic('arrow-right', 'sf-icon sf-icon--sm') + '</span>' + name +
       (E.chapterStarted(key) ? '<span class="sf-badge">In progress</span>' : sec.min ? '<span class="sf-chapter__meta">' + sec.min + ' min</span>' : '') + '</a></li>';
   }

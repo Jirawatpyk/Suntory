@@ -68,6 +68,8 @@ for (const [w, h] of SIZES) {
     await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.template === 'scene'); __course.engine.go(i); }); await p.waitForFunction(() => !__course.audio.playing);
     await p.click('[data-act="chapters"]'); await axe('Chapters menu'); await p.locator('dialog [data-leave]').click(); await axe('Leave dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     await p.click('[data-act="help"]'); await axe('Help dialog'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+    await p.evaluate(() => { const d = __course.state.data; SF.assessment.questions().forEach(q => { d.a[q.id] = 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4]; }); d.a['a-result'] = '0'; d.s = [0, 1, 0]; __course.engine.home(); });
+    await basics('course home, after an attempt not passed', true); await axe('course home, after an attempt not passed');   // HomeResult (SH-36)
     await p.evaluate(() => { const d = __course.state.data; d.m = COURSE.screens.length; d.s = [90, 9, 1]; __course.engine.home(); }); await basics('course home, complete', true); await axe('course home, complete');   // every screen seen and passed: the badge, the score and Review the course
     await p.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'c4-meet'))); await p.click('[data-act="chapters"]'); await axe('Chapters menu, after a pass'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     await p.close();
