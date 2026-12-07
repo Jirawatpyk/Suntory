@@ -297,6 +297,9 @@ SF.chrome = (function () {
     var top = 0, bottom = window.innerHeight;
     if (hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky') top = Math.max(0, hdr.getBoundingClientRect().bottom);
     if (ftr && !ftr.hidden && getComputedStyle(ftr).position === 'sticky') bottom = Math.min(bottom, ftr.getBoundingClientRect().top);
+    /* course home on a phone draws its own bar at the window's foot (the hero's actions row, course.css LY-07): it is a footer too */
+    var row = main && main.querySelector('.sf-hero__actions'), bar = row && getComputedStyle(row, '::before');
+    if (bar && bar.position === 'fixed') bottom = Math.min(bottom, window.innerHeight - parseFloat(bar.height));
     return { top: top + 12, bottom: bottom - 12 };
   }
   /* Next, when an answer has just sent keyboard focus on to it (focusNext marks it: answered), it still holds that focus with its ring
@@ -438,6 +441,7 @@ SF.chrome = (function () {
          course checks once that browser has scrolled (the last band of c1-who at 390 × 664 with wider text spacing: a11y review, 6 Dec 2026). */
       var tabbed = 0; document.addEventListener('keydown', function (e) { if (e.key === 'Tab') tabbed = Date.now(); }, true);
       main.addEventListener('focusin', function (e) { var tab = Date.now() - tabbed < 500; requestAnimationFrame(function () { var t = e.target; if (document.activeElement !== t || !t.matches(':focus-visible')) return;   // keyboard focus only: a tap never moves the page under the finger
+        for (var f = t; f && f !== main; f = f.parentElement) if (getComputedStyle(f).position === 'fixed') return;   // drawn in a bar on the window (course home's player and Start on a phone): scrolling never moves it
         var s = main.querySelector('.sf-subtitle.is-docked'), b = t.getBoundingClientRect(), d = 0;
         if (s && !s.hidden) d = Math.max(0, b.bottom - (s.getBoundingClientRect().top - 8));   // clear of the docked bar, as tall as it is
         /* the header and the footer: only for Tab (focus a template moves on, as to a feedback, keeps the place SF.chrome.show() gave it), and
