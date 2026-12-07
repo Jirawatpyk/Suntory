@@ -199,9 +199,9 @@ test.describe('with motion off', () => {
       rows: Q.slice(0, 3).map((q, i) => i + ':' + q.area + 'Question ' + (i + 1) + ':' + q.principles.length).join('|') });
     ok('[RS-10] not passed: the ring at 70% (hidden from screen readers), no seal; the strip of ten with "Correct" / "Not quite" for each; a row for each question answered wrong with its area, number and principles');
     expect(await page.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'); __course.engine.go(r + 1); return __course.engine.current === r; })).toBe(true);
-    await page.evaluate(() => __course.engine.home()); expect(await page.textContent('#home-go')).toMatch(/^Resume Final Assessment/); expect(await page.locator('.sf-chapter--assessment.is-current').count()).toBe(1);
-    await page.click('#home-go'); expect((await card(page)).h1).toBe('Not this time.'); expect((await st(page)).s).toBe('70,1,0');
-    ok('[RS-02 RS-01] not passed: the Final Takeaways stay locked, home offers Resume Final Assessment; coming back counts no new attempt');
+    await page.evaluate(() => __course.engine.home()); expect(await page.textContent('#home-go')).toMatch(/^Retake assessment/); expect(await page.locator('.sf-chapter--assessment.is-current.is-again').count()).toBe(1);
+    await page.click('.sf-chapter--assessment'); expect((await card(page)).h1).toBe('Not this time.'); expect((await st(page)).s).toBe('70,1,0');
+    ok('[RS-02 RS-01 SH-36] not passed: the Final Takeaways stay locked, home offers Retake assessment; the assessment’s row brings back the result and counts no new attempt');
     // review answers, one case at a time (CaseReview, RS-08) and its rail (RS-12)
     await page.click('.sf-result__actions [data-do="review"]');
     expect(await rvState(page)).toEqual({ title: 'Question 1 of 10', eyebrow: 'Review your answers · 7 of 10 correct', ftr: 'Back to your result | Next question', focus: 'q-t', current: '0' });
@@ -291,6 +291,35 @@ test.describe('with motion off', () => {
     expect(await beside()).toBe(true); expect(await page.locator('.t-rvw__top').count()).toBe(0);   // the last case: Back beside Back to your result, and no top button
     await page.click('#ftr [data-act="next"]'); expect((await card(page)).h1).toBe('Not this time.');
     ok('[LY-03 RS-08] 390 px: Retake on top, both buttons full width, the strip icons only (its names read out); no sideways scroll on the result or the review, also after Next; Back to your result at the top of the page, not in the footer');
+    expect(errors).toEqual([]);
+  });
+
+  test('course home after an attempt not passed: the result leads; Retake, Review answers, Start over; the row’s score; a retake under way is in progress again @SH-36 @SH-12 @SH-16 @RS-03', async ({ page }) => {
+    const errors = await open(page);
+    const KEY = await page.evaluate(() => COURSE.questions.map(q => q.correct).join(''));
+    await withAnswers(page, 'AAB' + KEY.slice(3));
+    await page.evaluate(() => __course.engine.home());
+    const hero = await page.evaluate(() => { const q = s => document.querySelector(s), r = id => document.getElementById(id).getBoundingClientRect();
+      return { eyebrow: !!q('.sf-hero .sf-eyebrow'), cast: !!q('.sf-hero__cast'), player: !!q('.sf-hero__player'), h1: q('#home-t').textContent, card: q('.t-hres').textContent, h2: q('.t-hres h2').textContent,
+        dial: q('.t-hres__dial').getAttribute('aria-hidden'), buttons: [...document.querySelectorAll('.sf-hero__actions button')].map(b => b.textContent.trim()), gaps: [Math.round(r('home-review').top - r('home-go').bottom), Math.round(r('home-reset').top - r('home-review').bottom)],
+        row: q('.sf-chapter--assessment').textContent, clear: Math.round(q('.sf-hero__character').getBoundingClientRect().left - Math.max(r('home-go').right, r('home-review').right, r('home-reset').right)) }; });
+    expect(hero).toEqual({ eyebrow: false, cast: false, player: false, h1: 'Fraud rarely looks like a crime.', card: '70%Final AssessmentNot this time. You have not passed yet.7 of 10 correct · pass mark 80%You can retake the assessment.',
+      h2: 'Not this time. You have not passed yet.', dial: 'true', buttons: ['Retake assessment', 'Review answers', 'Start over'], gaps: [8, 8], row: 'Final Assessment · 10 questionsYou have not passed yet. 70%', clear: hero.clear });
+    expect(hero.clear).toBeGreaterThanOrEqual(16);
+    for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 700 }, SIZES.tablet]) { await page.setViewportSize(size); await page.evaluate(() => __course.engine.home()); await expect.poll(() => scroll(page), { message: 'home scrolls at ' + size.width, timeout: 2000 }).toBe(0); }   // drawn at each size (WebKit keeps the hero's height after a resize on course home, before this change too)
+    await page.setViewportSize(SIZES.desktop);
+    ok('[SH-36 SH-12 SH-16] after an attempt not passed course home leads with the result: no eyebrow, no faces, no player; the card with the score and the result’s words; Retake assessment, Review answers and Start over, 8 px apart and clear of Erica; the row shows "You have not passed yet. 70%"; no scroll at 1280 × 720, 1024 × 700 and 768 × 1024');
+    await page.click('#home-review'); expect(await rvState(page)).toMatchObject({ title: 'Question 1 of 10', focus: 'q-t' });
+    await page.evaluate(() => __course.engine.home());
+    await page.setViewportSize(SIZES.phone); await page.waitForTimeout(80);
+    expect(await page.evaluate(() => { const g = document.getElementById('home-go'), b = g.getBoundingClientRect(); return getComputedStyle(g).position === 'fixed' && b.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; })).toBe(true);
+    await page.setViewportSize(SIZES.desktop);
+    ok('[SH-36] Review answers opens the review at the first missed case; on a phone Retake assessment is in the bar at the window’s foot, with no sideways scroll');
+    await page.click('#home-go');
+    expect(await page.evaluate(() => ({ at: COURSE.screens[__course.engine.current].id, a: Object.keys(__course.state.data.a).length, s: __course.state.data.s.join() }))).toEqual({ at: 'a-q1', a: 0, s: '70,1,0' });
+    await page.evaluate(() => __course.engine.home());
+    expect(await page.evaluate(() => [document.getElementById('home-go').textContent.trim(), !!document.querySelector('.t-hres'), document.querySelector('.sf-chapter--assessment').textContent])).toEqual(['Resume Final Assessment', false, 'Final Assessment · 10 questionsIn progress']);
+    ok('[SH-36 RS-03] Retake from course home clears every answer and opens question 1; with a retake under way course home is in progress again (Resume Final Assessment, the row "In progress")');
     expect(errors).toEqual([]);
   });
 

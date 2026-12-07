@@ -469,6 +469,28 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (max-width: 767px) { .t-rail--rv .t-rail__stops { gap: 6px; } .t-rail--rv .t-rail__stop::after { inset: -3px; } .t-rail__mk { width: 12px; height: 12px; right: -3px; bottom: -3px; } .t-rail__mk .sf-icon { width: 8px; height: 8px; } }
 @media (max-width: 360px) { .t-rail--rv .t-rail__stops { gap: 4px; padding: 0; } .t-rail--rv .t-rail__stop::after { inset: -2px; } .t-rail__mk { width: 11px; height: 11px; right: -2px; bottom: -2px; box-shadow: 0 0 0 1.5px var(--sf-bg-surface); } }   /* ten stops fit 320 px */
 
+/* HomeResult (course home after an attempt not passed, no retake under way; SH-25; Style guide 2.22.0): the result leads. In place of the
+   welcome, a card with "Final Assessment", a small ScoreDial and the result's own words; Retake assessment, then Review answers and Start
+   over, 8 px apart (the user, 7 Dec 2026). On a phone Retake is drawn in the bar at the window's foot, as Start is. */
+.t-hres { display: flex; align-items: center; gap: var(--sf-space-4); margin-top: var(--sf-space-3); padding: var(--sf-space-3) var(--sf-space-5) var(--sf-space-3) var(--sf-space-3); border-radius: var(--sf-radius-xl); background: color-mix(in srgb, var(--sf-bg-surface) 86%, transparent); box-shadow: var(--sf-shadow-sm); max-width: 380px; }
+.t-hres__dial { position: relative; flex: none; width: 72px; aspect-ratio: 1; }
+.t-hres__dial svg { display: block; width: 100%; height: 100%; }
+.t-hres__dial .t-dial__track, .t-hres__dial .t-dial__arc { stroke-width: 7; }
+.t-hres__dial .t-dial__notch { stroke-width: 2; }
+.t-hres__dial > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.t-hres__text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.t-hres__text p, .t-hres__text h2 { margin: 0; }
+.t-hres__eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sf-fg-accent); }
+.t-hres__h { font-size: 24px; font-weight: 800; line-height: 1.25; color: var(--sf-fg-default); }
+.t-hres__s, .t-hres__n { font-size: 14px; color: var(--sf-fg-muted); }
+.sf-motion .t-hres { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) 700ms both; }
+.sf-motion .t-hres .t-dial__arc { animation: t-fa-arc var(--sf-dur-light) var(--sf-ease-out) 1100ms both; }
+.sf-main--failed .sf-hero h1 { font-size: clamp(30px, 3.2vw, 40px); }   /* the headline steps back for the result */
+.sf-main--failed .sf-hero__actions { gap: var(--sf-space-2); }
+@media (max-width: 479px) { .t-hres { flex-direction: column; align-items: flex-start; } .t-hres__h { font-size: 22px; } }   /* a phone: the ring above the words, so neither the heading nor the score line wraps (Retake is in the bar at the window's foot there) */
+/* the assessment's row in the course list and the Chapters menu after an attempt not passed: a cross, and the score */
+.sf-chapter.is-again .sf-chapter__mark { background: var(--sf-incorrect-bg); color: var(--sf-incorrect-fg); box-shadow: 0 0 0 1.5px var(--sf-incorrect-fg); }
+
 /* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
 /* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
    components.css (the Style guide's bundle) on 12 Nov. What is left here is course layout. */

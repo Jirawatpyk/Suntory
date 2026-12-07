@@ -7,8 +7,19 @@ SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
-      CALM = /[?&]fast=1/.test(location.search), part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
+      CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   function S() { return SF.state.data; }
+  /* The result screen (T06), a failed attempt, and the retake: shared by the result, course home after a fail (HomeResult) and the Chapters list. */
+  function resultScreen() { return screens().filter(function (s) { return s.template === 'result'; })[0] || null; }
+  function failedAttempt() {   // the percentage of an attempt scored and not passed, with no retake under way (its answers still there); otherwise null
+    var r = resultScreen(), v = r ? S().a[r.id] : undefined;
+    return v === undefined || S().s[2] === 1 ? null : Math.round(+v) || 0;
+  }
+  function retake() {   // every answer cleared and progress back at the first question (not the opening), so the assessment cannot be skipped from home (RS-03)
+    var Q = SF.assessment.questions(), r = resultScreen(), at = screens().indexOf(Q[0]);
+    Q.forEach(function (q) { delete S().a[q.id]; }); if (r) delete S().a[r.id];
+    S().m = at; SF.state.save(); go(at);
+  }
   /* A pager's step (ctx.pager) is a move too: a double click or a held Enter steps once, and the second press does not land on what the step drew (the review's last case returns to the result) */
   function held() { if (Date.now() < moved) return true; moved = Date.now() + (HOLD ? 400 : 0); return false; }
   function screens() { return COURSE.screens; }
@@ -104,24 +115,39 @@ SF.engine = (function () {
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
     var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
-    var actions = complete ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + h(hm.review) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' :
+    /* HomeResult (SH-25; board "Review answers and course home after a fail", R5, 7 Dec 2026): an attempt scored and not passed, no retake under
+       way. The result leads: no eyebrow, no faces, the headline still; where the welcome was, the result's own words and a small ScoreDial;
+       Retake assessment is the main button (on a phone in the bar at the window's foot), then Review answers and Start over. */
+    var fail = complete ? null : failedAttempt(), AQ = SF.assessment.questions(), mark = Math.round(SF.scorm.passMark * 100);
+    function hres() {
+      var r = 26, c = 2 * Math.PI * r, at = c * (1 - fail / 100), notch = mark / 100 * 360 - 90;
+      return '<div class="t-hres"><div class="t-hres__dial" aria-hidden="true" style="--c:' + c.toFixed(1) + ';--at:' + at.toFixed(1) + '"><svg viewBox="0 0 64 64"><circle class="t-dial__track" cx="32" cy="32" r="' + r + '"/><circle class="t-dial__arc" cx="32" cy="32" r="' + r + '" transform="rotate(-90 32 32)"/>' +
+        '<g transform="rotate(' + notch + ' 32 32)"><line class="t-dial__notch" x1="' + (32 + r - 5) + '" y1="32" x2="' + (32 + r + 5) + '" y2="32"/></g></svg><span>' + fail + '%</span></div>' +
+        '<div class="t-hres__text"><p class="t-hres__eyebrow">Final Assessment</p><h2 class="t-hres__h">Not this time.<span class="sf-visually-hidden"> You have not passed yet.</span></h2>' +
+        '<p class="t-hres__s">' + Math.round(fail * AQ.length / 100) + ' of ' + AQ.length + ' correct · pass mark ' + mark + '%</p><p class="t-hres__n">You can retake the assessment.</p></div></div>';
+    }
+    var actions = fail !== null ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">Retake assessment ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
+        '<button type="button" class="sf-btn sf-btn--text" id="home-review">' + ic('list-checks', 'sf-icon sf-icon--btn') + ' Review answers</button>' +
+        '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : complete ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + h(hm.review) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' :
       all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go">' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
       (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset(hm.still) + '" alt="Erica, Senior Accounts Officer">' +
-      '<div class="sf-hero__content">' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
-      '<h1 id="home-t" class="sf-h1"' + (SF.motion.on() ? ' aria-label="' + h(hm.headline) + '"' : '') + '>' + SF.motion.words(hm.headline, hm.mark) + '</h1><p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>' +
-      (complete ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
+      '<div class="sf-hero__content">' + (fail !== null ? '' : complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
+      '<h1 id="home-t" class="sf-h1"' + (SF.motion.on() && fail === null ? ' aria-label="' + h(hm.headline) + '"' : '') + '>' + (fail !== null ? h(hm.headline) : SF.motion.words(hm.headline, hm.mark)) + '</h1>' +
+      (fail !== null ? hres() : '<p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>') +
+      (complete || fail !== null ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
         '<button type="button" class="sf-icon-btn" aria-label="Replay" data-act="replay">' + ic('rotate-ccw') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Pause" data-act="pause">' + ic('pause') + '</button>' +
         '<button type="button" class="sf-icon-btn" aria-label="Mute" aria-pressed="' + SF.state.muted + '" data-tip="' + (SF.state.muted ? 'Unmute' : 'Mute') + '" data-act="mute">' + ic(SF.state.muted ? 'volume-x' : 'volume-2') + '</button></div>') + '</div>' +
-      cast() +
+      (fail !== null ? '' : cast()) +
       '<div class="sf-hero__actions">' + actions + '</div></section>' +
       '<section aria-label="Chapters" class="sf-home-list"><div class="sf-progress"><div class="sf-progress__label"><b>Your progress</b><span>' + done + ' of ' + n + ' chapters</span></div>' +
       '<div class="sf-progress__track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><div class="sf-progress__fill" style="width:' + (done / n * 100) + '%"></div></div></div>' +
       SF.chrome.chapterList() + '</section></div>');
-    var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { go(complete ? 0 : Math.min(S().m, screens().length - 1)); });
+    var b = document.getElementById('home-go'); if (b) b.addEventListener('click', function () { if (fail !== null) retake(); else go(complete ? 0 : Math.min(S().m, screens().length - 1)); });
+    var rv = document.getElementById('home-review'); if (rv) rv.addEventListener('click', function () { go(screens().indexOf(resultScreen()), { view: 'review' }); });
     var r = document.getElementById('home-reset'); if (r) r.addEventListener('click', function () { SF.chrome.openStartOver(); });
     SF.chrome.wireChapters(main);
     /* Motion (MO-03 to MO-05): the faces and the chapter rows arrive in turn, and Erica's clip plays once over her still. */
@@ -142,7 +168,8 @@ SF.engine = (function () {
     /* The welcome (C0-01, AU-26): on the first visit after the start gate it plays once; after that it waits for Play. Course home shows its words in
        full, so it has no subtitle bar (sf-main--worded). When the welcome played through on that first visit, Start glows twice (MO-04); a
        return visit, where the welcome waits for Play, has no glow. */
-    if (!complete) {
+    if (fail !== null) main.classList.add('sf-main--failed');
+    if (!complete && fail === null) {
       main.classList.add('sf-main--worded');
       if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
     }
@@ -151,7 +178,8 @@ SF.engine = (function () {
   }
 
   /* ---------- a screen ---------- */
-  function go(i) {
+  function go(i, o) {
+    opening = (o && o.view) || null;   // a view of the screen to open (course home's Review answers: the result's review), read once as ctx.view
     moved = Date.now() + (HOLD ? 400 : 0);   // a double click on Next or Back moves one screen only
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
@@ -227,6 +255,7 @@ SF.engine = (function () {
       save: function () { SF.state.save(); },
       /* The Final Assessment's progress (T06). result: [best score %, attempts, passed 1 or 0], read only. */
       get result() { return S().s.slice(); },
+      view: opening,   // the view go() was asked to open (null: the screen's own first view)
       /* record(pct, passed): the attempt's score goes to the LMS and is kept with the best so far; if the LMS does not take it, nothing is kept,
          the learner is told, and opening the screen again sends it. Returns whether it was taken. */
       record: function (pct, passed) {
@@ -237,11 +266,7 @@ SF.engine = (function () {
       },
       lockAfter: function () { S().m = Math.min(S().m, i); },   // nothing after this screen is open
       reopen: function (at) { delete S().a[sc.id]; S().m = Math.min(S().m, at); setTimeout(function () { go(at); }, 0); },   // a question is not answered yet: go and answer it
-      retake: function (qs) {   // every answer cleared and progress back at the first question, so the assessment cannot be skipped from home
-        var at = COURSE.screens.indexOf(qs[0]);
-        qs.forEach(function (q) { delete S().a[q.id]; }); delete S().a[sc.id];
-        S().m = at; SF.state.save(); go(at);
-      }
+      retake: function () { retake(); }   // every answer cleared and progress back at the first question, so the assessment cannot be skipped from home
     };
     /* Before render: a template may finish the screen or set the status text while it draws. */
     SF.chrome.setNext(seen, seen ? '' : mode === 'audio' ? (sc.wait || 'Listen, then continue.') : mode === 'answered' ? (sc.wait || '') : '');
@@ -378,6 +403,7 @@ SF.engine = (function () {
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
     chapterState: chapterState, chaptersDone: chaptersDone, section: section,
     chapterStarted: function (ch) { return S().m > first(ch); },
+    failedAttempt: failedAttempt,   // the Chapters list's assessment row (chrome.js) and course home (HomeResult)
     currentChapterLabel: function () { return label(chapterOf(cur < 0 ? S().m : cur)); },
     get current() { return cur; },
     startOver: function () { var p = S().p, s = S().s; SF.state.reset(); S().p = p; S().s = s; SF.state.save(); home(); },   // preferences stay; so does the record of attempts and best score, which the LMS also keeps
