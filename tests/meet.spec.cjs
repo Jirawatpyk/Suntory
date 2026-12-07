@@ -250,10 +250,12 @@ test('held wide from 560 px high: each screen opens at its final size, the subti
           if (t && getComputedStyle(t).opacity > 0) { const v = Math.round(t.getBoundingClientRect().width); if (__f.widths[__f.widths.length - 1] !== v) __f.widths.push(v); __f.n++; }
           if (document.getElementById('main').classList.contains('has-docked')) __f.docked = true;
           if (s && s.textContent.trim() && !s.classList.contains('is-docked')) __f.under = Math.max(__f.under, Math.round(s.getBoundingClientRect().bottom - foot));
-          if (performance.now() - t0 < 3000) requestAnimationFrame(f); })(); });
+          if (s && s.textContent.trim() && !__f.seen) __f.seen = performance.now();   // until the first line has been up a while: the bar docked within a few frames of it
+          if (__f.seen && performance.now() - __f.seen > 1000 || performance.now() - t0 > 20000) __f.done = true; else requestAnimationFrame(f); })(); });
       if (from) await p.locator('[data-act="next"]').click(); else await go(p, id);
-      await p.waitForTimeout(3300);
+      await p.waitForFunction(() => __f.done, null, { timeout: 30000 });
       const f = await p.evaluate(() => __f);
+      assert.ok(f.seen, w + '×' + hh + ' ' + id + ': no subtitle came');
       assert.ok(f.n > 20, w + '×' + hh + ' ' + id + ': too few frames looked at (' + f.n + ')');
       assert.deepEqual([f.widths.length, f.docked, f.under <= 0], [1, false, true], w + '×' + hh + ' ' + id + ': ' + JSON.stringify(f));
     }
