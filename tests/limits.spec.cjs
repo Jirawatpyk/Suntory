@@ -12,7 +12,7 @@ const base = courseUrl();
 const SIZES = [[1280, 720, true], [1024, 700, true], [768, 1024, false], [390, 664, false]];
 test.describe.configure({ timeout: 180000 });
 /* screen, what the learner does, and what extra items it is given so that every kind of text is on a built screen at least once */
-const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', ''], ['c2-ask', 'ask'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', 'tagfact'], ['c3-inbox', 'desk'],
+const CASES = [['c1-who', 'who'], ['c3-intro', ''], ['c2-intro', ''], ['c2-triangle', ''], ['c2-ask', 'ask'], ['c3-bridge', ''], ['c3-key', ''], ['c4-meet', ''], ['c4-trust', ''], ['c3-inbox', 'desk'],
   ['c7-vote-4', 'vote'], ['a-intro', ''], ['a-q7', 'question'], ['a-q4', 'question'], ['a-q6', 'question'], ['a-q8', 'question'], ['a-result', 'review'],
   ['c5-scene-4', ''], ['c5-scene-6', ''], ['c5-reflect', ''], ['c5-hunt', 'hunt'], ['c5-debrief', ''],
   ['c6-bridge', ''], ['c6-case-1', ''], ['c6-case-2', ''], ['c6-case-3', '']];
@@ -26,7 +26,7 @@ for (const [w, h, desk] of SIZES) {
     const kinds = await p.evaluate(() => {
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const w = t.replace(/[.?!”’]+$/, '').split(' '); let k = 0; while (s.length < n) s = s.replace(/[.?!]?$/, '') + ' ' + w[k++ % w.length].toLowerCase() + (/[.?!]$/.test(t) ? '.' : ''); return s.slice(0, n).replace(/\s+\S*$/, m => m.length > 12 ? '' : m).trim(); };
       const fix = (o, k, kind) => { if (o && typeof o[k] === 'string') o[k] = pad(o[k], L[kind]); };
-      const four = COURSE.screens.find(s => s.id === 'c4-trust'); four.vo[0].tag = { name: 'Erica', role: 'Senior Accounts Officer', left: 60, top: 10 }; four.vo[1].fact = { figure: '43%', text: 'of frauds are detected by a tip', source: 'Occupational Fraud 2026: A Report to the Nations', left: 60, top: 40 };
+      const bridge = COURSE.screens.find(s => s.id === 'c6-bridge'); bridge.vo[0].fact = { figure: '43%', text: 'of frauds are detected by a tip', source: 'Occupational Fraud 2026: A Report to the Nations', left: 60, top: 40 };   // no built screen has a fact since Chapter 4's T17 (7 Dec 2026): one on a story scene with name tags
       COURSE.chapters.forEach(c => { fix(c, 'title', 'chapter title'); fix(c, 'intro', 'chapter sentence'); });
       const used = new Set();
       COURSE.screens.forEach(sc => {
@@ -37,6 +37,9 @@ for (const [w, h, desk] of SIZES) {
           r.marks = [r.body[0].slice(0, L['request mark']).replace(/\s+\S*$/, '')];   /* a marked phrase as long as allowed, taken from the padded email so it is found and marked */ if (r.check) r.why = r.vo.text; });
         if (sc.template === 'chain') { sc.duties.forEach(d => fix(d, 'text', 'duty')); fix(sc.independent, 'text', 'independent check'); fix(sc.review, 'label', 'review heading'); sc.review.items.forEach(d => fix(d, 'text', 'review check')); fix(sc.inbox, 'head', 'inbox heading'); }
         if (sc.template === 'routine') sc.checks = sc.checks.map(c => pad(c, L['card check']));
+        if (sc.template === 'meet') { if (sc.badge) { fix(sc.badge, 'name', 'name tag'); fix(sc.badge, 'role', 'name tag role'); fix(sc.badge, 'dept', 'name tag role'); fix(sc.badge, 'years', 'badge years'); }   // T17
+          ((sc.slip && sc.slip.rows) || []).forEach(r => fix(r, 'text', 'slip row'));
+          if (sc.watch) { fix(sc.watch, 'label', 'watch label'); sc.watch.items = sc.watch.items.map(t => typeof t === 'string' ? pad(t, L['watch point']) : Object.assign({}, t, { text: pad(t.text, L['watch point']) })); } }
         if (sc.template === 'assessintro') { fix(sc, 'pass', 'pass sentence'); sc.rules.forEach(r => fix(r, 'text', 'opening rule')); }
         fix(sc, 'statement', 'statement'); fix(sc, 'scenario', 'scenario'); fix(sc, 'question', sc.scenario ? 'question' : 'question alone'); fix(sc, 'review', 'review title');
         if (sc.options) sc.options = sc.options.map(o => pad(o, L.option)); if (typeof sc.feedback === 'string') fix(sc, 'feedback', 'feedback');
@@ -60,7 +63,7 @@ for (const [w, h, desk] of SIZES) {
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {
       const m = document.getElementById('main'), out = [];
-      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .t-stamp, .t-att figcaption, .sf-fact, .sf-mailrow, .t-opt, .sf-picopt, .t-tri__plabel, .t-tri__chip, .t-spot__quote, .t-tri__tag, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen').forEach(e => {
+      m.querySelectorAll('p, li, h1, h2, h3, button, .sf-badge, .sf-bubble, .sf-nametag, .sf-lesson, .t-stamp, .t-att figcaption, .sf-fact, .sf-mailrow, .t-opt, .sf-picopt, .t-tri__plabel, .t-tri__chip, .t-spot__quote, .t-tri__tag, .sf-message__bubble, .sf-traits > li, .t-wd__name, .t-wd__role, .t-moment, .sf-clue-card, .t-ask, .sf-hint, .sf-inbox-item, .sf-clue-counter, .t-screen__bar, .t-screen__name, .t-screen dl, .t-screen dt, .t-screen dd, .t-cal__month, .t-cal__pen, .t-meet__name, .t-meet__role, .t-meet__years, .t-slip__label, .t-watch .sf-eyebrow').forEach(e => {
         if (!e.getClientRects().length || e.closest('.sf-visually-hidden') || getComputedStyle(e).visibility === 'hidden' || e.getBoundingClientRect().width <= 1) return;   // out of sight but read (the 1 px clipped box)
         const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push('cut:' + (e.className || e.tagName).toString().split(' ')[0] + ' "' + e.textContent.trim().slice(0, 30) + '"');

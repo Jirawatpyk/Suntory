@@ -6,7 +6,11 @@ const { chromium } = require('playwright'); const path = require('path');
   const rows = await p.evaluate(() => { const out = [], T = COURSE.timing || {}; const add = (sc, l, phrase, what) => { const at = SF.words.startOf(phrase, l.text); if (at > 0) out.push({ screen: sc.id, line: l.id, what, phrase, share: at.toFixed(2), seconds: ((T[l.id] || []).find(x => x[1] === phrase) || [''])[0] }); };
     COURSE.screens.forEach(sc => { (Array.isArray(sc.vo) ? sc.vo : []).forEach(l => { (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(g => (g && Array.isArray(g.items) ? g.items : []).forEach(t => typeof t === 'string' ? add(sc, l, t, 'trait') : add(sc, l, t && t.at, 'trait: ' + (t && t.text)))); if (l.lesson) add(sc, l, l.lesson.text, 'lesson'); });
       if (sc.template === 'triangle') { (sc.part === 'form' && Array.isArray(sc.sides) ? sc.sides : []).forEach(s => s && s.vo && typeof s.words === 'string' && s.words.split(' · ').forEach(w => add(sc, s.vo, w, s.inside ? 'quote' : 'key word')));
-        if (sc.all) add(sc, sc.all.vo, sc.all.from, 'side taken away'); if (sc.payoff && sc.why) add(sc, sc.why, sc.payoff.from, 'key thing taken'); } });
+        if (sc.all) add(sc, sc.all.vo, sc.all.from, 'side taken away'); if (sc.payoff && sc.why) add(sc, sc.why, sc.payoff.from, 'key thing taken'); }
+      if (sc.template === 'meet') { const L = sc.vo || [];   // Chapter 4 (T17): the badge, the slip's rows, the watch points
+        if (sc.badge && L[sc.badge.line]) add(sc, L[sc.badge.line], sc.badge.at, 'badge');
+        (sc.slip && Array.isArray(sc.slip.rows) ? sc.slip.rows : []).forEach(r => r && L[r.line] && add(sc, L[r.line], r.at, 'slip: ' + r.text));
+        if (sc.watch && L[sc.watch.line]) (sc.watch.items || []).forEach(t => t && add(sc, L[sc.watch.line], typeof t === 'string' ? t : t.at, 'watch point')); } });
     return out; });
   if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' cue(s). Lines not listed need no time.'); }
   await b.close(); })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

@@ -20,6 +20,9 @@ middle and the near depth, and where to write. The script:
    "near_light_boxes" (boxes) take a paper's white pixels ("light_b", "light_warm" tune what counts as white); "near_hull" (boxes) takes
    the convex hull of a navy clipboard's frame, "near_hull_seg" (segments) the hull of a segment that is a frame only; "near_within" (a box)
    keeps only what lies in it. A config with no middle depth ("mid": []) writes no mid layer.
+8. optionally ("soft": { "far": radius, "mid": radius }) writes a soft (out-of-focus) copy of those layers, <prefix>-far-soft and -mid-soft,
+   blurred once with the colour premultiplied (as tools/soft.py), so a focus pull only cross-fades a sharp layer and its soft copy and never
+   animates a blur (Chapter 4's c4-meet, MO-21).
 Needs numpy and Pillow."""
 import json, os, sys
 import numpy as np
@@ -184,3 +187,13 @@ comp = stack[0]
 for s in stack[1:]: comp.alpha_composite(s)
 d = np.abs(np.asarray(comp.convert('RGB')).astype(int) - master.astype(int))
 print('stacked at rest against the master: mean %.2f, 99%% of pixels within %d levels' % (d.mean(), np.percentile(d, 99)))
+def soft(name, r):
+    """A layer blurred once, colour and alpha together: premultiplied first, so a transparent edge does not bleed black into the blur."""
+    im = Image.open(os.path.join(out, p + '-' + name + '.webp')).convert('RGBA'); a = im.getchannel('A')
+    pm = Image.composite(im.convert('RGB'), Image.new('RGB', im.size, 0), a)
+    P = np.asarray(pm.filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+    A = np.asarray(a.filter(ImageFilter.GaussianBlur(r))).astype(np.float32)[..., None] / 255
+    rgb = np.where(A > .003, P / np.maximum(A, .003), 0)
+    if name == 'far': save(rgb, None, p + '-far-soft.webp', 82)
+    else: save(rgb, A[..., 0], p + '-' + name + '-soft.webp', 82)
+for name, r in cfg.get('soft', {}).items(): soft(name, r)

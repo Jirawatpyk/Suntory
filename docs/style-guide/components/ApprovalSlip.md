@@ -1,0 +1,18 @@
+> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+
+# ApprovalSlip
+
+A small approval form on a story scene: one row already approved and signed by someone you trust, one row for your own checks, still empty. Chapter 4's trust screen (C4-04).
+
+## Use
+- A white slip, turned a little (−2°), at the top of the scene's left column: three grey lines for the form's text, then its rows.
+- Each row is a box, its words and, at the right, a signature with the signer's name under it, or an empty line to sign on. The words are words of the line: "Earlier approval" (Erica) and "Your own checks".
+- The rows follow the line: at "Trust is a good thing" the slip arrives, the first row ticks (the box `sf-correct-fg` with a check) and the initials draw in (`sf-fg-accent`); at "your own checks" the empty box glows once (an `sf-signal` ring with a soft halo), and its border stays `sf-signal-edge`.
+- The slip is drawn, not a form: it is `aria-hidden`, and its rows are read after the line ("On screen: Earlier approval: Erica, approved.", "On screen: Your own checks: not yet checked.").
+- At the next line (C4-05) it fades where it was while its room closes, so the LessonCard under it moves up; it is not taken away in one frame.
+- The course draws it in its own CSS (`course.css`, `.t-slip`). There is no class for it in the bundle.
+
+## Looks and motion
+- Slip: `sf-bg-surface`, `sf-radius-xl`, a 1px `sf-border-subtle` edge and a deep soft shadow (`sf-bg-inverse` at 32%, 24px down, 60px blur), as paper lying over the picture; rows 16px / 700, at least 40px high; boxes 26px, radius 7px, a 2px `sf-border-control` border.
+- It rises in turning (`sf-dur-story`); the tick pops at 0.35 s (`sf-dur-base`, `sf-ease-pop`); the initials draw from 0.55 to 1.65 s; the ring comes and goes in 2.4 s. Pause holds each half way; under reduced motion each is shown done.
+- Rules: the course's `spec/behaviour.md`, ME-06 and ME-08.

@@ -1,0 +1,20 @@
+{
+  "about": "P4-01, Chapter 4 (c4-meet, MO-21): the office by day. Mid: the three colleagues and their chairs; near: Erica's own chair (she is laid in front of it, near the camera). Soft copies of far and mid for the focus pull. docs/pictures-ch4.md",
+  "master": "../../../Backgrounds/P4-01.jpg",
+  "segments": "../../../Backgrounds/segments P4-01",
+  "out": "../../src/media/img",
+  "prefix": "p401",
+  "mid": [
+    "man-in-blue-shirt/man-in-blue-shirt-1.png",
+    "man-in-blue-shirt/man-in-blue-shirt-2.png",
+    "woman-with-long-hair.png",
+    "blue-office-chairs/blue-office-chairs-2.png",
+    "blue-office-chairs/blue-office-chairs-3.png",
+    "blue-office-chairs/blue-office-chairs-4.png"
+  ],
+  "near": [
+    "blue-office-chairs/blue-office-chairs-1.png"
+  ],
+  "soft": { "far": 7, "mid": 7 },
+  "refine": 6
+}

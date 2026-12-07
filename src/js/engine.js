@@ -262,7 +262,8 @@ SF.engine = (function () {
     'case heading': 30, 'case point': 52, 'figure': 16, 'figure label': 36, 'case lesson': 116, principle: 60, 'case question': 36, 'teller line': 60, 'case label': 40,   // the case study (T10)
     'vote tag': 14, 'statement chip': 14,   // the vote's tag on the expected answer, the summary's chip label (T11)
     duty: 40, 'independent check': 62, 'review heading': 40, 'review check': 40, 'inbox heading': 30, 'card check': 40,   // Chapter 3's bridge (T13) and key screen (T14)
-    'pass sentence': 40, 'opening rule': 70 };   // the Final Assessment's opening (T05a)
+    'pass sentence': 40, 'opening rule': 70,   // the Final Assessment's opening (T05a)
+    'badge years': 12, 'slip row': 30, 'watch point': 45, 'watch label': 12 };   // Chapter 4 (T17): the badge's years, the approval slip's rows, the watch note's points and label
   /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
@@ -292,6 +293,8 @@ SF.engine = (function () {
     if (sc.template === 'chain') { arr(sc.duties).forEach(function (d) { add('duty', d && d.text); }); if (sc.independent) add('independent check', sc.independent.text);   // T13
       if (sc.review) { add('review heading', sc.review.label); arr(sc.review.items).forEach(function (d) { add('review check', d && d.text); }); } if (sc.inbox) add('inbox heading', sc.inbox.head); }
     if (sc.template === 'routine') arr(sc.checks).forEach(function (c) { add('card check', c); });   // T14
+    if (sc.template === 'meet') { if (sc.badge) { add('name tag', sc.badge.name); add('name tag role', sc.badge.role); add('name tag role', sc.badge.dept); add('badge years', sc.badge.years); }   // T17
+      arr(sc.slip && sc.slip.rows).forEach(function (r) { if (r) add('slip row', r.text); }); arr(sc.watch && sc.watch.items).forEach(function (t) { add('watch point', t && typeof t === 'object' ? t.text : t); }); if (sc.watch) add('watch label', sc.watch.label); }
     return out;
   }
   /* LY-22: a picture's crop is 'x% y%'; the older names (`at`, `bgAt`) are reported, so a screen written the old way is not cut in the middle unnoticed */

@@ -5,6 +5,7 @@
 const { test } = require('@playwright/test');
 const assert = require('assert');
 const { courseUrl, newPage, watch } = require('./helpers.cjs');
+const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 const MATRIX = [[1280, 720, 'desktop'], [1280, 620, 'desktop'], [1366, 640, 'desktop'], [1024, 700, 'desktop'], [1024, 768, 'desktop'], [768, 1024, 'tablet'], [820, 1180, 'tablet'], [1000, 700, 'tablet'],
   [390, 664, 'phone'], [375, 667, 'phone'], [360, 640, 'phone'], [320, 568, 'phone'], [844, 390, 'veryshort'], [640, 360, 'veryshort']];
@@ -161,7 +162,7 @@ test('a phone: in the desk inbox the decision’s stamp is shown and focus is no
 /* a tablet held upright uses its height (LY-19) */
 for (const [w, h, tall] of [[768, 1024, true], [820, 1180, true], [1010, 1366, true], [768, 860, false]]) {
   test(`${w}×${h}: ${tall ? 'an upright tablet uses its height' : 'not tall enough: the cards go under the wide picture'}`, { tag: ['@LY-19', '@SC-06', '@SH-18'] }, async ({ browser }) => {
-    const errors = []; const p = watch(await newPage(browser, { viewport: { width: w, height: h }, reducedMotion: 'reduce' }), errors); await p.goto(base); await p.click('#gate-go'); const at = w + '×' + h;
+    const errors = []; const p = watch(await newPage(browser, { viewport: { width: w, height: h }, reducedMotion: 'reduce' }), errors); await p.goto(base); await p.click('#gate-go'); await inject(p); const at = w + '×' + h;
     const go = async (id) => { await p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id); await p.waitForFunction(() => !__course.audio.playing); await p.waitForTimeout(150); };
     for (const id of ['c4-meet', 'c4-trust']) { await go(id); await p.evaluate(() => SF.chrome.subtitle({ speaker: 'Narrator', text: 'Now, meet someone everyone trusted to do these checks.' })); await p.waitForTimeout(150);
       const v = await p.evaluate(() => { const sc = document.querySelector('.sf-scene').getBoundingClientRect(), sub = document.querySelector('#main .sf-subtitle').getBoundingClientRect(), cards = [...document.querySelectorAll('.t-over, .sf-scene .sf-bubble')].filter(e => e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect());

@@ -4,6 +4,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 test.use({ reducedMotion: 'no-preference' });
 
@@ -12,6 +13,7 @@ async function open(page) {
   const errors = await openCourse(page, '');
   await page.locator('#gate-go').click();
   await page.locator('#home-t').waitFor();
+  await inject(page);   // c4-meet as a T03 scene: the picture's push and the person's slide these tests read
   return errors;
 }
 // the scene picture's push and the person's slide/breath: [name, currentTime, playState]

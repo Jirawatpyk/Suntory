@@ -5,6 +5,7 @@
 const { test } = require('@playwright/test');
 const assert = require('assert');
 const { courseUrl, newPage } = require('./helpers.cjs');
+const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 const base = courseUrl();
 test.describe.configure({ timeout: 180000 });
@@ -76,7 +77,7 @@ test('1024 × 700: no character over the hero text; everything on a scene stays 
   // narrow desktop: Erica is left out of the hero, nothing covers the text
   p = await page({ width: 1024, height: 700 });
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.sf-hero__character')).display), 'none');
-  await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && !__course.audio.playing);
+  await inject(p); await go(p, 'c4-meet'); await p.waitForFunction(() => document.querySelectorAll('.t-beat.is-on .sf-bubble').length === 1 && !__course.audio.playing);
   const bub = await p.evaluate(() => { const s = document.querySelector('.sf-scene').getBoundingClientRect(); return [...document.querySelectorAll('.t-beat.is-on')].every(e => { const x = e.getBoundingClientRect(); return x.left >= s.left + 4 && x.right <= s.right - 4 && x.top >= s.top && x.bottom <= s.bottom; }); });
   assert.equal(bub, true); check('[LY-07] 1024 x 700: no character over the hero text; everything on a scene stays inside the scene'); await p.close();
 
@@ -273,7 +274,7 @@ test('footer or none: home, the chapter intro, the footer status beside the butt
   const st1 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); document.getElementById('ftr-status').textContent = 'Listen, then continue.'; return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="back"]').left - r('#ftr-status').right)]; });
   await go(p, 'a-q2'); const st2 = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return [getComputedStyle(document.getElementById('ftr-status')).textAlign, Math.round(r('#ftr [data-act="next"]').left - r('#ftr-status').right)]; });
   assert.deepEqual([st1[0], st2[0]], ['right', 'right']); assert.ok(st1[1] <= 16 && st2[1] <= 16, st1 + ' ' + st2); check('[LY-06] the footer status sits right beside the buttons on story and assessment screens alike');
-  await go(p, 'c4-trust'); await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson') && !__course.audio.playing);
+  await inject(p); await go(p, 'c4-trust'); await p.waitForFunction(() => document.querySelector('.t-beat.is-on .sf-lesson') && !__course.audio.playing);
   const hugged = await p.evaluate(() => { const c = document.querySelector('.t-beat.is-on .sf-lesson'), t = c.querySelector('.sf-lesson__text'), r = document.createRange(); r.selectNodeContents(t); const cs = getComputedStyle(c); return Math.round(c.getBoundingClientRect().right - r.getBoundingClientRect().right - parseFloat(cs.paddingRight)); });
   assert.ok(Math.abs(hugged) <= 3, 'the lesson card is ' + hugged + 'px wider than its text'); check('[LY-07] a lesson card on a scene is as wide as its words');
   await p.close();

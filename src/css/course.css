@@ -2822,3 +2822,164 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .sf-motion .t-byeb__seal { animation: t-fa-stamp 560ms var(--sf-ease-pop) 600ms both; }
 .sf-motion .t-byeb__name { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) 900ms both; }
 @media (max-width: 767px) { .t-byeb__card { padding: var(--sf-space-10) var(--sf-space-5) var(--sf-space-6); } .t-byeb__name { font-size: 28px; } }
+
+/* ---------- T17 Meet Erica (Chapter 4; meet.js; spec ME-01 to ME-12, MO-21; board "Chapter 4 (redesign)", approved 7 Dec 2026) ----------
+   Style guide: MeetScene, IdBadge (her badge, swinging in on its clip), TraitTags, SpeechBubble, ApprovalSlip, LessonCard, WatchList. */
+/* the scene keeps its shape and fits between the header and the footer, as a story scene (T03) */
+@media (min-width: 768px) {
+  .t-meet { width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px) * 1232 / 554)); margin-inline: auto; }
+  @supports (container-type: size) { .t-main--meet { container-type: size; } .t-meet { width: min(100%, calc(100cqh * 1232 / 554)); } }
+}
+.t-meet .sf-scene { container-type: size; }
+.t-meet__pic { position: absolute; inset: 0; transform-origin: 66% 60%; }
+.t-meet--trust .t-meet__pic { scale: 1.55; transform-origin: 86% 62%; }   /* nearer, and sharp: the blur is c4-meet's focus pull alone (user, 7 Dec 2026) */
+.t-meet--trust .t-meet__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sf-bg-page) 62%, transparent) 0, color-mix(in srgb, var(--sf-bg-page) 30%, transparent) 46%, transparent 70%); }
+/* P4-01 in depths: a plate of the picture's own shape covers the scene (as SpotPicture's frame), anchored at its foot, so Erica and her chair
+   agree at every cut; her place is in the picture's own units (--wl centre, --wb feet, --wh height; ME-02) */
+.t-meet__pic--plate { overflow: hidden; }
+.t-meet__plate { position: absolute; --fw: max(100cqw, calc(100cqh * var(--ar))); --fh: max(100cqh, calc(100cqw / var(--ar))); width: var(--fw); height: var(--fh);
+  left: clamp(calc(100cqw - var(--fw)), calc(50cqw - var(--fw) * var(--cx)), 0px); top: calc(100cqh - var(--fh)); transform-origin: 75% 75%; }
+.t-meet__d { position: absolute; inset: 0; }
+.t-meet__l { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t-meet__soft { opacity: 0; }
+/* Erica: the cut-out; near the camera she is cut by the picture's foot, so there is no floor to stand on */
+.t-meet__who { position: absolute; z-index: var(--sf-z-character); left: 76%; bottom: -78%; height: 170%; aspect-ratio: 420 / 1454; translate: -50% 0; transform-origin: 50% 25%; }
+.t-meet .t-meet__pic--plate .t-meet__who { left: var(--wl); bottom: var(--wb); height: var(--wh); }
+.t-meet__lift { position: absolute; inset: 0; transform-origin: 50% 62%; }
+.t-meet__lift img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-meet__erica { filter: drop-shadow(var(--sf-shadow-character)); }
+/* bubbles: each one's sharp corner points to its speaker (Erica below-left of hers; the man at the left desk below-left of his) */
+.t-meet__say:not(.is-on) { display: none; }
+.t-meet__say--leaving { display: block; pointer-events: none; }
+.t-meet__say { width: max-content; max-width: 24%; }
+.t-meet__say--erica { left: 81%; top: 7%; max-width: 17%; }
+.t-meet__say--colleague { left: 1.5%; top: 19%; max-width: 18%; }   /* just above the man at the left desk, not over the woman beside him */
+.t-meet__say .sf-bubble { position: relative; }
+/* the dim of c4-trust (ME-07): deep ink in both registers, under the slip and the cards */
+.t-meet__dim { position: absolute; inset: 0; z-index: var(--sf-z-character); pointer-events: none; opacity: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sf-ink-900) 26%, transparent), color-mix(in srgb, var(--sf-ink-900) 44%, transparent)); }
+.t-meet.is-firm .t-meet__dim { opacity: 1; }
+/* what arrives over the picture */
+.t-meet__over { position: absolute; inset: 0; z-index: var(--sf-z-overlay); pointer-events: none; }
+.t-meet__badge { position: absolute; z-index: var(--sf-z-overlay); right: 36%; top: 9%; transform-origin: 50% -8px; }
+.t-meet__badge:not(.is-on) { visibility: hidden; }
+.t-meet__card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 18px 12px; border-radius: 12px; background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); color: var(--sf-fg-default); min-width: 200px; }
+.t-meet__clip { position: absolute; left: 50%; top: -8px; translate: -50% 0; width: 26px; height: 14px; border-radius: 7px 7px 3px 3px; background: var(--sf-signal); border: 2px solid var(--sf-signal-edge); }
+.t-meet__name { font-size: 22px; font-weight: 800; line-height: 1.2; }
+.t-meet__role { font-size: 14px; line-height: 1.35; color: var(--sf-fg-muted); }
+.t-meet__dept { display: block; }
+.t-meet__years { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 3px 10px 3px 7px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-highlight-soft); color: var(--sf-fg-on-highlight); font-size: 14px; font-weight: 800; }
+.t-meet__years .t-countup { display: inline-block; text-align: left; font-variant-numeric: tabular-nums; }
+.t-meet__traits { position: absolute; right: 36%; top: 46%; flex-direction: column; align-items: flex-end; }   /* above the subtitle on the smaller desktops too (1024 × 700, 1280 × 620): the bar can take two lines */
+.t-meet__trait:not(.is-on) { visibility: hidden; }
+/* ApprovalSlip, the lesson card and the WatchList: one column at the left of the picture, one width, so they share both edges */
+.t-meet__col { position: absolute; left: 5%; top: 4%; width: 39%; display: flex; flex-direction: column; }
+.t-meet__slot { padding-bottom: var(--sf-space-4); }
+.t-meet__slot.is-gone, .t-meet__slot--lesson:not(.is-on), .t-meet__slot--watch:not(.is-on) { padding-bottom: 0; }
+.t-meet__slot.is-gone > *, .t-meet__slot--lesson:not(.is-on) > *, .t-meet__slot--watch:not(.is-on) > * { display: none; }
+.t-meet__slot--lesson .sf-lesson { width: auto; max-width: none; padding: var(--sf-space-5) var(--sf-space-6); }
+.t-meet__slot--lesson .sf-lesson__text { font-size: 24px; }
+.t-meet.is-watch .t-meet__slot--lesson .sf-lesson { padding: var(--sf-space-3) var(--sf-space-5); gap: 2px; }   /* compact at C4-05: the words step to the smaller size while the room eases (a font size is never eased) */
+.t-meet.is-watch .t-meet__slot--lesson .sf-lesson__text { font-size: 19px; }
+.t-meet:not(.is-lift) .t-meet__slot--slip > .t-slip { visibility: hidden; }
+.t-slip { position: relative; display: flex; flex-direction: column; gap: var(--sf-space-4); padding: var(--sf-space-5) var(--sf-space-6); border: 1px solid var(--sf-border-subtle); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); rotate: -2deg; box-shadow: 0 24px 60px color-mix(in srgb, var(--sf-bg-inverse) 32%, transparent); }
+.t-slip--leaving { pointer-events: none; z-index: 1; animation: none; }
+.t-slip__doc { display: flex; flex-direction: column; gap: 7px; } .t-slip__doc i { height: 9px; border-radius: 5px; background: var(--sf-border-subtle); }
+.t-slip__doc i:nth-child(1) { width: 52%; height: 12px; background: var(--sf-fg-muted); } .t-slip__doc i:nth-child(2) { width: 88%; } .t-slip__doc i:nth-child(3) { width: 70%; }
+.t-slip__rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.t-slip__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sf-space-3); min-height: 40px; font-size: 16px; font-weight: 700; }
+.t-slip__box { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--sf-border-control); background: var(--sf-bg-surface); }
+.t-slip__box .sf-icon { width: 17px; height: 17px; opacity: 0; color: var(--sf-bg-surface); }
+.t-slip__row--done.is-on .t-slip__box { background: var(--sf-correct-fg); border-color: var(--sf-correct-fg); }
+.t-slip__row--done.is-on .t-slip__box .sf-icon { opacity: 1; }
+.t-slip__by { display: inline-flex; flex-direction: column; align-items: flex-end; }
+.t-slip__sig { width: 92px; height: 30px; fill: none; stroke: var(--sf-fg-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.t-slip__row--done.is-on .t-slip__sig, .t-slip--leaving .is-still .t-slip__sig { stroke-dashoffset: 0; }
+.t-slip__who { font-size: 12px; font-weight: 700; color: var(--sf-fg-muted); }
+.t-slip__line { width: 92px; height: 2px; background: var(--sf-border-control); align-self: end; margin-bottom: 8px; }
+.t-slip__row--you .t-slip__box::after { content: ""; position: absolute; inset: -6px; border-radius: 11px; box-shadow: 0 0 0 3px var(--sf-signal), 0 0 18px 6px color-mix(in srgb, var(--sf-signal) 65%, transparent); opacity: 0; }
+.t-slip__row--you.is-on .t-slip__box { border-color: var(--sf-fg-default); }   /* ink, pale in the dark register: the empty box keeps 3 : 1 once its ring has gone (ME-12) */
+.t-slip__row--you.is-on .t-slip__box::after { opacity: 1; }
+.t-slip--leaving .t-slip__row--you .t-slip__box::after { opacity: 0; }
+.t-watch { display: flex; flex-direction: column; gap: var(--sf-space-3); padding: var(--sf-space-5) var(--sf-space-6); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); }
+.t-watch .sf-eyebrow { display: flex; align-items: center; gap: 6px; color: var(--sf-fg-accent); }
+.t-watch__items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.t-watch__items li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.t-watch__items li .sf-icon { flex: none; color: var(--sf-fg-accent); }
+.t-watch__items li:not(.is-on) { display: none; }
+.t-watch__items:not(:has(.is-on)) { display: none; }
+.t-watch__cards { margin: 2px 0 4px; padding: 0; list-style: none; display: flex; gap: 8px; }
+.t-watch__cards li { display: grid; place-items: center; width: 40px; height: 52px; border-radius: var(--sf-radius-sm); border: 2px solid var(--sf-ink-200); background: linear-gradient(150deg, color-mix(in srgb, var(--sf-ink-900) 78%, var(--sf-ink-500)), var(--sf-ink-900)); color: var(--sf-ink-200); font-size: 16px; font-weight: 800; box-shadow: var(--sf-shadow-sm); rotate: calc((var(--k) - 2.5) * 1.6deg); }   /* deep in both registers (ME-12) */
+/* a tablet: a 4:3 picture (1:1 from 900 px high) around Erica at two thirds across; the subtitle goes under it */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .t-meet { width: 100%; }
+  .t-meet .sf-scene { aspect-ratio: 4 / 3; }
+  .t-meet--meet .t-meet__plate { left: clamp(calc(100cqw - var(--fw)), calc(50cqw - var(--fw) * (var(--cx) - .09)), 0px); }
+  .t-meet__badge { right: auto; left: 5%; top: 30%; }
+  .t-meet__over { bottom: auto; aspect-ratio: 4 / 3; }   /* the picture's box, not the picture and the subtitle under it: a subtitle of another height moves nothing */
+  .t-meet__traits { right: auto; left: 5%; top: 62%; align-items: flex-start; }
+  .t-meet__say--erica { left: 26%; top: 3%; max-width: 28%; }
+  .t-meet__say--erica .sf-bubble { border-radius: var(--sf-radius-lg) var(--sf-radius-lg) var(--sf-radius-xs) var(--sf-radius-lg); }   /* she is to its right here: the corner points down-right to her */
+  .t-meet__say--colleague { left: 2%; top: 4%; max-width: 40%; }
+  .t-meet__say--colleague .sf-bubble { border-radius: var(--sf-radius-xs) var(--sf-radius-lg) var(--sf-radius-lg) var(--sf-radius-lg); }   /* he is outside the cut: the corner points to the left edge */
+  .t-meet--trust .t-meet__who { left: 74%; }
+  .t-meet__col { left: 4%; width: 56%; top: 5%; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 900px) {
+  .t-meet .sf-scene, .t-meet__over { aspect-ratio: 1 / 1; }
+  .t-meet__badge { top: 34%; } .t-meet__traits { top: 62%; }
+}
+/* a phone: the picture, the subtitle, then what arrives, in one column; on c4-meet the badge stays on the picture, so the screen does not scroll */
+@media (max-width: 767px) {
+  .t-meet .sf-scene { aspect-ratio: 4 / 3; }
+  .t-meet--meet .t-meet__plate { left: clamp(calc(100cqw - var(--fw)), calc(50cqw - var(--fw) * (var(--cx) - .12)), 0px); }
+  .t-meet .sf-bubble { display: none; }   /* the words are in the subtitle */
+  .t-meet > .sf-subtitle { order: 1; }
+  .t-meet__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-2); }
+  .t-meet__traits, .t-meet__col { position: static; width: auto; }
+  .t-meet__traits { flex-direction: row; align-items: center; }
+  .t-meet__trait:not(.is-on) { display: none; }
+  .t-meet__badge { right: auto; left: 10px; top: 26%; }
+  .t-meet__card { min-width: 0; padding: 10px 12px 9px; }
+  .t-meet__name { font-size: 17px; }
+  .t-meet__role { font-size: 12.5px; }   /* as IdBadge on a phone */
+  .t-meet__years { margin-top: 5px; font-size: 12.5px; padding: 2px 8px 2px 5px; }
+  .t-meet--trust .sf-scene { aspect-ratio: 2 / 1; }
+  .t-meet--trust .t-meet__who { left: 74%; bottom: -150%; height: 260%; }
+  .t-meet__slot--lesson .sf-lesson__text { font-size: 20px; }
+  .t-slip { rotate: -1deg; }
+}
+/* Motion (MO-21): one key thing at a time, each still within 5 s of its cue; keyframes, so Pause holds each one half way (AU-03); nothing with
+   motion off, where each beat is as built (the room soft from "This is Erica", sharp again at C4-03; dimmed from the lesson) */
+@keyframes t-meet-pop   { 0% { scale: 1; } 38% { scale: 1.075; } 100% { scale: 1.05; } }
+@keyframes t-meet-soft-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t-meet-soft-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes t-meet-dim   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t-meet-swing { 0% { opacity: 0; rotate: -14deg; translate: 0 -12px; } 26% { opacity: 1; rotate: 8deg; translate: 0 0; } 48% { rotate: -4deg; } 68% { rotate: 1.8deg; } 85% { rotate: -.7deg; } 100% { rotate: 0deg; translate: 0 0; } }
+@keyframes t-meet-tag   { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+@keyframes t-meet-slip  { 0% { opacity: 0; translate: -4% 10%; rotate: -7deg; } 100% { opacity: 1; translate: 0 0; rotate: -2deg; } }
+@keyframes t-meet-ring  { 0% { opacity: 0; scale: .6; } 30% { opacity: 1; scale: 1.08; } 70% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
+@keyframes t-meet-tick  { 0% { scale: .4; } 60% { scale: 1.15; } 100% { scale: 1; } }
+@keyframes t-meet-card  { from { opacity: 0; translate: 0 -14px; rotate: 0deg; } to { opacity: 1; } }
+.t-meet--meet.is-lift:not(.is-back) .t-meet__soft { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sf-motion .t-meet--meet.is-lift .t-meet__plate { animation: t-push var(--sf-dur-drift) var(--sf-ease-out) forwards; }
+  .sf-motion .t-meet--meet.is-lift:not(.is-back) .t-meet__soft { animation: t-meet-soft-in 1s var(--sf-ease-in-out) .15s both; }
+  .sf-motion .t-meet--meet.is-back .t-meet__soft { animation: t-meet-soft-out 1s var(--sf-ease-in-out) both; }
+  .sf-motion .t-meet--meet.is-lift .t-meet__lift { animation: t-meet-pop 1.3s cubic-bezier(.2, .75, .25, 1) .1s both; }
+  .sf-motion .t-meet.is-firm .t-meet__dim { animation: t-meet-dim .9s var(--sf-ease-in-out) both; }
+  .sf-motion .t-meet__badge.is-on { animation: t-meet-swing 1s var(--sf-ease-out) both; }
+  .sf-motion .t-meet__trait.is-on, .sf-motion .t-meet__say.is-on { animation: t-meet-tag var(--sf-dur-word) var(--sf-ease-pop) both; }
+  .sf-motion .t-meet__say.is-on { transform-origin: 0 100%; }
+  .sf-motion .t-meet__say--leaving { animation: none; }
+  .sf-motion .t-meet--trust.is-lift .t-slip:not(.t-slip--leaving) { animation: t-meet-slip var(--sf-dur-story) var(--sf-ease-out) both; }
+  .sf-motion .t-slip__row--done.is-on .t-slip__sig { transition: stroke-dashoffset 1.1s var(--sf-ease-in-out) .55s; }
+  .sf-motion .t-slip__row--done.is-on .t-slip__box { transition: background-color var(--sf-dur-fast) .35s, border-color var(--sf-dur-fast) .35s; animation: t-meet-tick var(--sf-dur-base) var(--sf-ease-pop) .35s both; }
+  .sf-motion .t-slip__row--done.is-on .t-slip__box .sf-icon { transition: opacity var(--sf-dur-fast) .35s; }
+  .sf-motion .t-slip__row--you.is-on .t-slip__box::after { animation: t-meet-ring 2.4s var(--sf-ease-out) both; }
+  .sf-motion .t-slip__row--you.is-on .t-slip__box { transition: border-color var(--sf-dur-base); }
+  .sf-motion .t-slip--leaving .t-slip__sig, .sf-motion .t-slip--leaving .t-slip__box, .sf-motion .t-slip--leaving .t-slip__box::after { transition: none; animation: none; }
+  .sf-motion .t-meet__slot--lesson.is-on .sf-lesson { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
+  .sf-motion .t-meet__slot--watch.is-on .t-watch { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) var(--sf-dur-fast) both; }
+  .sf-motion .t-watch__items li.is-on { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
+  .sf-motion .t-meet__slot--watch.is-on .t-watch__cards li { animation: t-meet-card var(--sf-dur-arrive) var(--sf-ease-out) calc(.5s + var(--k) * 90ms) both; }
+}
