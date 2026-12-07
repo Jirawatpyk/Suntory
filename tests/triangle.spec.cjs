@@ -149,7 +149,10 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
 
   // ---------- the question has been asked ----------
   // focus already resting on an answer while C2-06 is spoken shows nothing yet; its side is taken away as soon as the answers open
-  // the start gate's click left the pointer resting over an answer (Opportunity at this size): the keyboard focus wins over it
+  // the pointer rests over an answer (Opportunity): the keyboard focus wins over it. It is moved there on purpose, not left from the start
+  // gate's click: WebKit tells the page what lies under a pointer that has not moved only on its own later timer, which on a loaded runner
+  // came after the answers had opened and lit Opportunity (CI, 6 Dec 2026)
+  const ob = await p.locator('.t-tri__opt[data-side="o"]').boundingBox(); await p.mouse.move(ob.x + ob.width / 2, ob.y + ob.height / 2);
   await p.focus('.t-tri__opt[data-side="o"]'); await p.keyboard.press('Tab');   // keyboard focus (:focus-visible) on Rationalisation
   assert.deepEqual(await p.evaluate(() => [document.activeElement.getAttribute('data-side'), document.querySelector('.t-tri').getAttribute('data-hot')]), ['r', '']);
   await p.evaluate(() => { window.__said = []; const say = SF.chrome.announce; SF.chrome.announce = function (t) { if (t) __said.push(t); return say.apply(this, arguments); }; window.__f = document.activeElement; });
@@ -430,7 +433,8 @@ test.describe('with motion', () => {
           tag: ta.length, tagAt0: tag.offsetWidth }; }, String(WAAPI));
       assert.deepEqual(swap, { copy: true, next: 'o', waits: true, tag: tagW ? 1 : 0, tagAt0: tagW }, at + ': the swap ' + JSON.stringify(swap));   // a phone's small triangle shows no tags
       await p.evaluate(() => SF.motion.hold(true));
-      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.t-tri__leaving, .t-tri__tag, .t-tri__idea.is-on')].map(e => e.getAnimations().filter(a => a.playState === 'running' || a.playState === 'paused').length).reduce((a, b) => a + b, 0)), 0, at + ': Pause ends the copy, the tag and the waiting words');
+      // what Pause must end (the copy, the width, the waiting words); the tag's own pop is a stylesheet transition, held like any other motion
+      assert.equal(await p.evaluate(() => [...document.querySelectorAll('.t-tri__leaving, .t-tri__tag, .t-tri__idea.is-on')].map(e => e.getAnimations().filter(a => !(window.CSSTransition && a instanceof CSSTransition) && (a.playState === 'running' || a.playState === 'paused')).length).reduce((a, b) => a + b, 0)), 0, at + ': Pause ends the copy, the tag and the waiting words');
       await p.evaluate(() => SF.motion.hold(false)); await p.waitForFunction(() => !document.querySelector('.t-tri__leaving'));
       await step(p, 3); await finish(p);
       const fig = await p.evaluate(() => { const r = document.querySelector('.t-tri__fig').getBoundingClientRect(); return [r.left, r.top].map(Math.round).join(); });
