@@ -21,7 +21,7 @@
        correct: 'A' | 'B' | 'C' | 'D',
        feedback: 'text' | { correct, incorrect },   // one text for both, or one each; a leading "Correct." / "Not quite." is dropped: the verdict says it
        principles: [name, …],                 // one or more: the nine Chapter 3 principles, or one of Suntory's own names (A.extra)
-       review }                               // short name of the question for the Review answers list
+       review }                               // short name of the question (Suntory's template); not shown since the review shows each case whole (7 Dec 2026)
    The answer is saved, as the option's letter, when it is checked; a checked answer cannot be changed. */
 (function () {
   'use strict';

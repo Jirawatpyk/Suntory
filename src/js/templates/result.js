@@ -140,7 +140,7 @@
         showCase(at, 0, null);
       }
       main.onclick = function (e) {
-        var b = e.target.closest('[data-do]'); if (!b || !ctx.isCurrent()) return;
+        var b = e.target.closest('[data-do]'); if (!b || !ctx.isCurrent() || ctx.quiet()) return;   // not the second press of a double click that drew this view
         var act = b.getAttribute('data-do');
         if (act === 'review') showReview(b.hasAttribute('data-q') ? +b.getAttribute('data-q') : undefined); else if (act === 'result') showResult('review'); else if (act === 'retake') ctx.retake(Q); else if (act === 'continue') ctx.forward();
       };

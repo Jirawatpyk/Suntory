@@ -224,6 +224,8 @@ test.describe('with motion off', () => {
     await page.locator('[data-act="to"][data-to="9"]').click();
     expect(await rvState(page)).toMatchObject({ title: 'Question 10 of 10', ftr: 'Back | Back to your result', current: '9' });
     expect(await page.locator('#main [data-do="result"]').count()).toBe(0);
+    expect(await page.evaluate(() => { const c8 = COURSE.screens.findIndex(s => s.id === 'a-intro') - 1; __course.engine.go(c8); __course.engine.next(); return COURSE.screens[__course.engine.current].id; })).toBe('a-intro');
+    await page.evaluate(() => __course.engine.go(COURSE.screens.findIndex(s => s.id === 'a-result'))); await page.click('.sf-result__actions [data-do="review"]'); await page.locator('[data-act="to"][data-to="9"]').click();
     ok('[RS-08 RS-12] Next and Back step through the ten in order, focus staying on the button and the case announced; a stop opens its case from the keyboard with focus kept on it; a right case marks one card "Your answer"; the last case has one Back to your result, the main button');
     await page.click('#ftr [data-act="next"]'); expect((await card(page)).focus).toBe('H1'); await expect(page.locator('#hdr strong')).toHaveText('Your result'); expect((await st(page)).s).toBe('70,1,0');
     expect(await page.evaluate(() => document.getElementById('ftr').hidden)).toBe(true);
@@ -403,17 +405,21 @@ test.describe('with motion on', () => {
     await page.waitForTimeout(3500); expect(await at(4700)).toEqual({ drawn: false, mine: 1, good: 1, verdict: 1 });
     ok('[RS-13] a missed case’s first visit: the learner’s answer is marked before the right one, the verdict after both; the review at rest by 4.6 s');
     /* a case seen again, and a right one: drawn at once */
-    await page.click('#ftr [data-act="next"]'); await page.click('#ftr [data-act="back"]');
+    await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450); await page.click('#ftr [data-act="back"]'); await page.waitForTimeout(450);   // a step holds 0.4 s against a double click
     const again = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity }));
     await page.locator('[data-act="to"][data-to="4"]').click();
     const right = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity, moving: document.querySelector('.t-sc__case').getAnimations().length > 0 }));
     expect([again, right]).toEqual([{ drawn: true, verdict: 1 }, { drawn: true, verdict: 1, moving: true }]);
     ok('[RS-13] a case seen again and a right case show their answers and verdict at once; only the case card moves');
     /* a phone, 320 px: drawn at once, and a case's slide never widens the page */
-    await page.setViewportSize({ width: 320, height: 568 }); await page.click('#ftr [data-act="next"]');
+    await page.waitForTimeout(450); await page.setViewportSize({ width: 320, height: 568 }); await page.click('#ftr [data-act="next"]');
     for (let k = 0; k < 8; k++) { expect(await sideways(page), 'sideways at frame ' + k).toBe(false); await page.waitForTimeout(60); }
     expect(await page.evaluate(() => document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'))).toBe(true);
     ok('[RS-13] 320 px: a case after Next is drawn at once and never makes the page scroll sideways while it slides in');
+    await page.setViewportSize(SIZES.desktop); await page.waitForTimeout(450); await page.locator('[data-act="to"][data-to="9"]').click(); await page.waitForTimeout(450);
+    await page.locator('#ftr [data-act="next"]').dblclick({ force: true });
+    expect(await page.evaluate(() => ({ h1: document.querySelector('#main h1').firstChild.textContent, s: __course.state.data.s.join(), view: document.querySelector('.t-rs') ? 'result' : 'other' }))).toEqual({ h1: 'Not this time.', s: '70,1,0', view: 'result' });
+    ok('[RS-08] a double click on the last case’s Back to your result returns once; the second press does nothing on the result under it');
     expect(errors).toEqual([]);
   });
 

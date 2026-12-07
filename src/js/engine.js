@@ -9,6 +9,8 @@ SF.engine = (function () {
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
       CALM = /[?&]fast=1/.test(location.search), part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   function S() { return SF.state.data; }
+  /* A pager's step (ctx.pager) is a move too: a double click or a held Enter steps once, and the second press does not land on what the step drew (the review's last case returns to the result) */
+  function held() { if (Date.now() < moved) return true; moved = Date.now() + (HOLD ? 400 : 0); return false; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
   function last(ch) { for (var i = screens().length - 1; i >= 0; i--) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -169,6 +171,7 @@ SF.engine = (function () {
         if (label) SF.chrome.setNext(!!enabled, null);
       },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
+      quiet: function () { return Date.now() < moved; },   // the double-click hold after a move (a screen, or a pager's step) is still running: a screen's own buttons wait it out
       /* A view of a hub screen that steps through items (CaseReview, T06) lends itself the page footer: pager({ lead: {label, fn}, back: fn,
          next: {label, icon, fn}, to: fn }). lead is a text button at the footer's start; back and next are the footer's own Back and main
          button; to(n) answers a header button with data-act="to" data-to="n". pager(null) takes the footer away again. */
@@ -176,7 +179,7 @@ SF.engine = (function () {
         if (i !== cur) return;
         pager = o || null;
         if (!o) { SF.chrome.setFooter('none'); return; }
-        SF.chrome.setFooter('page', { lead: o.lead && o.lead.label, back: o.back ? undefined : false, nextLabel: o.next.label, nextIcon: o.next.icon });
+        SF.chrome.setFooter('page', { lead: o.lead && o.lead.label, back: o.back ? undefined : false, nextLabel: (o.next || {}).label, nextIcon: (o.next || {}).icon });
         SF.chrome.setNext(true, '');
       },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
@@ -357,10 +360,10 @@ SF.engine = (function () {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
     problems: [], check: checkAll, limits: LIMITS, texts: texts,
     go: go, home: home,
-    next: function () { if (pager && pager.next) return pager.next.fn(); if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
-    back: function () { if (pager && pager.back) return pager.back(); if (Date.now() < moved) return; go(cur - 1); },
-    lead: function () { if (pager && pager.lead) pager.lead.fn(); },   // the pager's text button (ctx.pager)
-    to: function (n) { if (pager && pager.to) pager.to(n); },   // a header button data-act="to" (ctx.pager)
+    next: function () { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    back: function () { if (pager && pager.back) { if (!held()) pager.back(); return; } if (Date.now() < moved) return; go(cur - 1); },
+    lead: function () { if (pager && pager.lead && !held()) pager.lead.fn(); },   // the pager's text button (ctx.pager)
+    to: function (n) { if (pager && pager.to && !held()) pager.to(n); },   // a header button data-act="to" (ctx.pager)
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
     chapterState: chapterState, chaptersDone: chaptersDone, section: section,
     chapterStarted: function (ch) { return S().m > first(ch); },
