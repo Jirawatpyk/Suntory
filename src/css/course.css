@@ -3026,8 +3026,10 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-watch__items:not(:has(.is-on)) { display: none; }
 .t-watch__cards { margin: 2px 0 4px; padding: 0; list-style: none; display: flex; gap: 8px; }
 .t-watch__cards li { display: grid; place-items: center; width: 40px; height: 52px; border-radius: var(--sf-radius-sm); border: 2px solid var(--sf-ink-200); background: linear-gradient(150deg, color-mix(in srgb, var(--sf-ink-900) 78%, var(--sf-ink-500)), var(--sf-ink-900)); color: var(--sf-ink-200); font-size: 16px; font-weight: 800; box-shadow: var(--sf-shadow-sm); rotate: calc((var(--k) - 2.5) * 1.6deg); }   /* deep in both registers (ME-12) */
-/* a tablet: a 4:3 picture (1:1 from 900 px high) around Erica at two thirds across; the subtitle goes under it */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* a tablet held upright: a 4:3 picture (1:1 from 900 px high) around Erica at two thirds across; the subtitle goes under it. A window 768 to
+   1023 px wide held wide takes the desktop layout, as T03's scene (above): the tall picture ran past the window's foot there, and the traits
+   arrived under the footer and the docked subtitle (900 x 600, 1023 x 700: Chapter 4 check, 7 Dec 2026) */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
   .t-meet { width: 100%; }
   .t-meet .sf-scene { aspect-ratio: 4 / 3; }
   .t-meet--meet .t-meet__plate { left: clamp(calc(100cqw - var(--fw)), calc(50cqw - var(--fw) * (var(--cx) - .09)), 0px); }
@@ -3041,9 +3043,27 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-meet--trust .t-meet__who { left: 74%; }
   .t-meet__col { left: 4%; width: 56%; top: 5%; }
 }
-@media (min-width: 768px) and (max-width: 1023px) and (min-height: 900px) {
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) and (min-height: 900px) {
   .t-meet .sf-scene, .t-meet__over { aspect-ratio: 1 / 1; }
   .t-meet__badge { top: 34%; } .t-meet__traits { top: 62%; }
+}
+/* a window 768 to 1023 px wide held wide: the desktop layout on a smaller picture (336 px high at 900 x 600), so the slip, the lesson card and
+   the watch note are more compact and still lie on the picture at their longest (LY-21) */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 430.02px) {
+  .t-meet__col { top: 3%; }
+  .t-meet__slot { padding-bottom: var(--sf-space-2); }
+  .t-slip { gap: var(--sf-space-2); padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-slip__doc { gap: 5px; } .t-slip__doc i { height: 7px; } .t-slip__doc i:nth-child(1) { height: 9px; }
+  .t-slip__rows { gap: 4px; }
+  .t-slip__row { min-height: 30px; font-size: 14px; }
+  .t-slip__sig { width: 72px; height: 24px; } .t-slip__line { width: 72px; }
+  .t-meet__slot--lesson .sf-lesson { padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-meet__slot--lesson .sf-lesson__text { font-size: 19px; }
+  .t-meet.is-watch .t-meet__slot--lesson .sf-lesson { padding: var(--sf-space-2) var(--sf-space-4); }
+  .t-meet.is-watch .t-meet__slot--lesson .sf-lesson__text { font-size: 16px; }
+  .t-watch { gap: var(--sf-space-2); padding: var(--sf-space-3) var(--sf-space-4); }
+  .t-watch__cards li { width: 30px; height: 40px; font-size: 14px; }
+  .t-watch__items li { font-size: 14px; }
 }
 /* a phone, and a very short window (430 px high or less, a phone on its side: LY-14): the picture, the subtitle, then what arrives, in one column;
    on c4-meet the badge stays on the picture, so the screen does not scroll on a phone */

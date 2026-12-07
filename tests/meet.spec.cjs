@@ -207,6 +207,31 @@ test('a tablet and a phone: the square picture, Erica at two thirds, the subtitl
   assert.equal(checks(), 4, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
+test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, each trait in view as it arrives, nothing over Erica’s face @ME-09 @ME-04 @LY-01', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors); let n = 0;
+  for (const [w, hh] of [[900, 600], [1023, 700], [800, 600]]) {
+    const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' }); await held(p, 'c4-meet'); await line(p, 0);
+    const items = await p.evaluate(() => [...document.querySelectorAll('.t-meet__trait')].map(t => +t.getAttribute('data-at')));
+    assert.equal(items.length, 3);
+    for (const f of items) {   // each trait as its word is spoken: in the window, above the footer and the subtitle if it is docked
+      await p.evaluate((f) => __n.o.onProgress(__n.lines[0], 0, f), f); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const r = await p.evaluate(() => { const t = [...document.querySelectorAll('.t-meet__trait.is-on')].pop().getBoundingClientRect(), foot = document.getElementById('ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked'), lim = d ? Math.min(foot, d.getBoundingClientRect().top) : foot;
+        return t.top >= 0 && t.bottom <= lim; });
+      assert.ok(r, w + '×' + hh + ': a trait arrives out of view'); n++; }
+    for (let i = 1; i < 3; i++) { await line(p, i); await at(p, i, 1); }
+    const m = await look(p), inside = m.shown.every(x => x.l >= m.sc.l - 1 && x.r <= m.sc.r + 1 && x.t >= m.sc.t - 1 && x.b <= m.sc.b + 1);
+    const face = m.shown.every(x => !(x.l < m.who.l + m.who.w * 0.7 && x.r > m.who.l + m.who.w * 0.3 && x.t < m.who.t + m.who.h * 0.2 && x.b > m.who.t));
+    assert.deepEqual([m.scroll, m.side, inside, face, m.ratio], [0, 0, true, true, 2.22], w + '×' + hh + ' ' + JSON.stringify(m));
+    await held(p, 'c4-trust'); for (let i = 0; i < 2; i++) { await line(p, i); await at(p, i, 1); }
+    const t = await look(p), tin = t.shown.every(x => x.l >= t.sc.l - 1 && x.r <= t.sc.r + 1 && x.t >= t.sc.t - 1 && x.b <= t.sc.b + 1), tface = t.shown.every(x => x.r <= t.who.l + t.who.w * 0.3 || x.b <= t.who.t);
+    assert.deepEqual([t.scroll, t.side, tin, tface], [0, 0, true, true], w + '×' + hh + ' c4-trust ' + JSON.stringify(t));
+    await p.close();
+  }
+  assert.equal(n, 9);
+  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600 (held wide): each trait in view as it arrives; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
 test('the dark register: the room still darkens and the six cards stay deep, their numbers readable @ME-12', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 });
@@ -225,9 +250,9 @@ test('the dark register: the room still darkens and the six cards stay deep, the
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
-test('the longest allowed words at 1280 × 720 and 1024 × 700: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
+test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600 and 768 × 700 held wide: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
-  for (const [w, hh] of [[1280, 720], [1024, 700]]) {
+  for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700]]) {
     const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' });
     await p.evaluate(() => {   // every T17 text at its limit, made of its own words (as LY-21)
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const ws = t.split(' '); let k = 0; while (s.length < n) s += ' ' + ws[k++ % ws.length].toLowerCase(); return s.slice(0, n).trim(); };
@@ -245,7 +270,7 @@ test('the longest allowed words at 1280 × 720 and 1024 × 700: the badge and tr
     await line(p, 1); await at(p, 1, 1); await fits('c4-trust, C4-05 at its end');
     await p.close();
   }
-  check('[ME-09 LY-21] 1280 × 720 and 1024 × 700: at their longest, the badge, traits, slip, lesson and watch note lie inside the picture and clear of the subtitle, nothing cut');
+  check('[ME-09 LY-21] 1280 × 720, 1024 × 700, 900 × 600 and 768 × 700: at their longest, the badge, traits, slip, lesson and watch note lie inside the picture and clear of the subtitle, nothing cut');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
