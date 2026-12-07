@@ -118,9 +118,10 @@
       var root = ctx.main.querySelector('.t-meet');
       var says = [].slice.call(root.querySelectorAll('.t-meet__say')), timed = [].slice.call(root.querySelectorAll('[data-at]'));
       function past(el, i, f) { var n = +(el.getAttribute('data-line') || el.closest('[data-line]').getAttribute('data-line')); return i > n || (i === n && f >= +el.getAttribute('data-at')); }
-      /* a phone: what arrives under the picture is brought into view once, after its room has opened (as a story scene, SC-04) */
+      /* a phone: what arrives under the picture is brought into view once, after its room has opened (as a story scene, SC-04); not in a very
+         short window, where the header and the footer scroll with the page (LY-17) and moving it would take the picture and the controls away */
       var PHONE = window.matchMedia('(max-width: 767px)');
-      function arrive(el) { if (!PHONE.matches || !SF.audio.playing || !el.closest('.t-meet__over')) return; setTimeout(function () { if (el.isConnected && el.getClientRects().length) SF.chrome.show(el); }, 220); }
+      function arrive(el) { if (!PHONE.matches || !ctx.stickyHeader() || !SF.audio.playing || !el.closest('.t-meet__over')) return; setTimeout(function () { if (el.isConnected && el.getClientRects().length) SF.chrome.show(el); }, 220); }
       function slot(k) { return root.querySelector('.t-meet__slot--' + k); }
       /* one state for (line, share): what has been said is shown; what is new arrives (its CSS motion plays when its class is added) */
       function apply(i, f) {
