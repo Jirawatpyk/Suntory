@@ -13,7 +13,8 @@ SF.engine = (function () {
   function resultScreen() { return screens().filter(function (s) { return s.template === 'result'; })[0] || null; }
   function failedAttempt() {   // the percentage of an attempt scored and not passed, with no retake under way (its answers still there); otherwise null
     var r = resultScreen(), v = r ? S().a[r.id] : undefined;
-    return v === undefined || S().s[2] === 1 ? null : Math.round(+v) || 0;
+    if (v === undefined || S().s[2] === 1 || !SF.assessment.questions().every(SF.assessment.isAnswered)) return null;   // every answer there, as the result needs before it scores (RS-07)
+    return Math.round(+v) || 0;
   }
   function retake() {   // every answer cleared and progress back at the first question (not the opening), so the assessment cannot be skipped from home (RS-03)
     var Q = SF.assessment.questions(), r = resultScreen(), at = screens().indexOf(Q[0]);
@@ -115,7 +116,7 @@ SF.engine = (function () {
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
     var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
-    /* HomeResult (SH-25; board "Review answers and course home after a fail", R5, 7 Dec 2026): an attempt scored and not passed, no retake under
+    /* HomeResult (SH-36; board "Review answers and course home after a fail", R5, 7 Dec 2026): an attempt scored and not passed, no retake under
        way. The result leads: no eyebrow, no faces, the headline still; where the welcome was, the result's own words and a small ScoreDial;
        Retake assessment is the main button (on a phone in the bar at the window's foot), then Review answers and Start over. */
     var fail = complete ? null : failedAttempt(), AQ = SF.assessment.questions(), mark = Math.round(SF.scorm.passMark * 100);

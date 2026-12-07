@@ -93,10 +93,11 @@ test('every control on the light screens, in a learner\'s order', { tag: ['@CT-0
   await go('a-q1'); await run('question, nothing chosen'); await p.locator('.t-opt').nth(0).click(); await run('question, an answer chosen'); await p.click('[data-act="next"]'); await run('question, checked');
   await go('a-q2'); await p.locator('.t-opt').nth(0).click(); await p.click('[data-act="next"]'); await p.evaluate(() => { COURSE.questions.slice(2).forEach(q => { __course.state.data.a[q.id] = 'ABCD'[('ABCD'.indexOf(q.correct) + 1) % 4]; }); }); await go('a-result'); await run('result, not passed');
   await p.click('[data-do="review"]'); await run('review answers');
+  await p.evaluate(() => __course.engine.home()); await run('course home, after an attempt not passed');   // HomeResult (SH-36)
   await p.evaluate(() => { __course.state.data.m = COURSE.screens.length; __course.state.data.s = [100, 1, 1]; __course.engine.home(); }); await run('course home, complete');
   await go('c4-meet'); await p.click('[data-act="chapters"]'); await run('Chapters menu, after a pass'); await p.keyboard.press('Escape'); await p.evaluate(() => __course.engine.home());
   await p.reload(); await run('start gate, return visit');
-  await p.close(); finish({ states: 22, checked: 145, focused: 135 });   // Chromium, 2 Dec 2026: 22 states, 161 controls, 150 focus checks
+  await p.close(); finish({ states: 23, checked: 145, focused: 135 });   // Chromium, 2 Dec 2026: 22 states, 161 controls, 150 focus checks
 });
 
 // the dark register (Chapter 8 from the reveal, the Final Takeaways): no dark screen is built yet, so built templates are switched to dark here
