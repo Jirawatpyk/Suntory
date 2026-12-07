@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796606442-b26b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796615691-8c72) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ChapterIntro
 
