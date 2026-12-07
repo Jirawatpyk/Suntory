@@ -1,4 +1,7 @@
-// T03 Story scene, with the Chapter 4 screens (rules SC-01 to SC-04, SC-06, SC-07, LY-19 and the shell and sound rules the older file checked here).
+// T03 Story scene, on Chapter 4 as it was built with T03 (rules SC-01 to SC-04, SC-06, SC-07, LY-19 and the shell and sound rules the older file checked here).
+// Since 7 Dec 2026 Chapter 4 has its own template (T17, tests/meet.spec.cjs); its T03 data is kept as a fixture (tests/fixtures/scene-c4.cjs),
+// put in place of c4-meet and c4-trust in each page, because it is the one scene that uses a storyboard trait, traits under a card, item widths
+// and the taller cuts with a character's place in them.
 // Moved from test/scene.cjs when the chapter was rebuilt from the board "Chapter 4: meet Erica" (approved 3 Dec 2026): one test for each block
 // of the older file that opened its own pages, each checking that all its named checks ran; new tests for the storyboard's "Never takes leave"
 // (SC-01), the taller cuts on a phone and an upright tablet (SC-06, LY-19), the prompts of C4-05 brought into view on a phone (SC-04), and the
@@ -8,6 +11,7 @@ const { test } = require('@playwright/test');
 const assert = require('assert');
 const http = require('http'), fs = require('fs'), path = require('path');
 const { courseUrl, newPage } = require('./helpers.cjs');
+const { inject } = require('./fixtures/scene-c4.cjs');
 
 test.describe.configure({ timeout: 240000 });
 const base = courseUrl('');
@@ -15,10 +19,10 @@ const check = n => test.info().annotations.push({ type: 'check', description: n 
 const checks = () => test.info().annotations.filter(a => a.type === 'check').length;
 const LEAVE = 'Never takes leave', CUE = 'She hasn’t taken a proper holiday';
 
-/* a page as the older file made it: motion on (the config's default is reduced motion) unless asked, errors kept, past the start gate, on c4-meet */
+/* a page as the older file made it: motion on (the config's default is reduced motion) unless asked, errors kept, past the start gate, Chapter 4 as a T03 scene (the fixture), on c4-meet */
 const pager = (browser, errors) => async (vp, query, opts) => { const p = await newPage(browser, Object.assign({ viewport: vp, reducedMotion: 'no-preference' }, opts || {}));
   p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); p.on('pageerror', e => errors.push(String(e)));
-  await p.goto(base + (query || '')); await p.click('#gate-go');
+  await p.goto(base + (query || '')); await p.click('#gate-go'); await inject(p);
   if (query !== null) await go(p, 'c4-meet');
   return p; };
 const go = (p, id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);

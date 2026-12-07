@@ -1,7 +1,7 @@
 /* Course settings and chapter list. Each chapter file (ch4.js …) adds its screens to COURSE.built; scaffold.js puts them in order.
    Chapter minutes are DxT estimates until the voice-over is recorded (on-screen text only).
    `intro` is the one sentence on the chapter's opening screen: on-screen text only, drafted by DxT from the storyboard, not yet reviewed by Suntory.
-   `img` is the picture of the chapter's place on that screen (21:9, no people); a chapter without one shows the text panel at full width.
+   `img` is the picture of the chapter's place on that screen (21:9, no one facing the viewer: Chapter 4's colleagues have their backs to us); a chapter without one shows the text panel at full width.
    `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4).
    On a tall card (SH-35) course.css places her by her picture's shape (erica-home.webp, 420 × 1454): another character needs its own numbers there.
    `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini; until they exist the course is quiet). */
@@ -41,7 +41,7 @@ window.COURSE = {
     { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.', img: 'media/img/bg-team-area.webp' },
     { n: 2, music: 'calm', title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.', img: 'media/img/bg-meeting-room.webp' },   // the four from Chapter 1 in a meeting: the good people the chapter is about (board "Chapter 2", 2 Dec 2026)
     { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.', img: 'media/img/c3desk.webp', crop: '84% 50%' },   // P1 (board "Chapter 3 redesign", D10): framed on the laptop and the mug where the picture is cut (an upright tablet)
-    { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/bg-ap-desk.webp', who: 'media/img/erica-home.webp' },
+    { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/p401.webp', who: 'media/img/erica-home.webp' },
     { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.', img: 'media/img/bg-clue-desk.webp' },
     { n: 6, music: 'calm', title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.', img: 'media/img/bg-warehouse.webp', crop: '78% 50%' },   // BG-07: a warehouse, not our office (the three cases are at other companies; board "Chapter 6", 4 Dec 2026)
     { n: 7, music: 'calm', title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-desk-morning.webp', crop: '82% 50%',

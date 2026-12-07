@@ -104,7 +104,7 @@ test.describe('with motion', () => {
     return { errors, say };
   }
   const under = page => page.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'), b = s.getBoundingClientRect().bottom;
-    const e = [...document.querySelectorAll('#main .t-scene > *')].find(x => x !== s && x.getClientRects().length && x.getBoundingClientRect().top >= b - 1);
+    const e = [...document.querySelectorAll('#main .t-scene > *, #main .t-meet > *')].find(x => x !== s && x.getClientRects().length && x.getBoundingClientRect().top >= b - 1);
     return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; });
   test('390 px, c4-meet: a new line of another height eases the bar from its old height to its own, what is under it moving with it; the end is the one motion off gives; Pause ends it at once @AU-01 @AU-03', async ({ page, browser }) => {
     const { errors, say } = await walk(page, false);

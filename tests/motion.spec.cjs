@@ -4,6 +4,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 test.use({ reducedMotion: 'no-preference' });   // the suite's default is reduce (playwright.config): motion is what these look at
 
@@ -636,6 +637,7 @@ async function desk(page, id, size = SIZES.desktop) {
   await page.locator('#gate-go').click();
   await page.locator('#home-t').waitFor();
   await hold(page);
+  if (/^c4-/.test(id)) await inject(page);
   await goTo(page, id);
   await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
   await page.waitForFunction(() => document.querySelector('.sf-scene__bg').complete && document.querySelector('.sf-scene__bg').naturalWidth);
@@ -684,7 +686,7 @@ test('reduced motion and the fast mode: a story scene is as built, no push, no s
     const errors = await openCourse(page, query);
     await page.locator('#gate-go').click();
     await page.locator('#home-t').waitFor();
-    await goTo(page, 'c4-meet');
+    await inject(page); await goTo(page, 'c4-meet');
     await page.locator('.sf-scene__bg').waitFor({ state: 'attached' });
     expect(await page.evaluate(`(${sceneAnims})()`), query || 'reduce').toEqual([]);
     expect(errors).toEqual([]);

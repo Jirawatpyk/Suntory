@@ -1,6 +1,10 @@
 // The course data check (src/js/engine.js, SF.engine.check): run at load, it reports every screen that is wrong, with the screen's id.
 import { test, expect } from 'vitest';
 import { load } from './course.mjs';
+import { createRequire } from 'node:module';
+/* Chapter 4 as it was built with T03: the one scene data set with a storyboard trait, traits under a card, item widths and the taller cuts
+   (Chapter 4 has its own template since 7 Dec 2026, T17); put in place of c4-meet and c4-trust for the scene checks */
+const { SCREENS: SCENE_C4 } = createRequire(import.meta.url)('../tests/fixtures/scene-c4.cjs');
 
 /* the whole course, not booted; console.error is collected, as the check writes each problem there */
 function course() {
@@ -8,6 +12,11 @@ function course() {
   const w = load({ course: true, before: w => { w.console.error = m => seen.push(String(m)); } });
   const by = id => w.COURSE.screens.find(s => s.id === id);
   return { w, seen, by, check: () => w.SF.engine.check() };
+}
+function sceneC4() {
+  const c = course(), S = c.w.COURSE.screens;
+  SCENE_C4.forEach(f => { const i = S.findIndex(s => s.id === f.id); S[i] = Object.assign({ chapter: S[i].chapter }, JSON.parse(JSON.stringify(f))); });
+  return c;
 }
 const has = (list, id, re, stop) => list.some(x => x.id === id && re.test(x.text) && (stop === undefined || x.stop === stop));
 
@@ -110,7 +119,7 @@ test('[SH-31 IB-02 DK-02 DK-09 DK-13] the Chapter 3 data is checked: a mark not 
 });
 
 test('[SC-01 SC-06] the Chapter 4 additions are checked: a storyboard trait with no text or a cue not in its line, a cut that is not a ratio, a character’s place in a cut that is not a share of the width', () => {
-  const c = course(), meet = c.by('c4-meet'), trust = c.by('c4-trust');
+  const c = sceneC4(), meet = c.by('c4-meet'), trust = c.by('c4-trust');
   meet.vo[0].traits.items[3] = { text: 'Never takes leave', at: 'She never rests' }; meet.vo[0].traits.items.push({ at: 'Reliable' });
   trust.cut = { phone: '16/9;color:red', upright: '3 / 0' }; meet.cast[0].cut = { upright: 155 };
   const list = c.check();
@@ -134,22 +143,22 @@ test('[SH-31 LY-07] a scene place that is missing, not a number or out of range 
     ['c4-meet', s => { s.cast[0].shadow.width = 0; }, /cast\[0\]\.shadow must be \{ left, width \}/],
     ['c4-meet', s => { s.cast[0].left = 140; }, /cast\[0\]\.left must be a number from 0 to 100: 140/]];
   let n = 0;
-  for (const [id, spoil, re] of cases) { const c = course(); spoil(c.by(id)); expect(has(c.check(), id, re, true), String(re)).toBe(true); n++; }
+  for (const [id, spoil, re] of cases) { const c = sceneC4(); spoil(c.by(id)); expect(has(c.check(), id, re, true), String(re)).toBe(true); n++; }
   expect(n).toBe(10);
-  const ok = course().check();   // as built: c4-trust's Erica runs from −80 % to 92 % of the picture; its C4-05 traits sit under the card with no place
+  const ok = sceneC4().check();   // as built: c4-trust's Erica runs from −80 % to 92 % of the picture; its C4-05 traits sit under the card with no place
   expect(has(ok, 'c4-trust', /cast\[0\]\.bottom|traits/)).toBe(false);
 });
 
 test('[SC-07] traits under a lesson card need one group and an earlier line that keeps its lesson', () => {
-  const ok = course().check();
+  const ok = sceneC4().check();
   expect(has(ok, 'c4-trust', /under a lesson card/, true)).toBe(false);   // as built: C4-04 keeps its card, C4-05 has one group under it
-  const c = course(), trust = c.by('c4-trust');
+  const c = sceneC4(), trust = c.by('c4-trust');
   trust.vo[0].keep = false;   // the card goes with its line: nothing to sit under
   expect(has(c.check(), 'c4-trust', /the traits of line C4-05 are under a lesson card: they must be one group, after a line that keeps its lesson/, true)).toBe(true);
-  const d = course(), t2 = d.by('c4-trust');
+  const d = sceneC4(), t2 = d.by('c4-trust');
   t2.vo[1].traits = [t2.vo[1].traits, { items: ['Some may seem routine'] }];   // two groups
   expect(has(d.check(), 'c4-trust', /under a lesson card/, true)).toBe(true);
-  const e = course(), m = e.by('c4-meet');
+  const e = sceneC4(), m = e.by('c4-meet');
   m.vo[0].traits.under = true;   // the first line: no card before it
   expect(has(e.check(), 'c4-meet', /the traits of line C4-01 are under a lesson card/, true)).toBe(true);
 });
@@ -209,4 +218,39 @@ test('[MO-13] a scene\'s clip is the whole picture held on its last frame: a det
   expect(has(c.check(), 'c6-bridge', /detail needs a clip and x, y, w, h/, true)).toBe(true);
   b.detail = { clip: 'media/video/br01-talk', x: 0, y: 0, w: 0, h: 608 };
   expect(has(c.check(), 'c6-bridge', /detail needs a clip and x, y, w, h/, true)).toBe(true);
+});
+
+test('[ME-01] Chapter 4 (T17) as built has no problem; a missing part, picture place, badge, slip or watch note stops its screen, a cue not in its line warns', () => {
+  expect(course().check().filter(x => /^c4-/.test(x.id))).toEqual([]);
+  const cases = [
+    ['c4-meet', s => { s.part = 'hello'; }, /part must be "meet" or "trust"/, true],
+    ['c4-meet', s => { s.who.at = [74, -24]; }, /who\.at must be \[centre, feet, height\]/, true],
+    ['c4-meet', s => { delete s.layers.near; }, /part "meet" needs layers/, true],
+    ['c4-meet', s => { s.focus.back = 9; }, /needs focus: \{ line, back \}/, true],
+    ['c4-meet', s => { delete s.badge.years; }, /needs badge/, true],
+    ['c4-meet', s => { s.badge.at = 'Fifteen years'; }, /badge: "Fifteen years" is not words of C4-01/, false],
+    ['c4-meet', s => { s.vo[0].traits.items[2].at = 'She takes leave'; }, /trait "Never takes leave": its cue is not words of C4-01/, false],
+    ['c4-meet', s => { s.vo[1].bubble.side = 'left'; }, /bubble\.side must be "erica" or "colleague"/, true],
+    ['c4-trust', s => { s.slip.rows = []; }, /needs slip/, true],
+    ['c4-trust', s => { s.slip.rows[1].at = 'your checks'; }, /slip row 1: "your checks" is not words of C4-04/, false],
+    ['c4-trust', s => { s.watch.items[0].at = 'which checks'; s.watch.items[0].at = 'which checks were done'; }, /watch item "Which checks are needed": its cue is not words of C4-05/, false],
+    ['c4-trust', s => { delete s.vo[0].lesson; }, /needs a line with a lesson/, true],
+    ['c4-meet', s => { s.layers.size = [2128, 0]; }, /part "meet" needs layers/, true],
+    ['c4-meet', s => { s.vo[1].traits = { items: ['Kind'] }; }, /only the first line with traits draws them/, false],
+    ['c4-trust', s => { delete s.slip.rows[0].told; }, /slip row 0 needs text and told/, true],
+    ['c4-trust', s => { delete s.watch.label; }, /needs watch: \{ line, label, items \}/, true],
+    ['c4-trust', s => { delete s.watch.told; }, /watch\.cards needs watch\.told/, true]];
+  let n = 0;
+  for (const [id, spoil, re, stop] of cases) { const c = course(); spoil(c.by(id)); expect(has(c.check(), id, re, stop), String(re)).toBe(true); n++; }
+  expect(n).toBe(17);
+});
+
+test('[ME-01] the text limits know Chapter 4’s badge, slip rows and watch points', () => {
+  const c = course(), meet = c.by('c4-meet'), trust = c.by('c4-trust');
+  meet.badge.years = '14 years with the company'; trust.slip.rows[0].text = 'An earlier approval by a senior colleague'; trust.watch.items[1].text = 'Whether anything at all deserves a question or clarification here'; trust.watch.label = 'Watch for these';
+  const list = c.check();
+  expect(has(list, 'c4-meet', /badge years/, false)).toBe(true);
+  expect(has(list, 'c4-trust', /slip row/, false)).toBe(true);
+  expect(has(list, 'c4-trust', /watch point/, false)).toBe(true);
+  expect(has(list, 'c4-trust', /watch label/, false)).toBe(true);
 });
