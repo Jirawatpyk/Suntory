@@ -141,9 +141,10 @@ test('640×360: a docked subtitle stays in view above the footer while the page 
   await p.evaluate(() => { const b = document.querySelector('#ftr [data-act="subs"]'); b.click(); b.click(); }); await p.waitForTimeout(120); assert.equal((await at()).docked, false, 'switching subtitles off and on docked the finished words again');
   await p.evaluate((line) => { scrollTo(0, 0); SF.chrome.subtitle(line); }, LINE); await p.waitForTimeout(150); const seen = []; const H = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   for (let k = 1; k <= 8; k++) { await p.evaluate((y) => scrollTo(0, y), Math.round(H * k / 8)); await p.waitForTimeout(120); seen.push((await at()).in); } const end = seen.every(Boolean);
-  await p.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'); s.classList.remove('is-docked'); scrollTo(0, scrollY + s.getBoundingClientRect().top - 150); }); await p.waitForTimeout(150); const own = await at();
-  assert.deepEqual({ top, end, own }, { top: { docked: true, in: true }, end: true, own: { docked: false, in: true } }, JSON.stringify({ top, seen, own })); await p.close();
-  ok('[LY-18 LY-04] at 640×360 the subtitle docks, stays in view above the footer at every step of scrolling the page to its end, is in its own place when that is in view, and goes back there when the lines end');
+  const tall = await p.evaluate(() => document.documentElement.scrollHeight); await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(150);
+  const own = await at(), still = await p.evaluate((t) => document.documentElement.scrollHeight === t, tall);   // its own place in view at the end: still docked, the page as tall (a very short window, LY-18)
+  assert.deepEqual({ top, end, own, still }, { top: { docked: true, in: true }, end: true, own: { docked: true, in: true }, still: true }, JSON.stringify({ top, seen, own })); await p.close();
+  ok('[LY-18 LY-04] at 640×360 the subtitle docks, stays docked and in view above the footer at every step of scrolling the page to its end (its own place in view too, so the page never changes height under the scroll), and goes back to its place when the lines end');
   assert.deepEqual(errors, [], errors.join('\n'));
 });
 
@@ -191,4 +192,28 @@ test('a warning stays through the learner’s actions and onto the next screen',
   const kept = await p.evaluate(() => document.getElementById('notice').getAttribute('data-kind'));
   assert.deepEqual({ shown, stays, kept }, { shown: true, stays: 'lms', kept: 'lms' }); ok('[LY-05] a warning stays through the learner’s actions and onto the next screen'); await p.close();
   assert.deepEqual(errors, [], errors.join('\n'));
+});
+
+test('a very short window (844×390, 640×360), at the Narrator’s pace: a footer control with keyboard focus stays in view while the page grows, scrolling to the end during a line leaves the page as tall, and Next stays in view when the lines end there @LY-17 @LY-18', async ({ browser }) => {
+  const errors = []; let n = 0;
+  for (const [w, h] of [[844, 390], [640, 360]]) {
+    const p = watch(await newPage(browser, { viewport: { width: w, height: h }, reducedMotion: 'no-preference' }), errors); await p.goto(courseUrl('')); await p.click('#gate-go');
+    for (const id of ['c4-trust', 'c6-bridge']) {
+      const go = () => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+      await go(); await p.waitForTimeout(800); await p.keyboard.press('Tab'); let run = 0, worst = 0, k = 0;
+      while (await p.evaluate(() => __course.audio.playing)) { const out = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(); return b.top < -1 || b.bottom > innerHeight + 1; });   /* a control on the window edge at the end of the page is in view */ run = out ? run + 1 : 0; worst = Math.max(worst, run); k++; await p.waitForTimeout(250); }
+      assert.ok(k > 10, id + ': the lines did not play'); assert.ok(worst <= 4, w + '×' + h + ' ' + id + ': the focused control was out of view for ' + worst + ' samples in a row (250 ms each)');
+      await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await go(); await p.waitForTimeout(1500);
+      await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); const hs = [];
+      for (let j = 0; j < 8; j++) { hs.push(await p.evaluate(() => document.documentElement.scrollHeight)); await p.waitForTimeout(100); }
+      assert.equal(new Set(hs).size, 1, w + '×' + h + ' ' + id + ': the page changed height under the scroll: ' + hs.join(' '));
+      while (await p.evaluate(() => __course.audio.playing)) { await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(250); }   // at the page's end as the lines end
+      await p.waitForTimeout(700); const nx = await p.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]').getBoundingClientRect(); return b.bottom <= innerHeight + 1 && b.top >= 0; });
+      assert.ok(nx, w + '×' + h + ' ' + id + ': Next left the window when the bar went back into the page'); n++;
+      await p.evaluate(() => scrollTo(0, 0));
+    }
+    await p.close();
+  }
+  assert.equal(n, 4, 'screens checked'); ok('[LY-17 LY-18] 844×390 and 640×360, c4-trust and c6-bridge: a Tab-focused footer control is never out of view for more than 1 s while the lines play, and the page keeps its height when scrolled to its end during a line; at the end of the page when the lines end, Next stays in view');
+  assert.deepEqual(errors, [], errors.join(String.fromCharCode(10)));
 });

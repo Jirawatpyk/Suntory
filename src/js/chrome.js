@@ -316,7 +316,11 @@ SF.chrome = (function () {
      it docks just above the footer instead. Its place is looked at again at every line and when the window changes size. */
   var rested = false;   // the lines have ended: the last words stay in the subtitle's own place, and no longer lie over the screen
   /* A hidden bar (Subtitles off, or the screen now shows the words) needs no room under the content. */
-  function dock(el, fresh, was) { if (fresh) rested = false; el.classList.remove('is-docked'); if (el.hidden) { dockRoom(0, true); return; } requestAnimationFrame(function () { place(el); grow(el, was); }); }
+  /* A very short window (LY-17): the header and the footer scroll with the page. There a bar that has docked stays docked until the lines end, only
+     moving to stay above the footer (LY-18): back in its own place it would make the page taller under the learner's scroll, and the next scroll
+     would dock it again, so the page's height flipped frame by frame (a11y review of #96, 7 Dec 2026). */
+  function shortBars() { return !!hdr && !hdr.hidden && getComputedStyle(hdr).position === 'static'; }
+  function dock(el, fresh, was) { var keep = !rested && !el.hidden && el.classList.contains('is-docked') && shortBars(); if (fresh) rested = false; if (!keep) el.classList.remove('is-docked'); if (el.hidden) { el.classList.remove('is-docked'); dockRoom(0, true); return; } requestAnimationFrame(function () { place(el); grow(el, was); }); }
   /* The bar's height where it lies in the page (under a picture on a phone, in a template's own flow), or null where it is laid over a picture
      or docked: there a new line's height moves nothing. */
   function flow(el) { var p = getComputedStyle(el).position; return el.classList.contains('is-docked') || p === 'absolute' || p === 'fixed' ? null : el.getBoundingClientRect().height; }
@@ -343,14 +347,21 @@ SF.chrome = (function () {
   function replace() { var s = main && main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }
   /* The lines have ended: a docked bar goes back to its own place; the room under the content stays (AU-01). With motion on it fades out over
      the footer and in again in its place (sf-dur-fast each, in-out so it is never long unseen) rather than vanishing in one frame (user, 6 Dec 2026). A new line takes over at once. */
+  /* The bar goes back into the page. In a very short window, where it stayed docked to the end (LY-18), the page grows by its height there: a learner
+     who had the footer in view keeps it, as the page's end stays where it was (UI review, 7 Dec 2026: Next went below the window as it opened). */
+  function home(s) {
+    var keep = shortBars() && ftr && !ftr.hidden && ftr.getBoundingClientRect().top < window.innerHeight, h0 = document.documentElement.scrollHeight;
+    s.classList.remove('is-docked');
+    if (keep) { var dh = document.documentElement.scrollHeight - h0; if (dh > 0) window.scrollBy(0, dh); }
+  }
   function rest() {
     rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (!s) return;
-    if (!SF.motion.on() || document.documentElement.classList.contains('sf-held')) { s.classList.remove('is-docked'); return; }
+    if (!SF.motion.on() || document.documentElement.classList.contains('sf-held')) { home(s); return; }
     var d = SF.motion.ms('--sf-dur-fast'), e = SF.motion.token('--sf-ease-in-out'), out = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: e, fill: 'forwards' });
     out.id = 'sf-sub-rest';
     out.finished.then(function () {
       out.cancel(); if (!rested || !s.isConnected) return;
-      s.classList.remove('is-docked');
+      home(s);
       if (!s.hidden) s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: e }).id = 'sf-sub-rest';
     }, function () { /* a new line, or Subtitles off, took over */ });
   }
@@ -365,14 +376,18 @@ SF.chrome = (function () {
   function placed(el) {
     if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }
     function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
+    function pin() {   // fixed to the window, above the footer, as wide as the screen allows; the page keeps room under its content as tall as the bar
+      var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);
+      el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
+      dockRoom(el.getBoundingClientRect().height + 8);
+    }
+    if (el.classList.contains('is-docked') && shortBars()) { pin(); return; }   // a very short window: docked until the lines end (LY-18)
     el.classList.remove('is-docked');   /* measured in its own place; the room under the content stays while measuring, or the page would shrink and the window jump back to its top */
     if (getComputedStyle(el).position === 'absolute') { dockRoom(0, true); return; }   // laid over a picture: it is in view with the picture
     var r = el.getBoundingClientRect(), hd = hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().bottom : 0;
     if (r.bottom <= foot() - 4 && r.top >= hd) return;   // its own place is in view
     el.classList.add('is-docked');   /* out of the flow first: the footer is then measured where it will be */
-    var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);   /* fixed to the window, so it holds whatever box its own place is in */
-    el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
-    dockRoom(el.getBoundingClientRect().height + 8);
+    pin();
   }
   /* Bring what has just arrived into view (answers, a feedback, the request that was opened). `last` comes into view as far as it can without the top of
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
@@ -439,6 +454,29 @@ SF.chrome = (function () {
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
+      /* A very short window (LY-17): the page grows above the footer, which scrolls with it (cards arriving under a picture, the room under a
+         docked subtitle), and would carry a footer control with keyboard focus out of the window. While such a control has focus, a frame loop
+         brings it back in the frame the page's height changed; a learner's own scroll changes no height, so it is never undone (WCAG 2.4.7;
+         a11y review of #96, 7 Dec 2026). Nothing else moves the page there. */
+      var keeping = 0, focusAt = 0, movedAt = 0, tabAt = 0, viaTab = false, keys = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End)$/;   // the learner's own scroll: wheel, touch, scroll keys (as T03's scene)
+      function moved(e) { if (e.type === 'keydown' && e.key === 'Tab') tabAt = Date.now(); else if (e.type !== 'keydown' || keys.test(e.key)) movedAt = Date.now(); }
+      ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, moved, { passive: true }); });
+      document.addEventListener('focusin', function () {
+        if (!barFocus()) return; focusAt = Date.now(); viaTab = focusAt - tabAt < 500; if (keeping) return;
+        var tall = document.documentElement.scrollHeight, seen = false;
+        (function tick() {
+          if (!barFocus()) { keeping = 0; return; }
+          var a = document.activeElement, h2 = document.documentElement.scrollHeight;
+          if (h2 !== tall) { tall = h2; var kb; try { kb = a.matches(':focus-visible'); } catch (e) { kb = true; }
+            /* a control the learner could see a frame ago, or has just reached with Tab (its own scroll may still be on the way); never once
+               they have scrolled the page themselves since, and never one a screen sent focus to below what arrived (LY-12: c2-ask's Next) */
+            var ok = kb && movedAt <= focusAt && (seen || (viaTab && Date.now() - focusAt < 1500));
+            var b = a.getBoundingClientRect(), d = !ok ? 0 : b.bottom > window.innerHeight ? b.bottom - window.innerHeight + 8 : b.top < 0 ? b.top - 8 : 0;
+            if (d) window.scrollBy(0, d > 0 ? Math.ceil(d) : Math.floor(d)); }
+          var r = a.getBoundingClientRect(); seen = r.top >= -1 && r.bottom <= window.innerHeight + 1;
+          keeping = requestAnimationFrame(tick);
+        })();
+      });
       /* A control reached with Tab is not left under the header or the footer while they stay on the window, nor under a docked subtitle (AU-01).
          The page's scroll padding does this where the browser honours it when it brings a focused control into view; Firefox does not, so the
          course checks once that browser has scrolled (the last band of c1-who at 390 × 664 with wider text spacing: a11y review, 6 Dec 2026). */
