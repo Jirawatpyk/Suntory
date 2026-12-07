@@ -46,11 +46,20 @@
       var stopAt = key ? Math.max(0, st(sc.approve.stop, sc.vo[last].text)) : 0;
       /* what has been said so far (line i, share f of it): only ever adds, so a screen seen before keeps its end while its lines play again;
          Replay (the first line again) resets it */
+      /* a card arriving out of view (a phone, a short or zoomed window) is brought into view: the screen has no subtitle bar, so its words are the
+         line's (TK-04). Not while keyboard focus is on a control in a header or footer that scrolls with the page (a short window, LY-14): moving
+         the page would take the focused control out of view (WCAG 2.4.7; a11y review, 7 Dec 2026) */
+      function bring(el) {
+        if ((ctx.seen && !replayed) || SF.chrome.clear(el)) return;
+        var a = document.activeElement, bar = a && a.closest ? a.closest('#hdr, #ftr') : null;
+        if (bar && getComputedStyle(bar).position === 'static') return;
+        SF.chrome.show(el, el);
+      }
       function at(i, f) {
         cards.forEach(function (c, k) {
           if (els[k].classList.contains('is-on') || !(i > c.line || (i === c.line && f >= c.at))) return;
           els[k].classList.add('is-on');
-          if ((!ctx.seen || replayed) && !SF.chrome.clear(els[k])) SF.chrome.show(els[k], els[k]);   // a card arriving out of view (a phone, a short or zoomed window) is brought into view: the screen has no subtitle bar, so its words are the line's (TK-04)
+          bring(els[k]);
         });
         if (i > 0 || f > 0.02) root.classList.add('is-key');
         if (rt && i >= last) rt.classList.add('is-go');

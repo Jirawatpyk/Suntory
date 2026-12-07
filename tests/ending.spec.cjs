@@ -277,6 +277,16 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('844×390, keyboard focus on Replay in a footer that scrolls with the page: the cards do not move the page, so the focused control stays in view @TK-04', async ({ page }) => {
+    const errors = await open(page, { width: 844, height: 390 }, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
+    expect(await page.evaluate(() => getComputedStyle(document.getElementById('ftr')).position)).toBe('static');
+    await page.focus('#ftr [data-act="replay"]'); await page.waitForTimeout(300); const y0 = await page.evaluate(() => scrollY);   // focusing it brings the footer into view
+    for (const [i, f] of [[0, 0], [1, 0], [2, 0]]) { await line(page, i, f); await page.waitForTimeout(900); }
+    const r = await page.evaluate(() => { const b = document.activeElement.getBoundingClientRect(); return { act: document.activeElement.dataset.act, y: scrollY, inView: b.top >= 0 && b.bottom <= innerHeight }; });
+    expect(r).toEqual({ act: 'replay', y: y0, inView: true });
+    expect(errors).toEqual([]);
+  });
+
   test('the takeaways and the closing move only on their cues and are at rest within 5 s @TK-02 @FN-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
     await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));
