@@ -294,6 +294,9 @@ SF.chrome = (function () {
     var top = 0, bottom = window.innerHeight;
     if (hdr && !hdr.hidden && getComputedStyle(hdr).position === 'sticky') top = Math.max(0, hdr.getBoundingClientRect().bottom);
     if (ftr && !ftr.hidden && getComputedStyle(ftr).position === 'sticky') bottom = Math.min(bottom, ftr.getBoundingClientRect().top);
+    /* course home on a phone draws its own bar at the window's foot (the hero's actions row, course.css LY-07): it is a footer too */
+    var row = main && main.querySelector('.sf-hero__actions'), bar = row && getComputedStyle(row, '::before');
+    if (bar && bar.position === 'fixed') bottom = Math.min(bottom, window.innerHeight - parseFloat(bar.height));
     return { top: top + 12, bottom: bottom - 12 };
   }
   /* Next, when an answer has just sent keyboard focus on to it (focusNext marks it: answered), it still holds that focus with its ring

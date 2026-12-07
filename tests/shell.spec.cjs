@@ -121,6 +121,51 @@ test('course home on a phone: Erica in a band across the top of the hero, above 
   assert.deepEqual(errors, []);
 });
 
+test('course home on a phone: the welcome\'s player and Start in a bar at the window\'s foot, always in view; Tab never leaves a control under it @LY-07 @SH-16 @AU-01 @SH-18', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors);
+  const phones = [[390, 664], [375, 667], [360, 640], [320, 568], [844, 390], [667, 375]];
+  let n = 0;
+  for (const [width, height] of phones) for (const st of ['first', 'mid', 'done']) {
+    const q = await page({ width, height }); await homeAt(q, st);
+    const r = await q.evaluate(() => {
+      const go = document.getElementById('home-go'), g = go.getBoundingClientRect(), pl = document.querySelector('.sf-hero__player'), p = pl && pl.getBoundingClientRect();
+      const row = document.querySelector('.sf-hero__actions'), bar = innerHeight - parseFloat(getComputedStyle(row, '::before').height);
+      const out = { fixed: getComputedStyle(go).position === 'fixed', inView: g.top >= bar && g.bottom <= innerHeight && g.left >= 0 && g.right <= innerWidth,
+        player: !p || (p.top >= bar && p.bottom <= innerHeight && p.right <= g.left), label: go.scrollWidth <= go.clientWidth + 1 && go.scrollHeight <= go.clientHeight + 1,
+        sideways: document.documentElement.scrollWidth - innerWidth, reset: (b => b ? b.classList.contains('sf-btn--text') && getComputedStyle(b).position !== 'fixed' : null)(document.getElementById('home-reset')) };
+      scrollTo(0, 1e6); const last = [...document.querySelectorAll('.sf-home-list .sf-chapter')].pop().getBoundingClientRect(); out.lastClear = last.bottom <= bar; scrollTo(0, 0);
+      return out; });
+    assert.deepEqual(r, { fixed: true, inView: true, player: true, label: true, sideways: 0, lastClear: true, reset: st === 'mid' ? true : null }, width + '×' + height + ' ' + st);
+    n++; await q.close();
+  }
+  assert.equal(n, phones.length * 3);
+  check('[LY-07 SH-16] course home at six phone sizes, upright and on its side, nothing started, in progress and complete: Start (or Resume, Review the course) and the welcome\'s player in the bar at the window\'s foot, inside the window and side by side, the label not cut; the last chapter row clear of the bar at the page\'s end; Start over a text button in the page; no sideways scroll');
+  // a returning learner tabs through every control: none is left under the bar, upright or on its side (AU-01)
+  let reached = 0;
+  for (const [width, height] of [[390, 664], [844, 390], [667, 375]]) {
+    const q = await page({ width, height }); await homeAt(q, 'mid'); const hidden = [];
+    for (let i = 0; i < 24; i++) {
+      await q.keyboard.press('Tab');
+      const f = await q.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+        const a = document.activeElement; if (!a.matches('main button, main a') || a.id === 'home-go' || a.closest('.sf-hero__player')) return done(null);
+        const b = a.getBoundingClientRect(), bar = innerHeight - parseFloat(getComputedStyle(document.querySelector('.sf-hero__actions'), '::before').height);
+        done({ name: a.textContent.trim().slice(0, 30), top: Math.round(b.top), bottom: Math.round(b.bottom), bar }); }))));
+      if (!f) continue; reached++; if (f.bottom > f.bar || f.top < 0) hidden.push(f);
+    }
+    assert.deepEqual(hidden, [], width + '×' + height); await q.close();
+  }
+  assert.ok(reached >= 3, 'Tab reached ' + reached + ' controls in the page');
+  check('[AU-01] course home on a phone (390 × 664, 844 × 390, 667 × 375), in progress: every control reached by Tab is scrolled clear of the bar');
+  // tablets and desktops have no bar
+  for (const vp of [{ width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
+    const q = await page(vp); await homeAt(q, 'first');
+    assert.deepEqual(await q.evaluate(() => [getComputedStyle(document.getElementById('home-go')).position === 'fixed', getComputedStyle(document.querySelector('.sf-hero__actions'), '::before').content]), [false, 'none'], vp.width + '×' + vp.height); await q.close();
+  }
+  check('[LY-07] tablets and desktops: no bar, Start in the hero as before');
+  assert.equal(checks(), 3, 'not every named check ran');
+  assert.deepEqual(errors, []);
+});
+
 test('course home in progress, 1100 to 1920 px: Start over under the longest Resume, both clear of Erica @LY-07 @SH-16 @SH-18', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let p, d, gap;   // the older file's shared variables; a test uses those it needs
   // in progress with the longest Resume: Start over is a text button under it, and neither reaches Erica on a desktop
