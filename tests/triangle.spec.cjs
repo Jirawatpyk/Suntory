@@ -275,9 +275,14 @@ test('a touch screen: an answer tapped while C2-06 is spoken leaves no preview w
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 390, height: 664 }, { hasTouch: true, isMobile: browserName !== 'firefox' });
   assert.equal(await held(p, ASK), 'C2-06');
+  /* a touch screen has no resting cursor: the mouse the start gate's click left over Rationalisation (129, 534 at this size) is moved off the
+     answers, or Firefox's own pointerover for it, sent about 0.1 s after the answers open, shows that side (a real resting pointer, which
+     CB-05 previews on purpose); read before or after it came, the test passed or failed (CI, PR #90) */
+  await p.mouse.move(2, 2);
   await p.tap('.t-tri__opt[data-side="p"]', { force: true });   // too early: nothing is chosen, but the tap leaves :hover behind, and focus too (not in WebKit, which does not focus a tapped button)
   if (browserName !== 'webkit') assert.equal(await p.evaluate(() => document.activeElement.getAttribute('data-side')), 'p');
   await end(p);
+  await p.waitForTimeout(400);   // past the pointerover a browser sends for whatever now lies under its cursor (about 0.1 s), so a late preview is seen
   assert.deepEqual(await p.evaluate(() => [document.querySelector('.t-tri').getAttribute('data-hot'), __course.state.data.a['c2-ask']]), ['', 'i']);   // 'i': heard, nothing chosen
   check('[CB-05] on a touch screen an answer tapped too early shows no side taken away when the answers open, and nothing is chosen');
   assert.equal(checks(), 1); assert.deepEqual(errors, []);
