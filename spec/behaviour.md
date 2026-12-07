@@ -293,7 +293,7 @@ Design: the board "After Chapter 8", approved on 6 Dec 2026 (Style guide 2.19.0:
 
 ### T06 Result and review
 
-Design: the board "After Chapter 8", approved on 6 Dec 2026 (Style guide 2.19.0: ScoreDial, AreaStrip, MissedRow); the review to the board "Review answers and course home after a fail", decided on 7 Dec 2026 (Style guide 2.20.0: CaseReview, ReviewRail; ReviewAnswers retired). A card with the ring and the outcome; under it the ten areas as a strip, each with a tick or a cross; under that, a row for each question answered wrong, which opens Review answers at it.
+Design: the board "After Chapter 8", approved on 6 Dec 2026 (Style guide 2.19.0: ScoreDial, AreaStrip, MissedRow); the review to the board "Review answers and course home after a fail", decided on 7 Dec 2026 (Style guide 2.22.0: CaseReview, ReviewRail; ReviewAnswers retired). A card with the ring and the outcome; under it the ten areas as a strip, each with a tick or a cross; under that, a row for each question answered wrong, which opens Review answers at it.
 
 | State | Next | Controls | Focus | Narration | Announced |
 |---|---|---|---|---|---|

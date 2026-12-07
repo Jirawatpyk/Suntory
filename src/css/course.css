@@ -400,7 +400,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 }
 .t-result__note { color: var(--sf-fg-muted); }
 
-/* CaseReview (T06's review, Style guide 2.20.0; board "Review answers and course home after a fail", 7 Dec 2026): the question screen,
+/* CaseReview (T06's review, Style guide 2.22.0; board "Review answers and course home after a fail", 7 Dec 2026): the question screen,
    checked and read only, one case at a time. Its layout is the question's (.t-sc); what differs is below. */
 .sf-main.t-main--rvw { overflow-x: clip; }   /* a case's slide never widens the page (a phone shrank the page to fit and cut the footer) */
 .t-sc--review .t-opt { cursor: default; }

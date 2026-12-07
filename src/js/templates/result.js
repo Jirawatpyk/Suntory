@@ -1,4 +1,4 @@
-/* T06 Result + review (Style guide 2.20.0: ScoreDial, AreaStrip, MissedRow; CaseReview, ReviewRail). The screen after the last
+/* T06 Result + review (Style guide 2.22.0: ScoreDial, AreaStrip, MissedRow; CaseReview, ReviewRail). The screen after the last
    assessment question, drawn fresh to the board "After Chapter 8" (approved 6 Dec 2026); the review to the board "Review answers and course
    home after a fail" (decided 7 Dec 2026, R1–R4).
    Two views on one screen: the result, and "Review answers" (the result does not change there). Both have the Chapters menu (R4), so a
