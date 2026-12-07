@@ -51,8 +51,7 @@
          the page would take the focused control out of view (WCAG 2.4.7; a11y review, 7 Dec 2026) */
       function bring(el) {
         if ((ctx.seen && !replayed) || SF.chrome.clear(el)) return;
-        var a = document.activeElement, bar = a && a.closest ? a.closest('#hdr, #ftr') : null;
-        if (bar && getComputedStyle(bar).position === 'static') return;
+        if (SF.chrome.barFocus()) return;
         SF.chrome.show(el, el);
       }
       function at(i, f) {
