@@ -476,7 +476,7 @@ test.describe('with motion on', () => {
       (function g() { out.push(read()); if (++n < 25) requestAnimationFrame(g); else { let top = 0, next = 0; for (let i = 1; i < out.length; i++) { top = Math.max(top, Math.abs(out[i][0] - out[i - 1][0])); next = Math.max(next, Math.abs(out[i][1] - out[i - 1][1])); }
         res({ from: Math.round(out[0][2]), to: Math.round(out[out.length - 1][2]), top, next }); } })(); }));
     expect(r.from - r.to).toBeGreaterThan(15);   // the status line went
-    expect(r.next).toBeLessThan(1); expect(r.top).toBeLessThan(20);   // eased, not a 23 px step (a dropped frame on a loaded runner can take two frames' worth, about 17 px)
+    expect(r.next).toBeLessThan(1); expect(r.top).toBeLessThan(r.from - r.to - 2);   // eased: no one frame moves the whole way (a loaded runner's dropped frames can take two or three frames' worth, 17 to 20 px of the 23; WebKit in CI, 8 Dec 2026)
     expect(errors).toEqual([]);
   });
 
