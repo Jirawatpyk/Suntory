@@ -2801,7 +2801,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-byeb { flex: 1; position: relative; display: grid; place-items: center; padding: var(--sf-space-12) var(--sf-space-5) var(--sf-space-8); overflow: hidden;
   background: radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--sf-water-600) 45%, transparent), transparent 70%), var(--sf-night-900); }
 .t-byeb__card { position: relative; z-index: 1; width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-3); padding: var(--sf-space-12) var(--sf-space-10) var(--sf-space-8);
-  text-align: center; border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: 0 30px 70px color-mix(in srgb, var(--sf-ink-900) 40%, transparent); }
+  text-align: center; border-radius: var(--sf-radius-lg); box-shadow: 0 30px 70px color-mix(in srgb, var(--sf-ink-900) 40%, transparent); }
+.sf-root .t-byeb__card[data-theme] { background: var(--sf-bg-surface); }   /* the card is white (CompleteCard); .sf-root [data-theme] would give it the light canvas */
 .t-byeb__seal { position: absolute; top: -40px; width: 80px; height: 80px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); box-shadow: 0 0 0 6px var(--sf-white), var(--sf-shadow-md); }
 .t-byeb__seal .sf-icon { width: 44px; height: 44px; }
 .t-byeb__badge { margin: var(--sf-space-3) 0 0; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sf-fg-accent); }
