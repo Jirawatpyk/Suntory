@@ -133,7 +133,7 @@
         /* Focus stays on the control the learner pressed (it is drawn again); opened from the result, it goes to the case's question. */
         var keep = by === 'to' ? document.querySelector('[data-act="to"][data-to="' + at + '"]') : by === 'back' ? document.querySelector('[data-act="back"]') || document.querySelector('[data-act="next"]') : by === 'next' ? document.querySelector('[data-act="next"]') : null;
         (keep || main.querySelector('h1')).focus({ preventScroll: true });
-        if (by === 'next' || by === 'back') SF.chrome.announce('Question ' + (at + 1) + ' of ' + Q.length + ', ' + q.area + ': ' + (ok ? 'Correct' : 'Not quite'));   // a stop keeps focus and its own name says the same, so it is not said twice
+        SF.chrome.announce(by === 'next' || by === 'back' ? 'Question ' + (at + 1) + ' of ' + Q.length + ', ' + q.area + ': ' + (ok ? 'Correct' : 'Not quite') : '');   // a stop keeps focus and its own name says the same, so it is not said twice (and no older case is left in the live region)
       }
       function showReview(at) {
         if (at === undefined) { at = 0; for (var k = 0; k < Q.length; k++) if (!A.isRight(Q[k])) { at = k; break; } }   // the first missed case; none missed: question 1
