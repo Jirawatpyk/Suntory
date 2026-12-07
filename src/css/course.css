@@ -1226,6 +1226,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .sf-hero .sf-wave .back { animation: t-drift var(--sf-dur-drift) var(--sf-ease-in-out); }
   .sf-motion .sf-hero .sf-wave .front { animation: t-drift var(--sf-dur-drift) var(--sf-ease-in-out) reverse; }
   .sf-motion .sf-main:has(> .sf-split--hero) { overflow-x: clip; }   /* the rows start 24 px to the right: they may pass into the page's side margin, never widen the page */
+  .sf-motion .sf-main:has(> .t-c8) { overflow-x: clip; }   /* Chapter 8: a stamp (the seal, a check's pin) starts at 1.6x and may pass into the side margin, never widen the page (a phone zoomed out, a desktop flashed a sideways scroll bar: Chapter 8 check, 7 Dec 2026) */
   .sf-motion .sf-home-list .sf-progress, .sf-motion .sf-home-list .sf-chapter { animation: t-in-left var(--sf-dur-arrive) var(--sf-ease-out) backwards; animation-delay: calc(.3s + var(--r, 0) * var(--sf-step-row)); }
   /* A control that takes focus while it is still arriving (a learner who tabs in the first second) is put in place at once, so its focus
      ring is never on an unseen control (WCAG 2.4.7). */
@@ -1872,6 +1873,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-tl__pt.has-pic .t-tl__pins { top: 12px; }
 .t-tl__pt.is-first .t-tl__pins { top: 140px; translate: -20% 0; }
 .t-pin { display: inline-grid; place-items: center; padding: 3px 10px; border-radius: var(--sf-radius-pill); background: var(--sf-signal); color: var(--sf-fg-on-highlight); font-weight: 800; font-size: 13px; white-space: nowrap; box-shadow: 0 0 0 2px var(--sf-bg-surface); }   /* a check's word, on the line and in the feedback */
+.t-tl__pins .t-pin.is-waiting { visibility: hidden; }   /* on the line before its words: unseen and unread, its room kept (casefile.js pin()) */
 .t-case8__recall { margin: -10px 0 0 26%; font-size: 14px; font-style: italic; color: var(--sf-fg-muted); }
 /* findings: the case file, Erica's badge a light card in the dark room */
 .t-file { align-self: start; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--sf-space-6); align-items: center; padding: var(--sf-space-4) var(--sf-space-6); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); }
@@ -1995,7 +1997,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-case8--prevent:not(.t-c8--seen) .t-tl__head { transition: left 1600ms var(--sf-ease-in-out); }
   .sf-motion .t-case8--prevent:not(.t-c8--seen) .t-tl__fill { transition: width 1600ms var(--sf-ease-in-out); }
   .sf-motion .t-case8.is-rewound:not(.t-c8--seen) .t-tl__pt.is-first .t-tl__dot { transition-delay: 1500ms; }
-  .sf-motion .t-tl__pins .t-pin { animation: t-c8-stamp var(--sf-dur-word) var(--sf-ease-pop) both; }
+  .sf-motion .t-tl__pins .t-pin:not(.is-waiting) { animation: t-c8-stamp var(--sf-dur-word) var(--sf-ease-pop) both; }
   .sf-motion .t-checks li, .sf-motion .t-checks .t-pin { transition: color var(--sf-dur-story), background-color var(--sf-dur-story), box-shadow var(--sf-dur-story); }
   .sf-motion .t-pq__btns:not([hidden]), .sf-motion .t-pq__fb:not(:empty) { animation: t-c8-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
   .sf-motion .t-pq__reflect { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
@@ -2139,7 +2141,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-tl__pt { grid-area: auto; margin-left: 0; padding-top: 0; position: relative; left: auto; width: auto; display: grid; grid-template-columns: 34px 64px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 46px; }
   .t-tl__dot { position: relative; left: auto; top: auto; translate: none; justify-self: center; grid-column: 1; grid-row: 1; }
   .t-tl__pic.t-strip__pic { position: relative; left: auto; top: auto; translate: none; grid-column: 2; grid-row: 1; width: 64px; height: 42px; }
-  .t-tl__label, .t-tl__pt.is-first .t-tl__label, .t-tl__pt.is-last .t-tl__label { position: static; translate: none; width: auto; grid-column: 3; grid-row: 1; text-align: left; font-size: 14px; color: var(--sf-fg-default); }
+  .t-tl__label, .t-tl__pt.is-first .t-tl__label, .t-tl__pt.is-last .t-tl__label { position: static; translate: none; width: auto; grid-column: 3; grid-row: 1; text-align: left; font-size: 14px; color: var(--sf-fg-default); text-wrap: pretty; }   /* no word alone on its last line beside a pin's room (UI review, 7 Dec 2026) */
   .t-tl__pt.is-first .t-tl__label, .t-tl__pt.is-last .t-tl__label { grid-column: 2 / 4; }
   .t-tl__pins, .t-tl__pt.has-pic .t-tl__pins, .t-tl__pt.is-first .t-tl__pins { position: static; translate: none; grid-column: 4; grid-row: 1; flex-direction: row; }
   .t-case8__recall { margin: 4px 0 0 46px; }
