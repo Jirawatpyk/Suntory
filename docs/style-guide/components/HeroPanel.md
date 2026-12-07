@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796645452-557d) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # HeroPanel
 
@@ -16,6 +16,9 @@ The large soft panel on course home: headline, intro, the cast, the main actions
 - The panel is as tall as the chapter list beside it; the actions sit at its bottom edge.
 - Between 1000 and 1099px (two columns) Erica's cut-out is not shown: there is no room for her beside the headline. On a tablet (under 1000px, or under 1024px and over 800px high; v2.5.1) the hero runs full width above the chapters, as tall as its words, and Erica stands at its right from the waist up, 600px high and 24px from the edge, the words kept to 380px, so she never covers text or the two buttons. Before v2.5 she was hidden under 1150px.
 - When the learner has started: "Resume Chapter N" (primary) and under it "Start over" (text button, asks first). After the assessment is passed, Start over is not offered.
+
+## Course home after a fail (v2.22.0)
+- After a failed Final Assessment, with no retake under way, the hero shows HomeResult in place of the welcome: no eyebrow, no cast, the headline still; under it the result card (a 72 px ScoreDial, "Not this time.", the score line, "You can retake the assessment."), then **Retake assessment** (primary), **Review answers** and **Start over** (text buttons), 8 px apart. Before, the hero offered "Resume Final Assessment" as if the attempt were still under way. See HomeResult.
 
 ## Course home, all done (v2.5)
 - After the course is passed: a yellow badge "Course complete" (`sf-badge`, as wide as its words) in place of the eyebrow, the same headline, one line with the pass and the best score, and one action, **Review the course** (primary), which opens Chapter 1. No Start over.
