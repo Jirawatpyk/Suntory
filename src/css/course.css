@@ -1255,20 +1255,26 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
    away: here Start must stay in view. Each stays one element in its own place in the page, so the keyboard order is unchanged; only where it
    is drawn changes. Start over stays in the page under the faces (SH-16). Tablets and desktops are untouched. */
 @media (max-width: 767px), (max-height: 500px) and (max-width: 1023px) {
+  .sf-root .sf-hero:has(#home-go) { z-index: 1; }   /* the hero (and so the bar) above the chapter list, whose rows move as they arrive and would be drawn over the bar (UI review, 7 Dec 2026); under the header (sf-z-chrome) */
   .sf-root .sf-hero:has(#home-go) .sf-hero__content { z-index: auto; }   /* the player is drawn above the bar, which lies in the actions' layer */
   .sf-root .sf-hero:has(#home-go) .sf-hero__actions { z-index: var(--sf-z-chrome); }
   .sf-root .sf-hero__actions:has(> #home-go)::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: var(--sf-home-bar, 73px); background: var(--sf-bg-chrome); border-top: 1px solid var(--sf-border-subtle); }
-  .sf-root .sf-hero:has(#home-go) .sf-hero__player { position: fixed; left: var(--sf-space-3); bottom: 14px; z-index: calc(var(--sf-z-chrome) + 1); padding: 0; background: none; box-shadow: none; }
-  .sf-root .sf-hero__actions > #home-go { position: fixed; right: var(--sf-space-4); bottom: var(--sf-space-3); width: auto; height: auto; min-height: var(--sf-btn-lg); max-width: calc(100% - 2 * var(--sf-space-4)); padding: 6px var(--sf-space-4); white-space: normal; text-align: left; line-height: 1.2; }   /* a long label ("Resume Final Assessment") wraps to two lines, and Start grows with a larger text size (the bar follows it) */
+  .sf-root .sf-hero:has(#home-go) .sf-hero__player { position: fixed; left: var(--sf-space-4); bottom: var(--sf-space-4); z-index: calc(var(--sf-z-chrome) + 1); padding: 0; background: none; box-shadow: none; }
+  .sf-root .sf-hero__actions > #home-go { position: fixed; right: var(--sf-space-4); bottom: var(--sf-space-3); width: auto; height: auto; min-height: var(--sf-btn-lg); max-width: calc(100% - 2 * var(--sf-space-4)); padding: 6px var(--sf-space-4); white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.2; }   /* a long label ("Resume Final Assessment") wraps to two lines, and Start grows with a larger text size (the bar follows it); a word too long for it at a very large text size breaks rather than spill out (WCAG 1.4.4) */
   .sf-root .sf-hero:has(.sf-hero__player) .sf-hero__actions > #home-go { max-width: calc(100% - 164px - var(--sf-space-4)); }   /* beside the player (100%: the window without a scroll bar) */
   .sf-root .sf-main:has(#home-go) { padding-bottom: calc(var(--sf-home-bar, 73px) + var(--sf-space-6)); }   /* the last chapter row clear of the bar at the page's end */
   .sf-root .sf-hero__actions:has(> #home-go):not(:has(> .sf-btn--text)) { margin-top: -18px; }   /* the row is empty in the page: no gap for it (the hero's gap) */
   html:has(#home-go) { scroll-padding-bottom: calc(var(--sf-home-bar, 73px) + var(--sf-space-3)); }   /* a row reached by Tab is scrolled clear of the bar, on its side too, where the very-short-window rule (top of this file) lets the footer scroll away (AU-01) */
 }
-@media (max-width: 359px) {   /* as the footer at these widths */
-  .sf-root .sf-hero:has(#home-go) .sf-hero__player { left: var(--sf-space-2); gap: 2px; }
+@media (max-width: 389px) {   /* the footer's gutters at these widths (components.css) */
+  .sf-root .sf-hero:has(#home-go) .sf-hero__player { left: var(--sf-space-3); }
+  .sf-root .sf-hero__actions > #home-go { right: var(--sf-space-3); }
+  .sf-root .sf-hero:has(.sf-hero__player) .sf-hero__actions > #home-go { max-width: calc(100% - 160px - var(--sf-space-3)); }
+}
+@media (max-width: 359px) {
+  .sf-root .sf-hero:has(#home-go) .sf-hero__player { left: var(--sf-space-2); bottom: 18px; gap: 2px; }   /* 40 px buttons, centred on Start as at 44 px */
   .sf-root .sf-hero:has(#home-go) .sf-hero__player .sf-icon-btn { width: 40px; height: 40px; min-height: 40px; }
-  .sf-root .sf-hero:has(.sf-hero__player) .sf-hero__actions > #home-go { right: var(--sf-space-2); max-width: calc(100% - 140px - var(--sf-space-2)); padding-inline: var(--sf-space-3); }
+  .sf-root .sf-hero:has(.sf-hero__player) .sf-hero__actions > #home-go { max-width: calc(100% - 140px - var(--sf-space-3)); padding-inline: var(--sf-space-3); }   /* Start keeps 12 px to the edge, room for its glow ring (11 px) */
 }
 /* The arrival (MO-04) moves Start itself, not its row: a fixed box rides along with a moving parent, so Start would arrive in the page and
    drop into the bar 1.5 s later. Course home takes the slow screen fade (opacity only) for the same reason: a moving screen would carry the bar. */

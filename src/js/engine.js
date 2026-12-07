@@ -128,14 +128,14 @@ SF.engine = (function () {
     if (hm.clip) SF.motion.clip(main.querySelector('img.sf-hero__character'), { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500 });   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
     /* On a phone Start is drawn in a bar at the window's foot (course.css, LY-07). The bar, the room under the page and the scroll padding take
        its height from Start's, so a label the learner's own text size wraps onto a third line never stands above the bar. */
-    var go = document.getElementById('home-go'), doc = document.documentElement;
+    var start = document.getElementById('home-go'), doc = document.documentElement;   // not 'go': that is this file's go()
     doc.style.removeProperty('--sf-home-bar');
-    if (go && window.ResizeObserver) {
+    if (start && window.ResizeObserver) {
       var sized = new ResizeObserver(function () {
-        if (!go.isConnected) { sized.disconnect(); doc.style.removeProperty('--sf-home-bar'); return; }   // course home has gone
-        doc.style.setProperty('--sf-home-bar', Math.max(73, go.offsetHeight + 21) + 'px');   // 12 px under Start and 9 px over it, as at its usual 52 px
+        if (!start.isConnected) { sized.disconnect(); doc.style.removeProperty('--sf-home-bar'); return; }   // course home has gone
+        doc.style.setProperty('--sf-home-bar', Math.max(73, start.offsetHeight + 21) + 'px');   // 12 px under Start and 9 px over it, as at its usual 52 px
       });
-      sized.observe(go);
+      sized.observe(start);
     }
     /* The welcome (C0-01, AU-26): on the first visit after the start gate it plays once; after that it waits for Play. Course home shows its words in
        full, so it has no subtitle bar (sf-main--worded). When the welcome played through on that first visit, Start glows twice (MO-04); a
