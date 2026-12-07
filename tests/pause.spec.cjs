@@ -109,21 +109,18 @@ test('a new screen is never held: Pause does not carry over @AU-15 @AU-03', asyn
   expect(errors).toEqual([]);
 });
 
-test('the start gate\'s own pause still holds its wave after a dialog has held the screen @MO-09 @AU-21', async ({ page }) => {
+test('the start gate has nothing a dialog would need to hold: no motion that lasts, no pause control of its own; Help opens and closes and nothing sounds @MO-09 @AU-14', async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   const errors = await openCourse(page, '');
   await page.locator('#gate-go').waitFor();
-  const wave = () => [...document.querySelectorAll('.t-gate .sf-wave path')].flatMap(p => p.getAnimations()).map(a => a.playState);
+  await page.waitForTimeout(1500);   // the card at rest
   await page.click('#hdr [data-act="help"]');
   await page.locator('#dlg-help[open]').waitFor();
-  expect((await page.evaluate(`(${wave})()`)).every(s => s === 'paused')).toBe(true);   // the dialog holds the wave too
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.documentElement.classList.contains('sf-held'));
-  expect((await page.evaluate(`(${wave})()`)).every(s => s === 'running')).toBe(true);
-  await page.click('#gate-motion');
-  const w = await page.evaluate(`(${wave})()`);
-  expect(w.length).toBeGreaterThan(0);
-  expect(w.every(s => s === 'paused'), JSON.stringify(w)).toBe(true);   // the gate's button still works
+  await page.waitForTimeout(600);   // Help's own button eases back from its pressed look
+  expect(await page.evaluate(() => ({ running: document.getAnimations().filter(a => a.playState === 'running').length, endless: document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length, pause: !!document.getElementById('gate-motion'),
+    playing: __course.audio.playing, focus: document.activeElement.getAttribute('data-act') }))).toEqual({ running: 0, endless: 0, pause: false, playing: false, focus: 'help' });
   expect(errors).toEqual([]);
 });
 

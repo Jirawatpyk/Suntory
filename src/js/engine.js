@@ -67,7 +67,7 @@ SF.engine = (function () {
     }
     main.addEventListener('animationend', done); setTimeout(done, 1000);
   }
-  function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.style.removeProperty('--t-veil-top'); document.documentElement.classList.remove('t-veil-on'); main.innerHTML = html; }   // the start gate's veil never outlives it
+  function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.style.removeProperty('--t-veil-h'); document.documentElement.classList.remove('t-veil-on'); main.innerHTML = html; }   // the start gate's veil never outlives it
 
   /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
   /* Board "Start gate" (approved 7 Dec 2026, direction A; SH-01, SH-07, SH-37, MO-09). The gate is a card on a veil over the screen the press
@@ -102,20 +102,26 @@ SF.engine = (function () {
     main.classList.add('t-veiled'); document.documentElement.classList.add('t-veil-on'); if (wake) main.classList.add('t-veil-home');   // course home drawn at its end: its arrival is held off under the veil
     main.insertAdjacentHTML('afterbegin', card);   // first in the screen: its heading is the one #main h1 a screen reader meets, and the one focus goes to
     SF.motion.index(main.querySelector('.t-gate__card'), '.t-gate__row');
-    /* The veil fills the window under the header and any notice row (one that arrives later included). */
+    /* The veil fills the stage's own room under the header and any notice row (one that arrives later included): the stage's least height
+       (the window's, or the stage's own on a larger window, where it stays centred) less what stands above the main area. */
+    var stage = document.getElementById('stage'), hero = wake && main.querySelector('.sf-hero');
+    /* WebKit keeps the hero's min-height (100%) resolved against the main area's height at its first layout, and does not resolve it again
+       when that height changes (under the veil, or when the veil goes): course home would stay that tall. Resolving it once more puts it
+       right (Chromium and Firefox do this themselves). */
+    var settle = function () { if (hero) { hero.style.minHeight = '0'; void hero.offsetHeight; hero.style.removeProperty('min-height'); } };
     var fit = function () {
-      if (!main.classList.contains('t-veiled')) { if (watch) watch.disconnect(); return; }
-      main.style.setProperty('--t-veil-top', Math.round(main.getBoundingClientRect().top + window.scrollY) + 'px');
+      if (!main.classList.contains('t-veiled')) { if (watch) watch.disconnect(); window.removeEventListener('resize', fit); return; }
+      var room = parseFloat(getComputedStyle(stage).minHeight) || window.innerHeight;
+      main.style.setProperty('--t-veil-h', Math.floor(room - (main.getBoundingClientRect().top - stage.getBoundingClientRect().top)) + 'px');
+      settle();
     };
     var watch = window.ResizeObserver ? new ResizeObserver(fit) : null;
-    fit(); if (watch) { watch.observe(document.getElementById('hdr')); watch.observe(document.getElementById('notice')); }
+    fit(); window.addEventListener('resize', fit); if (watch) { watch.observe(document.getElementById('hdr')); watch.observe(document.getElementById('notice')); }
     function unveil(woken) {
       var v = main.querySelector('.t-veil'); if (v) v.remove();
-      main.classList.remove('t-veiled', 't-veiled--open', 't-veiled--leaving', 't-veil-home'); main.style.removeProperty('--t-veil-top'); document.documentElement.classList.remove('t-veil-on'); if (watch) watch.disconnect();
+      main.classList.remove('t-veiled', 't-veiled--open', 't-veiled--leaving', 't-veil-home'); main.style.removeProperty('--t-veil-h'); document.documentElement.classList.remove('t-veil-on'); if (watch) watch.disconnect(); window.removeEventListener('resize', fit);
       under.removeAttribute('inert'); under.removeAttribute('aria-hidden');
-      /* WebKit keeps the hero's min-height (100%) resolved against the veiled, window-high main: course home would stay that tall and push the
-         stage to the window's full height. Resolving it once more puts it back (Chromium and Firefox do this themselves). */
-      var hero = under.querySelector('.sf-hero'); if (hero) { hero.style.minHeight = '0'; void hero.offsetHeight; hero.style.removeProperty('min-height'); }
+      settle();   // the main area is its own height again
       /* course home's arrival, held off under the veil, starts again as the class goes: end it in the same frame, so nothing replays and later
          cues (Start's glow, Erica's clip) run as on any visit */
       if (under.getAnimations) under.getAnimations({ subtree: true }).forEach(function (an) { try { an.finish(); } catch (e) { /* an endless one cannot finish: none on course home */ } });

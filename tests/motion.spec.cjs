@@ -295,7 +295,8 @@ const gateState = () => {
   return { under: under ? under.className : null, inert: !!under && under.hasAttribute('inert'), hidden: under && under.getAttribute('aria-hidden'),
     heading: [...main.querySelectorAll('h1')].filter(h => !h.closest('[aria-hidden="true"]')).map(h => h.id), focus: document.activeElement.id, reach,
     pause: !!document.getElementById('gate-motion'), hdr: [...document.querySelectorAll('#hdr button')].map(b => b.id || b.getAttribute('data-act')),
-    scroll: d.scrollHeight - d.clientHeight, wide: d.scrollWidth - d.clientWidth, playing: SF.audio.playing, clip: !!main.querySelector('video') };
+    scroll: d.scrollHeight - d.clientHeight, wide: d.scrollWidth - d.clientWidth, playing: SF.audio.playing, clip: !!main.querySelector('video'),
+    centred: (s => Math.abs(s.top - (innerHeight - s.bottom)) <= 2 || s.top <= 0)(document.getElementById('stage').getBoundingClientRect()) };   // on a larger window the stage keeps its height and stays centred (LY-02)
 };
 
 for (const [name, size] of [...Object.entries(SIZES), ['wide', { width: 1920, height: 1080 }]]) {
@@ -308,7 +309,7 @@ for (const [name, size] of [...Object.entries(SIZES), ['wide', { width: 1920, he
     expect(list.every(a => Number.isFinite(a.end) && a.end <= 1100), JSON.stringify(list)).toBe(true);   // the card's rows; nothing of course home under the veil
     expect(await page.evaluate(() => document.getAnimations().filter(a => !a.effect.target.closest('.t-veil')).length)).toBe(0);
     const r = await page.evaluate(gateState);
-    expect(r).toMatchObject({ under: 'sf-split sf-split--hero', inert: true, hidden: 'true', heading: ['gate-t'], focus: 'gate-t', reach: ['gate-go'], pause: false, scroll: 0, wide: 0, playing: false, clip: false });
+    expect(r).toMatchObject({ under: 'sf-split sf-split--hero', inert: true, hidden: 'true', heading: ['gate-t'], focus: 'gate-t', reach: ['gate-go'], pause: false, scroll: 0, wide: 0, playing: false, clip: false, centred: true });
     expect(r.hdr[r.hdr.length - 1]).toBe('help');
     expect(errors).toEqual([]);
   });

@@ -1394,7 +1394,7 @@ html:not(.sf-motion) .sf-hero__character.t-pending { opacity: 1; }   /* motion t
    on home's own parts, not a backdrop filter, so every browser draws it the same. The card arrives once, its rows in turn; nothing loops, so
    there is no pause button (G2). The press: the card lifts away (sf-dur-fast), then the veil and the blurs clear (sf-dur-slow, from
    sf-dur-base) and course home wakes; a resume: the card lifts away, then the screen transition into the place. */
-.sf-main.t-veiled { position: relative; height: calc(100dvh - var(--t-veil-top, var(--sf-header-h))); overflow: hidden; }
+.sf-main.t-veiled { position: relative; height: var(--t-veil-h, calc(100dvh - var(--sf-header-h))); overflow: hidden; }   /* engine.js gate() measures the stage's room */
 html.t-veil-on { overflow: hidden; }   /* the window under the veil does not scroll; a card taller than the room scrolls in the veil (a class, not :has(), for Firefox ESR 115) */
 .t-veil { position: absolute; inset: 0; z-index: calc(var(--sf-z-chrome) + 1); display: grid; place-items: center; padding: var(--sf-space-6);
   background: color-mix(in srgb, var(--sf-bg-canvas) 38%, transparent); }
