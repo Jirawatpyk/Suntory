@@ -343,4 +343,32 @@ test.describe('with motion on', () => {
     ok('[QU-04] at real speed, a double click and a held Enter on Check answer stay on the question with its verdict');
     expect(errors).toEqual([]);
   });
+  test('the way back from Review answers shows the score drawn, not counting again; a missed row opens the review straight at its question @RS-10 @RS-08', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    const key = await page.evaluate(() => SF.assessment.questions().map(q => q.correct));
+    const wrong = l => 'ABCD'[('ABCD'.indexOf(l) + 1) % 4];
+    await withAnswers(page, key.map((l, i) => i < 7 ? wrong(l) : l).join(''));   // 3 of 10: seven missed, the compact grid
+    await page.waitForTimeout(4800);   // the first look plays out
+    await page.click('.t-rs__actions [data-do="review"]'); await page.locator('.t-rv').waitFor();
+    const back = await page.evaluate(() => { document.querySelector('[data-do="result"]').click(); return { countup: !!document.querySelector('.t-countup'), n: document.querySelector('.t-dial__n').textContent }; });
+    expect(back).toEqual({ countup: false, n: '30%' });
+    await page.waitForTimeout(600); expect(await page.evaluate(() => document.querySelector('.t-dial__n').textContent)).toBe('30%');
+    /* the last missed row: the list opens at that question at once (a smooth scroll streamed the whole list past) */
+    const y = await page.evaluate(() => { const rows = document.querySelectorAll('.t-miss__row'); rows[rows.length - 1].click(); return scrollY; });
+    expect(y).toBeGreaterThan(100);
+    await page.waitForTimeout(400); expect(await page.evaluate(() => scrollY)).toBe(y);
+    expect(await page.evaluate(() => document.activeElement.closest('.t-rv__item') === document.querySelectorAll('.t-rv__item')[6])).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('one column (768 × 1024): as the verdict opens, nothing above it steps in the first frame; its room and its gap ease together @QU-03', async ({ page }) => {
+    const errors = await open(page, SIZES.tablet, ''); await goTo(page, 'a-q7'); await page.waitForTimeout(4700);
+    await page.locator('.t-opt').nth(1).click(); await page.waitForTimeout(300);
+    const r = await page.evaluate(() => { const pic = document.querySelector('.t-sc__pic'), q = document.querySelector('.t-sc__q'), a = [pic.getBoundingClientRect().height, q.getBoundingClientRect().top];
+      document.querySelector('#ftr [data-act="next"]').click(); document.getAnimations();
+      return { pic: pic.getBoundingClientRect().height - a[0], q: q.getBoundingClientRect().top - a[1], margin: getComputedStyle(document.querySelector('.t-sc__verdict')).marginTop }; });
+    expect(Math.abs(r.pic)).toBeLessThan(2); expect(Math.abs(r.q)).toBeLessThan(2); expect(parseFloat(r.margin)).toBeLessThan(0);   // the gap opens with the room, from -gap
+    expect(errors).toEqual([]);
+  });
+
 });

@@ -232,6 +232,41 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Replay on the takeaways, first and later visit: the cards fade out and come back with their sentences; the picture stays at rest, its key thing forward @TK-04 @TK-02', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
+    await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));
+    await page.waitForTimeout(5000);   // at rest
+    const replay = () => page.evaluate(() => {
+      const key = document.querySelector('.t-tk__key'), card = document.querySelectorAll('.t-tk__card')[1], before = getComputedStyle(key).transform;
+      __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0);   // Replay: the first line again
+      const fade = card.getAnimations().filter(a => a instanceof CSSTransition && a.transitionProperty === 'opacity').length;
+      return { key: getComputedStyle(key).transform === before, keyForward: before !== 'none', fade, op: +getComputedStyle(card).opacity, on: document.querySelectorAll('.t-tk__card.is-on').length,
+        plate: document.querySelector('.t-tk__plate').getAnimations().filter(a => a.playState === 'running').length, again: document.querySelector('.t-tk').classList.contains('t-tk--again') };
+    });
+    expect(await replay()).toEqual({ key: true, keyForward: true, fade: 1, op: 1, on: 1, plate: 0, again: false });   // first visit: the card fades from where it was
+    await page.evaluate(() => __n.o.onEnd && __n.o.onEnd()); await hold(page); await goTo(page, 'z-closing'); await hold(page); await goTo(page, 't-takeaways');   // a later visit
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0.5); });   // Play on a later visit: the lines play again and the screen keeps its end
+    expect(await page.evaluate(() => document.querySelectorAll('.t-tk__card.is-on').length)).toBe(5);
+    expect(await replay()).toEqual({ key: true, keyForward: true, fade: 1, op: 1, on: 1, plate: 0, again: true });
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.t-tk__key, .t-tk__glow')].flatMap(e => e.getAnimations()).filter(a => a.playState === 'running').length)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [name, size] of [['960×540 (200% zoom)', { width: 960, height: 540 }], ['844×390 (a phone on its side)', { width: 844, height: 390 }]]) {
+    test(`at ${name}: each takeaway card that arrives out of view is brought into view @TK-04`, async ({ page }) => {
+      const errors = await open(page, size, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
+      const cues = [[0, 0], [0, await at(page, 0, 'Submit accurate information')], [1, 0], [1, await at(page, 1, 'Following them')], [2, 0]];
+      const seen = [];
+      for (const [i, f] of cues) { await line(page, i, f); await page.waitForTimeout(1200);
+        seen.push(await page.evaluate(() => { const c = [...document.querySelectorAll('.t-tk__card.is-on')].pop(); return SF.chrome.clear(c); })); }
+      expect(seen).toEqual([true, true, true, true, true]);
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
   test('the takeaways and the closing move only on their cues and are at rest within 5 s @TK-02 @FN-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
     await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));

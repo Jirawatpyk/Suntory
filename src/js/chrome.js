@@ -357,7 +357,7 @@ SF.chrome = (function () {
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
      Used by every template, at every size where the page scrolls. Not called while a line is only playing: the page is moved for the
      learner only when something arrives (an item of the line that arrives under a scene's picture counts, T03). */
-  function show(first, last) {
+  function show(first, last, o) {   // o: { instant: no smooth scroll, for what was just drawn (the review list opened at a question) }
     if (!first || !first.isConnected) return;
     last = last && last.isConnected ? last : first;
     /* in a very short window the footer scrolls with the page (LY-14). When an answer given from the keyboard has sent focus on to Next
@@ -374,7 +374,7 @@ SF.chrome = (function () {
     var prev = first.previousElementSibling;
     if (d > 0 && prev) { var p = prev.getBoundingClientRect(), edge = r.top - 12;   /* edge = the header's lower edge: what is cut by it goes wholly under it */
       if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
-    if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: (o && o.instant) || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   /* Whether el is wholly in view: under the header, above the footer and above a subtitle docked over the page. A screen that moves the page
      to bring something to the top of the room (show(el, main)) asks this first, so a page that only scrolls a little is not nudged for what

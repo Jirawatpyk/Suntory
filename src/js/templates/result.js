@@ -45,12 +45,12 @@
       ctx.save();
 
       function focus(el) { if (el) { if (!el.matches('button')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
-      function dial() {
+      function dial(from) {   // from: the way back from the review (the ring and the number already drawn, RS-10)
         var r = 92, c = 2 * Math.PI * r, at = c * (1 - pct / 100), notch = mark / 100 * 360 - 90;
         return '<div class="t-dial' + (passed ? ' is-pass' : '') + '" aria-hidden="true" style="--c:' + c.toFixed(1) + ';--at:' + at.toFixed(1) + '">' +
           '<svg viewBox="0 0 220 220"><circle class="t-dial__track" cx="110" cy="110" r="' + r + '"/><circle class="t-dial__arc" cx="110" cy="110" r="' + r + '" transform="rotate(-90 110 110)"/>' +
           '<g transform="rotate(' + notch + ' 110 110)"><line class="t-dial__notch" x1="' + (110 + r - 7) + '" y1="110" x2="' + (110 + r + 7) + '" y2="110"/></g></svg>' +
-          '<span class="t-dial__n">' + (fresh && SF.motion.on() ? SF.motion.countUp.figure(pct + '%') : pct + '%') + '</span></div>';
+          '<span class="t-dial__n">' + (fresh && !from && SF.motion.on() ? SF.motion.countUp.figure(pct + '%') : pct + '%') + '</span></div>';
       }
       /* AreaStrip, then a MissedRow for each question answered wrong (none under a recorded pass that stands) */
       function areas() {
@@ -72,7 +72,7 @@
       function showResult(from) {
         ctx.header('page', { eyebrow: 'Final Assessment', title: 'Your result' });
         main.className = 'sf-main t-main--result t-main--rs';
-        main.innerHTML = '<section class="t-rs' + (passed ? ' is-pass' : ' is-again') + (fresh && !from ? '' : ' t-rs--seen') + '"><div class="t-rs__top">' + dial() +
+        main.innerHTML = '<section class="t-rs' + (passed ? ' is-pass' : ' is-again') + (fresh && !from ? '' : ' t-rs--seen') + '"><div class="t-rs__top">' + dial(from) +
           '<div class="t-rs__text">' + (passed ? '<span class="t-seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' : '') +
           '<h1 id="res-t" class="t-rs__h" aria-describedby="res-s">' + (passed ? 'You passed.' : 'Not this time.<span class="sf-visually-hidden"> You have not passed yet.</span>') + '</h1>' +
           '<div class="sf-result__score t-rs__score" id="res-s"><strong class="sf-visually-hidden">' + pct + '%</strong><span>' + (kept ? 'your best score' : right + ' of ' + Q.length + ' correct') + ' · pass mark ' + mark + '%</span></div>' +
@@ -96,7 +96,7 @@
               '<p><b>Your answer:</b> ' + h(q.options[mine]) + '</p>' + (ok ? '' : '<p><b>Correct answer:</b> ' + h(q.options[good]) + '</p>') + A.feedbackHtml(q, ok) + '</div></details></li>';
           }).join('') + '</ol><div>' + back + '</div></div>';
         var item = at !== undefined && main.querySelectorAll('.t-rv__item')[at];
-        if (item) { item.open = true; var sum = item.querySelector('summary'); sum.focus({ preventScroll: true }); SF.chrome.show(item, item); }   // from a missed area's row: that question, open
+        if (item) { item.open = true; var sum = item.querySelector('summary'); sum.focus({ preventScroll: true }); SF.chrome.show(item, item, { instant: true }); }   // from a missed area's row: that question, open; the list was just drawn, so the page goes straight there (a smooth scroll streamed the whole list past)
         else focus(main.querySelector('h1'));
       }
       main.onclick = function (e) {
