@@ -159,3 +159,19 @@ for (const id of ['c3-bridge', 'c8-notice', 'c6-case-1']) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const [from, to] of [['c3-intro', 'c3-bridge'], ['c6-intro', 'c6-case-1'], ['a-q3', 'a-q4']]) {
+  test(`390 px, motion on: arriving on ${to}, the footer does not dip and a docked subtitle never sits under it, frame by frame @LY-16 @LY-04`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.setViewportSize(SIZES.phone);
+    const errors = await openCourse(page, ''); await page.locator('#gate-go').click();
+    await page.evaluate((sid) => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = COURSE.screens.length; __course.engine.go(i); }, from);
+    await page.waitForTimeout(600);
+    const r = await page.evaluate((sid) => new Promise(res => { const f = document.getElementById('ftr'), tops = [], gaps = [];
+      __course.engine.go(COURSE.screens.findIndex(s => s.id === sid));
+      let n = 0; (function g() { if (!f.hidden) tops.push(f.getBoundingClientRect().top); const b = document.querySelector('.sf-subtitle.is-docked'); if (b && !f.hidden) gaps.push(f.getBoundingClientRect().top - b.getBoundingClientRect().bottom);
+        if (++n < 45) requestAnimationFrame(g); else res({ spread: Math.max(...tops) - Math.min(...tops), minGap: gaps.length ? Math.min(...gaps) : null }); })(); }), to);
+    expect(r.spread).toBeLessThan(1);   // the footer keeps its height through the screen change
+    if (r.minGap !== null) expect(r.minGap).toBeGreaterThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
