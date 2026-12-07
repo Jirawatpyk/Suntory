@@ -355,12 +355,22 @@ SF.engine = (function () {
     /* Finish on the closing screen (FN-03 to FN-05, LMS-14, LMS-18): the learner is done. The course is marked finished (progress 1), saved,
        and the session ends as every exit does: suspended (with SCORM 2004's exitAll once complete), so the LMS never starts an empty attempt
        over a pass. Where the window stays, the Course complete card (CompleteCard, the dark register) says so, with the learner's name from
-       the LMS (never saved by the course), the course, the day and the best score. A review visit sends nothing and says so, as Leave does. */
+       the LMS (never saved by the course), the course, the day and the best score. A review visit sends nothing and says so, as Leave does.
+       The session is ended only once the LMS holds the pass and the save went through (FN-03; SCORM review, 7 Dec 2026): a pass the LMS did
+       not take at the result is sent again here, and if that or the save fails the closing screen stays, with the save warning, and Finish
+       can be pressed again (LMS-06). An LMS that refused the session (LMS-21) records nothing anyway: its warning already says so. */
     finish: function () {
       if (finishing) return; finishing = true;
+      var live = !SF.scorm.viewOnly && !SF.scorm.refused, was = { f: S().f, c: S().c };
+      if (live && S().s[2] !== 1) {   // the pass never reached the LMS (a failed save at the result): send it again from the answers
+        var Q = SF.assessment.questions(), pct = Math.round(Q.filter(SF.assessment.isRight).length / Q.length * 100), r = COURSE.screens.filter(function (x) { return x.template === 'result'; })[0];
+        if (pct >= Math.round(SF.scorm.passMark * 100) && SF.scorm.setResult(pct, true)) { S().s = [Math.max(S().s[0] || 0, pct), Math.max(S().s[1] || 0, 1), 1]; if (r) S().a[r.id] = String(pct); }
+        else { SF.chrome.notice('save'); finishing = false; return; }
+      }
       S().f = 1; S().c = -1;   // finished (progress 1); its place is course home, so a reopened course opens there, complete (FN-05)
-      SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true, true);
-      SF.chrome.hideChrome(); SF.chrome.clearNotice('sound');
+      if (!SF.state.save() && live) { S().f = was.f; S().c = was.c; finishing = false; return; }   // the save warning is up (app.js retries every 10 s); nothing is ended
+      SF.audio.stop(); SF.music.screen(null); SF.scorm.finish(true, true);
+      SF.chrome.hideChrome(); SF.chrome.clearNotice('sound'); SF.chrome.announce('');   // nothing left in the live region to be read after the card ("You can continue." was the closing screen's)
       if (SF.scorm.viewOnly) {
         theme(false);
         setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">You can close this window.</p></section>');

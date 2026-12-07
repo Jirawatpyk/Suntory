@@ -32,10 +32,10 @@ const passed = (page, upTo = 'z-closing') => page.evaluate(id => { const d = __c
 function nameLMS(o) {
   const name = typeof o === 'string' ? o : o.name;
   window.COURSE_CFG = Object.assign({ version: '2004', passMark: 0.8 }, window.COURSE_CFG || {}, { version: '2004' });
-  const store = { 'cmi.learner_name': name }; if (o.mode) store['cmi.mode'] = o.mode; window.__store = store; window.__terminated = 0;
+  const store = { 'cmi.learner_name': name }; if (o.mode) store['cmi.mode'] = o.mode; window.__refuse = o.refuse || null; window.__failCommit = false; window.__store = store; window.__terminated = 0;
   const t = () => 'true';
-  window.API_1484_11 = { Initialize: t, Terminate: () => { window.__terminated++; return 'true'; }, GetValue: k => store[k] == null ? '' : String(store[k]), SetValue: (k, v) => { store[k] = String(v); return 'true'; },
-    Commit: t, GetLastError: () => '0', GetErrorString: () => '', GetDiagnostic: () => '' };
+  window.API_1484_11 = { Initialize: t, Terminate: () => { window.__terminated++; return 'true'; }, GetValue: k => store[k] == null ? '' : String(store[k]), SetValue: (k, v) => { if (k === window.__refuse) return 'false'; store[k] = String(v); return 'true'; },
+    Commit: () => window.__failCommit ? 'false' : 'true', GetLastError: () => '0', GetErrorString: () => '', GetDiagnostic: () => '' };
 }
 
 test.describe('with motion off', () => {
@@ -171,6 +171,26 @@ test.describe('with motion off', () => {
     expect(await page.evaluate(() => ({ id: COURSE.screens[__course.engine.current].id, byeb: !!document.querySelector('.t-byeb'), ftr: document.getElementById('ftr').hidden, f: __course.state.data.f })))
       .toEqual({ id: 'z-closing', byeb: false, ftr: false, f: 0 });
     await page.waitForTimeout(500); await page.click('[data-act="next"]'); await page.locator('.t-byeb').waitFor();   // a press of its own still finishes
+    expect(errors).toEqual([]);
+  });
+
+  test('Finish sends a pass the LMS never took, and ends nothing while the LMS still refuses it or the save fails; pressed again once it is taken, it finishes @FN-03', async ({ page }) => {
+    await page.addInitScript(nameLMS, { name: 'Tan, Mei Ling', refuse: 'cmi.completion_status' });
+    const errors = await open(page);
+    /* every answer right, but the pass not recorded (the LMS refused it at the result): best score 0, not passed */
+    await page.evaluate(() => { const d = __course.state.data; SF.assessment.questions().forEach(q => { d.a[q.id] = q.correct; }); d.s = [0, 0, 0]; d.m = COURSE.screens.findIndex(s => s.id === 'z-closing'); });
+    await goTo(page, 'z-closing'); await page.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
+    const state = () => page.evaluate(() => ({ byeb: !!document.querySelector('.t-byeb'), id: COURSE.screens[__course.engine.current].id, ftr: document.getElementById('ftr').hidden, terminated: window.__terminated,
+      warn: !!document.querySelector('#notice .sf-notice'), f: __course.state.data.f, s: __course.state.data.s.join(), status: __store['cmi.completion_status'] || '' }));
+    await page.click('[data-act="next"]'); await page.waitForTimeout(200);
+    expect(await state()).toMatchObject({ byeb: false, id: 'z-closing', ftr: false, terminated: 0, warn: true, f: 0, s: '0,0,0' });   // still refused: nothing ended
+    await page.evaluate(() => { window.__refuse = null; window.__failCommit = true; });   // the pass is taken now, but the save's commit fails
+    await page.click('[data-act="next"]'); await page.waitForTimeout(200);
+    expect(await state()).toMatchObject({ byeb: false, id: 'z-closing', terminated: 0, warn: true, f: 0 });
+    await page.evaluate(() => { window.__failCommit = false; });
+    await page.click('[data-act="next"]'); await page.locator('.t-byeb').waitFor();
+    expect(await state()).toMatchObject({ byeb: true, terminated: 1, warn: false, f: 1, s: '100,1,1', status: 'completed' });
+    expect(await page.textContent('.t-byeb__done')).toBe('You’ve completed the course and passed the Final Assessment with 100%.');
     expect(errors).toEqual([]);
   });
 

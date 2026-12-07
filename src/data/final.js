@@ -7,7 +7,9 @@
      weight; the last card carries Chapter 3's approval card (`approve.from`: its checks and button), the pointer stopping at `approve.stop`.
      The picture: DxT's TK-01 (6 Dec 2026), in two depths (tools/layers/tk01.json), its key thing the monitor's approval screen.
    - The closing: C9-04, over Chapter 1's team area (the course's first place, a bookend; no new picture). Its footer button is Finish.
-   No DxT-drafted words: every on-screen word is the narration's, course home's ("Course complete", the done line) or the course title's. */
+   No new words: the cards and the closing's heading are the narration's; "Course complete" and the done line are course home's (DxT drafts,
+   course.js); "Finish", and the Course complete card's "You can close this window.", are the course shell's own (as on Leave). The cards
+   follow the VO script where the storyboard's takeaway bullets 4 and 5 are worded otherwise (open with Suntory, E11). */
 (function () {
   'use strict';
   var IMG = 'media/img/', N = 'Narrator';

@@ -2719,7 +2719,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-tk__rt .t-rt__checks { gap: 5px; } .t-tk__rt .t-rt__checks li { font-size: 13px; gap: 8px; }
 .t-tk__rt .t-rt__cb { width: 18px; height: 18px; border-radius: 5px; } .t-tk__rt .t-rt__cb .sf-icon { width: 12px; height: 12px; }
 .t-tk__rt .t-rt__btn { height: 32px; border-radius: 8px; font-size: 14px; }
-.t-tk__rt .t-rt__ptr { left: auto; right: -14px; bottom: -4px; width: 26px; height: 26px; } .t-tk__rt .t-rt__ptr .sf-icon { width: 26px; height: 26px; }
+.t-tk__rt .t-rt__ptr { left: auto; right: -6px; bottom: -4px; width: 26px; height: 26px; } .t-tk__rt .t-rt__ptr .sf-icon { width: 26px; height: 26px; }
 /* a wide screen: the picture a panel on the left, so the cards never cover it */
 @media (min-width: 1024px) {
   .t-tk { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
@@ -2730,6 +2730,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
    to nine lines and the page scrolled 156 px; sizes.spec) */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .t-tk { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } .t-tk__pic { right: 60%; }
+  .t-tk__pic::after { background: linear-gradient(90deg, transparent 55%, var(--sf-night-900) 96%); }   /* the panel's edge falls on the next desk: it fades out before it */
   .t-tk__col { padding-right: var(--sf-space-8); } .t-tk__card--last { grid-template-columns: auto minmax(0, 1fr) 214px; } .t-tk__rt, .sf-root .t-tk__rt { width: 214px; }
 }
 /* short desktops (720 high and less): the five cards and the approval card fit without a scroll */
@@ -2789,6 +2790,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-close { padding: var(--sf-space-5) var(--sf-space-4); } .t-close__card { padding: var(--sf-space-8) var(--sf-space-5); } .t-close__h { font-size: 26px; } .t-close__done { font-size: 16px; }
   .t-close__areas { display: grid; grid-template-columns: repeat(5, 36px); }
 }
+@media (max-width: 359px) { .t-close { padding: var(--sf-space-3); } .t-close__card { padding: var(--sf-space-5) var(--sf-space-4); gap: var(--sf-space-2); } .t-close__h { font-size: 24px; } }   /* 320 × 568: the card fits above the footer */
 
 /* a phone under 390 px: Finish is longer than Next, so its arrow goes and the footer keeps one row (sizes.spec); the word stays (LY-16) */
 @media (max-width: 389px) {
@@ -2799,13 +2801,13 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-byeb { flex: 1; position: relative; display: grid; place-items: center; padding: var(--sf-space-12) var(--sf-space-5) var(--sf-space-8); overflow: hidden;
   background: radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--sf-water-600) 45%, transparent), transparent 70%), var(--sf-night-900); }
 .t-byeb__card { position: relative; z-index: 1; width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-3); padding: var(--sf-space-12) var(--sf-space-10) var(--sf-space-8);
-  text-align: center; border-radius: var(--sf-radius-lg); box-shadow: 0 30px 70px color-mix(in srgb, var(--sf-ink-900) 40%, transparent); }
+  text-align: center; border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); box-shadow: 0 30px 70px color-mix(in srgb, var(--sf-ink-900) 40%, transparent); }
 .t-byeb__seal { position: absolute; top: -40px; width: 80px; height: 80px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); box-shadow: 0 0 0 6px var(--sf-white), var(--sf-shadow-md); }
 .t-byeb__seal .sf-icon { width: 44px; height: 44px; }
 .t-byeb__badge { margin: var(--sf-space-3) 0 0; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sf-fg-accent); }
 .t-byeb__name { margin: 0; font-size: 36px; line-height: 1.15; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
 .t-byeb__course { margin: 0; display: flex; flex-direction: column; gap: 2px; } .t-byeb__course b { font-size: 18px; } .t-byeb__course span { font-size: 14px; color: var(--sf-fg-muted); }
-.t-byeb__day { margin-top: var(--sf-space-2); font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--sf-fg-accent); }
+.t-byeb__day { margin-top: var(--sf-space-2); font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--sf-fg-accent); }
 .t-byeb__done { margin: var(--sf-space-2) 0 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--sf-fg-default); text-wrap: pretty; max-width: 420px; }
 .t-byeb__close { margin: var(--sf-space-3) 0 0; padding-top: var(--sf-space-3); border-top: 1px solid var(--sf-border-subtle); font-size: 14px; color: var(--sf-fg-muted); align-self: stretch; }
 .sf-motion .t-byeb__card { animation: t-fa-in var(--sf-dur-story) var(--sf-ease-out) both; }
