@@ -10,7 +10,7 @@ paths:
 - Build with the Style guide's classes and tokens; don't hand-build a control or draw an icon the Style guide has. Icons are Lucide (the Style guide's set) as inline SVG from `src/js/icons.js`; no emoji, no icon font.
 - No requests to the internet: fonts, icons and media all ship in the package.
 - Accessibility (WCAG 2.1 AA) is part of done:
-  - native elements (`<button>`, `<a>`, `<dialog>` with `showModal()`), `role="radiogroup"` for answers;
+  - native elements (`<button>`, `<a>`, `<dialog>` with `showModal()`), `role="radiogroup"` for answers that are chosen and then checked (the assessment questions); answers that answer on one press stay a group of buttons, so an arrow key never answers by accident (CB-06 on c2-ask, WorkdayPanels on c1-who; kept on 7 Dec 2026);
   - one `<header>`, one `<main>`, one `<footer>` and exactly one `<h1>` per screen; on a screen change focus goes to the `<h1>`;
   - never lose focus: when a control changes or disappears, move focus to its result;
   - a control that isn't available yet uses `aria-disabled="true"` plus `aria-describedby` with the reason, not `disabled`;
