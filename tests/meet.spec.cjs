@@ -218,7 +218,10 @@ test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, eac
       const r = await p.evaluate(() => { const t = [...document.querySelectorAll('.t-meet__trait.is-on')].pop().getBoundingClientRect(), foot = document.getElementById('ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked'), lim = d ? Math.min(foot, d.getBoundingClientRect().top) : foot;
         return t.top >= 0 && t.bottom <= lim; });
       assert.ok(r, w + '×' + hh + ': a trait arrives out of view'); n++; }
+    const first = () => p.evaluate(() => { const t = document.querySelector('.t-meet__trait').getBoundingClientRect(), b = document.querySelector('.t-meet__badge').getBoundingClientRect(); return { top: Math.round(t.top), gap: Math.round(t.top - b.bottom) }; });
+    const was = await first(); assert.ok(was.gap >= 8, w + '×' + hh + ': the first trait is ' + was.gap + ' px from the badge');
     for (let i = 1; i < 3; i++) { await line(p, i); await at(p, i, 1); }
+    assert.equal((await first()).top, was.top, w + '×' + hh + ': the traits moved when the subtitle changed its place');
     const m = await look(p), inside = m.shown.every(x => x.l >= m.sc.l - 1 && x.r <= m.sc.r + 1 && x.t >= m.sc.t - 1 && x.b <= m.sc.b + 1);
     const face = m.shown.every(x => !(x.l < m.who.l + m.who.w * 0.7 && x.r > m.who.l + m.who.w * 0.3 && x.t < m.who.t + m.who.h * 0.2 && x.b > m.who.t));
     assert.deepEqual([m.scroll, m.side, inside, face, m.ratio], [0, 0, true, true, 2.22], w + '×' + hh + ' ' + JSON.stringify(m));
@@ -231,7 +234,7 @@ test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, eac
   // under 560 px high, held wide, the tablet's layout stays for now (decided 7 Dec 2026; ME-09's open question)
   const low = await page({ width: 1023, height: 559 }, { reducedMotion: 'reduce' }); await go(low, 'c4-meet'); await nextOpen(low);
   assert.equal((await look(low)).ratio, 1.33, 'the tablet layout under 560 px high'); await low.close();
-  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600, 1023 × 560 (held wide): each trait in view as it arrives; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
+  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600, 1023 × 560 (held wide): each trait in view as it arrives, at least 8 px from the badge, and still when the subtitle changes its place; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
@@ -255,7 +258,7 @@ test('the dark register: the room still darkens and the six cards stay deep, the
 
 test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600, 768 × 700 and 768 × 560 held wide: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
-  for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700], [768, 560]]) {
+  for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700], [768, 560], [1023, 640], [900, 700]]) {
     const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' });
     await p.evaluate(() => {   // every T17 text at its limit, made of its own words (as LY-21)
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const ws = t.split(' '); let k = 0; while (s.length < n) s += ' ' + ws[k++ % ws.length].toLowerCase(); return s.slice(0, n).trim(); };
