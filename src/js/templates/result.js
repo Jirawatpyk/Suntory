@@ -1,7 +1,10 @@
-/* T06 Result + review (Style guide 2.19.0: ScoreDial, AreaStrip, MissedRow; ReviewAnswers, FeedbackPanel). The screen after the last
-   assessment question, drawn fresh to the board "After Chapter 8" (approved 6 Dec 2026).
-   Two views on one screen: the result, and "Review answers" (the result does not change there).
-   This is a hub, not a step in a sequence, so it has no footer: its buttons sit with the content they act on (Style guide, ScreenLayout).
+/* T06 Result + review (Style guide 2.20.0: ScoreDial, AreaStrip, MissedRow; CaseReview, ReviewRail). The screen after the last
+   assessment question, drawn fresh to the board "After Chapter 8" (approved 6 Dec 2026); the review to the board "Review answers and course
+   home after a fail" (decided 7 Dec 2026, R1–R4).
+   Two views on one screen: the result, and "Review answers" (the result does not change there). Both have the Chapters menu (R4), so a
+   learner who has not passed can read a chapter again before the retake; the questions keep none.
+   The result is a hub, so it has no footer: its buttons sit with the content they act on (Style guide, ScreenLayout). The review steps
+   through the ten cases, so it lends itself the page footer (ctx.pager): Back to your result, Back, Next question.
 
    Data: { id, template: 'result' }. Everything else comes from the questions (SF.assessment) and the pass mark (SF.scorm.passMark).
 
@@ -21,12 +24,19 @@
    - MissedRow: a row for each question answered wrong (its area, "Question N" and its principle chips), opening Review answers at that
      question: a way to an existing button, not a new interactive moment. No new words. With more than three missed, the rows are a compact
      grid of area and number only (the principles are in Review answers), so the result still fits a desktop.
-   - The dial plays on this attempt's first look only; later visits, and the way back from the review, show it drawn. */
+   - The dial plays on this attempt's first look only; later visits, and the way back from the review, show it drawn.
+   The review (CaseReview):
+   - One case at a time, drawn as the learner saw it: the picture (its key thing comes forward and glows once), the four answers read only
+     (the learner's marked "Your answer", the right one "Correct answer"), the verdict. It opens on the first missed case (none missed:
+     question 1); a missed row on the result opens its case. Next question goes through all ten in order; the last case's main button is
+     Back to your result.
+   - A missed case's first visit, on a screen 768 px or wider, stages its reveal: the learner's answer marked, then the right one, then why.
+     Right cases, cases seen again and every case on a phone draw their answers at once; only the case card moves.
+   - The ReviewRail in the header: the ten areas, each with its tick or cross, each a button to its case (data-act="to", ctx.pager). */
 (function () {
   'use strict';
   var h = SF.h;
-  function short(sc) { var t = sc.scenario || sc.question; return sc.review || (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim(); }
-  function icon(area) { return SF.icon((COURSE.areaIcons || {})[area] || 'info', 'sf-icon'); }
+  var icon = SF.assessment.areaIcon, KEYS = 'ABCD';
 
   SF.templates.result = {
     layout: 'page', footer: false, mainClass: 't-main--result t-main--rs',
@@ -70,7 +80,7 @@
         return strip + rows;
       }
       function showResult(from) {
-        ctx.header('page', { eyebrow: 'Final Assessment', title: 'Your result' });
+        ctx.header('story', { eyebrow: 'Final Assessment', title: 'Your result' }); ctx.pager(null);
         main.className = 'sf-main t-main--result t-main--rs';
         main.innerHTML = '<section class="t-rs' + (passed ? ' is-pass' : ' is-again') + (fresh && !from ? '' : ' t-rs--seen') + '"><div class="t-rs__top">' + dial(from) +
           '<div class="t-rs__text">' + (passed ? '<span class="t-seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' : '') +
@@ -83,21 +93,51 @@
         var n = main.querySelector('.t-countup'); if (n) SF.motion.countUp.count(n, SF.motion.ms('--sf-dur-base'));
         focus(main.querySelector('h1'));
       }
+      /* CaseReview (see above) */
+      var seenCase = {};
+      function cards(q) {
+        var mine = KEYS.indexOf(A.answer(q)), good = KEYS.indexOf(q.correct);
+        return '<div class="t-opts" role="list">' + q.options.map(function (o, k) {
+          var st = k === good ? 'correct' : k === mine ? 'incorrect' : '';
+          return '<div role="listitem" class="t-opt" style="--k:' + k + '"' + (st ? ' data-state="' + st + '"' : '') + '><span class="t-opt__key">' +
+            (st ? SF.icon(st === 'correct' ? 'check' : 'x') + '<span class="sf-visually-hidden">' + KEYS[k] + '</span><span class="t-opt__l" aria-hidden="true">' + KEYS[k] + '</span>' : KEYS[k]) + '</span>' +   // t-opt__l: the letter, until the mark draws (a staged reveal)
+            '<span class="t-opt__text">' + h(o) + (st ? '<span class="sf-visually-hidden"> (' + (k === mine ? 'your answer' + (k === good ? ', correct' : '') : 'correct answer') + ')</span>' : '') + '</span>' +
+            (st ? '<span class="t-opt__badge" aria-hidden="true">' + (k === mine ? 'Your answer' : 'Correct answer') + '</span>' : '') + '</div>';
+        }).join('') + '</div>';
+      }
+      function rail(at) {
+        return '<nav class="t-rail t-rail--rv" aria-label="Questions"><ol class="t-rail__stops">' + Q.map(function (q, i) {
+          var ok = A.isRight(q);
+          return '<li style="--k:' + i + '"><button type="button" class="t-rail__stop is-done ' + (ok ? 'is-right' : 'is-again') + (i === at ? ' is-current' : '') + '" data-act="to" data-to="' + i + '"' + (i === at ? ' aria-current="step"' : '') + '>' + icon(q.area) +
+            '<i class="t-rail__mk" aria-hidden="true">' + SF.icon(ok ? 'check' : 'x', 'sf-icon') + '</i><span class="sf-visually-hidden">Question ' + (i + 1) + ' · ' + h(q.area) + ': ' + (ok ? 'Correct' : 'Not quite') + '</span></button></li>';
+        }).join('') + '</ol></nav>';
+      }
+      function showCase(at, dir, by) {
+        var q = Q[at], ok = A.isRight(q), last = at === Q.length - 1, staged = !ok && !seenCase[at] && window.innerWidth >= 768;
+        seenCase[at] = true;
+        ctx.header('story', { eyebrow: 'Review your answers · ' + right + ' of ' + Q.length + ' correct', title: 'Question ' + (at + 1) + ' of ' + Q.length, right: rail(at) });
+        if (!by) { var nv = document.querySelector('.t-rail--rv'); if (nv) nv.classList.add('t-rail--first'); }   // the ticks and crosses stamp in on opening only
+        main.className = 'sf-main t-main--sc t-main--rvw';
+        main.innerHTML = (last ? '' : '<button type="button" class="sf-btn sf-btn--text t-rvw__top" data-do="result">' + SF.icon('arrow-left', 'sf-icon sf-icon--btn') + ' Back to your result</button>') +   // a phone's way back (the footer has no room for it there)
+          '<div class="t-sc t-sc--review is-checked' + (staged ? '' : ' t-sc--drawn') + (q.scenario ? '' : ' t-sc--noscene') + (dir > 0 ? ' t-sc--fwd' : dir < 0 ? ' t-sc--bwd' : '') + (ok ? ' is-right' : ' is-again') + '">' +
+          '<section class="t-sc__case" aria-label="Scenario">' + A.pictureHtml(q) + (q.scenario ? '<div class="t-sc__words"><p class="t-sc__scenario" id="q-s">' + h(q.scenario) + '</p></div>' : '') + '</section>' +
+          '<section class="t-sc__ask"><h1 id="q-t" class="t-sc__q" tabindex="-1"' + (q.scenario ? ' aria-describedby="q-s"' : '') + '><span class="sf-visually-hidden">Question ' + (at + 1) + ' of ' + Q.length + ', ' + h(q.area) + ', ' + (ok ? 'Correct' : 'Not quite') + ': </span>' + h(q.question) + '</h1>' +
+          cards(q) + '<div class="t-sc__verdict">' + A.verdictHtml(q, ok) + '</div></section></div>';
+        ctx.pager({
+          lead: last ? null : { label: 'Back to your result', fn: function () { showResult('review'); } },
+          back: at ? function () { showCase(at - 1, -1, 'back'); } : null,
+          next: last ? { label: 'Back to your result', icon: 'arrow-left', fn: function () { showResult('review'); } } : { label: 'Next question', fn: function () { showCase(at + 1, 1, 'next'); } },
+          to: function (n) { if (n >= 0 && n < Q.length && n !== at) showCase(n, n > at ? 1 : -1, 'to'); }
+        });
+        window.scrollTo(0, 0);
+        /* Focus stays on the control the learner pressed (it is drawn again); opened from the result, it goes to the case's question. */
+        var keep = by === 'to' ? document.querySelector('[data-act="to"][data-to="' + at + '"]') : by === 'back' ? document.querySelector('[data-act="back"]') || document.querySelector('[data-act="next"]') : by === 'next' ? document.querySelector('[data-act="next"]') : null;
+        (keep || main.querySelector('h1')).focus({ preventScroll: true });
+        if (by) SF.chrome.announce('Question ' + (at + 1) + ' of ' + Q.length + ', ' + q.area + ': ' + (ok ? 'Correct' : 'Not quite'));
+      }
       function showReview(at) {
-        main.className = 'sf-main t-main--review t-main--rv';
-        ctx.header('page', { eyebrow: 'Final Assessment', title: 'Review your answers' });
-        var back = '<button type="button" class="sf-btn sf-btn--secondary" data-do="result">' + SF.icon('arrow-left', 'sf-icon sf-icon--btn') + ' Back to your result</button>';
-        main.innerHTML = '<div class="t-review t-rv"><h1 class="sf-visually-hidden">Review your answers</h1><div class="t-review__top"><p class="sf-small t-review__sum">' + right + ' of ' + Q.length + ' correct. Open a question to see the answers and why.</p>' + (Q.length > 3 ? back : '') + '</div><ol class="sf-review t-rv__list" role="list">' +
-          Q.map(function (q, i) {
-            var ok = A.isRight(q), mine = 'ABCD'.indexOf(A.answer(q)), good = 'ABCD'.indexOf(q.correct);
-            return '<li><details class="sf-review__item t-rv__item' + (ok ? '' : ' is-again') + '"' + (ok ? '' : ' open') + '><summary><span class="t-rv__ic" aria-hidden="true">' + icon(q.area) + '</span><span class="sf-review__num">Question ' + (i + 1) + ' · ' + h(q.area) + '<span class="sf-visually-hidden">: </span></span><span class="sf-review__q">' + h(short(q)) + '<span class="sf-visually-hidden">, </span></span>' +
-              '<span class="sf-badge sf-badge--' + (ok ? 'correct">Correct' : 'incorrect">Not quite') + '</span>' + SF.icon('chevron-right', 'sf-icon sf-review__chev') + '</summary><div class="sf-review__body">' +
-              (q.scenario ? '<p>' + h(q.scenario) + '</p>' : '') + '<p><b>' + h(q.question) + '</b></p>' +
-              '<p><b>Your answer:</b> ' + h(q.options[mine]) + '</p>' + (ok ? '' : '<p><b>Correct answer:</b> ' + h(q.options[good]) + '</p>') + A.feedbackHtml(q, ok) + '</div></details></li>';
-          }).join('') + '</ol><div>' + back + '</div></div>';
-        var item = at !== undefined && main.querySelectorAll('.t-rv__item')[at];
-        if (item) { item.open = true; var sum = item.querySelector('summary'); sum.focus({ preventScroll: true }); SF.chrome.show(item, item, { instant: true }); }   // from a missed area's row: that question, open; the list was just drawn, so the page goes straight there (a smooth scroll streamed the whole list past)
-        else focus(main.querySelector('h1'));
+        if (at === undefined) { at = 0; for (var k = 0; k < Q.length; k++) if (!A.isRight(Q[k])) { at = k; break; } }   // the first missed case; none missed: question 1
+        showCase(at, 0, null);
       }
       main.onclick = function (e) {
         var b = e.target.closest('[data-do]'); if (!b || !ctx.isCurrent()) return;

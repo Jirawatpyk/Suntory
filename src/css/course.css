@@ -398,16 +398,73 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 }
 @media (max-width: 479px) { .t-miss--compact { grid-template-columns: minmax(0, 1fr); }   /* a narrow phone: one column, so an area's name never runs into the chevron */
 }
-/* the review list: each question with its area's icon; badge and chevron line up on every row */
 .t-result__note { color: var(--sf-fg-muted); }
-.t-review { display: flex; flex-direction: column; gap: var(--sf-space-4); width: min(100%, 760px); margin-inline: auto; }
-.t-review h1, .t-review p { margin: 0; }
-.t-review__sum { color: var(--sf-fg-muted); }
-.t-rv__item > summary { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }   /* ReviewAnswers' grid with the area's icon first */
-@media (max-width: 767px) { .t-rv__item > summary { grid-template-columns: auto minmax(0, 1fr) auto auto; } .t-rv__ic { grid-row: span 2; } .t-rv__item .sf-review__num { grid-column: 2 / -1; } }
-.t-rv__ic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-accent); }
-.t-rv__ic .sf-icon { width: 16px; height: 16px; }
-.t-rv__item.is-again { border-left: 4px solid var(--sf-incorrect-fg); }
+
+/* CaseReview (T06's review, Style guide 2.20.0; board "Review answers and course home after a fail", 7 Dec 2026): the question screen,
+   checked and read only, one case at a time. Its layout is the question's (.t-sc); what differs is below. */
+.sf-main.t-main--rvw { overflow-x: clip; }   /* a case's slide never widens the page (a phone shrank the page to fit and cut the footer) */
+.t-sc--review .t-opt { cursor: default; }
+.t-sc--review .t-opt:hover { translate: none; }
+.t-sc--review .t-opt:not([data-state]) { color: var(--sf-fg-muted); box-shadow: none; background: transparent; }
+.t-sc--review .t-opt:not([data-state]):hover { border-color: var(--sf-border-subtle); }
+.t-sc--review .t-opt:not([data-state]) .t-opt__key { background: var(--sf-bg-soft); color: var(--sf-fg-muted); }
+.t-sc--review .t-opt__key { position: relative; }
+.t-opt__l { display: none; }
+/* The staged reveal (a missed case's first visit, 768 px and wider): the cards deal in, the learner's answer is marked (0.7 s), then the
+   right one (1.1 s), then the verdict rises (1.45 s). The selectors outrank the question's first-visit rules (.t-sc:not(.t-sc--seen)). */
+@keyframes t-rv-tint { from { background-color: transparent; border-color: var(--sf-border-subtle); box-shadow: none; } }
+@keyframes t-rv-key { from { background-color: var(--sf-bg-soft); } }
+@keyframes t-rv-out { to { opacity: 0; } }
+@keyframes t-rv-in-f { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes t-rv-in-b { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+.t-sc--review { --rv-v: 1450ms; }
+.t-sc--review .t-opt[data-state="incorrect"] { --rv-at: 700ms; }
+.t-sc--review .t-opt[data-state="correct"] { --rv-at: 1100ms; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(220ms + var(--k) * 60ms) both, t-rv-tint var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key { animation: t-rv-key var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key path { animation-delay: calc(var(--rv-at) + 60ms); }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-rv-out 1ms linear var(--rv-at) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt__badge { animation-delay: calc(var(--rv-at) + 140ms); }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) var(--rv-v) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict__ic { animation-delay: calc(var(--rv-v) + 160ms); }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict__pr b { animation-delay: calc(var(--rv-v) + 300ms); }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-chip { animation-delay: calc(var(--rv-v) + 340ms + var(--k) * 60ms); }
+/* A right case, a case seen again and every case on a phone: the answers and the verdict are there at once; only the case card moves */
+.sf-motion .t-sc.t-sc--review.t-sc--drawn .t-sc__ask, .sf-motion .t-sc.t-sc--review.t-sc--drawn .t-sc__ask * { animation: none !important; }
+/* A case after the first slides in from the side it comes from (Next: from the right) */
+.sf-motion .t-sc.t-sc--review.t-sc--fwd:not(.t-sc--seen) .t-sc__case, .sf-motion .t-sc.t-sc--review.t-sc--fwd:not(.t-sc--seen) .t-sc__q { animation-name: t-rv-in-f; }
+.sf-motion .t-sc.t-sc--review.t-sc--bwd:not(.t-sc--seen) .t-sc__case, .sf-motion .t-sc.t-sc--review.t-sc--bwd:not(.t-sc--seen) .t-sc__q { animation-name: t-rv-in-b; }
+/* the way back to the result: the footer's text button; on a phone, a text button at the top of the page (the footer has no room) */
+.t-rvw__top { display: none; }
+@media (max-width: 767px) {
+  .sf-footer__lead { display: none; }
+  .t-rvw__top { display: inline-flex; margin: 0 0 var(--sf-space-2); }
+  .t-sc--review .t-sc__pic { height: 104px; }   /* a shorter strip than the question's 136 px: the learner has seen the picture; more of the answers show */
+}
+
+/* ReviewRail: the AreaRail as a way through the review: each stop a button with its tick or cross, the current one lifted */
+.t-rail--rv .t-rail__stops { gap: 8px; }
+.t-rail--rv li { display: contents; }
+.t-rail--rv .t-rail__stop { border: 0; padding: 0; font: inherit; cursor: pointer; transition: translate var(--sf-dur-fast) var(--sf-ease-out), box-shadow var(--sf-dur-fast) var(--sf-ease-out); }
+.t-rail--rv .t-rail__stop.is-right { background: var(--sf-correct-bg); color: var(--sf-correct-fg); }
+.t-rail--rv .t-rail__stop.is-again { background: var(--sf-incorrect-bg); color: var(--sf-incorrect-fg); box-shadow: 0 0 0 1.5px var(--sf-incorrect-fg); }
+.t-rail--rv .t-rail__stop.is-current { translate: 0 -2px; scale: 1.15; box-shadow: 0 0 0 3px var(--sf-signal); }
+.t-rail--rv .t-rail__stop:hover:not(.is-current) { translate: 0 -1px; box-shadow: 0 0 0 2px var(--sf-border-strong); }
+.t-rail--rv .t-rail__stop.is-again:hover:not(.is-current) { box-shadow: 0 0 0 2px var(--sf-incorrect-fg); }
+.t-rail--rv .t-rail__stop.is-current:hover { box-shadow: 0 0 0 3px var(--sf-signal), 0 0 0 5px var(--sf-border-strong); }   /* the current stop reacts too (CT-01) */
+.t-rail--rv .t-rail__stop:focus-visible { outline: var(--sf-focus-width) solid var(--sf-focus-outline); outline-offset: 4px; }
+.t-rail__mk { position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-correct-fg); color: var(--sf-white); box-shadow: 0 0 0 2px var(--sf-bg-surface); }
+.t-rail__mk .sf-icon { width: 10px; height: 10px; }
+.t-rail__stop.is-again > .t-rail__mk { background: var(--sf-incorrect-fg); }
+.sf-motion .t-rail--first .t-rail__mk { animation: t-fa-stamp var(--sf-dur-base) var(--sf-ease-pop) calc(300ms + var(--k) * 70ms) both; }
+@media (prefers-reduced-motion: reduce) { .t-rail--rv .t-rail__stop { transition: none; } .t-rail--rv .t-rail__stop.is-current, .t-rail--rv .t-rail__stop:hover { translate: none; } }
+/* a narrow tablet: Chapters, the title and ten stops do not fit one row, so the rail runs under them */
+@media (min-width: 768px) and (max-width: 899px) {
+  .sf-header:has(.t-rail--rv) { height: auto; min-height: var(--sf-header-h); padding-block: 10px; flex-wrap: wrap; }
+  .sf-header:has(.t-rail--rv) .t-rail { order: 3; flex-basis: 100%; justify-content: center; margin: 0; padding: 2px 0 4px; }
+}
+@media (max-width: 767px) { .t-rail--rv .t-rail__stops { gap: 6px; } .t-rail__mk { width: 12px; height: 12px; right: -3px; bottom: -3px; } .t-rail__mk .sf-icon { width: 8px; height: 8px; } }
+@media (max-width: 360px) { .t-rail--rv .t-rail__stops { gap: 4px; padding: 0; } .t-rail__mk { width: 11px; height: 11px; right: -2px; bottom: -2px; box-shadow: 0 0 0 1.5px var(--sf-bg-surface); } }   /* ten stops fit 320 px */
 
 /* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
 /* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
@@ -466,7 +523,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-split--hero { align-items: stretch; }
 .sf-home-list { min-height: 0; }
 .sf-home-list > .sf-chapters:not(.sf-chapters--after) { flex: 1; justify-content: space-between; }
-.t-review__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); flex-wrap: wrap; }
 
 /* Start gate and "Your progress is saved.": one card on an otherwise empty stage. The hero's wave runs along the bottom edge, so the
    screen belongs to the same family as course home without a picture competing with the card. */

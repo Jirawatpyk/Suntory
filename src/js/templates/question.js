@@ -36,7 +36,7 @@
     if (!(COURSE.areaIcons || {})[sc.area]) warn('area "' + sc.area + '" has no icon (COURSE.areaIcons)');
     ['message', 'sample', 'picture'].forEach(function (k) { if (sc[k]) warn('"' + k + '" is no longer shown (retired with the redesign, 7 Dec 2026)'); });
   }
-  function icon(area) { return SF.icon((COURSE.areaIcons || {})[area] || 'info', 'sf-icon'); }
+  var icon = A.areaIcon;   // the case's parts (icon, picture, verdict) are shared with the review: src/js/assessment.js
   /* the rail: answered or not, never right or wrong */
   function rail(Q, n, answered, fill) {
     return '<div class="t-rail" role="progressbar" aria-label="Assessment progress" aria-valuemin="0" aria-valuemax="' + Q.length + '" aria-valuenow="' + (n + (answered ? 1 : 0)) + '" aria-valuetext="Question ' + (n + 1) + ' of ' + Q.length + '">' +
@@ -45,17 +45,6 @@
         return '<li class="t-rail__stop' + (done ? ' is-done' : '') + (i === n ? ' is-current' : '') + (i === n && fill ? ' is-filling' : '') + '" style="--k:' + i + '">' + icon(q.area) + '</li>';
       }).join('') + '</ol></div>';
   }
-  /* the picture: a plate laid over its frame as object-fit: cover would be (container units), so the key thing stays on its place */
-  function picture(sc) {
-    var p = sc.pic;
-    var imgs = function (list) { return (list || []).map(function (o) { return '<img' + (o.cls ? ' class="' + h(o.cls) + '"' : '') + (o.k !== undefined ? ' style="--k:' + o.k + '"' : '') + ' src="' + h(SF.asset(o.src)) + '" alt="">'; }).join(''); };
-    return '<div class="t-sc__pic' + (p.sig ? ' t-sig--' + h(p.sig) : '') + '" style="--cx:' + (p.cx === undefined ? 0.5 : p.cx) + ';--cy:' + (p.cy === undefined ? 0.5 : p.cy) + '">' +
-      '<div class="t-sc__plate" aria-hidden="true"><div class="t-sc__far"><img src="' + h(SF.asset(p.far)) + '" alt=""></div>' +
-      '<div class="t-sc__key" style="transform-origin:' + h(p.origin || '50% 50%') + '"><img src="' + h(SF.asset(p.near)) + '" alt=""><img class="t-sc__glow" src="' + h(SF.asset(p.glow)) + '" alt="">' +
-      (p.over ? '<div class="t-sc__over">' + imgs(p.over) + '</div>' : '') + '</div></div>' +
-      '<span class="t-sc__area">' + icon(sc.area) + h(sc.area) + '</span></div>';
-  }
-
   SF.templates.question = {
     layout: 'page', mainClass: 't-main--sc', check: check,
     render: function (sc, ctx) {
@@ -66,7 +55,7 @@
 
       var words = sc.scenario ? '<div class="t-sc__words"><p class="t-sc__scenario" id="q-s">' + h(sc.scenario) + '</p></div>' : '';
       ctx.main.innerHTML = '<div class="t-sc' + (sc.scenario ? '' : ' t-sc--noscene') + (answered ? ' is-checked t-sc--seen' : '') + '">' +
-        '<section class="t-sc__case" aria-label="Scenario">' + picture(sc) + words + '</section>' +
+        '<section class="t-sc__case" aria-label="Scenario">' + A.pictureHtml(sc) + words + '</section>' +
         '<section class="t-sc__ask"><h1 id="q-t" class="t-sc__q"' + (sc.scenario ? ' aria-describedby="q-s"' : '') + '><span class="sf-visually-hidden">Question ' + (n + 1) + ' of ' + Q.length + ': </span>' + h(sc.question) + '</h1>' +
         '<div class="t-opts" role="radiogroup" aria-labelledby="q-t">' +
         sc.options.map(function (o, i) { return '<button type="button" role="radio" aria-checked="false" tabindex="' + (i ? -1 : 0) + '" class="t-opt" data-i="' + i + '" style="--k:' + i + '"><span class="t-opt__key">' + KEYS[i] + '</span><span class="t-opt__text">' + h(o) + '</span></button>'; }).join('') +
@@ -80,12 +69,7 @@
         if (focus) opts[i].focus();
         ctx.primary('Check answer', true, submit); ctx.next(true, status());
       }
-      function verdict(right) {
-        var names = A.principleNames(sc);
-        return '<div class="t-verdict t-verdict--' + (right ? 'right' : 'wrong') + '"><p class="t-verdict__head"><span class="t-verdict__ic">' + SF.icon(right ? 'check' : 'x') + '</span>' + h(A.verdict(right)) + '</p>' +
-          '<p class="t-verdict__body">' + h(A.feedbackText(sc, right)) + '</p>' +
-          '<p class="t-verdict__pr"><b>' + (names.length > 1 ? 'Principles:' : 'Principle:') + '</b>' + names.map(function (nm, i, all) { return '<span class="t-chip" style="--k:' + i + '">' + h(nm) + (i < all.length - 1 ? '<i class="sf-visually-hidden">;</i>' : '') + '</span>'; }).join('') + '</p></div>';
-      }
+      function verdict(right) { return A.verdictHtml(sc, right); }
       function reveal(letter, announce) {
         var chosen = KEYS.indexOf(letter), good = KEYS.indexOf(sc.correct), right = chosen === good;
         opts.forEach(function (o, k) {
