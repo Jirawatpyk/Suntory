@@ -199,7 +199,7 @@ SF.engine = (function () {
       stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
       isCurrent: function () { return cur === i; },
       forward: function () { SF.engine.next(); },   // as Next
-      finish: function () { if (cur === i) SF.engine.finish(); },   // Finish on the closing screen (T16, FN-03)
+      finish: function () { if (cur === i && Date.now() >= moved) SF.engine.finish(); },   // Finish on the closing screen (T16, FN-03); not the second click of a double click on the screen before (open at once on a later visit)
       save: function () { SF.state.save(); },
       /* The Final Assessment's progress (T06). result: [best score %, attempts, passed 1 or 0], read only. */
       get result() { return S().s.slice(); },
@@ -366,12 +366,12 @@ SF.engine = (function () {
         setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">You can close this window.</p></section>');
       } else {
         theme(true);
-        var name = String(SF.scorm.learner || '').trim(); if (name.length > 80) name = name.slice(0, 79).trim() + '…';   // escaped below; capped so a long name cannot break the card
+        var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
         var best = S().s[0] || 0, done = (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', best);
-        var day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        var now = new Date(), day = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), iso = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
         setMain('t-main--byeb', '<div class="t-byeb"><section class="t-byeb__card" data-theme="light" aria-labelledby="bye-t"><span class="t-byeb__seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' +
           '<h1 id="bye-t" class="t-byeb__badge">' + h(COURSE.home.doneBadge) + '</h1><p class="t-byeb__name">' + h(name || COURSE.title) + '</p>' +
-          '<p class="t-byeb__course">' + (name ? '<b>' + h(COURSE.title) + '</b>' : '') + '<span>' + h(COURSE.org) + '</span><time class="t-byeb__day">' + h(day) + '</time></p>' +
+          '<p class="t-byeb__course">' + (name ? '<b>' + h(COURSE.title) + '</b>' : '') + '<span>' + h(COURSE.org) + '</span><time class="t-byeb__day" datetime="' + iso + '">' + h(day) + '</time></p>' +
           '<p class="t-byeb__done">' + h(done) + '</p><p class="t-byeb__close">You can close this window.</p></section></div>');
       }
       focusMain();

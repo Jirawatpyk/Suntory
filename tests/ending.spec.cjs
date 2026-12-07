@@ -128,12 +128,12 @@ test.describe('with motion off', () => {
     await page.click('[data-act="next"]'); await page.locator('.t-byeb').waitFor();
     const r = await page.evaluate(() => ({ h1: document.querySelector('#main h1').textContent, focus: document.activeElement === document.querySelector('#main h1'), theme: document.body.dataset.theme,
       card: document.querySelector('.t-byeb__card').dataset.theme, name: document.querySelector('.t-byeb__name').textContent, course: document.querySelector('.t-byeb__course').textContent,
-      day: document.querySelector('.t-byeb__day').textContent, today: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+      day: document.querySelector('.t-byeb__day').textContent, iso: document.querySelector('.t-byeb__day').getAttribute('datetime'), today: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       done: document.querySelector('.t-byeb__done').textContent, close: document.querySelector('.t-byeb__close').textContent, seal: document.querySelector('.t-byeb__seal').getAttribute('aria-hidden'),
       closeAsked: window.__closeAsked === true, hdr: document.getElementById('hdr').hidden, ftr: document.getElementById('ftr').hidden, playing: __course.audio.playing, f: __course.state.data.f, c: __course.state.data.c,
       saved: JSON.parse(__course.state.serialize()), title: COURSE.title, org: COURSE.org }));
     expect(r.h1).toBe('Course complete'); expect(r.focus).toBe(true); expect(r.theme).toBe('dark'); expect(r.card).toBe('light'); expect(r.seal).toBe('true');
-    expect(r.name).toBe(r.title); expect(r.course).toBe(r.org + r.today); expect(r.day).toBe(r.today);
+    expect(r.name).toBe(r.title); expect(r.course).toBe(r.org + r.today); expect(r.day).toBe(r.today); expect(new Date(r.iso + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })).toBe(r.today);
     expect(r.done).toBe('You’ve completed the course and passed the Final Assessment with 90%.'); expect(r.close).toBe('You can close this window.');
     expect(r.closeAsked).toBe(true); expect(r.hdr).toBe(true); expect(r.ftr).toBe(true); expect(r.playing).toBe(false); expect(r.f).toBe(1); expect(r.c).toBe(-1); expect(r.saved.c).toBe('');
     const html = await page.evaluate(() => document.getElementById('main').innerHTML);
@@ -147,7 +147,8 @@ test.describe('with motion off', () => {
 
   for (const [what, given, want] of [['a name from the LMS, "Last, First" turned round', 'Tan, Mei Ling', 'Mei Ling Tan'],
     ['a name with markup, shown as text', '<b>Lee</b> & <i>Ana</i>', '<b>Lee</b> & <i>Ana</i>'],
-    ['a name over 80 characters, cut with an ellipsis', 'A'.repeat(50) + ' ' + 'B'.repeat(50), 'A'.repeat(50) + ' ' + 'B'.repeat(28) + '…']]) {
+    ['a name over 80 characters, cut with an ellipsis', 'A'.repeat(50) + ' ' + 'B'.repeat(50), 'A'.repeat(50) + ' ' + 'B'.repeat(28) + '…'],
+    ['a long name cut beside a character outside the BMP, never half of it', 'A'.repeat(78) + '\u{1F600}' + 'B'.repeat(10), 'A'.repeat(78) + '\u{1F600}…']]) {
     test(`the Course complete card with ${what} @FN-04`, async ({ page }) => {
       await page.addInitScript(nameLMS, given);
       const errors = await open(page, SIZES.phone); await passed(page); await goTo(page, 'z-closing');
@@ -161,6 +162,17 @@ test.describe('with motion off', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test('a double click on the takeaways’ Next, on a later visit (Finish open at once), opens the closing and does not press Finish @FN-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, ''); await passed(page); await page.evaluate(() => { __course.state.data.m = COURSE.screens.length; });   // everything seen: the real double-click guard (no fast mode)
+    await hold(page); await goTo(page, 't-takeaways'); await page.waitForTimeout(700);
+    await page.dblclick('[data-act="next"]');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => ({ id: COURSE.screens[__course.engine.current].id, byeb: !!document.querySelector('.t-byeb'), ftr: document.getElementById('ftr').hidden, f: __course.state.data.f })))
+      .toEqual({ id: 'z-closing', byeb: false, ftr: false, f: 0 });
+    await page.waitForTimeout(500); await page.click('[data-act="next"]'); await page.locator('.t-byeb').waitFor();   // a press of its own still finishes
+    expect(errors).toEqual([]);
+  });
 
   test('Finish in a review visit: "You’ve left the review.", light, nothing recorded @FN-04', async ({ page }) => {
     await page.addInitScript(nameLMS, { name: 'Tan, Mei Ling', mode: 'review' });

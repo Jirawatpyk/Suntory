@@ -17,15 +17,17 @@
     if (!sc.pic || !sc.pic.far || !sc.pic.near || !sc.pic.glow) stop('needs pic: { far, near, glow }');
     sc.cards.forEach(function (c, k) { var l = sc.vo[c[0]]; if (!l || (c[1] >= 0 && !sentences(l.text)[c[1]])) stop('card ' + (k + 1) + ': no such line or sentence'); });
     var key = sc.approve && COURSE.screens.filter(function (s) { return s.id === sc.approve.from; })[0];
-    if (sc.approve && !key) warn('the approval card comes from ' + sc.approve.from + ', which is not in the course');
+    if (sc.approve && (!key || !Array.isArray(key.checks) || !key.button)) warn('the approval card comes from ' + sc.approve.from + ', which is not in the course or has no checks and button: it is left out');
     if (sc.approve && st(sc.approve.stop, sc.vo[sc.vo.length - 1].text) < 0) warn('the pointer stops at "' + sc.approve.stop + '", which the last line does not say');
-    if (sc.mark && sentences(sc.vo[sc.cards[sc.mark.card][0]].text).join(' ').indexOf(sc.mark.at) < 0) warn('the marked words "' + sc.mark.at + '" are not in their card');
+    var mc = sc.mark && sc.cards[sc.mark.card];
+    if (sc.mark && (!mc || !sc.vo[mc[0]] || sc.vo[mc[0]].text.indexOf(sc.mark.at) < 0)) warn('the marked words "' + sc.mark.at + '" are not in card ' + (sc.mark.card + 1));
   }
   SF.templates.takeaways = {
     layout: 'story', mainClass: 't-main--tk sf-main--worded', check: check,
     render: function (sc, ctx) {
       var cards = sc.cards.map(function (c) { var t = sc.vo[c[0]].text, s = sentences(t); return { line: c[0], text: c[1] < 0 ? t : s[c[1]], at: c[1] < 0 ? 0 : st(s[c[1]], t) }; });
       var key = sc.approve ? COURSE.screens.filter(function (s) { return s.id === sc.approve.from; })[0] : null, last = sc.vo.length - 1, p = sc.pic;
+      if (key && (!Array.isArray(key.checks) || !key.button)) key = null;   // reported by check(); the card is left out rather than the screen failing
       var mini = key ? '<div class="t-rt t-tk__rt" aria-hidden="true"><div class="t-rt__card"><div class="t-rt__req"><span class="t-rt__lines"><i></i><i></i><i></i></span>' +
         '<ul class="t-rt__checks">' + key.checks.map(function (c, k) { return '<li style="--k:' + k + '"><span class="t-rt__cb">' + SF.icon('check') + '</span>' + h(c) + '</li>'; }).join('') + '</ul>' +
         '<span class="t-rt__btn">' + SF.icon('check') + h(key.button) + '</span></div><span class="t-rt__ptr">' + SF.icon('mouse-pointer-2') + '</span></div></div>' : '';
