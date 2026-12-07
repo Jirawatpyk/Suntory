@@ -241,14 +241,15 @@ test.describe('with motion', () => {
       __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0);   // Replay: the first line again
       const fade = card.getAnimations().filter(a => a instanceof CSSTransition && a.transitionProperty === 'opacity').length;
       return { key: getComputedStyle(key).transform === before, keyForward: before !== 'none', fade, op: +getComputedStyle(card).opacity, on: document.querySelectorAll('.t-tk__card.is-on').length,
-        plate: document.querySelector('.t-tk__plate').getAnimations().filter(a => a.playState === 'running').length, again: document.querySelector('.t-tk').classList.contains('t-tk--again') };
+        plate: document.querySelector('.t-tk__plate').getAnimations().filter(a => a.playState === 'running').length, again: document.querySelector('.t-tk').classList.contains('t-tk--again'), ticks: document.querySelector('.t-tk__rt').classList.contains('is-stop') };
     });
-    expect(await replay()).toEqual({ key: true, keyForward: true, fade: 1, op: 1, on: 1, plate: 0, again: false });   // first visit: the card fades from where it was
+    expect(await replay()).toEqual({ key: true, keyForward: true, fade: 1, op: 1, on: 1, plate: 0, again: false, ticks: true });   // first visit: the card fades from where it was, its approval card as it was
+    await page.waitForTimeout(700); expect(await page.evaluate(() => document.querySelector('.t-tk__rt').classList.contains('is-stop'))).toBe(false);   // reset once faded
     await page.evaluate(() => __n.o.onEnd && __n.o.onEnd()); await hold(page); await goTo(page, 'z-closing'); await hold(page); await goTo(page, 't-takeaways');   // a later visit
     await page.waitForTimeout(300);
     await page.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0.5); });   // Play on a later visit: the lines play again and the screen keeps its end
     expect(await page.evaluate(() => document.querySelectorAll('.t-tk__card.is-on').length)).toBe(5);
-    expect(await replay()).toEqual({ key: true, keyForward: true, fade: 1, op: 1, on: 1, plate: 0, again: true });
+    expect(await replay()).toEqual({ key: true, keyForward: true, fade: 1, op: 1, on: 1, plate: 0, again: true, ticks: true });
     await page.waitForTimeout(100);
     expect(await page.evaluate(() => [...document.querySelectorAll('.t-tk__key, .t-tk__glow')].flatMap(e => e.getAnimations()).filter(a => a.playState === 'running').length)).toBe(0);
     expect(errors).toEqual([]);

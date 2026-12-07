@@ -68,7 +68,7 @@
       /* Replay: the cards fade out and arrive again with their sentences, as on a first visit (also on a later visit); the picture stays at rest, its key thing
          forward (dropping it snapped the monitor back for 0.36 s); the approval card plays its motion again (recheck, 7 Dec 2026) */
       var replayed = false;   // the cards were taken off by Replay: they come back as on a first visit, brought into view too
-      function again() { replayed = true; [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); if (root.classList.contains('t-tk--seen')) { root.classList.remove('t-tk--seen'); root.classList.add('t-tk--again'); } if (rt) rt.classList.remove('is-go', 'is-stop', 't-rt--seen'); }   // a later visit: the cards' first-visit transitions, the picture held at rest (course.css)
+      function again() { replayed = true; [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); if (root.classList.contains('t-tk--seen')) { root.classList.remove('t-tk--seen'); root.classList.add('t-tk--again'); } if (rt) { var card = els[els.length - 1]; SF.motion.transitioned(card, 'opacity', function () { if (!card.classList.contains('is-on')) rt.classList.remove('is-go', 'is-stop', 't-rt--seen'); }); } }   // a later visit: the cards' first-visit transitions, the picture held at rest (course.css); the approval card resets once its card has faded (it snapped while the card was still showing; UI review, 7 Dec 2026)
       if (ctx.seen) { root.classList.add('t-tk--seen'); if (rt) rt.classList.add('t-rt--seen'); at(sc.vo.length, 1); }
       var went = false;
       return { onLine: function (_l, i) { if (i === 0 && went) again(); went = true; at(i, 0); }, onProgress: function (_l, i, f) { at(i, f); } };
