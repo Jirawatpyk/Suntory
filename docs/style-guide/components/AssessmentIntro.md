@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796573903-7334) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796606442-b26b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # AssessmentIntro
 
@@ -6,7 +6,7 @@ The Final Assessment's opening screen (a-intro): what changes before question 1.
 
 ## Use
 - **Left, the brief:**
-  - the big number and word from the section's own title ("10 questions");
+  - the big number (the questions there are) and the word from the section's own title ("10 questions");
   - ten dots, as many filled as the pass mark needs (eight);
   - the storyboard's pass sentence;
   - two rules, each with an icon (lock, rotate-ccw): a checked answer is final, and a fail can be retaken.

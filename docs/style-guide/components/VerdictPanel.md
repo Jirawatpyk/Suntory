@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796573903-7334) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796606442-b26b) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # VerdictPanel
 
@@ -6,7 +6,7 @@ A question's answer, explained: it opens under the answer cards once the answer 
 
 ## Use
 - **The heading** is the storyboard's "That's right." or "Not quite.", with a tick or a cross.
-- **When the answer is wrong,** the correct answer follows (letter and words).
+- **When the answer is wrong,** the correct answer is not repeated here: its card carries the tick and "Correct answer" (AnswerCard), and the announcement says it.
 - **Then** the question's feedback, and its principle(s) as chips.
 - **The same words are announced once**, through the course's live region. Focus stays on the footer's button.
 - The words are Suntory's (the assessment), word for word.
