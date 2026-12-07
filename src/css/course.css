@@ -3053,14 +3053,14 @@ html:not(.sf-motion) video.t-patch { display: none; }
    over the picture is placed in the picture's own box (as the tablet's above): a subtitle that docks or comes back moves none of it */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 560px) {
   .t-meet__over { bottom: auto; aspect-ratio: 1232 / 554; }
+  .t-meet__traits { top: 51%; }   /* a step lower than the desktop's 46%, clear of the badge on the smaller picture */
+  .t-meet__col { top: 3%; width: 44%; }   /* a little wider, so the slip's rows stay on one line (positions stay out of the container query below: Firefox did not apply them there to these boxes laid over the picture) */
   /* under 376 px of picture (the picture is the main area's content height, or its content width / 2.22: 296 px at 1023 x 560, 336 at 900 x 600) the badge, the slip,
      the lesson card and the watch note are more compact, so they still lie on it at their longest (LY-21) and the first trait clears the badge;
      a larger picture (1023 x 700) keeps the desktop's sizes */
   @container (max-height: 375.9px) or (max-width: 834.9px) {
     .t-meet__card { padding: 10px 12px 9px; } .t-meet__name { font-size: 18px; } .t-meet__role { font-size: 13px; }
     .t-meet__years { margin-top: 5px; font-size: 13px; padding: 2px 8px 2px 5px; }
-    .t-meet__traits { top: 51%; }   /* a step lower than the desktop's 46%, clear of the badge on the smaller picture */
-    .t-meet__col { top: 3%; width: 44%; }
     .t-meet__slot { padding-bottom: var(--sf-space-2); }
     .t-slip { gap: var(--sf-space-2); padding: var(--sf-space-3) var(--sf-space-4); }
     .t-slip__doc { gap: 5px; } .t-slip__doc i { height: 7px; } .t-slip__doc i:nth-child(1) { height: 9px; }
