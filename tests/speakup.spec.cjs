@@ -433,13 +433,16 @@ test.describe('with motion', () => {
     const errors = await open(page, SIZES.desktop, '');
     const watch = () => page.evaluate(() => { const W = document.documentElement.clientWidth; window.__wide = 0; window.__watch = true;
       const tick = () => { if (!window.__watch) return; window.__wide = Math.max(window.__wide, document.documentElement.scrollWidth - W); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
-    const wide = async () => { await page.waitForTimeout(900); return page.evaluate(() => { window.__watch = false; return window.__wide; }); };   // the stamps last sf-dur-word
+    /* the stamps held at their first frame (1.6x, the widest) and read, then let go; then the frames watched until they end (sf-dur-word) */
+    const first = () => page.evaluate(() => { const s = document.getAnimations().filter(a => a.animationName === 't-c8-stamp'); s.forEach(a => { a.pause(); a.currentTime = 0; });
+      const w = document.documentElement.scrollWidth - document.documentElement.clientWidth; s.forEach(a => a.play()); return s.length ? w : 'no stamp'; });
+    const wide = async () => { const w = await first(); await page.waitForTimeout(900); return [w, await page.evaluate(() => { window.__watch = false; return window.__wide; })]; };
     let runs = 0;
     for (const size of [SIZES.desktop, SIZES.phone]) {
       await page.setViewportSize(size); await hold(page); await goTo(page, 'c8-concern'); await page.waitForTimeout(600);
       await watch(); await line(page, 0, just(await at(page, 'c8-concern', 0, 'investigations are handled')));
       expect(await has(page, '.t-bar', 'is-sealed'), size.width + ' px: the seal').toBe(true);
-      expect(await wide(), size.width + ' px: the seal').toBe(0); runs++;
+      expect(await wide(), size.width + ' px: the seal (its first frame, every frame)').toEqual([0, 0]); runs++;
     }
     for (const size of [SIZES.phone, SIZES.tablet]) {
       await page.setViewportSize(size); await page.evaluate(() => { delete __course.state.data.a['c8-prevent']; });   // not answered yet, each time
@@ -447,7 +450,10 @@ test.describe('with motion', () => {
       await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForTimeout(700);
       await watch(); await line(page, 0, 1);
       expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length), size.width + ' px: the pins').toBe(5);
-      expect(await wide(), size.width + ' px: the pins').toBe(0); runs++;
+      expect(await wide(), size.width + ' px: the pins (their first frame, every frame)').toEqual([0, 0]); runs++;
+      /* Replay: the line starts again, its pins go, and the first (at the line's first word) stamps again at once */
+      await line(page, 0, 0);
+      expect(await page.evaluate(() => { const p = document.querySelector('.t-tl__pins [data-g="0"]'); return [p.classList.contains('is-waiting'), p.getAnimations().some(a => a.animationName === 't-c8-stamp' && a.playState === 'running'), document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length]; }), size.width + ' px: Replay').toEqual([false, true, 1]);
     }
     expect(runs).toBe(4);
     expect(errors).toEqual([]);
