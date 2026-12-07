@@ -160,6 +160,7 @@ SF.chrome = (function () {
   var SUBS_WHY = 'Subtitles stay on while sound is muted';
   function setFooter(kind, o) {
     dockRoom(0, true);   // a new screen: the room kept for the last screen's subtitle goes
+    ftr.getAnimations().forEach(function (a) { if (a.id === 'sf-ftr-room') a.cancel(); });   // the last screen's footer ease (setNext) must not hold this one's height
     o = o || {};
     if (kind === 'none') { ftr.hidden = true; ftr.innerHTML = ''; return; }
     var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
@@ -190,10 +191,12 @@ SF.chrome = (function () {
     if (status != null) { var s = $('ftr-status'); if (s && s.textContent !== status) {
       /* On a phone the status has its own line above the buttons, so the footer grows or shrinks by it: it eases from the height it had (the
          buttons stay where they are, course.css packs its lines to the bottom), instead of moving everything 23 px in one frame (recheck,
-         7 Dec 2026). Pause never holds it half way (data-finish-on-hold, AU-03). */
+         7 Dec 2026). It is the chrome's, not the screen's motion (Pause does not hold it; it lasts sf-dur-fast). A subtitle docked over the
+         footer meanwhile is placed again once it has eased, so it never ends up under the grown footer. */
       var from = window.innerWidth < 768 && !ftr.hidden ? ftr.getBoundingClientRect().height : null;
       s.textContent = status;
-      if (from !== null && SF.motion) { ftr.setAttribute('data-finish-on-hold', ''); SF.motion.room(ftr, from, { ms: SF.motion.ms('--sf-dur-fast') }); }
+      var r = from !== null && SF.motion ? SF.motion.room(ftr, from, { ms: SF.motion.ms('--sf-dur-fast'), id: 'sf-ftr-room' }) : null;
+      if (r) r.finished.then(function () { var d = main && main.querySelector('.sf-subtitle.is-docked'); if (d) place(d); }, function () { /* cancelled by a new screen */ });
     } }
   }
   function setNextLabel(label) {

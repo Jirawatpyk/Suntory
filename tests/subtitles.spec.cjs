@@ -146,3 +146,16 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 });
+
+for (const id of ['c3-bridge', 'c8-notice', 'c6-case-1']) {
+  test(`390 px, ${id}, motion on, real timing: a docked subtitle sits above the footer, also after the footer has eased to make room for its status line @LY-04 @LY-16`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.setViewportSize(SIZES.phone);
+    const errors = await openCourse(page, ''); await page.locator('#gate-go').click();
+    await page.evaluate((sid) => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+    await page.waitForTimeout(900);   // the line has started, the status line has come and the footer has eased
+    const r = await page.evaluate(() => { const b = document.querySelector('.sf-subtitle.is-docked'), f = document.getElementById('ftr'); return b ? Math.round(b.getBoundingClientRect().bottom - f.getBoundingClientRect().top) : null; });
+    expect(r, 'the subtitle docks on this screen at 390 px').not.toBeNull();
+    expect(r).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+}
