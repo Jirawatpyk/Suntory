@@ -160,6 +160,8 @@ SF.chrome = (function () {
   var SUBS_WHY = 'Subtitles stay on while sound is muted';
   function setFooter(kind, o) {
     dockRoom(0, true);   // a new screen: the room kept for the last screen's subtitle goes
+    ftr.getAnimations().forEach(function (a) { if (a.id === 'sf-ftr-room') a.cancel(); });   // the last screen's footer ease (setNext) must not hold this one's height
+    built = true; requestAnimationFrame(function () { built = false; });   // a footer just built gets its first status before it is drawn: that one is not eased (it would dip from the empty footer's height)
     o = o || {};
     if (kind === 'none') { ftr.hidden = true; ftr.innerHTML = ''; return; }
     var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>';
@@ -184,10 +186,20 @@ SF.chrome = (function () {
      change what is inside it, never the header or footer around it (ST-01). An empty one takes no room. */
   function slot(html) { var s = $('hdr-slot'); if (!s) return null; s.innerHTML = html || ''; hdr.classList.toggle('has-slot', !!html); return s; }
   function tool(html) { var t = $('ftr-tool'); if (!t) return null; t.innerHTML = html || ''; return t; }
+  var built = false;   // the footer was built in this frame (setFooter): its first status is not eased
   function setNext(enabled, status) {
     var b = ftr.querySelector('[data-act="next"]'); if (!b) return;
     if (enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
-    if (status != null) { var s = $('ftr-status'); if (s) s.textContent = status; }
+    if (status != null) { var s = $('ftr-status'); if (s && s.textContent !== status) {
+      /* On a phone the status has its own line above the buttons, so the footer grows or shrinks by it: it eases from the height it had (the
+         buttons stay where they are, course.css packs its lines to the bottom), instead of moving everything 23 px in one frame (recheck,
+         7 Dec 2026). It is the chrome's, not the screen's motion (Pause does not hold it; it lasts sf-dur-fast). A subtitle docked over the
+         footer meanwhile is placed again once it has eased, so it never ends up under the grown footer. */
+      var from = window.innerWidth < 768 && !ftr.hidden && !built ? ftr.getBoundingClientRect().height : null;
+      s.textContent = status;
+      var r = from !== null && SF.motion ? SF.motion.room(ftr, from, { ms: SF.motion.ms('--sf-dur-fast'), id: 'sf-ftr-room' }) : null;
+      if (r) r.finished.then(function () { var d = main && main.querySelector('.sf-subtitle.is-docked'); if (d) place(d); }, function () { /* cancelled by a new screen */ });
+    } }
   }
   function setNextLabel(label) {
     var b = ftr.querySelector('[data-act="next"]'); if (b) b.innerHTML = h(label) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn');
