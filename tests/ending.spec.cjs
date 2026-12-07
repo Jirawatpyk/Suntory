@@ -288,6 +288,17 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  for (const [name, size] of [['390×664', SIZES.phone], ['320×568', { width: 320, height: 568 }], ['960×540', { width: 960, height: 540 }]]) {
+    test(`at ${name}: while the approval card's pointer travels, the page never widens or grows (it stays inside its card) @TK-05 @LY-03`, async ({ page }) => {
+      const errors = await open(page, size, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
+      for (const i of [0, 1, 2]) await line(page, i, 0);   // the last card, and the pointer's travel (from 0.3 s, 1.9 s)
+      const r = await page.evaluate(() => new Promise(res => { const de = document.documentElement, h0 = de.scrollHeight, t0 = performance.now(); let wide = 0, grow = 0;
+        (function f() { wide = Math.max(wide, de.scrollWidth - innerWidth); grow = Math.max(grow, de.scrollHeight - h0); if (performance.now() - t0 < 2600) requestAnimationFrame(f); else res({ wide, grow, ran: document.querySelector('.t-tk__rt .t-rt__ptr').getAnimations().length > 0 || document.querySelector('.t-tk__rt').classList.contains('is-go') }); })(); }));
+      expect(r).toEqual({ wide: 0, grow: 0, ran: true });
+      expect(errors).toEqual([]);
+    });
+  }
+
   test('the takeaways and the closing move only on their cues and are at rest within 5 s @TK-02 @FN-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
     await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));

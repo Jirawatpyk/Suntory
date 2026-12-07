@@ -35,6 +35,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    than 720 does not push the header up when its feedback arrives. */
 @media (min-width: 1024px) and (max-height: 800px) { .sf-stage { min-height: 100dvh; border-radius: 0; } }
 /* A very short window (a phone on its side, 200% zoom): the header and the footer scroll with the page instead of covering it. */
+@media (max-width: 767px) { .sf-stage > .sf-footer { align-content: flex-end; } }   /* while the footer's room eases (chrome.js setNext: the status line comes or goes), its lines stay at the bottom, so the buttons do not move */
 @media (max-height: 430px) { .sf-stage > .sf-header, .sf-stage > .sf-footer { position: static; } html { scroll-padding-block: var(--sf-space-3) calc(var(--sf-space-3) + var(--sf-dock-room, 0px)); } }
 /* A subtitle whose place is below the fold docks just above the footer while its line plays (chrome.js sets is-docked and its box). */
 .sf-root .sf-subtitle.is-docked { position: fixed; left: var(--sf-dock-l, 12px); bottom: var(--sf-dock-b, 8px); width: var(--sf-dock-w, auto); max-width: none; margin: 0; transform: none; z-index: calc(var(--sf-z-chrome) - 1); box-shadow: var(--sf-shadow-lg); background: var(--sf-bg-subtitle-solid); }
@@ -2714,7 +2715,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-tk__n .sf-icon { width: 17px; height: 17px; }
 .t-tk__mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--sf-signal); text-decoration-thickness: 4px; text-underline-offset: 5px; }
 /* the last card: C9-03 with Chapter 3's approval card (ApprovalClick), a fixed two-column row */
-.t-tk__card--last { display: grid; grid-template-columns: auto minmax(0, 1fr) 236px; align-items: center; border-color: var(--sf-signal); padding-block: 14px; }
+.t-tk__card--last { display: grid; grid-template-columns: auto minmax(0, 1fr) 236px; align-items: center; border-color: var(--sf-signal); padding-block: 14px; overflow: clip; }   /* the approval card's pointer comes from 160 px off (Chapter 3's t-ptr): kept inside the card, it no longer widens and lengthens the page as it travels (a 143 px scroll jump on a phone; recheck, 7 Dec 2026) */
 .t-tk__card--last .t-tk__n { background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); }
 .t-tk__card--last p { font-size: 19px; }
 .t-tk .t-rt.t-tk__rt { padding: 0; grid-template-columns: none; grid-template-rows: none; }   /* Chapter 3's .t-rt layout (its padding on a tablet) must not reach this copy of its card */

@@ -371,4 +371,16 @@ test.describe('with motion on', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a phone: when the status line goes, the footer’s room eases and its buttons stay where they are @LY-16', async ({ page }) => {
+    const errors = await open(page, SIZES.phone, ''); await goTo(page, 'a-q7'); await page.waitForTimeout(4700);
+    const r = await page.evaluate(() => new Promise(res => { const f = document.getElementById('ftr'), nx = () => document.querySelector('[data-act="next"]'), out = [];
+      const read = () => [f.getBoundingClientRect().top, nx().getBoundingClientRect().top, f.getBoundingClientRect().height];
+      out.push(read()); document.querySelectorAll('.t-opt')[1].click(); out.push(read()); let n = 0;
+      (function g() { out.push(read()); if (++n < 25) requestAnimationFrame(g); else { let top = 0, next = 0; for (let i = 1; i < out.length; i++) { top = Math.max(top, Math.abs(out[i][0] - out[i - 1][0])); next = Math.max(next, Math.abs(out[i][1] - out[i - 1][1])); }
+        res({ from: Math.round(out[0][2]), to: Math.round(out[out.length - 1][2]), top, next }); } })(); }));
+    expect(r.from - r.to).toBeGreaterThan(15);   // the status line went
+    expect(r.next).toBeLessThan(1); expect(r.top).toBeLessThan(16);   // eased, not a 23 px step
+    expect(errors).toEqual([]);
+  });
+
 });

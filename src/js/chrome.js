@@ -187,7 +187,14 @@ SF.chrome = (function () {
   function setNext(enabled, status) {
     var b = ftr.querySelector('[data-act="next"]'); if (!b) return;
     if (enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
-    if (status != null) { var s = $('ftr-status'); if (s) s.textContent = status; }
+    if (status != null) { var s = $('ftr-status'); if (s && s.textContent !== status) {
+      /* On a phone the status has its own line above the buttons, so the footer grows or shrinks by it: it eases from the height it had (the
+         buttons stay where they are, course.css packs its lines to the bottom), instead of moving everything 23 px in one frame (recheck,
+         7 Dec 2026). Pause never holds it half way (data-finish-on-hold, AU-03). */
+      var from = window.innerWidth < 768 && !ftr.hidden ? ftr.getBoundingClientRect().height : null;
+      s.textContent = status;
+      if (from !== null && SF.motion) { ftr.setAttribute('data-finish-on-hold', ''); SF.motion.room(ftr, from, { ms: SF.motion.ms('--sf-dur-fast') }); }
+    } }
   }
   function setNextLabel(label) {
     var b = ftr.querySelector('[data-act="next"]'); if (b) b.innerHTML = h(label) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn');
