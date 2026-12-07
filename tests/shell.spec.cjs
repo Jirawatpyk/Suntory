@@ -143,19 +143,21 @@ test('course home on a phone: the welcome\'s player and Start in a bar at the wi
   // a returning learner tabs through every control: none is left under the bar, upright or on its side (AU-01)
   let reached = 0;
   for (const [width, height] of [[390, 664], [844, 390], [667, 375]]) {
-    const q = await page({ width, height }); await homeAt(q, 'mid'); const hidden = [];
+    const q = await page({ width, height }); await homeAt(q, 'mid'); const hidden = [], moved = [];
     for (let i = 0; i < 24; i++) {
-      await q.keyboard.press('Tab');
+      const y = await q.evaluate(() => scrollY); await q.keyboard.press('Tab');
       const f = await q.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
-        const a = document.activeElement; if (!a.matches('main button, main a') || a.id === 'home-go' || a.closest('.sf-hero__player')) return done(null);
+        const a = document.activeElement; if (!a.matches('main button, main a')) return done(null);
+        if (a.id === 'home-go' || a.closest('.sf-hero__player')) return done({ bar: true, name: a.id || a.getAttribute('data-act'), y: scrollY });
         const b = a.getBoundingClientRect(), bar = innerHeight - parseFloat(getComputedStyle(document.querySelector('.sf-hero__actions'), '::before').height);
         done({ name: a.textContent.trim().slice(0, 30), top: Math.round(b.top), bottom: Math.round(b.bottom), bar }); }))));
-      if (!f) continue; reached++; if (f.bottom > f.bar || f.top < 0) hidden.push(f);
+      if (!f) continue; reached++;
+      if (f.bar === true) { if (Math.abs(f.y - y) > 1) moved.push(f.name + ' ' + y + '→' + f.y); } else if (f.bottom > f.bar || f.top < 0) hidden.push(f);
     }
-    assert.deepEqual(hidden, [], width + '×' + height); await q.close();
+    assert.deepEqual(hidden, [], width + '×' + height); assert.deepEqual(moved, [], width + '×' + height + ': the page scrolled for a control drawn in the bar'); await q.close();
   }
   assert.ok(reached >= 3, 'Tab reached ' + reached + ' controls in the page');
-  check('[AU-01] course home on a phone (390 × 664, 844 × 390, 667 × 375), in progress: every control reached by Tab is scrolled clear of the bar');
+  check('[AU-01] course home on a phone (390 × 664, 844 × 390, 667 × 375), in progress: every control reached by Tab is scrolled clear of the bar, and Tab onto a control in the bar never scrolls the page');
   // tablets and desktops have no bar
   for (const vp of [{ width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
     const q = await page(vp); await homeAt(q, 'first');
