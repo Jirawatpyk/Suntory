@@ -194,6 +194,17 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Finish after the session has already ended (the page was hidden, then shown again) still shows the Course complete card @FN-03', async ({ page }) => {
+    await page.addInitScript(nameLMS, { name: 'Tan, Mei Ling' });
+    const errors = await open(page); await passed(page); await goTo(page, 'z-closing');
+    await page.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));   // as a bfcache restore or a cancelled unload leaves it: the session is over
+    expect(await page.evaluate(() => window.__terminated)).toBe(1);
+    await page.click('[data-act="next"]'); await page.locator('.t-byeb').waitFor();
+    expect(await page.evaluate(() => ({ terminated: window.__terminated, h1: document.activeElement.textContent }))).toEqual({ terminated: 1, h1: 'Course complete' });
+    expect(errors).toEqual([]);
+  });
+
   test('Finish in a review visit: "You’ve left the review.", light, nothing recorded @FN-04', async ({ page }) => {
     await page.addInitScript(nameLMS, { name: 'Tan, Mei Ling', mode: 'review' });
     const errors = await open(page); await passed(page); await goTo(page, 'z-closing');
@@ -209,6 +220,18 @@ test.describe('with motion off', () => {
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' });
 
+  test('Pause holds the takeaways at real timing: the cards so far stay, the next waits, the picture stops; Play lets them go on @TK-02 @AU-03', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await goTo(page, 't-takeaways');
+    await page.waitForFunction(() => document.querySelectorAll('.t-tk__card.is-on').length === 1 && __course.audio.playing);
+    await page.click('#ftr [data-act="pause"]');
+    const held = () => page.evaluate(() => ({ on: document.querySelectorAll('.t-tk__card.is-on').length, plate: document.querySelector('.t-tk__plate').getAnimations().map(a => a.playState).join() || 'none' }));
+    const a = await held(); await page.waitForTimeout(7000); const b = await held();   // longer than the rest of C9-01's first sentence
+    expect(b.on).toBe(a.on); expect(['paused', 'none']).toContain(b.plate);
+    await page.click('#ftr [data-act="pause"]');
+    await page.waitForFunction(n => document.querySelectorAll('.t-tk__card.is-on').length > n, a.on, { timeout: 15000 });
+    expect(errors).toEqual([]);
+  });
+
   test('the takeaways and the closing move only on their cues and are at rest within 5 s @TK-02 @FN-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
     await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));
@@ -218,7 +241,7 @@ test.describe('with motion', () => {
     expect(await longest()).toBeLessThan(5000);
     await hold(page); await goTo(page, 'z-closing'); await line(page, 0, 0); await page.waitForTimeout(150);
     expect(await page.evaluate(() => document.querySelector('.t-close__badge').getAnimations().length)).toBeGreaterThan(0);
-    expect(await longest()).toBeLessThan(9000);   // the picture's slow push (sf-dur-drift); every other cue ends by 1.6 s
+    expect(await longest()).toBeLessThan(5000);   // the picture's slow push is sf-dur-drift (4.5 s); every other cue ends by 1.6 s
     expect(errors).toEqual([]);
   });
 });

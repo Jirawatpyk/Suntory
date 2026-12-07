@@ -361,7 +361,7 @@ SF.engine = (function () {
        can be pressed again (LMS-06). An LMS that refused the session (LMS-21) records nothing anyway: its warning already says so. */
     finish: function () {
       if (finishing) return; finishing = true;
-      var live = !SF.scorm.viewOnly && !SF.scorm.refused, was = { f: S().f, c: S().c };
+      var live = !SF.scorm.viewOnly && !SF.scorm.refused && !SF.scorm.ended, was = { f: S().f, c: S().c };   // a session already over (pagehide, a bfcache restore) can take nothing more: Finish then only shows the card
       if (live && S().s[2] !== 1) {   // the pass never reached the LMS (a failed save at the result): send it again from the answers
         var Q = SF.assessment.questions(), pct = Math.round(Q.filter(SF.assessment.isRight).length / Q.length * 100), r = COURSE.screens.filter(function (x) { return x.template === 'result'; })[0];
         if (pct >= Math.round(SF.scorm.passMark * 100) && SF.scorm.setResult(pct, true)) { S().s = [Math.max(S().s[0] || 0, pct), Math.max(S().s[1] || 0, 1), 1]; if (r) S().a[r.id] = String(pct); }

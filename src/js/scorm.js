@@ -80,6 +80,7 @@ SF.scorm = (function () {
     version: CFG.version, passMark: CFG.passMark, get isMock() { return mock; },
     get refused() { return refused; },   // an LMS was found but would not start the session (for example the course is already open in another tab)
     get viewOnly() { return viewOnly; },   // browse or review mode
+    get ended() { return finished; },   // the session is over (Leave, Finish, or the page hidden): nothing more can be sent
     get learner() { return learner; },   // the learner's name as the LMS gives it, "Last, First" turned round ('' when there is none)
     /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
     get orphan() { var inside = false; try { inside = window.parent !== window || !!window.opener; } catch (e) { inside = true; } return mock && inside && !window.COURSE_PREVIEW; }, get log() { return logLines; },
