@@ -2675,3 +2675,145 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-pad__body { line-height: 1.45; }
   .t-steps { gap: 4px; }
 }
+
+/* ===== T15 Final Takeaways (TakeawayCard), T16 Closing (ClosingCard) and the Course complete card (CompleteCard, after Finish): the board
+   "After Chapter 8", approved 6 Dec 2026; Style guide 2.19.0. The keyframes t-fa-* are the Final Assessment's (above). Motion only under
+   .sf-motion; every one-off at rest 4.5 s after its cue; Pause holds it (.sf-held). ===== */
+@keyframes t-fa-deal { from { opacity: 0; transform: translateY(-12px) scale(.5); } to { opacity: 1; transform: none; } }
+
+/* ---------- T15 Final Takeaways (dark register) ---------- */
+.sf-main.t-main--tk { display: flex; padding: 0; position: relative; overflow: hidden; }
+.t-tk { flex: 1; position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); min-height: 0; }
+/* the picture: the office at the end of the day, in two depths; on a wide screen a panel on the left, framed on the lit monitor */
+.t-tk__pic { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.t-tk__plate { position: absolute; --w: max(100cqw, calc(100cqh * 2128 / 912)); width: var(--w); aspect-ratio: 2128 / 912;
+  left: calc((100cqw - var(--w)) * var(--cx)); top: calc((100cqh - var(--w) * 912 / 2128) * var(--cy)); transform: scale(1.03); }
+.t-tk__far, .t-tk__key { position: absolute; inset: 0; } .t-tk__far > img, .t-tk__key > img { display: block; width: 100%; height: 100%; }
+.t-tk__key { filter: drop-shadow(0 10px 14px color-mix(in srgb, var(--sf-ink-900) 18%, transparent)); }
+.t-tk__key > .t-tk__glow { position: absolute; inset: 0; opacity: 0; }
+.t-tk.is-key .t-tk__key { transform: translateY(-3px) scale(1.045); }
+.t-tk__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 18%, color-mix(in srgb, var(--sf-night-900) 92%, transparent) 52%); }
+.sf-motion .t-tk:not(.t-tk--seen) .t-tk__plate { animation: t-fa-push var(--sf-dur-drift) var(--sf-ease-out) both; }
+.sf-motion .t-tk.is-key:not(.t-tk--seen) .t-tk__key { animation: t-fa-keypop 2400ms var(--sf-ease-out) both; }
+.sf-motion .t-tk.is-key:not(.t-tk--seen) .t-tk__glow { animation: t-fa-glow var(--sf-dur-light) var(--sf-ease-in-out) 1000ms both; }
+/* the cards */
+.t-tk__col { grid-column: 2; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--sf-space-4); padding: var(--sf-space-6) var(--sf-space-12) var(--sf-space-6) 0; }
+.t-tk__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.t-tk__card { display: flex; align-items: center; gap: var(--sf-space-4); padding: 12px 18px; border-radius: var(--sf-radius-lg); background: color-mix(in srgb, var(--sf-night-800) 88%, transparent);
+  border: 1px solid var(--sf-night-600); opacity: 0; }
+.t-tk__card.is-on { opacity: 1; }
+.sf-motion .t-tk:not(.t-tk--seen) .t-tk__card { transform: translateY(12px); transition: opacity var(--sf-dur-arrive) var(--sf-ease-out), transform var(--sf-dur-arrive) var(--sf-ease-out); }
+.sf-motion .t-tk:not(.t-tk--seen) .t-tk__card.is-on { transform: none; }
+.t-tk__card p { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 700; color: var(--sf-night-fg); text-wrap: pretty; }
+/* each card's cue from the chapter that taught it, in water blue (yellow is kept for the last, the key line) */
+.t-tk__n { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-water-300); color: var(--sf-ink-900); }
+.t-tk__n .sf-icon { width: 17px; height: 17px; }
+.t-tk__mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--sf-signal); text-decoration-thickness: 4px; text-underline-offset: 5px; }
+/* the last card: C9-03 with Chapter 3's approval card (ApprovalClick), a fixed two-column row */
+.t-tk__card--last { display: grid; grid-template-columns: auto minmax(0, 1fr) 236px; align-items: center; border-color: var(--sf-signal); padding-block: 14px; }
+.t-tk__card--last .t-tk__n { background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); }
+.t-tk__card--last p { font-size: 19px; }
+.t-tk .t-rt.t-tk__rt { padding: 0; grid-template-columns: none; grid-template-rows: none; }   /* Chapter 3's .t-rt layout (its padding on a tablet) must not reach this copy of its card */
+.sf-root .t-tk__rt, .t-tk__rt { display: block; flex: none; width: 236px; max-width: none; margin: 0; z-index: 0; }
+.t-tk__rt .t-rt__card { width: 100%; rotate: -2deg; }
+.t-tk__rt .t-rt__req { padding: 12px 14px; gap: 8px; }
+.t-tk__rt .t-rt__lines { gap: 5px; } .t-tk__rt .t-rt__lines i { height: 6px; } .t-tk__rt .t-rt__lines i:nth-child(1) { height: 8px; }
+.t-tk__rt .t-rt__checks { gap: 5px; } .t-tk__rt .t-rt__checks li { font-size: 13px; gap: 8px; }
+.t-tk__rt .t-rt__cb { width: 18px; height: 18px; border-radius: 5px; } .t-tk__rt .t-rt__cb .sf-icon { width: 12px; height: 12px; }
+.t-tk__rt .t-rt__btn { height: 32px; border-radius: 8px; font-size: 14px; }
+.t-tk__rt .t-rt__ptr { left: auto; right: -6px; bottom: -4px; width: 26px; height: 26px; } .t-tk__rt .t-rt__ptr .sf-icon { width: 26px; height: 26px; }
+/* a wide screen: the picture a panel on the left, so the cards never cover it */
+@media (min-width: 1024px) {
+  .t-tk { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .t-tk__pic { right: 45.5%; }
+  .t-tk__pic::after { background: linear-gradient(90deg, transparent 70%, var(--sf-night-900)); }
+}
+/* a narrower desktop (1024 to 1279 px): the cards take more of the width, so C9-03 keeps room beside its approval card (at 1024 × 768 it ran
+   to nine lines and the page scrolled 156 px; sizes.spec) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .t-tk { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } .t-tk__pic { right: 60%; }
+  .t-tk__pic::after { background: linear-gradient(90deg, transparent 55%, var(--sf-night-900) 96%); }   /* the panel's edge falls on the next desk: it fades out before it */
+  .t-tk__col { padding-right: var(--sf-space-8); } .t-tk__card--last { grid-template-columns: auto minmax(0, 1fr) 214px; } .t-tk__rt, .sf-root .t-tk__rt { width: 214px; }
+}
+/* short desktops (720 high and less): the five cards and the approval card fit without a scroll */
+@media (min-width: 768px) and (max-height: 720px) { .t-tk__col { gap: var(--sf-space-3); } .t-tk__card { padding: 9px 16px; } .t-tk__card p { font-size: 16px; } .t-tk__card--last p { font-size: 17px; } }
+@media (min-width: 1024px) and (max-height: 720px) {
+  .t-tk__col { gap: var(--sf-space-2); padding-block: var(--sf-space-4); } .t-tk__list { gap: 8px; }
+  .t-tk__card { padding: 8px 16px; } .t-tk__card p { font-size: 15.5px; } .t-tk__card--last p { font-size: 16.5px; } .t-tk__n { width: 30px; height: 30px; }
+  .t-tk__card--last { padding-block: 8px; grid-template-columns: auto minmax(0, 1fr) 214px; } .t-tk__rt, .sf-root .t-tk__rt { width: 214px; }
+  .t-tk__rt .t-rt__req { padding: 9px 12px; gap: 6px; } .t-tk__rt .t-rt__checks li { font-size: 12px; } .t-tk__rt .t-rt__btn { height: 28px; }
+}
+@media (min-width: 1024px) and (max-height: 660px) { .t-tk__rt .t-rt__lines { display: none; } .t-tk__card p { font-size: 15px; } }
+/* zoomed in, or a short tablet: the takeaways may run longer than the window, so the page scrolls rather than cutting cards off (WCAG 1.4.4, 1.4.10) */
+@media (max-width: 1023px) and (min-width: 768px) { .sf-main.t-main--tk { overflow: visible; } .t-tk { min-height: auto; } }
+@media (min-width: 1024px) and (max-height: 620px) { .sf-main.t-main--tk { overflow: visible; } .t-tk { min-height: auto; } .t-tk__pic { position: absolute; } }
+/* a tablet: the picture a band on top, framed close on the lit monitor */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .t-tk { grid-template-columns: minmax(0, 1fr); grid-template-rows: 210px auto; }
+  .t-tk__pic { position: relative; grid-row: 1; } .t-tk__pic::after { background: linear-gradient(transparent 40%, var(--sf-night-900)); }
+  .t-tk__plate { --w: calc(max(100cqw, calc(100cqh * 2128 / 912)) * 2.2); }
+  .t-tk__col { grid-column: 1; grid-row: 2; padding: 0 var(--sf-space-10) var(--sf-space-8); }
+}
+/* a phone: the page scrolls; each card is brought into view as it arrives (takeaways.js) */
+@media (max-width: 767px) {
+  .sf-main.t-main--tk { display: block; overflow: visible; }
+  .t-tk { display: flex; flex-direction: column; }
+  .t-tk__pic { position: relative; height: 170px; flex: none; } .t-tk__pic::after { background: linear-gradient(transparent 35%, var(--sf-night-900)); }
+  .t-tk__col { padding: 0 var(--sf-space-4) var(--sf-space-6); gap: var(--sf-space-3); }
+  .t-tk__card { padding: 10px 14px; gap: var(--sf-space-3); align-items: flex-start; } .t-tk__card p { font-size: 15px; }
+  .t-tk__card--last { grid-template-columns: auto minmax(0, 1fr); } .t-tk__card--last p { font-size: 17px; }
+  .t-tk__card--last .t-tk__rt { grid-column: 1 / -1; justify-self: center; margin: 4px auto 0; }
+}
+
+/* ---------- T16 Closing ---------- */
+.sf-main.t-main--close { display: flex; padding: 0; position: relative; overflow: hidden; }
+.t-close { flex: 1; position: relative; display: grid; place-items: center; padding: var(--sf-space-8); min-height: 0; }
+.t-close__pic { position: absolute; inset: 0; overflow: hidden; }
+.t-close__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.03); }
+.t-close__pic::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 80% at 50% 55%, color-mix(in srgb, var(--sf-bg-canvas) 55%, transparent), transparent 75%); }
+.sf-motion .t-close:not(.t-close--seen) .t-close__pic img { animation: t-fa-push var(--sf-dur-drift) var(--sf-ease-out) both; }
+.t-close__card { position: relative; z-index: 1; width: min(100%, 640px); display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-4); padding: var(--sf-space-10) var(--sf-space-12);
+  text-align: center; border-radius: var(--sf-radius-2xl); background: color-mix(in srgb, var(--sf-bg-surface) 95%, transparent); box-shadow: var(--sf-shadow-lg); }
+.t-close__badge { margin: 0; display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); font-weight: 800; opacity: 0; }
+.t-close__badge .sf-icon { width: 26px; height: 26px; }
+.t-close.is-on .t-close__badge { opacity: 1; }
+.t-close__h { margin: 0; font-size: 34px; line-height: 1.2; font-weight: 800; text-wrap: balance; }
+.t-close__done { margin: 0; font-size: 17px; line-height: 1.5; color: var(--sf-fg-muted); text-wrap: pretty; }
+/* the ten areas, done (blue: the result's green means a right answer) */
+.t-close__areas { margin: var(--sf-space-2) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.t-close__areas li { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-water-200); color: var(--sf-ink-900); }
+.t-close__areas .sf-icon { width: 18px; height: 18px; }
+.sf-motion .t-close:not(.t-close--seen) .t-close__card { animation: t-fa-in var(--sf-dur-story) var(--sf-ease-out) 250ms both; }
+.sf-motion .t-close.is-on:not(.t-close--seen) .t-close__badge { animation: t-fa-stamp 520ms var(--sf-ease-pop) 300ms both; }
+.sf-motion .t-close.is-on:not(.t-close--seen) .t-close__areas li { animation: t-fa-deal var(--sf-dur-word) var(--sf-ease-pop) calc(800ms + var(--k) * 70ms) both; }
+/* a tablet and a phone: the room framed on its desks, the card higher */
+@media (max-width: 1023px) { .t-close__pic img { object-position: 78% 62% !important; } .t-close { place-items: start center; padding-top: var(--sf-space-12); } }
+@media (max-width: 767px) {
+  .t-close { padding: var(--sf-space-5) var(--sf-space-4); } .t-close__card { padding: var(--sf-space-8) var(--sf-space-5); } .t-close__h { font-size: 26px; } .t-close__done { font-size: 16px; }
+  .t-close__areas { display: grid; grid-template-columns: repeat(5, 36px); }
+}
+@media (max-width: 359px) { .t-close { padding: var(--sf-space-3); } .t-close__card { padding: var(--sf-space-5) var(--sf-space-4); gap: var(--sf-space-2); } .t-close__h { font-size: 24px; } }   /* 320 × 568: the card fits above the footer */
+
+/* a phone under 390 px: Finish is longer than Next, so its arrow goes and the footer keeps one row (sizes.spec); the word stays (LY-16) */
+@media (max-width: 389px) {
+  .sf-main.t-main--close ~ .sf-footer [data-act="next"] .sf-icon--btn { display: none; }
+}
+/* ---------- Course complete (CompleteCard): after Finish, where the window stays (engine.js finish(); FN-04) ---------- */
+.sf-main.t-main--byeb { display: flex; padding: 0; position: relative; overflow: hidden; min-height: 100dvh; }
+.t-byeb { flex: 1; position: relative; display: grid; place-items: center; padding: var(--sf-space-12) var(--sf-space-5) var(--sf-space-8); overflow: hidden;
+  background: radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--sf-water-600) 45%, transparent), transparent 70%), var(--sf-night-900); }
+.t-byeb__card { position: relative; z-index: 1; width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-3); padding: var(--sf-space-12) var(--sf-space-10) var(--sf-space-8);
+  text-align: center; border-radius: var(--sf-radius-lg); box-shadow: 0 30px 70px color-mix(in srgb, var(--sf-ink-900) 40%, transparent); }
+.sf-root .t-byeb__card[data-theme] { background: var(--sf-bg-surface); }   /* the card is white (CompleteCard); .sf-root [data-theme] would give it the light canvas */
+.t-byeb__seal { position: absolute; top: -40px; width: 80px; height: 80px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-bg-highlight); color: var(--sf-fg-on-highlight); box-shadow: 0 0 0 6px var(--sf-white), var(--sf-shadow-md); }
+.t-byeb__seal .sf-icon { width: 44px; height: 44px; }
+.t-byeb__badge { margin: var(--sf-space-3) 0 0; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sf-fg-accent); }
+.t-byeb__name { margin: 0; font-size: 36px; line-height: 1.15; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
+.t-byeb__course { margin: 0; display: flex; flex-direction: column; gap: 2px; } .t-byeb__course b { font-size: 18px; } .t-byeb__course span { font-size: 14px; color: var(--sf-fg-muted); }
+.t-byeb__day { margin-top: var(--sf-space-2); font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--sf-fg-accent); }
+.t-byeb__done { margin: var(--sf-space-2) 0 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--sf-fg-default); text-wrap: pretty; max-width: 420px; }
+.t-byeb__close { margin: var(--sf-space-3) 0 0; padding-top: var(--sf-space-3); border-top: 1px solid var(--sf-border-subtle); font-size: 14px; color: var(--sf-fg-muted); align-self: stretch; }
+.sf-motion .t-byeb__card { animation: t-fa-in var(--sf-dur-story) var(--sf-ease-out) both; }
+.sf-motion .t-byeb__seal { animation: t-fa-stamp 560ms var(--sf-ease-pop) 600ms both; }
+.sf-motion .t-byeb__name { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) 900ms both; }
+@media (max-width: 767px) { .t-byeb__card { padding: var(--sf-space-10) var(--sf-space-5) var(--sf-space-6); } .t-byeb__name { font-size: 28px; } }

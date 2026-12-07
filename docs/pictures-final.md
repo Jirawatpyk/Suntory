@@ -1,4 +1,4 @@
-# Final Assessment pictures: one per question
+# After Chapter 8 pictures: one per question, and the Final Takeaways
 
 The Final Assessment's ten questions (`src/data/assessment.js`, rules QU-08 and QU-13) each have a picture of the situation, made by the user with Grok on 6 Dec 2026 (board "After Chapter 8" on the Design canvas, approved 6 Dec 2026). Each is seen in two depths (ScenarioCard, template `question`): the plate pushes in once, its key thing comes forward and glows once. The key thing is only what the scenario already says, never the answer.
 
@@ -21,6 +21,15 @@ What was chosen and why (6 Dec 2026, board decisions E8 and E12):
 - **q3 and q5:** QP-03-2 is in the set's look; QP-05-2 has no set, so QP-05 stays. The other takes are kept in `Backgrounds/`, unused.
 - **q1 and q7** keep the standard motion only: their own (the receipts lifted "to check"; the machine's light) pointed at the answer.
 - The old `qp-purchase.webp` and `qp-login.webp` (made for the sample questions) were replaced by QP-04 and QP-06.
+
+## The Final Takeaways (TK-01)
+
+| Id | Screen | Key thing | Master (in `../Backgrounds/`) | Segments | Layers config | In the course |
+|---|---|---|---|---|---|---|
+| TK-01 | `t-takeaways` | the lit monitor with its approval screen (the checks and the yellow button) | `TK-01.jpg` | `segments TK-01/` | `tools/layers/tk01.json` (`near_within`) | `tk01-far`, `-near`, `-glow.webp` |
+
+The office at the end of the day, lights low (the user, Grok, 6 Dec 2026; board "After Chapter 8", E15). 2128 × 912, the course's wide scenes' shape. Two depths, as the questions: the plate pushes in once (`sf-dur-drift`), the monitor comes forward and its glow comes up once (TK-02). The approval screen is drawn without words, so Chapter 3's approval card beside C9-03 is the one that reads. The closing screen (`z-closing`) has no new picture: it reuses Chapter 1's team area (`bg-team-area.webp`), where the course began.
+
 
 ## The prompts
 

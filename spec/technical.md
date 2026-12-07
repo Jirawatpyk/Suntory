@@ -1,7 +1,7 @@
 # Technical / LMS specification
 
 What the course says to the LMS and when. SCORM 1.2 and SCORM 2004 are built from one source. Marks are explained in `README.md`.
-Draft: the Finish rules are final only when the closing screen (T12) is built, and the MySU rules when the test account arrives.
+Draft: the MySU rules are final when the test account arrives. The Finish button is built (the closing screen, FN-03, 7 Dec 2026).
 
 ## Connection
 - **LMS-01** `test` The course finds the LMS API (`API` on SCORM 1.2, `API_1484_11` on 2004): it looks up to 12 frames above itself, then in the window that opened it. With no LMS it runs on a built-in mock that keeps progress in the browser. A package of one SCORM version in an LMS that offers only the other finds nothing (then LMS-19 applies).
@@ -27,7 +27,7 @@ Draft: the Finish rules are final only when the closing screen (T12) is built, a
 
 ## Leaving
 - **LMS-13** `test` Every exit suspends (`exit = suspend`), Finish too (LMS-18), also after a pass, and sends the session time (1.2 `HHHH:MM:SS.SS`, 2004 `PT#H#M#S`); the learner comes back to the screen they left. On 2004, Leave course and Finish also send a navigation request: `suspendAll` while the course is not complete, `exitAll` once it is (on SCORM Cloud a session that ends with `suspendAll` is not rolled up, so a pass made in that session showed as "unknown"; with `exitAll` and `exit = suspend` it shows complete and the next launch still resumes; run 4, 12 Nov). Closing the window sends no request (there is no time for it). The session is ended once, and nothing is sent after it.
-- **LMS-14** `test` The LMS adapter's Finish call sends no result (that is already recorded) and, by default, exits like Leave after a pass (`exit = suspend`; 2004 `exitAll`), see LMS-13 and LMS-18. With `COURSE_CFG.finishEndsAttempt = true` it ends the attempt instead (1.2 `exit` empty; 2004 `exit = normal` and `exitAll`), but only when the course is complete. The Finish button itself is T12.
+- **LMS-14** `test` The LMS adapter's Finish call sends no result (that is already recorded) and, by default, exits like Leave after a pass (`exit = suspend`; 2004 `exitAll`), see LMS-13 and LMS-18. With `COURSE_CFG.finishEndsAttempt = true` it ends the attempt instead (1.2 `exit` empty; 2004 `exit = normal` and `exitAll`), but only when the course is complete. The Finish button itself is on the closing screen (FN-03).
 
 ## Package
 - **LMS-15** `manual` Both packages upload to SCORM Cloud with no manifest warning and no API error (run 1 to 3, 11 Nov 2026; see the project note "Course on SCORM Cloud: test results").

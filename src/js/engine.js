@@ -7,7 +7,7 @@ SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, holdUntil = 0,
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
-      CALM = /[?&]fast=1/.test(location.search), part = null, entering = 0;   // the tests' fast mode has no page transition; part: the section on screen (SH-33)
+      CALM = /[?&]fast=1/.test(location.search), part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   function S() { return SF.state.data; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -199,6 +199,7 @@ SF.engine = (function () {
       stickyHeader: function () { return getComputedStyle(document.getElementById('hdr')).position === 'sticky'; },
       isCurrent: function () { return cur === i; },
       forward: function () { SF.engine.next(); },   // as Next
+      finish: function () { if (cur === i && Date.now() >= moved) SF.engine.finish(); },   // Finish on the closing screen (T16, FN-03); not the second click of a double click on the screen before (open at once on a later visit)
       save: function () { SF.state.save(); },
       /* The Final Assessment's progress (T06). result: [best score %, attempts, passed 1 or 0], read only. */
       get result() { return S().s.slice(); },
@@ -351,6 +352,41 @@ SF.engine = (function () {
     currentChapterLabel: function () { return label(chapterOf(cur < 0 ? S().m : cur)); },
     get current() { return cur; },
     startOver: function () { var p = S().p, s = S().s; SF.state.reset(); S().p = p; S().s = s; SF.state.save(); home(); },   // preferences stay; so does the record of attempts and best score, which the LMS also keeps
+    /* Finish on the closing screen (FN-03 to FN-05, LMS-14, LMS-18): the learner is done. The course is marked finished (progress 1), saved,
+       and the session ends as every exit does: suspended (with SCORM 2004's exitAll once complete), so the LMS never starts an empty attempt
+       over a pass. Where the window stays, the Course complete card (CompleteCard, the dark register) says so, with the learner's name from
+       the LMS (never saved by the course), the course, the day and the best score. A review visit sends nothing and says so, as Leave does.
+       The session is ended only once the LMS holds the pass and the save went through (FN-03; SCORM review, 7 Dec 2026): a pass the LMS did
+       not take at the result is sent again here, and if that or the save fails the closing screen stays, with the save warning, and Finish
+       can be pressed again (LMS-06). An LMS that refused the session (LMS-21) records nothing anyway: its warning already says so. */
+    finish: function () {
+      if (finishing) return; finishing = true;
+      var live = !SF.scorm.viewOnly && !SF.scorm.refused && !SF.scorm.ended, was = { f: S().f, c: S().c };   // a session already over (pagehide, a bfcache restore) can take nothing more: Finish then only shows the card
+      if (live && S().s[2] !== 1) {   // the pass never reached the LMS (a failed save at the result): send it again from the answers
+        var Q = SF.assessment.questions(), pct = Math.round(Q.filter(SF.assessment.isRight).length / Q.length * 100), r = COURSE.screens.filter(function (x) { return x.template === 'result'; })[0];
+        if (pct >= Math.round(SF.scorm.passMark * 100) && SF.scorm.setResult(pct, true)) { S().s = [Math.max(S().s[0] || 0, pct), Math.max(S().s[1] || 0, 1), 1]; if (r) S().a[r.id] = String(pct); }
+        else { SF.chrome.notice('save'); finishing = false; return; }
+      }
+      S().f = 1; S().c = -1;   // finished (progress 1); its place is course home, so a reopened course opens there, complete (FN-05)
+      if (!SF.state.save() && live) { S().f = was.f; S().c = was.c; finishing = false; return; }   // the save warning is up (app.js retries every 10 s); nothing is ended
+      SF.audio.stop(); SF.music.screen(null); SF.scorm.finish(true, true);
+      SF.chrome.hideChrome(); SF.chrome.clearNotice('sound'); SF.chrome.announce('');   // nothing left in the live region to be read after the card ("You can continue." was the closing screen's)
+      if (SF.scorm.viewOnly) {
+        theme(false);
+        setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">You can close this window.</p></section>');
+      } else {
+        theme(true);
+        var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
+        var best = S().s[0] || 0, done = (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', best);
+        var now = new Date(), day = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), iso = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+        setMain('t-main--byeb', '<div class="t-byeb"><section class="t-byeb__card" data-theme="light" aria-labelledby="bye-t"><span class="t-byeb__seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' +
+          '<h1 id="bye-t" class="t-byeb__badge">' + h(COURSE.home.doneBadge) + '</h1><p class="t-byeb__name">' + h(name || COURSE.title) + '</p>' +
+          '<p class="t-byeb__course">' + (name ? '<b>' + h(COURSE.title) + '</b>' : '') + '<span>' + h(COURSE.org) + '</span><time class="t-byeb__day" datetime="' + iso + '">' + h(day) + '</time></p>' +
+          '<p class="t-byeb__done">' + h(done) + '</p><p class="t-byeb__close">You can close this window.</p></section></div>');
+      }
+      focusMain();
+      try { if (window.top === window) window.close(); } catch (e) {}
+    },
     leave: function () {
       SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
       SF.chrome.hideChrome(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)

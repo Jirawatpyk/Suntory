@@ -76,7 +76,7 @@ for (const ver of ['1.2', '2004']) {
       ok('[SH-08] progress saved on the old end placeholder z-stub resumes on z-closing, with the takeaways before it open'); await p.close();
     });
 
-    test('the result, Finish, and reopening after Finish', { tag: ['@LMS-08', '@LMS-09', '@LMS-10', '@LMS-14', '@LMS-18', '@LMS-02', '@SH-18'] }, async ({ browser }) => {
+    test('the result, Finish, and reopening after Finish', { tag: ['@LMS-08', '@LMS-09', '@LMS-10', '@LMS-14', '@LMS-18', '@LMS-02', '@SH-18', '@FN-03', '@FN-05'] }, async ({ browser }) => {
       const open = opener(browser);
       let p = await open({}); await p.click('#gate-go');
       await p.evaluate(() => __course.scorm.setResult(70, false)); let st = await p.evaluate(() => __store);
@@ -85,7 +85,13 @@ for (const ver of ['1.2', '2004']) {
       await p.evaluate(() => __course.scorm.setResult(90, true)); st = await p.evaluate(() => __store);
       assert.equal(st[K.raw], '90'); if (ver === '1.2') assert.equal(st[K.status], 'passed'); else { assert.equal(st[K.status], 'completed'); assert.equal(st['cmi.success_status'], 'passed'); } ok('[LMS-09] pass after a fail: score 90, and the pass and completion reach the LMS at once');
       await p.evaluate(() => __course.scorm.setResult(40, false)); st = await p.evaluate(() => __store); assert.equal(st[K.raw], '90'); assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); ok('[LMS-10] a later fail changes nothing in the LMS');
-      const sentByFinish = await p.evaluate(() => { const n = __calls.length; __course.scorm.finish(true, true); return __calls.slice(n).filter(c => /score|status=|success/.test(c)).length; }); assert.equal(sentByFinish, 0); st = await p.evaluate(() => __store);
+      // the learner reaches the closing screen and presses Finish (FN-03): the real button, not the adapter's call
+      await p.evaluate(() => { const d = __course.state.data, z = COURSE.screens.findIndex(s => s.id === 'z-closing'); d.s = [90, 1, 1]; d.m = z; __course.engine.go(z); });
+      await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
+      const n0 = await p.evaluate(() => __calls.length); await p.click('[data-act="next"]'); await p.waitForSelector('.t-byeb');
+      const sentByFinish = await p.evaluate(n => __calls.slice(n).filter(c => /score|status=|success/.test(c)).length, n0); assert.equal(sentByFinish, 0); st = await p.evaluate(() => __store);
+      assert.equal(JSON.parse(st['cmi.suspend_data']).f, 1); assert.equal(JSON.parse(st['cmi.suspend_data']).c, ''); if (ver === '2004') assert.equal(Number(st['cmi.progress_measure']), 1);
+      ok('[FN-03] Finish on the closing screen marks the course finished (progress 1) and its place course home');
       assert.equal(st[K.status], ver === '1.2' ? 'passed' : 'completed'); if (ver === '2004') { assert.equal(st['cmi.success_status'], 'passed'); assert.equal(st['adl.nav.request'], 'exitAll'); }
       assert.equal(st[K.exit], 'suspend'); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1);
       ok('[LMS-14 LMS-18] Finish sends no result and suspends the attempt: the record stays ' + (ver === '1.2' ? 'passed' : 'completed + passed') + ', exit=suspend' + (ver === '2004' ? ', exitAll so the LMS rolls the result up' : '')); await p.close();
@@ -93,7 +99,9 @@ for (const ver of ['1.2', '2004']) {
       const kept = Object.assign({}, st, { [entry]: 'resume' }); delete kept['adl.nav.request'];
       p = await open(kept); const after = await p.evaluate(() => ({ st: Object.assign({}, __store), sets: __calls.filter(c => /status=|success|score/.test(c)) }));
       assert.deepEqual(after.sets, []); assert.equal(after.st[K.status], ver === '1.2' ? 'passed' : 'completed');
-      ok('[LMS-18 LMS-02] reopened as the same attempt: launch writes no status or score over the pass; still ' + (ver === '1.2' ? 'passed' : 'completed and passed')); await p.close();
+      ok('[LMS-18 LMS-02] reopened as the same attempt: launch writes no status or score over the pass; still ' + (ver === '1.2' ? 'passed' : 'completed and passed'));
+      assert.equal((await p.textContent('#gate-go')).trim(), 'Resume course'); await p.click('#gate-go'); await p.waitForSelector('#home-t');
+      assert.ok((await p.textContent('#main')).includes('Course complete')); ok('[FN-05] reopened after Finish: "Resume course" opens course home, complete'); await p.close();
       // the switch for an LMS that needs Finish to end the attempt
       p = await open({}, 0, { finishEndsAttempt: true });
       await p.evaluate(() => { __course.scorm.setResult(90, true); __course.scorm.finish(true, true); }); st = await p.evaluate(() => __store);

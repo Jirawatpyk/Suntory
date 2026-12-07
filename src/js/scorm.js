@@ -7,6 +7,7 @@ SF.scorm = (function () {
   var CFG = window.COURSE_CFG || { version: '2004', passMark: 0.8 };
   var IS12 = CFG.version === '1.2';
   var startTime = Date.now(), finished = false, logLines = [], api, mock = false, onError = null, refused = false,
+      learner = '',   // the learner's name (cmi.learner_name / student_name), read at init
       viewOnly = false;   // the LMS opened the course in browse or review mode: nothing about this visit may be recorded (LMS-23)
 
   function log(msg) { logLines.push(new Date().toISOString().substr(11, 8) + '  ' + msg); if (logLines.length > 400) logLines.shift(); }
@@ -79,6 +80,8 @@ SF.scorm = (function () {
     version: CFG.version, passMark: CFG.passMark, get isMock() { return mock; },
     get refused() { return refused; },   // an LMS was found but would not start the session (for example the course is already open in another tab)
     get viewOnly() { return viewOnly; },   // browse or review mode
+    get ended() { return finished; },   // the session is over (Leave, Finish, or the page hidden): nothing more can be sent
+    get learner() { return learner; },   // the learner's name as the LMS gives it, "Last, First" turned round ('' when there is none)
     /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
     get orphan() { var inside = false; try { inside = window.parent !== window || !!window.opener; } catch (e) { inside = true; } return mock && inside && !window.COURSE_PREVIEW; }, get log() { return logLines; },
     /* Start the session. Returns { ok, name, entry, suspend }. The course is "incomplete" from the first launch. */
@@ -89,6 +92,7 @@ SF.scorm = (function () {
       var ok = String(call('init', '')) === 'true'; refused = !mock && !ok;
       var name = get(E.name);
       if (name.indexOf(',') > -1) name = name.split(',').reverse().join(' ').trim();
+      learner = name;   // kept in memory for the Course complete card only (FN-04); never saved by the course
       var out = { ok: ok, name: name, entry: get(E.entry), suspend: get(E.suspend) };
       viewOnly = !mock && /^(browse|review)$/.test(get(E.mode));
       if (viewOnly) { log('lesson mode ' + get(E.mode) + ': nothing is sent'); }

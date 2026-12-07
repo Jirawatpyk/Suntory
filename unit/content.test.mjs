@@ -1,6 +1,6 @@
 // The words of the course against the VO script. Moved from test/content.cjs.
 // Every spoken line anywhere in the course data must be the script's line with the same ID, word for word; an ID is used once;
-// no line is invented. The script lines not yet in the course are listed (their chapters are not built).
+// no line is invented; every line of the script is in the course (the whole course is built since 7 Dec 2026).
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -40,9 +40,9 @@ test('[AU-10] each spoken line in the course is the VO script v1.2 line of the s
 });
 
 test('[AU-10] every line of the built chapters is in the course', () => {
-  const builtCh = Object.keys(COURSE.built).map(Number), have = new Set(real.map(l => l.id));
+  const builtCh = Object.keys(COURSE.built).map(k => ({ takeaways: 9, closing: 9 })[k] || Number(k)), have = new Set(real.map(l => l.id));   // the ending's lines are C9-01 to C9-04
   expect(builtCh.length).toBeGreaterThanOrEqual(5);
   expect(script.filter(l => builtCh.includes(+l.id[1]) && !have.has(l.id)).map(l => l.id)).toEqual([]);
-  const todo = script.filter(l => !have.has(l.id)).map(l => l.id);
-  console.log('not in the course yet (' + todo.length + ' of ' + script.length + '): ' + todo.join(' '));
+  expect(builtCh).toContain(9);
+  expect(script.filter(l => !have.has(l.id)).map(l => l.id), 'every line of the script is in the course since 7 Dec 2026').toEqual([]);
 });
