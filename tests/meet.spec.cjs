@@ -217,9 +217,10 @@ test('the dark register: the room still darkens and the six cards stay deep, the
     const cols = s => s.match(/(rgba?|color)\([^)]*\)/g), dim = cols(getComputedStyle(document.querySelector('.t-meet__dim')).backgroundImage), card = document.querySelector('.t-watch__cards li'), cs = getComputedStyle(card);
     const ink = cols(cs.backgroundImage).map(lum), text = lum(cs.color), edge = lum(cs.borderTopColor);
     const box = getComputedStyle(document.querySelector('.t-slip__row--you.is-on .t-slip__box')), slip = lum(getComputedStyle(document.querySelector('.t-slip')).backgroundColor), b = lum(box.borderTopColor);
-    return { dark: document.body.getAttribute('data-theme'), dimDark: dim.every(x => lum(x) < 0.1), ratio: (text + 0.05) / (Math.max(...ink) + 0.05), edge: edge > 0.5, box: (Math.max(b, slip) + 0.05) / (Math.min(b, slip) + 0.05) }; });
-  assert.deepEqual([c.dark, c.dimDark, c.ratio >= 4.5, c.edge, c.box >= 3], ['dark', true, true, true, true], JSON.stringify(c));
-  check('[ME-12] dark register: the dim is deep ink, the cards deep with pale numbers (4.5 : 1 or more) and a pale edge; the empty box of your own checks keeps its outline (3 : 1)');
+    const tok = ['--sf-scene-dim-start', '--sf-scene-dim-end'].map(n => { const e = document.createElement('i'); e.style.color = getComputedStyle(document.body).getPropertyValue(n); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+    return { dark: document.body.getAttribute('data-theme'), dimDark: dim.every(x => lum(x) < 0.1), tokens: tok.every(Boolean) && tok.join() === dim.join(), ratio: (text + 0.05) / (Math.max(...ink) + 0.05), edge: edge > 0.5, box: (Math.max(b, slip) + 0.05) / (Math.min(b, slip) + 0.05) }; });
+  assert.deepEqual([c.dark, c.dimDark, c.tokens, c.ratio >= 4.5, c.edge, c.box >= 3], ['dark', true, true, true, true, true], JSON.stringify(c));
+  check('[ME-12] dark register: the dim is deep ink, the Style guide’s sf-scene-dim-start and -end, the cards deep with pale numbers (4.5 : 1 or more) and a pale edge; the empty box of your own checks keeps its outline (3 : 1)');
   await p.close();
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
@@ -257,4 +258,25 @@ test('the focus line of the data starts the focus pull: with focus.line 1 the ro
   const first = await soft(); await line(p, 1); const second = await soft();
   assert.deepEqual([first, second], ['0', '1']); check('[MO-21] the focus pull starts at the data’s focus line, not always at the first');
   await p.close(); assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
+test('a very short window (844 × 390, 640 × 360): both screens as on a phone, what arrives under the picture, and nothing moves the page while the lines play @ME-09 @LY-14 @LY-17', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors);
+  for (const [w, hh] of [[844, 390], [640, 360]]) {
+    const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' });
+    await held(p, 'c4-meet'); for (let i = 0; i < 3; i++) { await line(p, i); await at(p, i, 1); }
+    const m = await p.evaluate(() => { const sc = document.querySelector('.t-meet .sf-scene').getBoundingClientRect(), tr = document.querySelector('.t-meet__traits').getBoundingClientRect();
+      return { w: sc.width, under: tr.top >= sc.bottom - 1, bubble: getComputedStyle(document.querySelector('.t-meet__say .sf-bubble')).display }; });
+    assert.deepEqual([w < 768 || m.w <= 561, m.under, m.bubble], [true, true, 'none'], w + ' c4-meet ' + JSON.stringify(m));   // the 560 px cap is from 768 px, as T03's
+    await held(p, 'c4-trust'); await line(p, 0); await at(p, 0, 1);
+    const t = await p.evaluate(() => { const sc = document.querySelector('.t-meet .sf-scene').getBoundingClientRect(), col = document.querySelector('.t-meet__col').getBoundingClientRect(); return { under: col.top >= sc.bottom - 1 }; });
+    assert.deepEqual(t, { under: true }, w + ' c4-trust'); await p.close();
+  }
+  check('[ME-09 LY-14] 844 × 390 and 640 × 360: the picture at most 560 px wide (from 768 px), the traits and the slip column under it, no bubbles');
+  const p = await page({ width: 640, height: 360 }, { reducedMotion: 'reduce' }, '');
+  await go(p, 'c4-trust'); let y = 0, n = 0;
+  while (await p.evaluate(() => SF.audio.playing)) { y = Math.max(y, await p.evaluate(() => scrollY)); n++; await p.waitForTimeout(300); }
+  assert.ok(n > 10, 'the narration did not play: ' + n); assert.equal(y, 0, 'the page was moved while the lines played');
+  check('[ME-09 LY-17] 640 × 360, at the Narrator’s pace: nothing moves the page while c4-trust’s lines play'); await p.close();
+  assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
 });
