@@ -24,7 +24,7 @@
       var x = k === 0 ? 4 : k === n - 1 ? 96 : 28 + (k - 1) * (48 / (n - 3));   // the start alone, far back; the moments close together, late
       return '<li class="t-tl__pt' + (p.pic ? ' has-pic' : '') + (k === 0 ? ' is-first' : k === n - 1 ? ' is-last' : '') + '" data-key="' + h(p.key) + '" style="--x:' + x + '%">' +
         (p.pic ? SF.surface.frame(p.pic).replace('t-strip__pic', 't-strip__pic t-tl__pic') : '') + '<i class="t-tl__dot" aria-hidden="true"></i>' +
-        '<span class="t-tl__label">' + (p.when ? '<b>' + h(p.when) + '</b>' : '') + h(p.label) + '</span><span class="t-tl__pins"></span></li>'; }).join('') + '</ol></div>';
+        '<span class="t-tl__label">' + (p.when ? '<b>' + h(p.when) + '</b>' : '') + h(p.label) + '</span><span class="t-tl__pins">' + (sc.gates || []).map(function (g, k) { return g.point === p.key ? '<span class="t-pin is-waiting" data-g="' + k + '">' + h(g.tag) + '</span>' : ''; }).join('') + '</span></li>'; }).join('') + '</ol></div>';
   }
   SF.templates.casefile = {
     layout: 'story', ownAudio: true, mainClass: 't-main--c8',
@@ -60,9 +60,11 @@
       var group = root.querySelector('.t-pq__btns'), btns = [].slice.call(group.children), fb = root.querySelector('.t-pq__fb');
       var vote = /^(y|n)$/.test(ctx.answer || '') ? ctx.answer : null, heard = ctx.answer === 'i';
       function rewound(now) { root.classList.add('is-rewound'); if (now) root.classList.add('t-c8--seen'); }
+      /* each check's pin is drawn from the start but not shown (is-waiting: unseen and unread), so on a phone its row keeps the pin's room and its
+         words never wrap again when the pin arrives (they moved the rows under them 11 px: Chapter 8 check, 7 Dec 2026) */
       function pin(k) {
-        var g = sc.gates[k], p = pts[g.point]; if (!p || p.querySelector('[data-g="' + k + '"]')) return;
-        p.querySelector('.t-tl__pins').insertAdjacentHTML('beforeend', '<span class="t-pin" data-g="' + k + '">' + h(g.tag) + '</span>');
+        var el = root.querySelector('.t-tl__pins [data-g="' + k + '"]'); if (!el || !el.classList.contains('is-waiting')) return;
+        el.classList.remove('is-waiting');
         var li = fb.querySelectorAll('.t-checks li')[k]; if (li) li.classList.add('is-on');
       }
       function draw() {
@@ -82,7 +84,7 @@
         if (seen) { follow(1); root.classList.add('is-reflect'); }
         else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
         /* Replay: the feedback again takes its pins off, so they come with their words again, as the findings' stamps do (AU-04) */
-        var went = false, unpin = function () { [].forEach.call(root.querySelectorAll('.t-tl__pins .t-pin, .t-checks li.is-on'), function (el) { if (el.tagName === 'LI') el.classList.remove('is-on'); else el.remove(); }); };
+        var went = false, unpin = function () { [].forEach.call(root.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting), .t-checks li.is-on'), function (el) { if (el.tagName === 'LI') el.classList.remove('is-on'); else el.classList.add('is-waiting'); }); };
         ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onLine: function () { if (went) unpin(); went = true; }, onProgress: function (_, i, f) { follow(f); } });
         SF.chrome.show(fb, fb);   // brought into view where the page scrolls (LY-12), with Next in a very short window
       }

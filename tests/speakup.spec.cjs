@@ -194,10 +194,10 @@ test.describe('with motion off', () => {
     expect(await page.locator('.t-pq__prompt').isHidden()).toBe(true);
     expect(await page.evaluate(() => __course.state.data.a['c8-prevent'])).toBe('y');
     await page.waitForSelector('.t-pq__fb .sf-feedback');   // after the beat (none in the fast mode)
-    expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length)).toBe(0);
+    expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(0);
     const t = await page.evaluate(() => COURSE.screens.find(s => s.id === 'c8-prevent').feedback.text), del = await page.evaluate(t => SF.words.startOf('verification that services', t), t);
     await line(page, 0, just(del));
-    const pins = () => page.evaluate(() => [...document.querySelectorAll('.t-tl__pt')].map(p => p.dataset.key + ':' + [...p.querySelectorAll('.t-pin')].map(g => g.textContent).join(',')).filter(x => !x.endsWith(':')));
+    const pins = () => page.evaluate(() => [...document.querySelectorAll('.t-tl__pt')].map(p => p.dataset.key + ':' + [...p.querySelectorAll('.t-pin:not(.is-waiting)')].map(g => g.textContent).join(',')).filter(x => !x.endsWith(':')));
     expect(await pins()).toEqual(['setup:Approval', 'm2:Delivery']);
     await line(page, 0, 1);
     expect(await pins()).toEqual(['setup:Approval', 'm2:Delivery', 'm3:Payment', 'm4:Review', 'm6:Handover']);
@@ -212,7 +212,7 @@ test.describe('with motion off', () => {
     await open(page, SIZES.desktop); await hold(page);
     await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'n'; __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c8-prevent') + 1; });   // heard: the screen is complete
     await goTo(page, 'c8-prevent');
-    const r = await page.evaluate(() => ({ pressed: document.querySelector('[data-v="n"]').getAttribute('aria-pressed'), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin').length,
+    const r = await page.evaluate(() => ({ pressed: document.querySelector('[data-v="n"]').getAttribute('aria-pressed'), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length,
       rewound: document.querySelector('.t-case8').classList.contains('is-rewound'), head: document.querySelector('.sf-feedback__head').textContent.trim() }));
     expect(r).toEqual({ pressed: 'true', fb: true, pins: 5, rewound: true, head: 'Looking back, it could have been.' });
     await hold(page); await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'i'; window.__n = null; });
@@ -225,10 +225,10 @@ test.describe('with motion off', () => {
     const errors = await open(page, SIZES.desktop); await hold(page);
     await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'y'; window.__n = null; });
     await goTo(page, 'c8-prevent');
-    const r = await page.evaluate(() => ({ played: !!(window.__n && window.__n.lines.some(l => l.id === 'C8-12')), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin').length,
+    const r = await page.evaluate(() => ({ played: !!(window.__n && window.__n.lines.some(l => l.id === 'C8-12')), fb: !!document.querySelector('.t-pq__fb .sf-feedback'), pins: document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length,
       reflect: document.querySelector('.t-case8').classList.contains('is-reflect'), told: document.getElementById('sr-polite') ? document.getElementById('sr-polite').textContent : null }));
     expect({ ...r, told: undefined }).toEqual({ played: true, fb: true, pins: 0, reflect: false, told: undefined });
-    await line(page, 0, 1); expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length)).toBe(5);
+    await line(page, 0, 1); expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(5);
     await end(page); expect(await has(page, '.t-case8', 'is-reflect')).toBe(true);
     expect(errors).toEqual([]);
   });
@@ -237,7 +237,7 @@ test.describe('with motion off', () => {
     const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page);   // the real beat: no fast mode
     await page.click('.t-pq__btns [data-v="y"]'); await goTo(page, 'c8-concern'); await goTo(page, 'c8-prevent');   // within the beat
     await page.waitForTimeout(1300);   // past the first visit's beat
-    await line(page, 0, 1); expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length)).toBe(5);
+    await line(page, 0, 1); expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(5);
     await end(page); expect(await has(page, '.t-case8', 'is-reflect')).toBe(true);
     expect(errors).toEqual([]);
   });
@@ -274,7 +274,7 @@ test.describe('with motion off', () => {
     /* the feedback on c8-prevent: its pins go and come with its words again */
     await hold(page); await page.evaluate(() => { __course.state.data.a['c8-prevent'] = 'y'; __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c8-prevent') + 1; });
     await goTo(page, 'c8-prevent'); await line(page, 0, 1);
-    const pinned = () => page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin').length + document.querySelectorAll('.t-checks li.is-on').length);
+    const pinned = () => page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length + document.querySelectorAll('.t-checks li.is-on').length);
     expect(await pinned()).toBe(10);
     await line(page, 0); expect(await pinned(), 'c8-prevent feedback after Replay').toBe(0);
     await line(page, 0, 1); expect(await pinned()).toBe(10);
@@ -317,7 +317,7 @@ test.describe('with motion off', () => {
       await open(page, size); await goTo(page, 'c8-prevent'); await page.waitForFunction(() => !__course.audio.playing);
       await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
       await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForFunction(() => !__course.audio.playing); await frames(page);
-      const r = await page.evaluate(() => { const h = document.querySelector('.t-case8__head').getBoundingClientRect(), pins = [...document.querySelectorAll('.t-tl__pins .t-pin')].map(p => p.getBoundingClientRect());
+      const r = await page.evaluate(() => { const h = document.querySelector('.t-case8__head').getBoundingClientRect(), pins = [...document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)')].map(p => p.getBoundingClientRect());
         return { n: pins.length, clear: pins.every(p => p.top >= h.bottom - 1) }; });
       expect(r).toEqual({ n: 5, clear: true });
     });
@@ -346,6 +346,19 @@ test.describe('with motion off', () => {
     expect(await page.evaluate(() => { const f = document.querySelector('.t-tl__fill'); return Math.round(f.getBoundingClientRect().height); })).toBe(0);   // emptied upwards
     await page.setViewportSize({ width: 320, height: 568 });
     for (const id of C8) { await goTo(page, id); await frames(page); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0); }
+  });
+
+  test('a phone: each row that gets a check keeps the pin\'s room from the start, so nothing on the line or under it moves as the checks are pinned (the first row once moved them 11 px) @SU-10', async ({ page }) => {
+    const errors = await open(page, SIZES.phone); await hold(page); await goTo(page, 'c8-prevent'); await end(page);
+    await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback');
+    const tops = () => page.evaluate(() => [...document.querySelectorAll('.t-tl__pt, .t-tl__label, .t-pq__q, .t-pq__btns')].map(e => Math.round(e.getBoundingClientRect().top + scrollY)));
+    const waiting = await page.evaluate(() => [...document.querySelectorAll('.t-tl__pins .t-pin.is-waiting')].map(p => p.textContent + ':' + getComputedStyle(p).visibility));
+    expect(waiting).toEqual(['Approval:hidden', 'Delivery:hidden', 'Payment:hidden', 'Review:hidden', 'Handover:hidden']);   // in the line's order, unseen
+    const was = await tops(); expect(was.length).toBeGreaterThan(16);
+    await line(page, 0, 1);
+    expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(5);
+    expect(await tops()).toEqual(was);
+    expect(errors).toEqual([]);
   });
 
   test('with reduced motion nothing on any Chapter 8 screen moves, every cue fired @SU-10', async ({ page }) => {
@@ -410,6 +423,33 @@ test.describe('with motion', () => {
     expect(Math.abs(r.now - was)).toBeLessThan(2);   // at the press they are still where they were (a jump would be all the way up)
     await page.waitForTimeout(600); const after = await top();
     expect(after).toBeLessThan(was - 10); expect(Math.abs(was - after - r.from)).toBeLessThan(2);
+    expect(errors).toEqual([]);
+  });
+
+  /* a stamp starts at 1.6x: near the side it once made the page wider than the window, so a phone zoomed the page out (the footer and the docked
+     subtitle slipped 11 px) and a desktop flashed a sideways scroll bar (Chapter 8 check, 7 Dec 2026) */
+  test('a stamp never widens the page: the seal on c8-concern (desktop, phone) and each check pinned on c8-prevent (phone, tablet) @SU-05 @SU-09 @LY-03', async ({ page }) => {
+    test.setTimeout(60000);
+    const errors = await open(page, SIZES.desktop, '');
+    const watch = () => page.evaluate(() => { const W = document.documentElement.clientWidth; window.__wide = 0; window.__watch = true;
+      const tick = () => { if (!window.__watch) return; window.__wide = Math.max(window.__wide, document.documentElement.scrollWidth - W); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+    const wide = async () => { await page.waitForTimeout(900); return page.evaluate(() => { window.__watch = false; return window.__wide; }); };   // the stamps last sf-dur-word
+    let runs = 0;
+    for (const size of [SIZES.desktop, SIZES.phone]) {
+      await page.setViewportSize(size); await hold(page); await goTo(page, 'c8-concern'); await page.waitForTimeout(600);
+      await watch(); await line(page, 0, just(await at(page, 'c8-concern', 0, 'investigations are handled')));
+      expect(await has(page, '.t-bar', 'is-sealed'), size.width + ' px: the seal').toBe(true);
+      expect(await wide(), size.width + ' px: the seal').toBe(0); runs++;
+    }
+    for (const size of [SIZES.phone, SIZES.tablet]) {
+      await page.setViewportSize(size); await page.evaluate(() => { delete __course.state.data.a['c8-prevent']; });   // not answered yet, each time
+      await hold(page); await goTo(page, 'c8-prevent'); await end(page); await page.waitForTimeout(700);
+      await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForTimeout(700);
+      await watch(); await line(page, 0, 1);
+      expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length), size.width + ' px: the pins').toBe(5);
+      expect(await wide(), size.width + ' px: the pins').toBe(0); runs++;
+    }
+    expect(runs).toBe(4);
     expect(errors).toEqual([]);
   });
 });
