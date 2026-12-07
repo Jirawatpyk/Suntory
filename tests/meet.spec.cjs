@@ -258,3 +258,24 @@ test('the focus line of the data starts the focus pull: with focus.line 1 the ro
   assert.deepEqual([first, second], ['0', '1']); check('[MO-21] the focus pull starts at the data’s focus line, not always at the first');
   await p.close(); assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
+
+test('a very short window (844 × 390, 640 × 360): both screens as on a phone, what arrives under the picture, and nothing moves the page while the lines play @ME-09 @LY-14 @LY-17', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors);
+  for (const [w, hh] of [[844, 390], [640, 360]]) {
+    const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' });
+    await held(p, 'c4-meet'); for (let i = 0; i < 3; i++) { await line(p, i); await at(p, i, 1); }
+    const m = await p.evaluate(() => { const sc = document.querySelector('.t-meet .sf-scene').getBoundingClientRect(), tr = document.querySelector('.t-meet__traits').getBoundingClientRect();
+      return { w: sc.width, under: tr.top >= sc.bottom - 1, bubble: getComputedStyle(document.querySelector('.t-meet__say .sf-bubble')).display }; });
+    assert.deepEqual([w < 768 || m.w <= 561, m.under, m.bubble], [true, true, 'none'], w + ' c4-meet ' + JSON.stringify(m));   // the 560 px cap is from 768 px, as T03's
+    await held(p, 'c4-trust'); await line(p, 0); await at(p, 0, 1);
+    const t = await p.evaluate(() => { const sc = document.querySelector('.t-meet .sf-scene').getBoundingClientRect(), col = document.querySelector('.t-meet__col').getBoundingClientRect(); return { under: col.top >= sc.bottom - 1 }; });
+    assert.deepEqual(t, { under: true }, w + ' c4-trust'); await p.close();
+  }
+  check('[ME-09 LY-14] 844 × 390 and 640 × 360: the picture at most 560 px wide (from 768 px), the traits and the slip column under it, no bubbles');
+  const p = await page({ width: 640, height: 360 }, { reducedMotion: 'reduce' }, '');
+  await go(p, 'c4-trust'); let y = 0, n = 0;
+  while (await p.evaluate(() => SF.audio.playing)) { y = Math.max(y, await p.evaluate(() => scrollY)); n++; await p.waitForTimeout(300); }
+  assert.ok(n > 10, 'the narration did not play: ' + n); assert.equal(y, 0, 'the page was moved while the lines played');
+  check('[ME-09 LY-17] 640 × 360, at the Narrator’s pace: nothing moves the page while c4-trust’s lines play'); await p.close();
+  assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
+});

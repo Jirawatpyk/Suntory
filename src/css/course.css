@@ -2964,13 +2964,15 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-meet .sf-scene, .t-meet__over { aspect-ratio: 1 / 1; }
   .t-meet__badge { top: 34%; } .t-meet__traits { top: 62%; }
 }
-/* a phone: the picture, the subtitle, then what arrives, in one column; on c4-meet the badge stays on the picture, so the screen does not scroll */
-@media (max-width: 767px) {
+/* a phone, and a very short window (430 px high or less, a phone on its side: LY-14): the picture, the subtitle, then what arrives, in one column;
+   on c4-meet the badge stays on the picture, so the screen does not scroll on a phone */
+@media (min-width: 768px) and (max-height: 430px) { .t-main--meet { container-type: normal; } .t-meet { width: min(100%, 560px); } }   /* as T03's scene there */
+@media (max-width: 767px), (max-height: 430px) {
   .t-meet .sf-scene { aspect-ratio: 4 / 3; }
   .t-meet--meet .t-meet__plate { left: clamp(calc(100cqw - var(--fw)), calc(50cqw - var(--fw) * (var(--cx) - .12)), 0px); }
   .t-meet .sf-bubble { display: none; }   /* the words are in the subtitle */
   .t-meet > .sf-subtitle { order: 1; }
-  .t-meet__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-2); }
+  .t-meet__over { position: static; order: 2; display: flex; flex-direction: column; gap: var(--sf-space-3); margin-top: var(--sf-space-2); aspect-ratio: auto; }   /* not the tablet's picture box */
   .t-meet__traits, .t-meet__col { position: static; width: auto; }
   .t-meet__traits { flex-direction: row; align-items: center; }
   .t-meet__trait:not(.is-on) { display: none; }
