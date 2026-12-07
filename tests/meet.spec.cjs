@@ -209,7 +209,7 @@ test('a tablet and a phone: the square picture, Erica at two thirds, the subtitl
 
 test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, each trait in view as it arrives, nothing over Erica’s face @ME-09 @ME-04 @LY-01', async ({ browser }) => {
   const errors = [], page = pager(browser, errors); let n = 0;
-  for (const [w, hh] of [[900, 600], [1023, 700], [800, 600]]) {
+  for (const [w, hh] of [[900, 600], [1023, 700], [800, 600], [1023, 560]]) {
     const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' }); await held(p, 'c4-meet'); await line(p, 0);
     const items = await p.evaluate(() => [...document.querySelectorAll('.t-meet__trait')].map(t => +t.getAttribute('data-at')));
     assert.equal(items.length, 3);
@@ -227,8 +227,11 @@ test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, eac
     assert.deepEqual([t.scroll, t.side, tin, tface], [0, 0, true, true], w + '×' + hh + ' c4-trust ' + JSON.stringify(t));
     await p.close();
   }
-  assert.equal(n, 9);
-  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600 (held wide): each trait in view as it arrives; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
+  assert.equal(n, 12);
+  // under 560 px high, held wide, the tablet's layout stays for now (decided 7 Dec 2026; ME-09's open question)
+  const low = await page({ width: 1023, height: 559 }, { reducedMotion: 'reduce' }); await go(low, 'c4-meet'); await nextOpen(low);
+  assert.equal((await look(low)).ratio, 1.33, 'the tablet layout under 560 px high'); await low.close();
+  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600, 1023 × 560 (held wide): each trait in view as it arrives; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
@@ -250,9 +253,9 @@ test('the dark register: the room still darkens and the six cards stay deep, the
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
-test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600 and 768 × 700 held wide: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
+test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600, 768 × 700 and 768 × 560 held wide: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
-  for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700]]) {
+  for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700], [768, 560]]) {
     const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' });
     await p.evaluate(() => {   // every T17 text at its limit, made of its own words (as LY-21)
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const ws = t.split(' '); let k = 0; while (s.length < n) s += ' ' + ws[k++ % ws.length].toLowerCase(); return s.slice(0, n).trim(); };
@@ -270,7 +273,7 @@ test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600 and 
     await line(p, 1); await at(p, 1, 1); await fits('c4-trust, C4-05 at its end');
     await p.close();
   }
-  check('[ME-09 LY-21] 1280 × 720, 1024 × 700, 900 × 600 and 768 × 700: at their longest, the badge, traits, slip, lesson and watch note lie inside the picture and clear of the subtitle, nothing cut');
+  check('[ME-09 LY-21] 1280 × 720, 1024 × 700, 900 × 600, 768 × 700 and 768 × 560: at their longest, the badge, traits, slip, lesson and watch note lie inside the picture and clear of the subtitle, nothing cut');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
