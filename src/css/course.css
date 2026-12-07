@@ -771,6 +771,9 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-tri--ask .t-tri__stage { aspect-ratio: 16 / 9; }
   .t-tri--ask .t-tri__col { grid-row: 1; } .t-tri--ask .t-tri__stage { grid-row: 2; }
 }
+/* a very short window from 768 px: the three answers are as tall as the window less its margins, so a focused answer, with its ring, is wholly in
+   view (WCAG 2.4.7; at 16:9 they stood 430 px in a 390 px window: a11y review of #102, 7 Dec 2026) */
+@media (min-width: 768px) and (max-height: 430px) { .t-tri--ask .t-tri__stage { aspect-ratio: auto; height: calc(100svh - 2 * var(--sf-space-3) - 2 * var(--sf-focus-offset, 3px)); } }
 /* ---------- phone ---------- */
 @media (max-width: 767px) {
   .t-main--tri { display: block; padding: var(--sf-space-4); }
@@ -2747,6 +2750,13 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-desk { flex-direction: column; gap: var(--sf-space-3); padding-top: 0; }
   .t-desk > .sf-subtitle:not(.is-docked) { position: static; transform: none; width: auto; max-width: none; margin: 0; }   /* after the window; docked above the footer while its line plays */
   .t-win__mail .sf-mail__actions { grid-template-columns: 1fr 1fr; gap: var(--sf-space-2); } .t-win__mail .sf-mail__actions .sf-btn { padding-inline: 10px; font-size: 15px; }
+}
+/* a very short window (430 px high or less, LY-14) from 768 to 1023 px: the window and then the bar, as on a phone, so it docks above the footer while
+   its line plays (LY-18); laid over the desk it scrolled out of view with it (a11y review of #102, 7 Dec 2026) */
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 430px) {   /* from 1024 px a short desk fits the window: the bar stays over it (UI review) */
+  .t-desk { flex-direction: column; gap: var(--sf-space-3); padding-top: 0; }
+  .t-desk > .t-win { align-self: stretch; width: auto; margin-inline: 0; }   /* the full width, as on a phone (an auto margin would centre it) */
+  .t-desk > .sf-subtitle:not(.is-docked) { position: static; transform: none; width: auto; max-width: none; margin: 0; }
 }
 /* the bridge keeps to the free height on a desktop; in a short window its column tightens */
 @media (min-width: 1024px) {
