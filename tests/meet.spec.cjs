@@ -207,6 +207,36 @@ test('a tablet and a phone: the square picture, Erica at two thirds, the subtitl
   assert.equal(checks(), 4, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
+test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, each trait in view as it arrives, nothing over Erica’s face @ME-09 @ME-04 @LY-01', async ({ browser }) => {
+  // at the Narrator's pace (motion off), as a learner meets it: the subtitle comes in its place and docks, so the picture has its real size
+  const errors = [], page = pager(browser, errors); let n = 0;
+  const inView = (p, k) => p.evaluate((k) => { const t = document.querySelectorAll('.t-meet__trait')[k].getBoundingClientRect(), foot = document.getElementById('ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked'), lim = d ? Math.min(foot, d.getBoundingClientRect().top) : foot;
+    return t.top >= 0 && t.bottom <= lim; }, k);
+  const first = p => p.evaluate(() => { const t = document.querySelector('.t-meet__trait').getBoundingClientRect(), b = document.querySelector('.t-meet__badge').getBoundingClientRect(); return { top: Math.round(t.top), gap: Math.round(t.top - b.bottom) }; });
+  for (const [w, hh] of [[900, 600], [1023, 700], [800, 600], [1023, 560]]) {
+    const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' }, ''); await go(p, 'c4-meet');
+    for (let k = 0; k < 3; k++) {   // each trait as its word is spoken: in the window, above the footer and the subtitle if it is docked
+      await p.waitForFunction((k) => { const t = document.querySelectorAll('.t-meet__trait')[k]; return t && t.classList.contains('is-on'); }, k, { timeout: 30000, polling: 'raf' });
+      assert.ok(await inView(p, k), w + '×' + hh + ': trait ' + k + ' arrives out of view'); n++; }
+    const was = await first(p); assert.ok(was.gap >= 8, w + '×' + hh + ': the first trait is ' + was.gap + ' px from the badge');
+    await nextOpen(p); await p.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 });
+    assert.equal((await first(p)).top, was.top, w + '×' + hh + ': the traits moved when the subtitle changed its place');
+    const m = await look(p), inside = m.shown.every(x => x.l >= m.sc.l - 1 && x.r <= m.sc.r + 1 && x.t >= m.sc.t - 1 && x.b <= m.sc.b + 1);
+    const face = m.shown.every(x => !(x.l < m.who.l + m.who.w * 0.7 && x.r > m.who.l + m.who.w * 0.3 && x.t < m.who.t + m.who.h * 0.2 && x.b > m.who.t));
+    assert.deepEqual([m.scroll, m.side, inside, face, m.ratio], [0, 0, true, true, 2.22], w + '×' + hh + ' ' + JSON.stringify(m));
+    await go(p, 'c4-trust'); await nextOpen(p); await p.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 });
+    const t = await look(p), tin = t.shown.every(x => x.l >= t.sc.l - 1 && x.r <= t.sc.r + 1 && x.t >= t.sc.t - 1 && x.b <= t.sc.b + 1), tface = t.shown.every(x => x.r <= t.who.l + t.who.w * 0.3 || x.b <= t.who.t);
+    assert.deepEqual([t.scroll, t.side, tin, tface], [0, 0, true, true], w + '×' + hh + ' c4-trust ' + JSON.stringify(t));
+    await p.close();
+  }
+  assert.equal(n, 12);
+  // under 560 px high, held wide, the tablet's layout stays for now (decided 7 Dec 2026; ME-09's open question)
+  const low = await page({ width: 1023, height: 559 }, { reducedMotion: 'reduce' }); await go(low, 'c4-meet'); await nextOpen(low);
+  assert.equal((await look(low)).ratio, 1.33, 'the tablet layout under 560 px high'); await low.close();
+  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600, 1023 × 560 (held wide), at the Narrator’s pace: each trait in view as it arrives, at least 8 px from the badge, and still when the subtitle changes its place; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
 test('the dark register: the room still darkens and the six cards stay deep, their numbers readable @ME-12', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 });
@@ -225,9 +255,9 @@ test('the dark register: the room still darkens and the six cards stay deep, the
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
-test('the longest allowed words at 1280 × 720 and 1024 × 700: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
+test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600, 768 × 700 and 768 × 560 held wide: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
-  for (const [w, hh] of [[1280, 720], [1024, 700]]) {
+  for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700], [768, 560], [1023, 640], [900, 700]]) {
     const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' });
     await p.evaluate(() => {   // every T17 text at its limit, made of its own words (as LY-21)
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const ws = t.split(' '); let k = 0; while (s.length < n) s += ' ' + ws[k++ % ws.length].toLowerCase(); return s.slice(0, n).trim(); };
@@ -245,7 +275,7 @@ test('the longest allowed words at 1280 × 720 and 1024 × 700: the badge and tr
     await line(p, 1); await at(p, 1, 1); await fits('c4-trust, C4-05 at its end');
     await p.close();
   }
-  check('[ME-09 LY-21] 1280 × 720 and 1024 × 700: at their longest, the badge, traits, slip, lesson and watch note lie inside the picture and clear of the subtitle, nothing cut');
+  check('[ME-09 LY-21] 1280 × 720, 1024 × 700, 900 × 600, 768 × 700 and 768 × 560: at their longest, the badge, traits, slip, lesson and watch note lie inside the picture and clear of the subtitle, nothing cut');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
