@@ -2698,6 +2698,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .sf-motion .t-tk:not(.t-tk--seen) .t-tk__plate { animation: t-fa-push var(--sf-dur-drift) var(--sf-ease-out) both; }
 .sf-motion .t-tk.is-key:not(.t-tk--seen) .t-tk__key { animation: t-fa-keypop 2400ms var(--sf-ease-out) both; }
 .sf-motion .t-tk.is-key:not(.t-tk--seen) .t-tk__glow { animation: t-fa-glow var(--sf-dur-light) var(--sf-ease-in-out) 1000ms both; }
+/* Replay on a later visit (takeaways.js again()): the cards arrive as on a first visit, but the picture stays at rest, its key thing forward */
+.sf-motion .t-tk.t-tk--again .t-tk__plate, .sf-motion .t-tk.t-tk--again.is-key .t-tk__key, .sf-motion .t-tk.t-tk--again.is-key .t-tk__glow, .sf-motion .t-tk.t-tk--again .t-tk__rt .t-rt__req { animation: none; }   /* the approval card's request stays; its pointer and checks play again */
 /* the cards */
 .t-tk__col { grid-column: 2; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--sf-space-4); padding: var(--sf-space-6) var(--sf-space-12) var(--sf-space-6) 0; }
 .t-tk__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }

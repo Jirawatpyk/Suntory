@@ -357,7 +357,7 @@ SF.chrome = (function () {
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
      Used by every template, at every size where the page scrolls. Not called while a line is only playing: the page is moved for the
      learner only when something arrives (an item of the line that arrives under a scene's picture counts, T03). */
-  function show(first, last) {
+  function show(first, last, o) {   // o: { instant: no smooth scroll, for what was just drawn (the review list opened at a question) }
     if (!first || !first.isConnected) return;
     last = last && last.isConnected ? last : first;
     /* in a very short window the footer scrolls with the page (LY-14). When an answer given from the keyboard has sent focus on to Next
@@ -374,8 +374,11 @@ SF.chrome = (function () {
     var prev = first.previousElementSibling;
     if (d > 0 && prev) { var p = prev.getBoundingClientRect(), edge = r.top - 12;   /* edge = the header's lower edge: what is cut by it goes wholly under it */
       if (p.height > 0 && p.top - d < edge && p.bottom - d > edge) d = Math.max(d, Math.min(a.top - edge, p.bottom - edge)); }
-    if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: (o && o.instant) || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
+  /* Whether keyboard focus is on a control in the header or footer while they scroll with the page (a very short window, LY-14): a screen
+     that would move the page for something arriving leaves it, so the focused control stays in view (WCAG 2.4.7; the takeaways, TK-04). */
+  function barFocus() { var a = document.activeElement, bar = a && a.closest ? a.closest('#hdr, #ftr') : null; return !!bar && getComputedStyle(bar).position === 'static'; }
   /* Whether el is wholly in view: under the header, above the footer and above a subtitle docked over the page. A screen that moves the page
      to bring something to the top of the room (show(el, main)) asks this first, so a page that only scrolls a little is not nudged for what
      the learner already sees (Chapter 3 on a tablet, 7 Dec 2026). */
@@ -430,7 +433,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); },
-    notice: notice, clearNotice: clearNotice, show: show, clear: clear, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();

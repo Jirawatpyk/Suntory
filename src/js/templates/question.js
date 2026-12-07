@@ -98,7 +98,8 @@
         });
         var from = announce ? fb.getBoundingClientRect().height : null;
         fb.innerHTML = verdict(right); root.classList.add('is-checked');
-        var r = from !== null ? SF.motion.room(fb, from, { ms: SF.motion.ms('--sf-dur-arrive') }) : null;
+        var gap = from !== null && from < 1 ? parseFloat(getComputedStyle(fb.parentNode).rowGap) || 0 : 0;   // a box that had no room brings its gap above it too: it opens with it (one column, recheck 7 Dec 2026: a 16 px step in the first frame)
+        var r = from !== null ? SF.motion.room(fb, from, { ms: SF.motion.ms('--sf-dur-arrive'), gap: gap }) : null;
         if (announce) SF.chrome.announce(A.verdict(right) + ' ' + A.feedbackText(sc, right) + ' ' + A.principleWords(sc) + (right ? '' : ' The correct answer is ' + sc.correct + ': ' + sc.options[good]));
         return r;
       }

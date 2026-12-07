@@ -5,7 +5,8 @@
      spoken words are on the screen in full, so there is no subtitle bar (sf-main--worded, as on course home, AU-26).
    - The last card is C9-03 with Chapter 3's approval card (its checks and button from c3-key, decorative): the pointer comes to Approve
      and stops; at "you've done your checks" the checks tick, then Approve. The same motion as Chapter 3's key point, so it is recognised.
-   - On a phone each card is brought into view as it arrives. A later visit shows the end at once; Replay plays it again from the first card.
+   - A card that arrives out of view (a phone, a short or zoomed window) is brought into view. A later visit shows the end at once; Replay plays
+     the cards again from the first, the picture staying at rest.
    Data: { id, template: 'takeaways', theme: 'dark', title, pic: { far, near, glow, w, h, origin, cx, cy }, cards: [[line, sentence]],
            icons: [name × cards], mark: { card, at }, approve: { from, stop }, vo: [C9-01, C9-02, C9-03] } (src/data/final.js) */
 (function () {
@@ -45,17 +46,28 @@
       var stopAt = key ? Math.max(0, st(sc.approve.stop, sc.vo[last].text)) : 0;
       /* what has been said so far (line i, share f of it): only ever adds, so a screen seen before keeps its end while its lines play again;
          Replay (the first line again) resets it */
+      /* a card arriving out of view (a phone, a short or zoomed window) is brought into view: the screen has no subtitle bar, so its words are the
+         line's (TK-04). Not while keyboard focus is on a control in a header or footer that scrolls with the page (a short window, LY-14): moving
+         the page would take the focused control out of view (WCAG 2.4.7; a11y review, 7 Dec 2026) */
+      function bring(el) {
+        if ((ctx.seen && !replayed) || SF.chrome.clear(el)) return;
+        if (SF.chrome.barFocus()) return;
+        SF.chrome.show(el, el);
+      }
       function at(i, f) {
         cards.forEach(function (c, k) {
           if (els[k].classList.contains('is-on') || !(i > c.line || (i === c.line && f >= c.at))) return;
           els[k].classList.add('is-on');
-          if (!ctx.seen && window.innerWidth < 768) SF.chrome.show(els[k], els[k]);   // a phone: the arriving card is brought into view (Nothing jumps)
+          bring(els[k]);
         });
         if (i > 0 || f > 0.02) root.classList.add('is-key');
         if (rt && i >= last) rt.classList.add('is-go');
         if (rt && (i > last || (i === last && f >= stopAt))) rt.classList.add('is-stop');
       }
-      function again() { [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); root.classList.remove('is-key'); if (rt) rt.classList.remove('is-go', 'is-stop'); }
+      /* Replay: the cards fade out and arrive again with their sentences, as on a first visit (also on a later visit); the picture stays at rest, its key thing
+         forward (dropping it snapped the monitor back for 0.36 s); the approval card plays its motion again (recheck, 7 Dec 2026) */
+      var replayed = false;   // the cards were taken off by Replay: they come back as on a first visit, brought into view too
+      function again() { replayed = true; [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); if (root.classList.contains('t-tk--seen')) { root.classList.remove('t-tk--seen'); root.classList.add('t-tk--again'); } if (rt) { var card = els[els.length - 1]; SF.motion.transitioned(card, 'opacity', function () { if (!card.classList.contains('is-on')) rt.classList.remove('is-go', 'is-stop', 't-rt--seen'); }); } }   // a later visit: the cards' first-visit transitions, the picture held at rest (course.css); the approval card resets once its card has faded (it snapped while the card was still showing; UI review, 7 Dec 2026)
       if (ctx.seen) { root.classList.add('t-tk--seen'); if (rt) rt.classList.add('t-rt--seen'); at(sc.vo.length, 1); }
       var went = false;
       return { onLine: function (_l, i) { if (i === 0 && went) again(); went = true; at(i, 0); }, onProgress: function (_l, i, f) { at(i, f); } };
