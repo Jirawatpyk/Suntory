@@ -208,24 +208,23 @@ test('a tablet and a phone: the square picture, Erica at two thirds, the subtitl
 });
 
 test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, each trait in view as it arrives, nothing over Erica’s face @ME-09 @ME-04 @LY-01', async ({ browser }) => {
+  // at the Narrator's pace (motion off), as a learner meets it: the subtitle comes in its place and docks, so the picture has its real size
   const errors = [], page = pager(browser, errors); let n = 0;
+  const inView = (p, k) => p.evaluate((k) => { const t = document.querySelectorAll('.t-meet__trait')[k].getBoundingClientRect(), foot = document.getElementById('ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked'), lim = d ? Math.min(foot, d.getBoundingClientRect().top) : foot;
+    return t.top >= 0 && t.bottom <= lim; }, k);
+  const first = p => p.evaluate(() => { const t = document.querySelector('.t-meet__trait').getBoundingClientRect(), b = document.querySelector('.t-meet__badge').getBoundingClientRect(); return { top: Math.round(t.top), gap: Math.round(t.top - b.bottom) }; });
   for (const [w, hh] of [[900, 600], [1023, 700], [800, 600], [1023, 560]]) {
-    const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' }); await held(p, 'c4-meet'); await line(p, 0);
-    const items = await p.evaluate(() => [...document.querySelectorAll('.t-meet__trait')].map(t => +t.getAttribute('data-at')));
-    assert.equal(items.length, 3);
-    for (const f of items) {   // each trait as its word is spoken: in the window, above the footer and the subtitle if it is docked
-      await p.evaluate((f) => __n.o.onProgress(__n.lines[0], 0, f), f); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const r = await p.evaluate(() => { const t = [...document.querySelectorAll('.t-meet__trait.is-on')].pop().getBoundingClientRect(), foot = document.getElementById('ftr').getBoundingClientRect().top, d = document.querySelector('.sf-subtitle.is-docked'), lim = d ? Math.min(foot, d.getBoundingClientRect().top) : foot;
-        return t.top >= 0 && t.bottom <= lim; });
-      assert.ok(r, w + '×' + hh + ': a trait arrives out of view'); n++; }
-    const first = () => p.evaluate(() => { const t = document.querySelector('.t-meet__trait').getBoundingClientRect(), b = document.querySelector('.t-meet__badge').getBoundingClientRect(); return { top: Math.round(t.top), gap: Math.round(t.top - b.bottom) }; });
-    const was = await first(); assert.ok(was.gap >= 8, w + '×' + hh + ': the first trait is ' + was.gap + ' px from the badge');
-    for (let i = 1; i < 3; i++) { await line(p, i); await at(p, i, 1); }
-    assert.equal((await first()).top, was.top, w + '×' + hh + ': the traits moved when the subtitle changed its place');
+    const p = await page({ width: w, height: hh }, { reducedMotion: 'reduce' }, ''); await go(p, 'c4-meet');
+    for (let k = 0; k < 3; k++) {   // each trait as its word is spoken: in the window, above the footer and the subtitle if it is docked
+      await p.waitForFunction((k) => { const t = document.querySelectorAll('.t-meet__trait')[k]; return t && t.classList.contains('is-on'); }, k, { timeout: 30000, polling: 'raf' });
+      assert.ok(await inView(p, k), w + '×' + hh + ': trait ' + k + ' arrives out of view'); n++; }
+    const was = await first(p); assert.ok(was.gap >= 8, w + '×' + hh + ': the first trait is ' + was.gap + ' px from the badge');
+    await nextOpen(p); await p.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 });
+    assert.equal((await first(p)).top, was.top, w + '×' + hh + ': the traits moved when the subtitle changed its place');
     const m = await look(p), inside = m.shown.every(x => x.l >= m.sc.l - 1 && x.r <= m.sc.r + 1 && x.t >= m.sc.t - 1 && x.b <= m.sc.b + 1);
     const face = m.shown.every(x => !(x.l < m.who.l + m.who.w * 0.7 && x.r > m.who.l + m.who.w * 0.3 && x.t < m.who.t + m.who.h * 0.2 && x.b > m.who.t));
     assert.deepEqual([m.scroll, m.side, inside, face, m.ratio], [0, 0, true, true, 2.22], w + '×' + hh + ' ' + JSON.stringify(m));
-    await held(p, 'c4-trust'); for (let i = 0; i < 2; i++) { await line(p, i); await at(p, i, 1); }
+    await go(p, 'c4-trust'); await nextOpen(p); await p.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 });
     const t = await look(p), tin = t.shown.every(x => x.l >= t.sc.l - 1 && x.r <= t.sc.r + 1 && x.t >= t.sc.t - 1 && x.b <= t.sc.b + 1), tface = t.shown.every(x => x.r <= t.who.l + t.who.w * 0.3 || x.b <= t.who.t);
     assert.deepEqual([t.scroll, t.side, tin, tface], [0, 0, true, true], w + '×' + hh + ' c4-trust ' + JSON.stringify(t));
     await p.close();
@@ -234,7 +233,7 @@ test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, eac
   // under 560 px high, held wide, the tablet's layout stays for now (decided 7 Dec 2026; ME-09's open question)
   const low = await page({ width: 1023, height: 559 }, { reducedMotion: 'reduce' }); await go(low, 'c4-meet'); await nextOpen(low);
   assert.equal((await look(low)).ratio, 1.33, 'the tablet layout under 560 px high'); await low.close();
-  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600, 1023 × 560 (held wide): each trait in view as it arrives, at least 8 px from the badge, and still when the subtitle changes its place; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
+  check('[ME-09 ME-04 LY-01] 900 × 600, 1023 × 700, 800 × 600, 1023 × 560 (held wide), at the Narrator’s pace: each trait in view as it arrives, at least 8 px from the badge, and still when the subtitle changes its place; at the ends of both screens no scroll, a 2.22 picture, everything on it, nothing over Erica’s face');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
