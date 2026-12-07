@@ -13,12 +13,7 @@ SF.motion = (function () {
      hero's light and wave. Until a clip Safari can show (HEVC with alpha) is supplied, those browsers keep the still picture (MO-05). */
   var ua = navigator.userAgent || '', WEBKIT_ONLY = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua);
   function on() { return !FAST && !(reduce && reduce.matches); }
-  function sync() {
-    /* the start gate's pause button goes with the motion (MO-09): focus on it moves to Help beside it rather than to the page */
-    var a = document.activeElement, help = document.querySelector('#hdr [data-act="help"]');
-    if (!on() && a && a.id === 'gate-motion' && help) help.focus();
-    document.documentElement.classList.toggle('sf-motion', on());
-  }
+  function sync() { document.documentElement.classList.toggle('sf-motion', on()); }
   sync();
   if (reduce) { if (reduce.addEventListener) reduce.addEventListener('change', sync); else if (reduce.addListener) reduce.addListener(sync); }
 

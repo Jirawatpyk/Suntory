@@ -115,7 +115,7 @@ test.describe('with motion on', () => {
     await page.setViewportSize({ width: 768, height: 1024 });
     const errors = await openCourse(page, '');   // real timing: the fast mode has no motion (MO-02)
     await page.locator('#gate-go').click();
-    await page.locator('#main h1').waitFor();
+    await page.waitForFunction(() => !document.querySelector('.t-veil'));   // the start gate's veil clears onto course home (SH-37)
     await goTo(page, 'c4-intro');
     await page.locator('#ci-t').waitFor();
     await page.waitForFunction(() => document.querySelector('.t-intro__who').getAnimations().length >= 2);   // the rise and the breath

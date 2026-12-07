@@ -45,8 +45,12 @@ test('Next within a chapter: the blocks fade in quickly from above; focus, narra
 test('a new section opens slowly: a chapter, Back into another chapter, course home @SH-33', async ({ page }) => {
   await page.setViewportSize(SIZES.desktop);
   const errors = await openCourse(page, REAL);
-  // the gate opens course home: pressed and read in one step, as press() does, since the class goes when the 400 ms fade ends (a separate read could come after it on a loaded runner)
-  const home = await open(page, () => document.getElementById('gate-go').click());
+  // the gate's press reveals course home under its veil (SH-37): it does not open, so it does not fade in
+  const gate = await open(page, () => document.getElementById('gate-go').click());
+  expect(gate.cls).toEqual([]);
+  await page.waitForFunction(() => !document.querySelector('.t-veil'));
+  // course home opened from a screen fades in slowly: pressed and read in one step, as press() does, since the class goes when the 400 ms fade ends (a separate read could come after it on a loaded runner)
+  const home = await open(page, () => __course.engine.home());
   expect(home.cls).toEqual(['sf-main--enter-slow']);
   await goTo(page, 'c3-key');
   await page.waitForTimeout(700);

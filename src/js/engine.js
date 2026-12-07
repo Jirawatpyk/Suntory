@@ -67,38 +67,79 @@ SF.engine = (function () {
     }
     main.addEventListener('animationend', done); setTimeout(done, 1000);
   }
-  function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.innerHTML = html; }
+  function setMain(cls, html) { main.className = 'sf-main' + (cls ? ' ' + cls : ''); main.style.removeProperty('--t-veil-h'); document.documentElement.classList.remove('t-veil-on'); main.innerHTML = html; }   // the start gate's veil never outlives it
 
   /* ---------- start gate (also unlocks audio: browsers only play sound after a click) ---------- */
-  /* Board "Welcome back on a phone" (approved 2 Dec 2026): a return visit says where the learner's place is on the start gate, in the line under
-     "Welcome back" and on its button, and the screen opens with no notice row (it cost 68 px on a phone, on every screen). */
+  /* Board "Start gate" (approved 7 Dec 2026, direction A; SH-01, SH-07, SH-37, MO-09). The gate is a card on a veil over the screen the press
+     opens: on a first visit (and a return whose place is course home, and a review visit) course home itself, drawn at its end, still, out of
+     reach and silent, Erica sharp and the rest soft; on a return to a chapter, that chapter's opening picture. The press lifts the card away
+     and clears the veil onto course home (one motion: home was there all along), or goes straight to the place. Nothing on the gate loops, so
+     it has no pause button (G2); the card has no eyebrow, the header says it (G3). Board "Welcome back on a phone" (2 Dec 2026): a return visit
+     says where the place is, under "Welcome back" and on the button. */
   function gate() {
-    var place = restored && S().c > -1 ? chapterOf(Math.min(S().c, S().m, screens().length - 1)) : null;
+    var at = S().c, resume = restored && at > -1, place = resume ? chapterOf(Math.min(at, S().m, screens().length - 1)) : null;
     /* the clock line: the whole course on a first visit and on a review visit (nothing is left to do there); on a return visit the minutes left
        from the furthest chapter reached (a place kept in an earlier chapter is a revisit, not work still to do), never more than the whole course
        (the chapters' estimates add up to a minute or so more), and none once only the takeaways or the closing screen are left. DxT wording, 3 Dec 2026. */
     var back = restored && !SF.scorm.viewOnly, left = back ? Math.min(COURSE.minutes, minutesLeft(chapterOf(S().m))) : COURSE.minutes;
     var time = !left ? '' : 'About ' + left + (left === 1 ? ' minute' : ' minutes') + (back ? ' left. ' : '. ');
+    var row = function (icon, text) { return '<li class="t-gate__row"><span class="t-gate__ic" aria-hidden="true">' + ic(icon) + '</span><span>' + text + '</span></li>'; };
+    var card = '<div class="t-veil"><section class="sf-panel sf-start t-gate__card" aria-labelledby="gate-t">' +
+      '<h1 id="gate-t" class="sf-title t-gate__row">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place t-gate__row">We’ve kept your place in ' + label(place) + '.</p>' : '') +
+      '<ul class="sf-start__list t-gate__list">' +
+      row('volume-2', 'Turn your sound on, or use subtitles. Background music can be switched off in Help.') +
+      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.')) +
+      row('check', 'Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.') + '</ul>' +
+      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg t-gate__row" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section></div>';
+    /* The backdrop: a return to a chapter over its opening picture (G4); otherwise course home, drawn under the veil and woken by the press. */
+    var ch = typeof place === 'number' ? COURSE.chapters[place - 1] : null, wake = null;
+    if (resume && ch && ch.img) setMain('', '<div class="t-gate__place-pic">' + SF.img(ch.img, ch.crop) + (ch.who ? '<img class="t-gate__who" src="' + SF.asset(ch.who) + '" alt="">' : '') + '</div>');
+    else wake = home({ veil: true });
+    S().c = at;   // course home, drawn, would claim the place: the gate's Resume still needs it
     cur = -2; SF.audio.stop(); SF.music.screen(null); theme(false);
-    /* The wave behind the card sways without end, the course's one motion that loops, so the header has a button that stops it (MO-09, WCAG 2.2.2).
-       It is always in the markup, and the stylesheet hides it while motion is off (reduced motion, the tests' fast mode). */
-    SF.chrome.setHeader('home', { leave: false, right: '<button type="button" class="sf-icon-btn" id="gate-motion" aria-label="Pause background motion">' + ic('pause') + '</button>' }); SF.chrome.setFooter('none');
-    setMain('sf-main--center t-main--quiet t-gate',
-      SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="gate-t"><span class="sf-eyebrow" style="color:var(--sf-fg-accent)">' + h(COURSE.title) + ' · ' + h(COURSE.org) + '</span>' +
-      '<h1 id="gate-t" class="sf-title">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place">We’ve kept your place in ' + label(place) + '.</p>' : '') + '<ul class="sf-start__list">' +
-      '<li>' + ic('volume-2') + ' Turn your sound on, or use subtitles. Background music can be switched off in Help.</li>' +
-      '<li>' + ic('clock') + ' ' + time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + '</li>' +
-      '<li>' + ic('check') + ' Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.</li></ul>' +
-      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section>');
+    SF.chrome.setHeader('home', { leave: false }); SF.chrome.setFooter('none');
+    var under = main.firstElementChild; under.setAttribute('inert', ''); under.setAttribute('aria-hidden', 'true');
+    main.classList.add('t-veiled'); document.documentElement.classList.add('t-veil-on'); if (wake) main.classList.add('t-veil-home');   // course home drawn at its end: its arrival is held off under the veil
+    main.insertAdjacentHTML('afterbegin', card);   // first in the screen: its heading is the one #main h1 a screen reader meets, and the one focus goes to
+    SF.motion.index(main.querySelector('.t-gate__card'), '.t-gate__row');
+    /* The veil fills the stage's own room under the header and any notice row (one that arrives later included): the stage's least height
+       (the window's, or the stage's own on a larger window, where it stays centred) less what stands above the main area. */
+    var stage = document.getElementById('stage'), hero = wake && main.querySelector('.sf-hero');
+    /* WebKit keeps the hero's min-height (100%) resolved against the main area's height at its first layout, and does not resolve it again
+       when that height changes (under the veil, or when the veil goes): course home would stay that tall. Resolving it once more puts it
+       right (Chromium and Firefox do this themselves). */
+    var settle = function () { if (hero) { hero.style.minHeight = '0'; void hero.offsetHeight; hero.style.removeProperty('min-height'); } };
+    var fit = function () {
+      if (!main.classList.contains('t-veiled')) { if (watch) watch.disconnect(); window.removeEventListener('resize', fit); return; }
+      var room = parseFloat(getComputedStyle(stage).minHeight) || window.innerHeight;
+      main.style.setProperty('--t-veil-h', Math.floor(room - (main.getBoundingClientRect().top - stage.getBoundingClientRect().top)) + 'px');
+      settle();
+    };
+    var watch = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    fit(); window.addEventListener('resize', fit); if (watch) { watch.observe(document.getElementById('hdr')); watch.observe(document.getElementById('notice')); }
+    function unveil(woken) {
+      var v = main.querySelector('.t-veil'); if (v) v.remove();
+      main.classList.remove('t-veiled', 't-veiled--open', 't-veiled--leaving', 't-veil-home'); main.style.removeProperty('--t-veil-h'); document.documentElement.classList.remove('t-veil-on'); if (watch) watch.disconnect(); window.removeEventListener('resize', fit);
+      under.removeAttribute('inert'); under.removeAttribute('aria-hidden');
+      settle();   // the main area is its own height again
+      /* course home's arrival, held off under the veil, starts again as the class goes: end it in the same frame, so nothing replays and later
+         cues (Start's glow, Erica's clip) run as on any visit */
+      if (under.getAnimations) under.getAnimations({ subtree: true }).forEach(function (an) { try { an.finish(); } catch (e) { /* an endless one cannot finish: none on course home */ } });
+      if (woken) { SF.chrome.setHeader('home'); wake(); }
+    }
+    var pressed = false;
     document.getElementById('gate-go').addEventListener('click', function () {
+      if (pressed) return; pressed = true;   // a double press opens the course once
       SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
-      if (restored && S().c > -1) go(Math.min(S().c, S().m, screens().length - 1));
-      else home();
-    });
-    var still = document.getElementById('gate-motion');   // one button, its name and icon swapped, so focus stays on it; a pause lasts for this visit to the gate
-    still.addEventListener('click', function () {
-      var paused = main.classList.toggle('is-still');
-      still.setAttribute('aria-label', paused ? 'Play background motion' : 'Pause background motion'); still.innerHTML = ic(paused ? 'play' : 'pause');
+      var to = Math.min(at, S().m, screens().length - 1), moving = SF.motion.on();
+      if (resume) {   // the card lifts away, then the screen transition into the place, as on any screen
+        if (!moving) { unveil(false); return go(to); }
+        main.classList.add('t-veiled--leaving');
+        return setTimeout(function () { unveil(false); go(to); }, SF.motion.ms('--sf-dur-fast'));
+      }
+      if (!moving) return unveil(true);
+      main.classList.add('t-veiled--open');   // the card goes, then the veil and the blur clear (course.css); course home wakes when they have
+      setTimeout(function () { if (main.classList.contains('t-veiled--open')) unveil(true); }, SF.motion.ms('--sf-dur-base') + SF.motion.ms('--sf-dur-slow'));
     });
     focusMain();
   }
@@ -111,7 +152,10 @@ SF.engine = (function () {
     return '<div class="sf-hero__cast"><span aria-hidden="true">' + who.map(function (p) { return '<span class="sf-avatar sf-avatar--pic">' + (p.pic ? SF.img(p.pic) : h(p.name.charAt(0))) + '</span>'; }).join('') + '</span>' +
       '<span>Erica and ' + who.length + ' colleagues</span></div>';
   }
-  function home() {
+  /* home() draws course home and wakes it (its clip, the welcome, the save, focus). home({ veil: true }) only draws it, still and silent, and
+     returns its wake() for the start gate, which shows it under its veil and wakes it with the press (SH-37). */
+  function home(o) {
+    var veil = !!(o && o.veil);
     cur = -1; S().c = -1; override = null; pager = null; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
@@ -154,7 +198,8 @@ SF.engine = (function () {
     /* Motion (MO-03 to MO-05): the faces and the chapter rows arrive in turn, and Erica's clip plays once over her still. */
     SF.motion.index(main.querySelector('.sf-hero__cast'), '.sf-avatar');
     SF.motion.index(main.querySelector('.sf-home-list'), '.sf-progress, .sf-chapter');
-    if (hm.clip) SF.motion.clip(main.querySelector('img.sf-hero__character'), { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500 });   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
+    var still = main.querySelector('img.sf-hero__character');
+    function clip() { if (hm.clip && still.isConnected) SF.motion.clip(still, { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500 }); }   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
     /* On a phone Start is drawn in a bar at the window's foot (course.css, LY-07). The bar, the room under the page and the scroll padding take
        its height from Start's, so a label the learner's own text size wraps onto a third line never stands above the bar. */
     var start = document.getElementById('home-go'), doc = document.documentElement;   // not 'go': that is this file's go()
@@ -170,12 +215,17 @@ SF.engine = (function () {
        full, so it has no subtitle bar (sf-main--worded). When the welcome played through on that first visit, Start glows twice (MO-04); a
        return visit, where the welcome waits for Play, has no glow. */
     if (fail !== null) main.classList.add('sf-main--failed');
-    if (!complete && fail === null) {
-      main.classList.add('sf-main--worded');
-      if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
+    if (!complete && fail === null) main.classList.add('sf-main--worded');
+    part = 'home';
+    function wake() {
+      cur = -1; S().c = -1; clip();
+      if (!complete && fail === null) {
+        if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
+      }
+      SF.state.save(); focusMain();
     }
-    part = 'home'; enter(true);
-    SF.state.save(); focusMain();
+    if (veil) return wake;
+    enter(true); wake();
   }
 
   /* ---------- a screen ---------- */
