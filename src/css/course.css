@@ -469,7 +469,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (max-width: 767px) { .t-rail--rv .t-rail__stops { gap: 6px; } .t-rail--rv .t-rail__stop::after { inset: -3px; } .t-rail__mk { width: 12px; height: 12px; right: -3px; bottom: -3px; } .t-rail__mk .sf-icon { width: 8px; height: 8px; } }
 @media (max-width: 360px) { .t-rail--rv .t-rail__stops { gap: 4px; padding: 0; } .t-rail--rv .t-rail__stop::after { inset: -2px; } .t-rail__mk { width: 11px; height: 11px; right: -2px; bottom: -2px; box-shadow: 0 0 0 1.5px var(--sf-bg-surface); } }   /* ten stops fit 320 px */
 
-/* HomeResult (course home after an attempt not passed, no retake under way; SH-25; Style guide 2.22.0): the result leads. In place of the
+/* HomeResult (course home after an attempt not passed, no retake under way; SH-36; Style guide 2.22.0): the result leads. In place of the
    welcome, a card with "Final Assessment", a small ScoreDial and the result's own words; Retake assessment, then Review answers and Start
    over, 8 px apart (the user, 7 Dec 2026). On a phone Retake is drawn in the bar at the window's foot, as Start is. */
 .t-hres { display: flex; align-items: center; gap: var(--sf-space-4); margin-top: var(--sf-space-3); padding: var(--sf-space-3) var(--sf-space-5) var(--sf-space-3) var(--sf-space-3); border-radius: var(--sf-radius-xl); background: color-mix(in srgb, var(--sf-bg-surface) 86%, transparent); box-shadow: var(--sf-shadow-sm); max-width: 380px; }
@@ -2973,7 +2973,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-meet__say--colleague { left: 1.5%; top: 19%; max-width: 18%; }   /* just above the man at the left desk, not over the woman beside him */
 .t-meet__say .sf-bubble { position: relative; }
 /* the dim of c4-trust (ME-07): deep ink in both registers, under the slip and the cards */
-.t-meet__dim { position: absolute; inset: 0; z-index: var(--sf-z-character); pointer-events: none; opacity: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sf-ink-900) 26%, transparent), color-mix(in srgb, var(--sf-ink-900) 44%, transparent)); }
+.t-meet__dim { position: absolute; inset: 0; z-index: var(--sf-z-character); pointer-events: none; opacity: 0; background: linear-gradient(90deg, var(--sf-scene-dim-start), var(--sf-scene-dim-end)); }
 .t-meet.is-firm .t-meet__dim { opacity: 1; }
 /* what arrives over the picture */
 .t-meet__over { position: absolute; inset: 0; z-index: var(--sf-z-overlay); pointer-events: none; }
