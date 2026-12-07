@@ -179,7 +179,7 @@ SF.engine = (function () {
         if (i !== cur) return;
         pager = o || null;
         if (!o) { SF.chrome.setFooter('none'); return; }
-        SF.chrome.setFooter('page', { lead: o.lead && o.lead.label, back: o.back ? undefined : false, nextLabel: (o.next || {}).label, nextIcon: (o.next || {}).icon });
+        SF.chrome.setFooter('page', { pager: true, lead: o.lead && o.lead.label, back: o.back ? undefined : false, nextLabel: (o.next || {}).label, nextIcon: (o.next || {}).icon });
         SF.chrome.setNext(true, '');
       },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },

@@ -167,7 +167,7 @@ SF.chrome = (function () {
     var next = '<button type="button" class="sf-btn sf-btn--primary" data-act="next" aria-describedby="ftr-status">' + (o.nextIcon === 'arrow-left' ? ic('arrow-left', 'sf-icon sf-icon--btn') + ' ' + h(o.nextLabel || 'Next') : h(o.nextLabel || 'Next') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn')) + '</button>';   // a main button that goes back (the review's last case) has its arrow first, pointing back
     var back = o.back === false ? '' : '<button type="button" class="sf-btn sf-btn--secondary sf-btn--collapse" data-act="back">' + ic('arrow-left', 'sf-icon sf-icon--btn') + ' <span class="sf-btn__label">Back</span></button>';
     if (kind === 'page') {
-      ftr.className = 'sf-footer sf-footer--page';
+      ftr.className = 'sf-footer sf-footer--page' + (o.pager ? ' sf-footer--pager' : '');
       ftr.innerHTML = (o.lead ? '<button type="button" class="sf-btn sf-btn--text sf-footer__lead" data-act="lead">' + ic('arrow-left', 'sf-icon sf-icon--btn') + ' ' + h(o.lead) + '</button>' : '') +   // a pager's text button at the start (ctx.pager)
         '<span class="sf-footer__status" id="ftr-status"></span>' + back + next;
     } else {

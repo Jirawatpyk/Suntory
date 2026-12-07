@@ -284,7 +284,12 @@ test.describe('with motion off', () => {
     await page.click('.sf-result__actions [data-do="review"]'); expect(await sideways(page)).toBe(false);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.t-rvw__top')).display !== 'none' && getComputedStyle(document.querySelector('.sf-footer__lead')).display === 'none')).toBe(true);
     await page.click('#ftr [data-act="next"]'); expect(await sideways(page)).toBe(false);
+    const beside = () => page.evaluate(() => { const b = document.querySelector('#ftr [data-act="back"]').getBoundingClientRect(), n = document.querySelector('#ftr [data-act="next"]').getBoundingClientRect(); return n.left - b.right < 20 && b.left > 40; });   // not at the footer's far left (16 px)
+    expect(await beside()).toBe(true);   // Back beside Next question, as on the board
     await page.click('.t-rvw__top'); expect((await card(page)).h1).toBe('Not this time.');
+    await page.click('.sf-result__actions [data-do="review"]'); await page.locator('[data-act="to"][data-to="9"]').click();
+    expect(await beside()).toBe(true); expect(await page.locator('.t-rvw__top').count()).toBe(0);   // the last case: Back beside Back to your result, and no top button
+    await page.click('#ftr [data-act="next"]'); expect((await card(page)).h1).toBe('Not this time.');
     ok('[LY-03 RS-08] 390 px: Retake on top, both buttons full width, the strip icons only (its names read out); no sideways scroll on the result or the review, also after Next; Back to your result at the top of the page, not in the footer');
     expect(errors).toEqual([]);
   });
@@ -408,8 +413,9 @@ test.describe('with motion on', () => {
     await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450); await page.click('#ftr [data-act="back"]'); await page.waitForTimeout(450);   // a step holds 0.4 s against a double click
     const again = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity }));
     await page.locator('[data-act="to"][data-to="4"]').click();
-    const right = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity, moving: document.querySelector('.t-sc__case').getAnimations().length > 0 }));
-    expect([again, right]).toEqual([{ drawn: true, verdict: 1 }, { drawn: true, verdict: 1, moving: true }]);
+    const right = await page.evaluate(() => ({ drawn: document.querySelector('.t-sc--review').classList.contains('t-sc--drawn'), verdict: +getComputedStyle(document.querySelector('.t-verdict')).opacity, moving: document.querySelector('.t-sc__case').getAnimations().length > 0,
+      letters: [...document.querySelectorAll('.t-opt__l')].filter(l => getComputedStyle(l).display !== 'none').length }));
+    expect([again, right]).toEqual([{ drawn: true, verdict: 1 }, { drawn: true, verdict: 1, moving: true, letters: 0 }]);   // a drawn card shows its tick or cross, never the staged reveal's letter over it
     ok('[RS-13] a case seen again and a right case show their answers and verdict at once; only the case card moves');
     /* a phone, 320 px: drawn at once, and a case's slide never widens the page */
     await page.waitForTimeout(450); await page.setViewportSize({ width: 320, height: 568 }); await page.click('#ftr [data-act="next"]');

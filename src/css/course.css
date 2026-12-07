@@ -423,7 +423,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(220ms + var(--k) * 60ms) both, t-rv-tint var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key { animation: t-rv-key var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key path { animation-delay: calc(var(--rv-at) + 60ms); }
-.sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-rv-out 1ms linear var(--rv-at) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--drawn):not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-rv-out 1ms linear var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt__badge { animation-delay: calc(var(--rv-at) + 140ms); }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) var(--rv-v) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict__ic { animation-delay: calc(var(--rv-v) + 160ms); }
@@ -438,33 +438,36 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-rvw__top { display: none; }
 @media (max-width: 767px) {
   .sf-footer__lead { display: none; }
+  .sf-footer--pager { justify-content: flex-end; }   /* the review (ctx.pager): Back stays beside the main button, as on the board */
+  .sf-footer.sf-footer--pager .sf-btn--primary:not(.sf-btn--block) { margin-left: 0; }   /* outranks the phone footer's push of the main button to the far end */
   .t-rvw__top { display: inline-flex; margin: 0 0 var(--sf-space-2); }
   .t-sc--review .t-sc__pic { height: 104px; }   /* a shorter strip than the question's 136 px: the learner has seen the picture; more of the answers show */
 }
 
 /* ReviewRail: the AreaRail as a way through the review: each stop a button with its tick or cross, the current one lifted */
-.t-rail--rv .t-rail__stops { gap: 8px; }
+.t-rail--rv .t-rail__stops { gap: 14px; }   /* 30 px stops, each answering a 44 × 44 px area (::after), the areas touching (screens.md) */
 .t-rail--rv li { display: contents; }
+.t-rail--rv .t-rail__stop::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 .t-rail--rv .t-rail__stop { border: 0; padding: 0; font: inherit; cursor: pointer; transition: translate var(--sf-dur-fast) var(--sf-ease-out), box-shadow var(--sf-dur-fast) var(--sf-ease-out); }
 .t-rail--rv .t-rail__stop.is-right { background: var(--sf-correct-bg); color: var(--sf-correct-fg); }
 .t-rail--rv .t-rail__stop.is-again { background: var(--sf-incorrect-bg); color: var(--sf-incorrect-fg); box-shadow: 0 0 0 1.5px var(--sf-incorrect-fg); }
-.t-rail--rv .t-rail__stop.is-current { translate: 0 -2px; scale: 1.15; box-shadow: 0 0 0 3px var(--sf-signal); }
+.t-rail--rv .t-rail__stop.is-current { translate: 0 -2px; scale: 1.15; box-shadow: 0 0 0 2px var(--sf-progress-current), 0 0 0 5px var(--sf-signal); }   /* a dark inner ring: the yellow alone is 1.4:1 on white (WCAG 1.4.11) */
 .t-rail--rv .t-rail__stop:hover:not(.is-current) { translate: 0 -1px; box-shadow: 0 0 0 2px var(--sf-border-strong); }
 .t-rail--rv .t-rail__stop.is-again:hover:not(.is-current) { box-shadow: 0 0 0 2px var(--sf-incorrect-fg); }
-.t-rail--rv .t-rail__stop.is-current:hover { box-shadow: 0 0 0 3px var(--sf-signal), 0 0 0 5px var(--sf-border-strong); }   /* the current stop reacts too (CT-01) */
+.t-rail--rv .t-rail__stop.is-current:hover { box-shadow: 0 0 0 2px var(--sf-progress-current), 0 0 0 5px var(--sf-signal), 0 0 0 7px var(--sf-border-strong); }   /* the current stop reacts too (CT-01) */
 .t-rail--rv .t-rail__stop:focus-visible { outline: var(--sf-focus-width) solid var(--sf-focus-outline); outline-offset: 4px; }
 .t-rail__mk { position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: var(--sf-correct-fg); color: var(--sf-white); box-shadow: 0 0 0 2px var(--sf-bg-surface); }
 .t-rail__mk .sf-icon { width: 10px; height: 10px; }
 .t-rail__stop.is-again > .t-rail__mk { background: var(--sf-incorrect-fg); }
 .sf-motion .t-rail--first .t-rail__mk { animation: t-fa-stamp var(--sf-dur-base) var(--sf-ease-pop) calc(300ms + var(--k) * 70ms) both; }
 @media (prefers-reduced-motion: reduce) { .t-rail--rv .t-rail__stop { transition: none; } .t-rail--rv .t-rail__stop.is-current, .t-rail--rv .t-rail__stop:hover { translate: none; } }
-/* a narrow tablet: Chapters, the title and ten stops do not fit one row, so the rail runs under them */
-@media (min-width: 768px) and (max-width: 899px) {
+/* under 1024 px Chapters, the title ("Review your answers · 10 of 10 correct") and ten 44 px stops do not fit one row, so the rail runs under them */
+@media (min-width: 768px) and (max-width: 1023px) {
   .sf-header:has(.t-rail--rv) { height: auto; min-height: var(--sf-header-h); padding-block: 10px; flex-wrap: wrap; }
   .sf-header:has(.t-rail--rv) .t-rail { order: 3; flex-basis: 100%; justify-content: center; margin: 0; padding: 2px 0 4px; }
 }
-@media (max-width: 767px) { .t-rail--rv .t-rail__stops { gap: 6px; } .t-rail__mk { width: 12px; height: 12px; right: -3px; bottom: -3px; } .t-rail__mk .sf-icon { width: 8px; height: 8px; } }
-@media (max-width: 360px) { .t-rail--rv .t-rail__stops { gap: 4px; padding: 0; } .t-rail__mk { width: 11px; height: 11px; right: -2px; bottom: -2px; box-shadow: 0 0 0 1.5px var(--sf-bg-surface); } }   /* ten stops fit 320 px */
+@media (max-width: 767px) { .t-rail--rv .t-rail__stops { gap: 6px; } .t-rail--rv .t-rail__stop::after { inset: -3px; } .t-rail__mk { width: 12px; height: 12px; right: -3px; bottom: -3px; } .t-rail__mk .sf-icon { width: 8px; height: 8px; } }
+@media (max-width: 360px) { .t-rail--rv .t-rail__stops { gap: 4px; padding: 0; } .t-rail--rv .t-rail__stop::after { inset: -2px; } .t-rail__mk { width: 11px; height: 11px; right: -2px; bottom: -2px; box-shadow: 0 0 0 1.5px var(--sf-bg-surface); } }   /* ten stops fit 320 px */
 
 /* ---------- Shell rules from the first UX/UI review (11 Nov) ---------- */
 /* Component looks found while building the shell (dialogs, footer status, hovers, tooltips, the vote, the dark register) moved to
