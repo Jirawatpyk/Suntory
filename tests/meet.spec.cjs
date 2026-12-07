@@ -217,9 +217,10 @@ test('the dark register: the room still darkens and the six cards stay deep, the
     const cols = s => s.match(/(rgba?|color)\([^)]*\)/g), dim = cols(getComputedStyle(document.querySelector('.t-meet__dim')).backgroundImage), card = document.querySelector('.t-watch__cards li'), cs = getComputedStyle(card);
     const ink = cols(cs.backgroundImage).map(lum), text = lum(cs.color), edge = lum(cs.borderTopColor);
     const box = getComputedStyle(document.querySelector('.t-slip__row--you.is-on .t-slip__box')), slip = lum(getComputedStyle(document.querySelector('.t-slip')).backgroundColor), b = lum(box.borderTopColor);
-    return { dark: document.body.getAttribute('data-theme'), dimDark: dim.every(x => lum(x) < 0.1), ratio: (text + 0.05) / (Math.max(...ink) + 0.05), edge: edge > 0.5, box: (Math.max(b, slip) + 0.05) / (Math.min(b, slip) + 0.05) }; });
-  assert.deepEqual([c.dark, c.dimDark, c.ratio >= 4.5, c.edge, c.box >= 3], ['dark', true, true, true, true], JSON.stringify(c));
-  check('[ME-12] dark register: the dim is deep ink, the cards deep with pale numbers (4.5 : 1 or more) and a pale edge; the empty box of your own checks keeps its outline (3 : 1)');
+    const tok = ['--sf-scene-dim-start', '--sf-scene-dim-end'].map(n => { const e = document.createElement('i'); e.style.color = getComputedStyle(document.body).getPropertyValue(n); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+    return { dark: document.body.getAttribute('data-theme'), dimDark: dim.every(x => lum(x) < 0.1), tokens: tok.every(Boolean) && tok.join() === dim.join(), ratio: (text + 0.05) / (Math.max(...ink) + 0.05), edge: edge > 0.5, box: (Math.max(b, slip) + 0.05) / (Math.min(b, slip) + 0.05) }; });
+  assert.deepEqual([c.dark, c.dimDark, c.tokens, c.ratio >= 4.5, c.edge, c.box >= 3], ['dark', true, true, true, true, true], JSON.stringify(c));
+  check('[ME-12] dark register: the dim is deep ink, the Style guide’s sf-scene-dim-start and -end, the cards deep with pale numbers (4.5 : 1 or more) and a pale edge; the empty box of your own checks keeps its outline (3 : 1)');
   await p.close();
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });

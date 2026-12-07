@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796645452-557d) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796646527-cd74) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # HeroPanel
 
@@ -10,7 +10,15 @@ The large soft panel on course home: headline, intro, the cast, the main actions
 - Erica: `<img class="sf-hero__character">` (approved home cut-out, 620px tall on the 1280 stage), `alt="Erica, Senior Accounts Officer"`. Keep text clear of her (content max 390px on the 1280 stage; at 440px the intro runs into her arm).
 - Actions: first visit → "Start course" (primary). Returning → "Resume Chapter N" (primary, `sf-btn--lg`) and under it "Start over" (`sf-btn--text`, v2.5.2; before, a secondary button beside Resume, which a long Resume pushed onto Erica).
 - The duration in the eyebrow is on-screen text only; keep it in step with the real course length.
-- Mobile (v2.5): Erica from the chest up in a 190px band across the top of the hero (the same `sf-hero__character`, cropped), the words and actions under her; the panel sits above the chapter list.
+- Mobile (v2.5): Erica from the chest up in a 190px band across the top of the hero (the same `sf-hero__character`, cropped), the words under her; the panel sits above the chapter list. Since v2.22.1 the player and the main action are in a bar at the window's foot (below).
+
+## Phone: the welcome's player and the main action in a bar at the window's foot (v2.22.1)
+- Under 768px wide, and on a phone on its side (up to 500px high and under 1024px wide), the welcome's `sf-hero__player` and the main action (Start course, Resume …, Review the course) are drawn in a bar at the window's foot, in the place and look of the footer on every other screen: a white bar (`sf-bg-chrome`) with a 1px `sf-border-subtle` top border, the player on the left without its pill, the action on the right as the hero's large primary. Before, the hero's stack put the action under the window's foot on every phone (76px at 390 × 664), so its glow after the welcome was never seen.
+- The bar is at least 73px high and grows with the action: a long label ("Resume Final Assessment") wraps to two lines beside the player, and a larger text size makes the button and the bar taller. The gutters are the footer's: 16px, 12px under 390px, 8px under 360px; the player and the action share one centre line. Under 360px the player's buttons are 40px, and the action keeps 12px to the edge for its glow ring.
+- Each control keeps its own place in the page, so the keyboard and screen-reader order is unchanged (the player, the action, Start over, the chapters); only where they are drawn changes. A control reached with Tab is scrolled clear of the bar, on its side too, and Tab onto a control in the bar never moves the page. The page keeps room under its content as tall as the bar, so the last chapter row is clear of it.
+- Start over stays in the page as its text button, under the cast. With no player (course home, all done) the action is alone at the bar's right.
+- Motion: the action rises into the bar itself at 0.95s (never its row: a moving parent would carry the fixed bar with it), and its three glows and still ring after the welcome are seen there. The hero sits above the chapter list, so the rows, which move as they arrive, are never drawn over the bar.
+- Tablets and desktops have no bar. Board “Course home on a phone”, option A, approved 7 Dec 2026; built in the course's own CSS.
 
 ## Layout notes (v1.3.1)
 - The panel is as tall as the chapter list beside it; the actions sit at its bottom edge.
