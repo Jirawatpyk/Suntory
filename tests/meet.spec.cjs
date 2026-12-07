@@ -237,6 +237,37 @@ test('a window 768 to 1023 px wide held wide: the desktop layout, no scroll, eac
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
+test('held wide from 560 px high: each screen opens at its final size, the subtitle in its place under the picture from the first frame, never docked; Subtitles off gives the picture that room @ME-09 @AU-01', async ({ browser }) => {
+  // at the Narrator's pace, motion on: from the screen's opening, every frame through the first lines (8 Dec 2026: the picture
+  // opened wide and shrank when the first line docked the bar and the main area took the bar's room)
+  const errors = [], page = pager(browser, errors);
+  for (const [w, hh] of [[900, 600], [768, 560]]) {
+    const p = await page({ width: w, height: hh }, { reducedMotion: 'no-preference' }, '');
+    for (const [from, id] of [[null, 'c4-meet'], ['c4-meet', 'c4-trust']]) {   // c4-meet opened as the Chapters list opens it; c4-trust by the press on Next
+      if (from) { await go(p, from); await nextOpen(p); }
+      await p.evaluate(() => { window.__f = { widths: [], docked: false, under: 0, n: 0 }; const t0 = performance.now();
+        (function f() { const t = document.querySelector('.t-meet'), s = document.querySelector('#main .sf-subtitle:not([hidden])'), foot = document.getElementById('ftr').getBoundingClientRect().top;
+          if (t && getComputedStyle(t).opacity > 0) { const v = Math.round(t.getBoundingClientRect().width); if (__f.widths[__f.widths.length - 1] !== v) __f.widths.push(v); __f.n++; }
+          if (document.getElementById('main').classList.contains('has-docked')) __f.docked = true;
+          if (s && s.textContent.trim() && !s.classList.contains('is-docked')) __f.under = Math.max(__f.under, Math.round(s.getBoundingClientRect().bottom - foot));
+          if (performance.now() - t0 < 3000) requestAnimationFrame(f); })(); });
+      if (from) await p.locator('[data-act="next"]').click(); else await go(p, id);
+      await p.waitForTimeout(3300);
+      const f = await p.evaluate(() => __f);
+      assert.ok(f.n > 20, w + '×' + hh + ' ' + id + ': too few frames looked at (' + f.n + ')');
+      assert.deepEqual([f.widths.length, f.docked, f.under <= 0], [1, false, true], w + '×' + hh + ' ' + id + ': ' + JSON.stringify(f));
+    }
+    // Subtitles off: no bar to keep room for, so the picture is larger, and still no scroll
+    const on = await p.evaluate(() => document.querySelector('.t-meet').getBoundingClientRect().width);
+    await p.locator('[data-act="subs"]').click(); await p.waitForTimeout(300);
+    const off = await p.evaluate(() => ({ w: document.querySelector('.t-meet').getBoundingClientRect().width, scroll: document.documentElement.scrollHeight - innerHeight }));
+    assert.ok(off.w > on + 50 && off.scroll === 0, w + '×' + hh + ': Subtitles off ' + JSON.stringify(off) + ' against ' + on);
+    await p.locator('[data-act="subs"]').click(); await p.close();
+  }
+  check('[ME-09 AU-01] 900 × 600 and 768 × 560 held wide, from the opening through the first lines of c4-meet and c4-trust: one width of the scene in every frame, the subtitle never docked and never under the footer; with Subtitles off the picture is larger, with no scroll');
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
 test('the dark register: the room still darkens and the six cards stay deep, their numbers readable @ME-12', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 });
