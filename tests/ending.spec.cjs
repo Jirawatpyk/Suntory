@@ -267,6 +267,16 @@ test.describe('with motion', () => {
     });
   }
 
+  test('a phone, a later visit, scrolled to the end: Play, then Replay brings the first card back into view as it returns @TK-04', async ({ page }) => {
+    const errors = await open(page, SIZES.phone, ''); await passed(page); await hold(page); await goTo(page, 't-takeaways');
+    await page.waitForTimeout(300); await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0.5); });   // Play: the screen keeps its end
+    await page.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0); });     // Replay: the first card again
+    await page.waitForTimeout(1200);
+    expect(await page.evaluate(() => SF.chrome.clear(document.querySelector('.t-tk__card.is-on')))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('the takeaways and the closing move only on their cues and are at rest within 5 s @TK-02 @FN-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
     await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));

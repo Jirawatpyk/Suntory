@@ -50,7 +50,7 @@
         cards.forEach(function (c, k) {
           if (els[k].classList.contains('is-on') || !(i > c.line || (i === c.line && f >= c.at))) return;
           els[k].classList.add('is-on');
-          if (!ctx.seen && !SF.chrome.clear(els[k])) SF.chrome.show(els[k], els[k]);   // a card arriving out of view (a phone, a short or zoomed window) is brought into view: the screen has no subtitle bar, so its words are the line's (TK-04)
+          if ((!ctx.seen || replayed) && !SF.chrome.clear(els[k])) SF.chrome.show(els[k], els[k]);   // a card arriving out of view (a phone, a short or zoomed window) is brought into view: the screen has no subtitle bar, so its words are the line's (TK-04)
         });
         if (i > 0 || f > 0.02) root.classList.add('is-key');
         if (rt && i >= last) rt.classList.add('is-go');
@@ -58,7 +58,8 @@
       }
       /* Replay: the cards fade out and arrive again with their sentences, as on a first visit (also on a later visit); the picture stays at rest, its key thing
          forward (dropping it snapped the monitor back for 0.36 s); the approval card plays its motion again (recheck, 7 Dec 2026) */
-      function again() { [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); if (root.classList.contains('t-tk--seen')) { root.classList.remove('t-tk--seen'); root.classList.add('t-tk--again'); } if (rt) rt.classList.remove('is-go', 'is-stop', 't-rt--seen'); }   // a later visit: the cards' first-visit transitions, the picture held at rest (course.css)
+      var replayed = false;   // the cards were taken off by Replay: they come back as on a first visit, brought into view too
+      function again() { replayed = true; [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); if (root.classList.contains('t-tk--seen')) { root.classList.remove('t-tk--seen'); root.classList.add('t-tk--again'); } if (rt) rt.classList.remove('is-go', 'is-stop', 't-rt--seen'); }   // a later visit: the cards' first-visit transitions, the picture held at rest (course.css)
       if (ctx.seen) { root.classList.add('t-tk--seen'); if (rt) rt.classList.add('t-rt--seen'); at(sc.vo.length, 1); }
       var went = false;
       return { onLine: function (_l, i) { if (i === 0 && went) again(); went = true; at(i, 0); }, onProgress: function (_l, i, f) { at(i, f); } };
