@@ -2141,7 +2141,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-tl__pt { grid-area: auto; margin-left: 0; padding-top: 0; position: relative; left: auto; width: auto; display: grid; grid-template-columns: 34px 64px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 46px; }
   .t-tl__dot { position: relative; left: auto; top: auto; translate: none; justify-self: center; grid-column: 1; grid-row: 1; }
   .t-tl__pic.t-strip__pic { position: relative; left: auto; top: auto; translate: none; grid-column: 2; grid-row: 1; width: 64px; height: 42px; }
-  .t-tl__label, .t-tl__pt.is-first .t-tl__label, .t-tl__pt.is-last .t-tl__label { position: static; translate: none; width: auto; grid-column: 3; grid-row: 1; text-align: left; font-size: 14px; color: var(--sf-fg-default); }
+  .t-tl__label, .t-tl__pt.is-first .t-tl__label, .t-tl__pt.is-last .t-tl__label { position: static; translate: none; width: auto; grid-column: 3; grid-row: 1; text-align: left; font-size: 14px; color: var(--sf-fg-default); text-wrap: pretty; }   /* no word alone on its last line beside a pin's room (UI review, 7 Dec 2026) */
   .t-tl__pt.is-first .t-tl__label, .t-tl__pt.is-last .t-tl__label { grid-column: 2 / 4; }
   .t-tl__pins, .t-tl__pt.has-pic .t-tl__pins, .t-tl__pt.is-first .t-tl__pins { position: static; translate: none; grid-column: 4; grid-row: 1; flex-direction: row; }
   .t-case8__recall { margin: 4px 0 0 46px; }
