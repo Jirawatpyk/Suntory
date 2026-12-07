@@ -165,6 +165,26 @@ test('Start course glows three times when the welcome has played through, then k
   expect(errors).toEqual([]);
 });
 
+test('on a phone Start rises into its bar and never drops into it; its glow is seen in the window @MO-04 @MO-01 @LY-07', async ({ page }) => {
+  test.slow();   // the welcome plays at its real length (about 11 s)
+  const errors = await home(page, SIZES.phone);
+  // every frame while the screen arrives: Start only rises into its place (a moving row would carry the fixed button and drop it at the end)
+  const path = await page.evaluate(() => new Promise(done => {
+    const t0 = performance.now(), seen = [];
+    (function frame() { const b = document.getElementById('home-go').getBoundingClientRect(); seen.push([Math.round(b.left), b.top]); if (performance.now() - t0 < 1700) requestAnimationFrame(frame); else done(seen); })();
+  }));
+  expect(path.length).toBeGreaterThan(20);
+  const lefts = new Set(path.map(p => p[0])), steps = path.slice(1).map((p, i) => p[1] - path[i][1]);
+  expect([...lefts], 'Start moved sideways').toHaveLength(1);
+  expect(steps.filter(s => s > 0.5), 'Start moved down (dropped into the bar)').toEqual([]);   // its own rise may step several px a frame on a slow machine: only a move down gives a drop away
+  // when the welcome has played through, the glow's ring (5 px outside the button) is inside the window
+  await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 40000 });
+  const ring = await page.evaluate(() => { const b = document.getElementById('home-go'), r = b.getBoundingClientRect();
+    return { on: b.classList.contains('is-glowing'), inside: r.top - 8 >= 0 && r.bottom + 8 <= innerHeight && r.left - 8 >= 0 && r.right + 8 <= innerWidth }; });
+  expect(ring).toEqual({ on: true, inside: true });
+  expect(errors).toEqual([]);
+});
+
 // A chapter opening at real timing: its animations start when the screen opens (MO-08).
 async function opening(page, id, size, plain) {
   await page.setViewportSize(size);
