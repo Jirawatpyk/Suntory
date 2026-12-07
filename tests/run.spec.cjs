@@ -64,6 +64,7 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
     if (await p.locator('[data-do="continue"]').count()) { await p.click('[data-do="continue"]'); continue; }   // the result screen has its own buttons
     await p.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
     await p.click('[data-act="next"]');
+    if (await p.locator('.t-byeb').count()) { await p.evaluate(() => __course.engine.home()); break; }   // Finish on the closing screen shows the Course complete card (FN-04); home from there, as a reopened course would (FN-05)
   }
   assert.equal(await p.locator('.sf-chapter.is-done').count(), 10); check('[SH-05 SH-03] all chapters, the assessment and the takeaways done; back at home');
   // worst-case suspend_data size (SCORM 1.2 limit: 4,096 characters)
