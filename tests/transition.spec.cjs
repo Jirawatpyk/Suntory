@@ -70,7 +70,9 @@ test('a new section opens slowly: a chapter, Back into another chapter, course h
 test('the fade ends with its class: a block that arrives later is not faded by it @SH-33', async ({ page }) => {
   const errors = await start(page);
   await goTo(page, 'c4-meet');
-  await page.waitForTimeout(600);
+  // the class goes when the first block's fade ends (0.4 s) or after 1 s at most (engine.js enter()): wait for that, not a fixed 600 ms,
+  // which a loaded CI runner could outlast (main, 7 Dec 2026). A class that never goes still fails here.
+  await page.waitForFunction(() => !/enter/.test(document.getElementById('main').className), null, { timeout: 3000 });
   const r = await page.evaluate(() => { const m = document.getElementById('main'); const d = document.createElement('div'); d.textContent = 'later'; m.appendChild(d);
     return { cls: [...m.classList].filter(c => /enter/.test(c)), still: m.querySelectorAll('.sf-enter--still').length, anims: d.getAnimations().length }; });
   expect(r).toEqual({ cls: [], still: 0, anims: 0 });
