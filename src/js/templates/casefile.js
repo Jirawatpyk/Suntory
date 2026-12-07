@@ -103,7 +103,7 @@
         setTimeout(function () { if (!ctx.isCurrent() || !root.isConnected) return; feedback(false); }, BEAT);   // left and come back within the beat: the new screen has its own feedback
       });
       var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
-      if (vote) { rewound(true); draw(); feedback(!!ctx.seen); still(ctx.seen ? '.t-pq__btns, .t-pq__fb, .t-tl__pins .t-pin:not(.is-waiting)' : '.t-pq__btns'); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words
+      if (vote) { rewound(true); draw(); feedback(!!ctx.seen); still(ctx.seen ? '.t-pq__btns, .t-pq__fb, .t-tl__pins .t-pin:not(.is-waiting)' : '.t-pq__btns'); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words (the answers, given before, are there)
       if (heard || ctx.seen) { rewound(true); draw(); still('.t-pq__btns'); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
       var heardOnce = false;   // Replay of the question before an answer: the line runs forward from Today again (AU-04)
       ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); SF.chrome.announce(sc.ask); }, {
