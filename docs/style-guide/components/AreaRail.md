@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796646527-cd74) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # AreaRail
 
@@ -11,6 +11,7 @@ The Final Assessment's progress in the header: ten stops, one per question, each
 - **For a screen reader:** `role="progressbar"`, with `aria-valuenow` (answered so far), `aria-valuemax` and `aria-valuetext` "Question N of M". The icons are `aria-hidden`.
 - **On a phone** the stops are smaller, and the notch stays.
 - Replaces ProgressBar on the questions.
+- **In Review answers** the rail shows right and wrong, and each stop is a button: see ReviewRail (v2.22.0).
 - The course draws it in its own CSS (`course.css`, `.t-rail`).
 
 ## Looks and motion

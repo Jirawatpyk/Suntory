@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796646527-cd74) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # AreaStrip
 
@@ -6,7 +6,7 @@ The ten questions' areas in one strip on the result, each marked right or not.
 
 ## Use
 - **Each stop** is its area's icon with a tick (right) or a cross (not quite).
-  - A screen reader hears the review list's words: "Correct" or "Not quite".
+  - A screen reader hears the review's words: "Correct" or "Not quite".
   - Colour is never the only cue: the tick and the cross differ in shape.
 - **The area names** are under the icons on a wide screen. Below 900 px they are visually hidden (icons only) and still read out.
 - The course draws it in its own CSS (`course.css`, `.t-arow`).

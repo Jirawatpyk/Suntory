@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796646527-cd74) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ChaptersMenu
 
@@ -18,4 +18,4 @@ Between 768 and 1150px the Final Assessment row puts its note ("Unlocks after Ch
 ## Course home (v1.3.1)
 - The dialog's buttons (v2.4): ✕ beside the title (focused when the dialog opens); at the foot **Leave course** (secondary) on the left and **Course home** (secondary) on the right, in one row on a phone too (`sf-dialog__actions--pair`). Before v2.4 a Close button sat at the foot and the phone stacked all three.
 - Course home is the only way back to the overview once a learner has started (a returning learner resumes on the screen they left). It stops the narration, opens course home with focus on its heading and keeps the learner's place: "Resume Chapter N" goes to the furthest screen reached. Start over lives on course home only.
-- Course home, the questions, the result and the review have no Chapters button; they carry a **Leave course** icon button in the header instead (see CourseHeader; `spec/behaviour.md`, SH-24).
+- Course home and the questions have no Chapters button; they carry a **Leave course** icon button in the header instead (see CourseHeader; `spec/behaviour.md`, SH-24). The result and Review answers have the Chapters button (v2.22.0), so a learner who has not passed can reread a chapter or go to course home; Leave course is in this menu there. After a fail the Final Assessment row shows the cross and the score (ChapterList).

@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796646527-cd74) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # MeetScene
 
@@ -34,7 +34,7 @@ Chapter 4's introduction of Erica: the office she works in, in depths, with Eric
 - **Focus pull** at "This is Erica": the room and the colleagues cross-fade to their soft copies (1 s, from 0.15 s, `sf-ease-in-out`). Erica comes forward a little, to 107.5%, and settles at 105% by 1.4 s. At the colleague's line (C4-03) the room cross-fades back to sharp in 1 s.
 - **Badge:** it swings in on its clip at "Fourteen years" (1 s), its years counting up to 14.
 - **Tags and bubbles** pop in on their words (`sf-dur-word`, `sf-ease-pop`). On a change of speaker the old bubble fades where it was while the new one pops in.
-- **Trust screen:** nothing blurs (not the same trick twice). At "But trust is never a control" the room and Erica **dim** over 0.9 s while the slip and the card stay bright: `sf-ink-900` from 26% at the left to 44% at the right, deep ink in both registers.
+- **Trust screen:** nothing blurs (not the same trick twice). At "But trust is never a control" the room and Erica **dim** over 0.9 s while the slip and the card stay bright: a gradient from `sf-scene-dim-start` at the left to `sf-scene-dim-end` at the right (ink at 26% and 44%), deep ink in both registers.
 - **When nothing moves:** under reduced motion, in the fast mode and on a later visit, each beat is shown as built: the room soft from "This is Erica", sharp again from C4-03, dimmed from the lesson.
 - Every motion ends within 5 s of its cue, and the footer's Pause holds each one half way.
 - Rules: the course's `spec/behaviour.md`, ME-01 to ME-12 and MO-21.

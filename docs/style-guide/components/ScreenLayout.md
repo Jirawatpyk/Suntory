@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796633170-5d5e) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796646527-cd74) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ScreenLayout
 
@@ -45,5 +45,6 @@ The moving scene (picture, bubbles, tags, subtitle) is `aria-hidden`. Before it,
 
 ## Which screens have a footer
 - **Screens in the sequence** (chapter intro, scene, inbox, question, every other story screen) have the footer: the learner moves with Back and Next, always in the same place.
-- **Hub screens** (StartGate, course home, the result and Review answers) have no footer. They are places the learner chooses from, so their buttons sit in the content, next to what they act on. An empty footer bar is never shown.
+- **Hub screens** (StartGate, course home and the result) have no footer. They are places the learner chooses from, so their buttons sit in the content, next to what they act on. An empty footer bar is never shown.
 - A hub screen fills the stage instead: on course home the HeroPanel and the chapter list both run from the top of `sf-main` to 24–40px above the stage's bottom edge; the result card is centred in the stage.
+- **Review answers** (v2.22.0, CaseReview) has the footer: it is a sequence of ten cases, so Back and Next question sit where they sit on the questions, with "Back to your result" as a text button on the left.
