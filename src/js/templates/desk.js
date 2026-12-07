@@ -132,7 +132,16 @@
          scroll (DK-11, WCAG 2.1.1); otherwise it is not a stop of its own */
       function fitPad() { if (pad.scrollHeight > pad.clientHeight + 1) pad.tabIndex = 0; else pad.removeAttribute('tabindex'); }
       if (unwatch) unwatch();
-      var unfit = function () { if (win.isConnected) fitPad(); };
+      /* the count keeps the width of its longest words ("All 3 answered"), so the day's line beside it never moves when they change (it
+         moved 9 px at the last answer: Chapter 3 check, 7 Dec 2026); measured again when the window changes. A phone reads it only. */
+      function label(k) { return k ? k + ' of ' + n + ' waiting' : 'All ' + n + ' answered'; }
+      function fitCount() {
+        var now = count.textContent, w = 0; count.style.minWidth = '';
+        if (getComputedStyle(count).position === 'absolute') return;
+        for (var k = 0; k <= n; k++) { count.textContent = label(k); w = Math.max(w, count.getBoundingClientRect().width); }
+        count.textContent = now; count.style.minWidth = Math.ceil(w) + 'px';
+      }
+      var unfit = function () { if (win.isConnected) { fitPad(); fitCount(); } };
       window.addEventListener('resize', unfit); unwatch = function () { window.removeEventListener('resize', unfit); unwatch = null; };
 
       /* ---- the dolly: the room pushes towards the laptop and the window grows out of its screen (once, on the first visit; DK-05) ---- */
@@ -190,7 +199,8 @@
             (res ? '<span class="t-tabmark ' + (res.ok ? 'is-ok' : 'is-off') + '" aria-hidden="true">' + ico(res.ok ? 'check' : 'rotate-ccw') + '</span><span class="sf-badge ' + res.cls + '">' + ico(res.ok ? 'check' : 'rotate-ccw', 'sf-icon sf-icon--sm') + h(res.text) + '</span>' : '') +
             (i === nx ? '<span class="sf-visually-hidden">, ready to open</span>' : !decided(i) && i !== pane ? '<span class="sf-visually-hidden">, not opened yet</span>' : '');
         });
-        count.textContent = left() ? left() + ' of ' + n + ' waiting' : 'All ' + n + ' answered';
+        if (!count.style.minWidth) fitCount();
+        count.textContent = label(left());
         count.setAttribute('data-left', left());
       }
       function drawMail(fresh) {

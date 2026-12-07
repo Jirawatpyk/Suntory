@@ -390,6 +390,21 @@ test.describe('with motion', () => {
     expect(n).toBe(5); expect(errors).toEqual([]);
   });
 
+  test('the window bar: the count keeps the width of its longest words, so the morning line beside it never moves as the requests are answered (it moved 9 px at the last answer) @DK-06', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop);
+    for (const size of [SIZES.desktop, { width: 1024, height: 700 }]) {
+      await page.setViewportSize(size);
+      const bar = v => page.evaluate(v => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'), d = __course.state.data; d.m = i; d.a['c3-inbox'] = v; __course.engine.go(i);
+        const c = document.getElementById('ib-count').getBoundingClientRect(), day = document.querySelector('.t-win__day').getBoundingClientRect();
+        return { text: document.getElementById('ib-count').textContent, w: Math.round(c.width), day: Math.round(day.left) }; }, v);
+      const start = await bar(''), one = await bar('p'), all = await bar('ppa');
+      expect([start.text, one.text, all.text]).toEqual(['3 of 3 waiting', '2 of 3 waiting', 'All 3 answered']);
+      expect([one.w, all.w], size.width + ' px: the width of the count').toEqual([start.w, start.w]);
+      expect([one.day, all.day], size.width + ' px: the place of the line').toEqual([start.day, start.day]);
+    }
+    expect(errors).toEqual([]);
+  });
+
   test('a tablet: what arrives is already in view, so the page is not moved (the bridge\'s checks and line, c3-key\'s card) @DK-03 @DK-13 @LY-12', async ({ page }) => {
     const errors = await open(page, SIZES.tablet, '');
     await first(page, 'c3-bridge');

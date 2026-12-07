@@ -2155,6 +2155,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-win__title { margin: 0; display: inline-flex; align-items: center; gap: var(--sf-space-2); font-size: 17px; font-weight: 800; }
 .t-win__title .sf-icon { color: var(--sf-fg-accent); }
 .t-win__day { padding-inline: var(--sf-space-4); }
+#ib-count { justify-content: center; }   /* its words in the middle of the width of its longest (desk.js fitCount()) */
 .t-win__track { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--sf-border-subtle); }
 .t-win__fill { position: absolute; inset: 0; border-radius: 3px; background: var(--sf-fg-accent); transform-origin: 0 50%; transform: scaleX(0); }
 .t-win__tick { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--sf-bg-surface); border: 2px solid var(--sf-border-control); box-sizing: border-box; }
