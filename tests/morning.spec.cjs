@@ -390,17 +390,23 @@ test.describe('with motion', () => {
     expect(n).toBe(5); expect(errors).toEqual([]);
   });
 
-  test('the window bar: the count keeps the width of its longest words, so the morning line beside it never moves as the requests are answered (it moved 9 px at the last answer) @DK-06', async ({ page }) => {
+  test('the window bar: the count keeps the width of its longest words and the clock its even digits, so the morning line beside them never moves as the requests are answered (it moved 9 px at the last answer, its end 4 px in WebKit) @DK-06', async ({ page }) => {
     const errors = await open(page, SIZES.desktop);
     for (const size of [SIZES.desktop, { width: 1024, height: 700 }]) {
       await page.setViewportSize(size);
       const bar = v => page.evaluate(v => { const i = COURSE.screens.findIndex(s => s.id === 'c3-inbox'), d = __course.state.data; d.m = i; d.a['c3-inbox'] = v; __course.engine.go(i);
         const c = document.getElementById('ib-count').getBoundingClientRect(), day = document.querySelector('.t-win__day').getBoundingClientRect();
-        return { text: document.getElementById('ib-count').textContent, w: Math.round(c.width), day: Math.round(day.left) }; }, v);
-      const start = await bar(''), one = await bar('p'), all = await bar('ppa');
+        const clock = document.querySelector('.t-clock');
+        return { text: document.getElementById('ib-count').textContent, w: Math.round(c.width), day: Math.round(day.left), end: Math.round(day.right),
+          time: clock.textContent, clock: Math.round(clock.getBoundingClientRect().width * 10) / 10 }; }, v);
+      const start = await bar(''), one = await bar('p'), two = await bar('pp'), all = await bar('ppa');
       expect([start.text, one.text, all.text]).toEqual(['3 of 3 waiting', '2 of 3 waiting', 'All 3 answered']);
       expect([one.w, all.w], size.width + ' px: the width of the count').toEqual([start.w, start.w]);
       expect([one.day, all.day], size.width + ' px: the place of the line').toEqual([start.day, start.day]);
+      // the clock keeps even digits, so the line's end never moves either (WebKit drew 11:30 4 px narrower than 10:42: Chapter 3 check, 7 Dec 2026)
+      expect(new Set([start.time, one.time, two.time]).size, 'three times on the clock').toBe(3);
+      expect([one.clock, two.clock], size.width + ' px: the width of the clock (' + [start.time, one.time, two.time] + ')').toEqual([start.clock, start.clock]);
+      expect([one.end, two.end, all.end], size.width + ' px: the end of the line').toEqual([start.end, start.end, start.end]);
     }
     expect(errors).toEqual([]);
   });

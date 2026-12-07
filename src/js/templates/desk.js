@@ -164,7 +164,7 @@
       }
 
       function drawClock(i, roll) {
-        clock.innerHTML = '<span class="t-clock__t">' + R[i].time.split('').map(function (c, k) { return '<span style="--c:' + k + '">' + h(c) + '</span>'; }).join('') + '</span>';   // each digit rolls in turn
+        clock.innerHTML = '<span class="t-clock__t">' + R[i].time.split('').map(function (c, k) { return '<span' + (/[0-9]/.test(c) ? ' class="t-clock__d"' : '') + ' style="--c:' + k + '">' + h(c) + '</span>'; }).join('') + '</span>';   // each digit rolls in turn
         if (roll) SF.motion.cue(clock, 'is-rolling');
         [].forEach.call(win.querySelectorAll('.t-win__tick'), function (t, k) { t.classList.toggle('is-done', decided(k)); t.classList.toggle('is-off', decided(k) && !right(k)); t.classList.toggle('is-now', k === i); });
         win.querySelector('.t-win__fill').style.transform = 'scaleX(' + SF.desk.at(R[i].time, from, to) + ')';

@@ -2164,6 +2164,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-win__tick.is-now { background: var(--sf-signal); border-color: var(--sf-signal-edge); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; rotate: 0deg; box-shadow: 0 0 0 3px var(--sf-bg-surface), 0 0 0 5px var(--sf-signal-edge); }
 .t-clock { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font: 800 16px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .t-clock__t { display: inline-flex; overflow: hidden; } .t-clock__t > span { display: inline-block; }
+.t-clock__d { width: .6em; text-align: center; }   /* a digit keeps the width of the font's even figures (0.6 em): WebKit draws a digit alone in its span without them, so the clock was 4 px narrower at 11:30 than at 10:42 (Chapter 3 check, 7 Dec 2026) */
 .t-win__body { display: grid; grid-template-columns: minmax(220px, 270px) minmax(0, 1fr) minmax(320px, 400px); grid-template-rows: minmax(0, 1fr); min-height: 0; }
 @media (min-width: 1024px) and (max-width: 1180px) { .t-win__body { grid-template-columns: 220px minmax(0, 1fr) 310px; } }   /* a narrow desktop: the email keeps room for its text and its two buttons (WebKit at 1024 × 768) */
 .t-win__list { padding: var(--sf-space-3); border-right: 1px solid var(--sf-border-subtle); overflow: auto; }
