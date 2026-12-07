@@ -217,3 +217,29 @@ test('a very short window (844×390, 640×360), at the Narrator’s pace: a foot
   assert.equal(n, 4, 'screens checked'); ok('[LY-17 LY-18] 844×390 and 640×360, c4-trust and c6-bridge: a Tab-focused footer control is never out of view for more than 1 s while the lines play, and the page keeps its height when scrolled to its end during a line; at the end of the page when the lines end, Next stays in view');
   assert.deepEqual(errors, [], errors.join(String.fromCharCode(10)));
 });
+
+test('844×390: c3-inbox’s subtitle docks and stays in view while its line plays; each c2-ask answer with keyboard focus is wholly in view; tabbing the footer while the answers open, no control leaves the window @LY-14 @LY-17 @LY-18', async ({ browser }) => {
+  const errors = []; let n = 0;
+  const p = watch(await newPage(browser, { viewport: { width: 844, height: 390 }, reducedMotion: 'no-preference' }), errors); await p.goto(courseUrl('')); await p.click('#gate-go');
+  const go = (id) => p.evaluate((id) => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  await go('c2-ask'); await p.waitForTimeout(1500);   // first: a screen not seen before, so its answers arrive and would move the page
+  const off = [], seen = () => p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { n: a.getAttribute('data-act') || 'answer', ok: r.top >= -1 && r.bottom <= innerHeight + 1 }; });
+  await p.evaluate(() => document.querySelector('#ftr [data-act="mute"]').focus({ focusVisible: true }));   // a footer control has keyboard focus as the answers open
+  await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
+  await p.waitForFunction(() => document.querySelector('.t-tri.is-ready'), null, { timeout: 60000 }); await p.waitForTimeout(900);
+  let x = await seen(); if (!x.ok) off.push('footer ' + x.n + ' as the answers opened'); n++;
+  await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+  for (let k = 0; k < 10; k++) { await p.keyboard.press('Tab'); await p.waitForTimeout(350);
+    if (!await p.evaluate(() => !!document.activeElement.closest('#hdr, #ftr, .t-tri__opt'))) continue; x = await seen(); if (!x.ok) off.push(x.n); n++; }
+  assert.deepEqual(off, [], 'c2-ask: focused controls not wholly in view: ' + off.join(', '));
+  await p.evaluate(() => scrollTo(0, 0));
+  await go('c3-inbox'); await p.waitForTimeout(600); const bar = [];
+  for (let k = 0; k < 10 && await p.evaluate(() => __course.audio.playing); k++) { await p.evaluate((k) => scrollTo(0, k * 60), k); await p.waitForTimeout(250);
+    bar.push(await p.evaluate(() => { const s = document.querySelector('#main .sf-subtitle:not([hidden])'); if (!s) return 'none'; const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && s.classList.contains('is-docked') ? 'ok' : 'out'; })); }
+  assert.ok(bar.length >= 4 && bar.every(x => x === 'ok'), 'c3-inbox bar: ' + bar.join(' ')); n++;
+  await p.waitForFunction(() => !__course.audio.playing, null, { timeout: 60000 }); await p.waitForTimeout(600);   // the line has ended: the window is whole and a request can be decided
+  const win = await p.evaluate(() => { const w = document.querySelector('.t-win').getBoundingClientRect(), m = document.querySelector('.t-desk').getBoundingClientRect(); return w.width >= m.width - 2; });
+  assert.ok(win, 'c3-inbox: the window is not as wide as the desk'); await p.locator('[data-choice="a"]:not([aria-disabled])').first().click({ timeout: 10000 }); n++;
+  assert.ok(n >= 8, 'controls checked: ' + n); ok('[LY-14 LY-17 LY-18] 844×390: the desk inbox’s bar docked and in view while its line plays, then the window at the desk’s width and a request decided; on c2-ask every answer and footer control reached with Tab, while the answers open, wholly in view');
+  await p.close(); assert.deepEqual(errors, [], errors.join(String.fromCharCode(10)));
+});
