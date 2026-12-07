@@ -60,6 +60,8 @@
       var group = root.querySelector('.t-pq__btns'), btns = [].slice.call(group.children), fb = root.querySelector('.t-pq__fb');
       var vote = /^(y|n)$/.test(ctx.answer || '') ? ctx.answer : null, heard = ctx.answer === 'i';
       function rewound(now) { root.classList.add('is-rewound'); if (now) root.classList.add('t-c8--seen'); }
+      /* a return draws what is already there at once (SU-09): its arrival (the answers, the feedback, the pins) does not play again */
+      function still(sel) { [].forEach.call(root.querySelectorAll(sel), function (el) { el.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) { /* gone */ } }); }); }
       /* each check's pin is drawn from the start but not shown (is-waiting: unseen and unread), so on a phone its row keeps the pin's room and its
          words never wrap again when the pin arrives (they moved the rows under them 11 px: Chapter 8 check, 7 Dec 2026) */
       function pin(k) {
@@ -101,8 +103,8 @@
         setTimeout(function () { if (!ctx.isCurrent() || !root.isConnected) return; feedback(false); }, BEAT);   // left and come back within the beat: the new screen has its own feedback
       });
       var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
-      if (vote) { rewound(true); draw(); feedback(!!ctx.seen); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words
-      if (heard || ctx.seen) { rewound(true); draw(); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
+      if (vote) { rewound(true); draw(); feedback(!!ctx.seen); still(ctx.seen ? '.t-pq__btns, .t-pq__fb, .t-tl__pins .t-pin:not(.is-waiting)' : '.t-pq__btns'); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words (the answers, given before, are there)
+      if (heard || ctx.seen) { rewound(true); draw(); still('.t-pq__btns'); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
       var heardOnce = false;   // Replay of the question before an answer: the line runs forward from Today again (AU-04)
       ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); SF.chrome.announce(sc.ask); }, {
         before: draw, onLine: function () { if (heardOnce && !vote) root.classList.remove('is-rewound'); heardOnce = true; }, onProgress: function (_, i, f) { if (f >= rw) rewound(false); } });

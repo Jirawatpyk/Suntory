@@ -426,6 +426,27 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('c8-prevent: a return draws what is already there at once (the answers, the feedback, the pins); a return before the feedback was heard still plays it as the first time @SU-09 @MO-01', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    const idx = await page.evaluate(() => COURSE.screens.findIndex(s => s.id === 'c8-prevent'));
+    const moving = () => page.evaluate(() => document.getAnimations().filter(a => /^t-c8-(stamp|up)$/.test(a.animationName) && a.playState === 'running' && a.effect.target.closest('.t-case8'))
+      .map(a => a.animationName + ':' + a.effect.target.className.split(' ').find(c => /^(t-pin|t-pq__btns|t-pq__fb)$/.test(c))).sort());
+    const back = async (answer, heard) => { await page.evaluate(([a, h, i]) => { __course.state.data.a['c8-prevent'] = a; if (h) __course.state.data.m = Math.max(__course.state.data.m, i + 1); window.__n = null; }, [answer, heard, idx]);
+      await hold(page); await goTo(page, 'c8-concern'); await goTo(page, 'c8-prevent'); };
+    /* left during the beat (answered, the feedback not heard): it plays as the first time, the panel arriving and the first pin at its word */
+    await back('y', false);
+    expect(await moving(), 'left during the beat').toEqual(['t-c8-up:t-pq__fb']);
+    await line(page, 0, 0); expect(await moving(), 'its first pin at its word').toContain('t-c8-stamp:t-pin');
+    /* the question heard, no answer yet: Yes and No are there */
+    await back('i', false);
+    expect(await moving(), 'the question heard').toEqual([]);
+    /* the feedback heard: the answer, the feedback and every pin are there */
+    await back('n', true);
+    expect(await moving(), 'the feedback heard').toEqual([]);
+    expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(5);
+    expect(errors).toEqual([]);
+  });
+
   /* a stamp starts at 1.6x: near the side it once made the page wider than the window, so a phone zoomed the page out (the footer and the docked
      subtitle slipped 11 px) and a desktop flashed a sideways scroll bar (Chapter 8 check, 7 Dec 2026) */
   test('a stamp never widens the page: the seal on c8-concern (desktop, phone) and each check pinned on c8-prevent (phone, tablet) @SU-05 @SU-09 @LY-03', async ({ page }) => {
