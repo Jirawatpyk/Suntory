@@ -2892,7 +2892,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-meet__say--colleague { left: 1.5%; top: 19%; max-width: 18%; }   /* just above the man at the left desk, not over the woman beside him */
 .t-meet__say .sf-bubble { position: relative; }
 /* the dim of c4-trust (ME-07): deep ink in both registers, under the slip and the cards */
-.t-meet__dim { position: absolute; inset: 0; z-index: var(--sf-z-character); pointer-events: none; opacity: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sf-ink-900) 26%, transparent), color-mix(in srgb, var(--sf-ink-900) 44%, transparent)); }
+.t-meet__dim { position: absolute; inset: 0; z-index: var(--sf-z-character); pointer-events: none; opacity: 0; background: linear-gradient(90deg, var(--sf-scene-dim-start), var(--sf-scene-dim-end)); }
 .t-meet.is-firm .t-meet__dim { opacity: 1; }
 /* what arrives over the picture */
 .t-meet__over { position: absolute; inset: 0; z-index: var(--sf-z-overlay); pointer-events: none; }
