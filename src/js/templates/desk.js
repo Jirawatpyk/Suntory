@@ -132,7 +132,16 @@
          scroll (DK-11, WCAG 2.1.1); otherwise it is not a stop of its own */
       function fitPad() { if (pad.scrollHeight > pad.clientHeight + 1) pad.tabIndex = 0; else pad.removeAttribute('tabindex'); }
       if (unwatch) unwatch();
-      var unfit = function () { if (win.isConnected) fitPad(); };
+      /* the count keeps the width of its longest words ("All 3 answered"), so the day's line beside it never moves when they change (it
+         moved 9 px at the last answer: Chapter 3 check, 7 Dec 2026); measured at every draw and when the window changes. A phone reads it only. */
+      function label(k) { return k ? k + ' of ' + n + ' waiting' : 'All ' + n + ' answered'; }
+      function fitCount() {
+        var now = count.textContent, w = 0; count.style.minWidth = '';
+        if (getComputedStyle(count).position === 'absolute') return;
+        for (var k = 0; k <= n; k++) { count.textContent = label(k); w = Math.max(w, count.getBoundingClientRect().width); }
+        count.textContent = now; count.style.minWidth = Math.ceil(w) + 'px';
+      }
+      var unfit = function () { if (win.isConnected) { fitPad(); fitCount(); } };
       window.addEventListener('resize', unfit); unwatch = function () { window.removeEventListener('resize', unfit); unwatch = null; };
 
       /* ---- the dolly: the room pushes towards the laptop and the window grows out of its screen (once, on the first visit; DK-05) ---- */
@@ -155,7 +164,7 @@
       }
 
       function drawClock(i, roll) {
-        clock.innerHTML = '<span class="t-clock__t">' + R[i].time.split('').map(function (c, k) { return '<span style="--c:' + k + '">' + h(c) + '</span>'; }).join('') + '</span>';   // each digit rolls in turn
+        clock.innerHTML = '<span class="t-clock__t">' + R[i].time.split('').map(function (c, k) { return '<span' + (/[0-9]/.test(c) ? ' class="t-clock__d"' : '') + ' style="--c:' + k + '">' + h(c) + '</span>'; }).join('') + '</span>';   // each digit rolls in turn
         if (roll) SF.motion.cue(clock, 'is-rolling');
         [].forEach.call(win.querySelectorAll('.t-win__tick'), function (t, k) { t.classList.toggle('is-done', decided(k)); t.classList.toggle('is-off', decided(k) && !right(k)); t.classList.toggle('is-now', k === i); });
         win.querySelector('.t-win__fill').style.transform = 'scaleX(' + SF.desk.at(R[i].time, from, to) + ')';
@@ -190,7 +199,8 @@
             (res ? '<span class="t-tabmark ' + (res.ok ? 'is-ok' : 'is-off') + '" aria-hidden="true">' + ico(res.ok ? 'check' : 'rotate-ccw') + '</span><span class="sf-badge ' + res.cls + '">' + ico(res.ok ? 'check' : 'rotate-ccw', 'sf-icon sf-icon--sm') + h(res.text) + '</span>' : '') +
             (i === nx ? '<span class="sf-visually-hidden">, ready to open</span>' : !decided(i) && i !== pane ? '<span class="sf-visually-hidden">, not opened yet</span>' : '');
         });
-        count.textContent = left() ? left() + ' of ' + n + ' waiting' : 'All ' + n + ' answered';
+        fitCount();   // at every draw: the font, or a reader's own text spacing, may have changed since
+        count.textContent = label(left());
         count.setAttribute('data-left', left());
       }
       function drawMail(fresh) {
