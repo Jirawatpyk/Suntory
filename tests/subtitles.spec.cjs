@@ -119,8 +119,9 @@ test.describe('with motion', () => {
     await page.evaluate(() => SF.motion.hold(false));
     const end = await under(page); expect(Math.abs(end - before)).toBeGreaterThan(10);
     const other = await browser.newContext(), off = await other.newPage();   // the same lines with motion off, in a context of its own
-    const w = await walk(off, true); await w.say(1);
-    expect(await off.evaluate(() => new Promise(r => requestAnimationFrame(() => r(document.querySelector('#main .sf-subtitle').getAnimations().length))))).toBe(0);   // no easing with reduced motion
+    await walk(off, true);
+    expect(await off.evaluate(() => { const l = __n.lines[1]; __n.o.onLine(l, 1); SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text });   // in one step, as above: a late look could miss an ease
+      return new Promise(r => requestAnimationFrame(() => r(document.querySelector('#main .sf-subtitle').getAnimations().length))); })).toBe(0);   // no easing with reduced motion
     await off.waitForTimeout(300);
     expect(await under(off)).toBe(end);
     await other.close();
