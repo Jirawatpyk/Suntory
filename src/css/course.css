@@ -69,6 +69,23 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   html:has([data-act="subs"][aria-pressed="false"]) .t-scene { --t-scene-sub: 0px; }
   .t-scene__over { bottom: auto; aspect-ratio: 1232 / 554; }
 }
+/* Name tags on a small picture (SC-14; 8 Dec 2026). The tags keep their size in px while the picture shrinks, so under 376 px high they covered
+   faces and, under 240 px, each other. Where what is laid over the picture is the picture's own box (a desktop, a window held wide; never the
+   column under it on a phone, a very short window or a low upright tablet), that box is a container: under 376 px of picture a tag is compact
+   (its name 13 px, its role 12 px, as wide as its words) at its small place from the data (beside or above its person, clear of the faces); under
+   240 px there is no room above the heads, so the tags sit in a row along the picture's foot, starting under the first person, 16 px apart. */
+@media (min-width: 1024px) and (min-height: 431px), (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 431px) {
+  .t-scene__over { container-type: size; display: flex; align-items: flex-end; gap: var(--sf-space-4); padding: 0 0 var(--sf-space-3) 14%; box-sizing: border-box; }   /* flex places nothing absolute: only the row below */
+}
+@container (max-height: 375.9px) {
+  .t-scene .t-over--tag .sf-nametag { min-width: 0; padding: 3px 8px; gap: 0; border-radius: var(--sf-radius-sm); }
+  .t-scene .t-over--tag .sf-nametag__name { font-size: 13px; line-height: 1.15; }
+  .t-scene .t-over--tag .sf-nametag__role { font-size: 12px; line-height: 1.2; }
+  .t-scene .t-over--tag.t-at--sm { left: var(--sm-l); top: var(--sm-t); }
+}
+@container (max-height: 239.9px) {
+  .t-scene .t-over--tag.t-at { position: static; }
+}
 /* Things that appear with a voice-over line. Off = not there at all, so on a phone they take no room until shown. */
 .t-beat:not(.is-on) { display: none; }
 .t-beat.t-beat--leaving { display: block; pointer-events: none; }   /* the bubble that has just left, fading where it was (scene.js leave()); not "on", so nothing counts it as shown */

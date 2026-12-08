@@ -344,3 +344,28 @@ test('held wide on a tablet (768 to 1023 px wide): each scene opens at its final
   check('[LY-23 AU-01 SC-07] 900 × 600, 768 × 560 and 1023 × 560, from the opening through the first line of c5-scene-2, c5-reflect and c6-bridge: one width of the scene in every frame, the subtitle never docked and never under the footer, the overlay the picture\'s own box; with Subtitles off the picture is larger, with no scroll');
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
+
+test('c6-bridge on a small picture: the three name tags clear of every face, at least 16 px apart, inside the picture; compact under 376 px of picture, in a row at its foot under 240 px; the desktop unchanged @SC-14 @SC-07', async ({ browser }) => {
+  // the faces of BR-01 in % of the picture (left, top, right, bottom), read once at 1280 × 720 (the shape and the crop are the same at every size)
+  const FACES = { Ryan: [19, 18, 25, 32], Jamie: [32, 22, 38, 37], Alex: [43, 18, 49, 32] };
+  const errors = [], page = pager(browser, errors); let n = 0;
+  for (const [w, hh] of [[1280, 720], [1023, 700], [900, 600], [768, 560], [1023, 560], [900, 500], [1023, 450], [800, 431]]) {
+    const p = await page({ width: w, height: hh }, '?fast=1', { reducedMotion: 'reduce' }); await go(p, 'c6-bridge'); await nextOpen(p);
+    const m = await p.evaluate((F) => { const sc = document.querySelector('.t-scene .sf-scene').getBoundingClientRect();
+      const R = [...document.querySelectorAll('.t-over--tag')].map(t => { const b = t.querySelector('.sf-nametag').getBoundingClientRect(); return { n: t.querySelector('.sf-nametag__name').textContent, l: b.left, t: b.top, r: b.right, b: b.bottom, fs: parseFloat(getComputedStyle(t.querySelector('.sf-nametag__role')).fontSize) }; });
+      const box = f => ({ l: sc.left + sc.width * f[0] / 100, t: sc.top + sc.height * f[1] / 100, r: sc.left + sc.width * f[2] / 100, b: sc.top + sc.height * f[3] / 100 });
+      const gap = (a, b) => Math.max(b.l - a.r, a.l - b.r, b.t - a.b, a.t - b.b);
+      let face = 1e9; R.forEach(a => Object.values(F).forEach(f => { face = Math.min(face, gap(a, box(f))); }));
+      let pair = 1e9; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) pair = Math.min(pair, gap(R[i], R[j]));
+      return { h: Math.round(sc.height), n: R.length, face: Math.round(face), pair: Math.round(pair), inside: R.every(a => a.l >= sc.left - 1 && a.r <= sc.right + 1 && a.t >= sc.top - 1 && a.b <= sc.bottom + 1),
+        compact: R.every(a => a.r - a.l < 120), role: Math.min(...R.map(a => a.fs)), row: R.every(a => Math.abs(a.b - R[0].b) < 1 && a.b > sc.top + sc.height * 0.8) }; }, FACES);
+    assert.equal(m.n, 3, w + '×' + hh);
+    assert.ok(m.face >= 4 && m.pair >= 16 && m.inside && m.role >= 12, w + '×' + hh + ': ' + JSON.stringify(m));
+    assert.equal(m.compact, m.h < 376, w + '×' + hh + ': compact only under 376 px of picture ' + JSON.stringify(m));
+    assert.equal(m.row, m.h < 240, w + '×' + hh + ': a row at the foot only under 240 px ' + JSON.stringify(m));
+    n++; await p.close();
+  }
+  assert.equal(n, 8);
+  check('[SC-14 SC-07] c6-bridge at 1280 × 720, 1023 × 700, 900 × 600, 768 × 560, 1023 × 560, 900 × 500, 1023 × 450 and 800 × 431: each tag at least 4 px clear of every face, 16 px from the next, inside the picture, its role 12 px or more; compact under 376 px of picture, in a row at its foot under 240 px');
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
