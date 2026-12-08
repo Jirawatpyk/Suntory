@@ -182,9 +182,9 @@ for (const [from, to] of [['c3-intro', 'c3-bridge'], ['c6-intro', 'c6-case-1'], 
 const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
 const barVsFoot = (page) => page.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'); if (!s || s.hidden || !s.textContent.trim()) return null;
   return { under: Math.round(s.getBoundingClientRect().bottom - document.getElementById('ftr').getBoundingClientRect().top), docked: s.classList.contains('is-docked') }; });
-async function onScreen(page, size, id) {
+async function onScreen(page, size, id, query) {
   await page.setViewportSize(size);
-  const errors = await openCourse(page);
+  const errors = await openCourse(page, query);
   await page.locator('#gate-go').click();
   await page.evaluate((sid) => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
   return errors;
@@ -201,10 +201,12 @@ for (const [w, h] of [[800, 431], [1023, 450]]) {
     expect(errors).toEqual([]);
   });
 }
-for (const [w, h, id] of [[900, 600, 'c5-reflect'], [900, 500, 'c6-bridge']]) {
+for (const [w, h, id] of [[900, 600, 'c5-reflect'], [900, 500, 'c6-bridge'], [800, 431, 'c6-bridge']]) {
   test(`${w} × ${h}, ${id}: a learner's text spacing applied after the screen opens grows the subtitle, which is placed again above the footer, while its line plays and after @AU-01`, async ({ page }) => {
-    const errors = await onScreen(page, { width: w, height: h }, id);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });   // motion on: c6-bridge's clip (MO-13) and its observer are there
+    const errors = await onScreen(page, { width: w, height: h }, id, '');   // the Narrator's pace: the clip is made then
     await page.waitForFunction(() => { const s = document.querySelector('#main .sf-subtitle'); return s && !s.hidden && s.textContent.trim(); }, null, { timeout: 20000 });
+    await page.evaluate(() => { window.__werr = []; window.addEventListener('error', e => __werr.push(String(e.message))); });   // a ResizeObserver loop reaches neither pageerror nor the console
     await page.addStyleTag({ content: SPACING });
     await page.waitForTimeout(400);
     const mid = await barVsFoot(page);
@@ -213,6 +215,7 @@ for (const [w, h, id] of [[900, 600, 'c5-reflect'], [900, 500, 'c6-bridge']]) {
     await page.waitForTimeout(600);
     const end = await barVsFoot(page);
     expect(end.under, 'after the lines: ' + JSON.stringify(end)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => __werr), 'no window error (a ResizeObserver loop)').toEqual([]);
     expect(errors).toEqual([]);
   });
 }
