@@ -28,3 +28,33 @@ Reference: `Backgrounds/bg_your-desk_v2.png` (the old desk). Depths: far = the w
 ## P2: the attached letter
 
 > Flat illustration in the same style as the reference image: a single printed business letter on plain white paper lying flat, seen straight from above, a company letterhead as a simple coloured band and a round logo shape at the top, a few rows of grey lines standing for text, a short table of grey bars in the middle standing for bank details, and a signature scribble at the bottom. The lines and bars are abstract shapes only: no letters, numbers or words anywhere, no real company or bank logo. Plain light background around the paper. Aspect ratio 3:2. Not photographic.
+
+## E-07: Erica at the end of Chapter 3 (to make)
+
+**Why (8 Dec 2026, the user's choice):** `c3-key`'s last phrase ("Now, meet someone everyone trusted to do these checks") brings Erica in where the approval card was (DK-13). Until now that is the E-01 cut-out (`erica-home.webp`), so the learner saw the same picture in the same place on four screens in a row: `c3-key`, the Chapter 4 opening, `c4-meet` and `c4-trust`. The last two keep E-01 by design (the Chapter 4 board: one person in one room, the room dimming round her), and the opening's picture is also the start gate's "Welcome back" picture, so the one to change is `c3-key`'s.
+
+**Why not a picture the course already has:** E-04, E-05, E-06 and the phone pose (E-02) each belong to one of Chapter 5's moments, and Chapter 8's timeline recalls those moments by the same poses; used earlier, they would lose that. E-06 and E-02 also read uneasy, and the course home still (`erica-hero.webp`) is E-01 with the folder moved.
+
+| | |
+| --- | --- |
+| Screen | `c3-key` (template `routine`), `next.img` in `src/data/ch3.js` |
+| Line | C3-09: "Now, meet someone everyone trusted to do these checks." |
+| Pose | standing, a small stack of document folders held against her chest with both arms, a warm, confident small smile, looking at the viewer: the trusted colleague who does the checks, before we know her story |
+| Not | a wave or a raised hand (the arms would make the cut-out wide), anything uneasy, a pose of Chapter 5 (E-02, E-04 to E-06) |
+| Stand-in | E-01 (`erica-home.webp`) until E-07 is made |
+
+### The prompt
+
+Grok, in the Erica chat of the Character Bible & Prompt Pack (its Erica tab): attach **the Grok master** (never a later pose), use the pose template, and paste **Lock block v2** at the end, unchanged.
+
+> Using the attached image of Erica, create a full-body image of the same character standing relaxed, facing the camera, holding a small stack of three plain document folders against her chest with both arms, with a warm, confident small smile, looking at the viewer. Plain light-grey background (#E8EEF0), no text, no logos, nothing written on the folders, portrait 2:3, highest resolution.
+> [Lock block v2]
+
+If her face or outfit drifts, reply: *Keep her face, hair and outfit exactly as in the reference image. Only change the pose.* If the folders show writing: *Make the folders plain, with nothing written on them.*
+
+### Into the course
+
+1. Save the master as `../Characters/erica_e07_v1.png` and log it in the Character Bible's asset tracker.
+2. Cut it out (transparent background) as E-04 to E-06 were: crop to her, **1454 px high** (the width follows the pose; keep it near E-01's 420 px), WebP, as `src/media/img/erica-e07.webp`.
+3. In `src/data/ch3.js`, set `c3-key`'s `next.img` to `media/img/erica-e07.webp`.
+4. Check `c3-key` at 1280 × 720, 768 × 1024 and 390 × 664: she rises where the card was, her head under the header, the subtitle clear (DK-13), and nothing else moves. Run `tests/morning.spec.cjs` (Chapter 3) and `tests/ending.spec.cjs` (the Final Takeaways reuse `c3-key`'s card) in the three browsers.
