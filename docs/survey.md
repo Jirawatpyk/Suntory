@@ -71,7 +71,7 @@ From `src/media/`, the masters in `../Characters`, `../Backgrounds`, `../Audio`,
 | Chapter 6: BR-01 (the bridge, still and clip), CS-01 to CS-03 (case pictures, in depths) | Ch6 | Made 4 Dec 2026 and in the course; BR-01's clip may be replaced by one that ends on the still's pose (DxT, asked 4 Dec) | DxT (Grok) |
 | Per-question pictures | Assessment | Only q4 and q6 have one (`qp-purchase`, `qp-login`, made for the sample questions) | Decide: one per question (10), or none |
 | Suntory logo LG-01 | Gate and home | Placeholder `[Suntory logo]` (`chrome.js:127`) | Suntory |
-| Ambient office AM-01 | Story scenes | Master in `../Audio`, kept out of the package on purpose until a screen uses it (a9745e6) | DxT |
+| Ambient office AM-01 | Story scenes | In the course (board "Background sound", 8 Dec 2026): `src/media/audio/ambient-office.mp3`, made by `node tools/ambient.cjs` from the copy in `../Audio` (its middle, the join blended, 4 dB quieter, −41 LUFS); on the office screens of Chapters 3 to 5 and z-closing (AU-22) | Claude Code |
 | UI sounds UI-01 to UI-03 | Feedback, clue found | Made in code, no files (`src/js/sound.js`, board "Feedback sounds", decided 8 Dec 2026): Select, Correct, Incorrect, Clue found (the Style guide's four), AU-31 to AU-34; a "Feedback sounds" switch in Help | Claude Code |
 | Speak Up hotline details, QR code | Ch8 | Not supplied | Suntory |
 | `erica-phone.webp` | Ch5 scene 3 | In `src/media/img`, unused until Ch5 | – |

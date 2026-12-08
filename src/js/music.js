@@ -9,8 +9,11 @@
      the goodbye screen and the Final Assessment have none.
    - Ambient sound is a screen's: `ambient` names a loop (file media/audio/ambient-<name>.mp3). It starts with the screen and fades out
      (0.6 s) when the learner leaves it.
-   - Under the voice-over the music is lowered by 6 dB in 0.3 s; it comes back over 0.6 s once the voice has been silent for 1 s (so short
-     gaps between lines do not make it pump). Ambient sound is already quiet and is not lowered.
+   - Under the voice-over the music is lowered by 10 dB (a gain of 0.316) in 0.3 s; it comes back over 0.6 s once the voice has been silent
+     for 1 s (so short gaps between lines do not make it pump). At −6 dB, the music's loudest moments came within 13 dB of the voice; at
+     −10 they stay at least 17 dB under it (board "Background sound", 8 Dec 2026). A feedback sound dips it the same way (sound.js, S8).
+     Ambient sound is not lowered: the office room tone is made 4 dB under the Style guide's −36 LUFS instead (tools/ambient.cjs), so with
+     the music down it never stands out under the voice.
    - Pause holds the voice-over, the music and the ambient sound together; Play, Replay and a new screen start them again. A dialog holds
      them while it is open. Mute silences all of them. The learner's "Background music" switch (in Help, remembered) silences the music
      and the ambient sound only.
@@ -19,7 +22,7 @@
 window.SF = window.SF || {};
 SF.music = (function () {
   'use strict';
-  var FAST = /[?&]fast=1/.test(location.search), DUCK = 0.5, FADE_IN = 1000, FADE_OUT = 1500, AMB_OUT = 600, DUCK_IN = 300, DUCK_OUT = 600, HOLD = 1000;
+  var FAST = /[?&]fast=1/.test(location.search), DUCK = 0.316, FADE_IN = 1000, FADE_OUT = 1500, AMB_OUT = 600, DUCK_IN = 300, DUCK_OUT = 600, HOLD = 1000;
   var ctx = null, layers = { music: null, ambient: null }, going = [], unlocked = false, release = 0,
       state = { music: null, ambient: null, ducked: false, paused: false, muted: false, off: false, starts: 0 };   // starts: how many times a music loop has been started
   function have(name) { return (window.COURSE_AUDIO || []).indexOf(name) > -1; }

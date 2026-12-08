@@ -254,3 +254,11 @@ test('[ME-01] the text limits know Chapter 4’s badge, slip rows and watch poin
   expect(has(list, 'c4-trust', /watch point/, false)).toBe(true);
   expect(has(list, 'c4-trust', /watch label/, false)).toBe(true);
 });
+
+test('[AU-22] the office room tone plays on the screens where you are in the office, and nowhere else (board "Background sound", B1)', () => {
+  const { w } = course();
+  const withIt = w.COURSE.screens.filter(s => s.ambient).map(s => s.id + ':' + s.ambient);
+  expect(withIt).toEqual(['c3-inbox', 'c3-key', 'c4-meet', 'c4-trust', 'c5-scene-1', 'c5-scene-2', 'c5-scene-3', 'c5-scene-4', 'c5-scene-5',
+    'c5-scene-6', 'c5-reflect', 'c5-hunt', 'z-closing'].map(id => id + ':office'));
+  expect(w.COURSE_AUDIO).toContain('ambient-office');   // the course run from src lists its file (the package lists media/audio itself)
+});
