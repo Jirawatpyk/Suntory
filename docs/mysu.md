@@ -47,7 +47,7 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
 3. Go part-way, close the window, relaunch: the course resumes where the learner left, with earlier answers kept.
 4. Fail the assessment: "not passed" and the score recorded as in the table above.
 5. Retake and pass: "passed", the score and the time recorded.
-6. Finish: returns to MySU; the report shows the final status, score and time.
+6. Finish: returns to MySU; the report shows the final status, score and time. If the report shows the learner's location, it reads a screen id (`c2-intro`), and after Finish it is empty: the course sends `''` there (LMS-05). If MySU refuses an empty location (its LMS call log shows an error on `lesson_location` / `location`), tell DxT.
 7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays. The voice: after the start gate the welcome (C0-01) plays on course home, and Chapters 1 and 2 play with their subtitles, with no "Sound didn't load" notice; on an iPhone this is the real test of the voice's priming in the gate's press (AU-14). In the browser's network tools: `.mp3` files are served as `audio/mpeg` and answer range requests (206), and no content-security policy blocks media. On an iPhone (Safari) and an Android phone (Chrome), on a story screen while the Narrator speaks:
    - press Mute, then Replay: the first tap restarts the line and its subtitle;
    - the page does not move sideways under a finger;
