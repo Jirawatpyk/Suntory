@@ -322,13 +322,17 @@ test('start gate: the press clears the veil onto course home, which then wakes (
   await page.waitForTimeout(1200);   // the card at rest
   expect(await page.evaluate(gateState)).toMatchObject({ playing: false, clip: false });
   const t = await page.evaluate(() => new Promise(done => {
-    const b = document.getElementById('gate-go'), card = document.querySelector('.t-gate__card'), t0 = performance.now(); b.click(); b.click(); window.__t0 = t0;
+    const b = document.getElementById('gate-go'), card = document.querySelector('.t-gate__card'), t0 = performance.now();
+    /* the moment the veil goes, read in the page: a later read from the test adds the polling and the round trip (WebKit on a busy CI machine once read 1346 ms) */
+    const mo = new MutationObserver(() => { if (!document.querySelector('.t-veil')) { window.__gone = performance.now() - t0; mo.disconnect(); } });
+    mo.observe(document.body, { childList: true, subtree: true });
+    b.click(); b.click();
     const r = { open: document.getElementById('main').classList.contains('t-veiled--open'), saved: __course.state.data.w }; let least = 1;
     (function frame() { if (!card.isConnected) return done({ ...r, faded: least < 0.5 }); least = Math.min(least, +getComputedStyle(card).opacity); requestAnimationFrame(frame); })();
   }));
   expect(t).toEqual({ open: true, saved: 0, faded: true });   // the welcome is not marked heard until course home wakes; the card fades before it goes
-  await page.waitForFunction(() => !document.querySelector('.t-veil'));
-  const took = await page.evaluate(() => performance.now() - window.__t0);
+  await page.waitForFunction(() => !document.querySelector('.t-veil') && window.__gone !== undefined);
+  const took = await page.evaluate(() => window.__gone);
   expect(took).toBeLessThan(1000);
   const r = await page.evaluate(() => ({ focus: document.activeElement.id, playing: SF.audio.playing, inert: !!document.querySelector('#main [inert]'), cur: __course.engine.current,
     leave: !!document.querySelector('#hdr [data-act="leave"], #hdr [data-leave]'), start: getComputedStyle(document.getElementById('home-go')).visibility, w: __course.state.data.w,
