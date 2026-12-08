@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796696811-5dba) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796705097-1c14) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ConceptCards
 
