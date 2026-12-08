@@ -107,10 +107,11 @@ test.describe('with motion', () => {
     const e = [...document.querySelectorAll('#main .t-scene > *, #main .t-meet > *')].find(x => x !== s && x.getClientRects().length && x.getBoundingClientRect().top >= b - 1);
     return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; });
   test('390 px, c4-meet: a new line of another height eases the bar from its old height to its own, what is under it moving with it; the end is the one motion off gives; Pause ends it at once @AU-01 @AU-03', async ({ page, browser }) => {
-    const { errors, say } = await walk(page, false);
+    const { errors } = await walk(page, false);
     const before = await under(page); expect(before).not.toBeNull();
-    await say(1);
-    const held = await page.evaluate(() => new Promise(r => requestAnimationFrame(() => { const a = document.querySelector('#main .sf-subtitle').getAnimations().find(x => x.id === 'sf-sub-room'); if (!a) { r(null); return; } a.pause(); a.currentTime = 0; r(true); })));
+    /* the line and the look at its ease in one step: a second round trip took up to 0.7 s in Firefox, after the ease (sf-dur-base) had ended */
+    const held = await page.evaluate(() => { const l = __n.lines[1]; __n.o.onLine(l, 1); SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text });
+      return new Promise(r => requestAnimationFrame(() => { const a = document.querySelector('#main .sf-subtitle').getAnimations().find(x => x.id === 'sf-sub-room'); if (!a) { r(null); return; } a.pause(); a.currentTime = 0; r(true); })); });
     expect(held).toBe(true);
     expect(Math.abs(await under(page) - before)).toBeLessThanOrEqual(2);   // nothing jumps
     await page.evaluate(() => SF.motion.hold(true));   // Pause: the bar is never held part way
