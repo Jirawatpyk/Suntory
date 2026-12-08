@@ -2877,6 +2877,12 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-chain__duty { padding: 6px 10px; font-size: 14px; }
   .t-chain__duty > .sf-icon { width: 30px; height: 30px; padding: 6px; }
 }
+/* under 560 px high in that band the column tightens a step more, so at its fullest (the checks and the inbox line) it keeps the footer at a
+   distance: at 768 x 500 the inbox line ended 4 px above it (UI review of #135) */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 500px) and (max-height: 559px) {
+  .t-chain__col { gap: var(--sf-space-2); }
+  .t-chain:is(.is-doc, .is-tray) .t-chain__review { padding: var(--sf-space-3); }
+}
 /* phone: the side names are too small on the drawing; the numbers stay, as on Chapter 2's phone triangle */
 @media (max-width: 599px) { .t-ch__name--p, .t-ch__name--r { display: none; } }
 
