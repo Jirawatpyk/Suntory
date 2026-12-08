@@ -1339,6 +1339,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .sf-motion .sf-hero__character.t-still { opacity: 0; animation: none; }
   .sf-motion .sf-hero__character.t-pending { opacity: 0; animation: none; }   /* waiting for the clip: neither is seen yet */
   .sf-motion .sf-hero__character.t-shown { animation: t-rise var(--sf-dur-rise) var(--sf-ease-out) backwards; }   /* the one chosen rises from that moment */
+  .sf-motion video.sf-hero__character.t-held { animation: none; }   /* over a still already seen (the start gate's press): it takes over in place */
 }
 /* outside the media query: placed by script only when motion is on; these undo the Style guide's sizing of the still on the clip */
 .sf-root video.t-clip { right: auto; bottom: auto; width: auto; max-width: none; transform: none; }
