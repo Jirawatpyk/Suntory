@@ -128,10 +128,13 @@ SF.engine = (function () {
       if (under.getAnimations) under.getAnimations({ subtree: true }).forEach(function (an) { try { an.finish(); } catch (e) { /* an endless one cannot finish: none on course home */ } });
       if (woken) { SF.chrome.setHeader('home'); wake(); }
     }
-    /* The pictures of the screen the press leads to are loaded ahead from here, before the press (nothing plays: AU-14): the kept place, or
+    /* The pictures and clips of the screen the press leads to are loaded ahead from here, before the press (nothing plays: AU-14): the kept place, or
        course home's next screen (Chapter 1's first on a first visit). What the gate itself shows goes first; the rest of the course follows
        the press (LMS-24). */
-    SF.preload.start(resume ? Math.min(at, S().m, screens().length - 1) : Math.min(S().m, screens().length - 1), true);
+    /* where the press leads to course home, Erica's clip there first: it has 0.5 s to show a frame, so from a slow host it never played on a
+       first visit (user, 8 Dec 2026) */
+    var homeClip = !resume && COURSE.home && COURSE.home.clip && SF.motion.overStill() ? [COURSE.home.clip.src] : null;
+    SF.preload.start(resume ? Math.min(at, S().m, screens().length - 1) : Math.min(S().m, screens().length - 1), true, homeClip);
     var pressed = false;
     document.getElementById('gate-go').addEventListener('click', function () {
       if (pressed) return; pressed = true;   // a double press opens the course once

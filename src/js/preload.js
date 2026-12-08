@@ -120,11 +120,11 @@ SF.preload = (function () {
   }
   /* Not before the page has loaded: a picture fetched before then holds back the page's load event (Chromium and Firefox), which the gate's
      own pictures and fonts end and an LMS may wait for; behind a slow host 154 of them held it back over a minute (8 Dec 2026). */
-  /* `first`: only the pictures of screen i (the start gate: a learner who leaves it unpressed has fetched one screen's, not the course's);
-     the next from() (the press) lifts it. */
-  function start(i, first) {
+  /* `first`: only the pictures and clips of screen i (the start gate: a learner who leaves it unpressed has fetched one screen's, not the
+     course's), after `extra` (paths the gate needs first: course home's clip); the next from() (the press) lifts it. */
+  function start(i, first, extra) {
     if (on) return; on = true; from(i);
-    if (first) queue = list([COURSE.screens[Math.max(0, Math.min(i | 0, COURSE.screens.length - 1))]], COURSE.chapters, 0).filter(function (p) { return !done[p]; });
+    if (first) queue = (extra || []).concat(list([COURSE.screens[Math.max(0, Math.min(i | 0, COURSE.screens.length - 1))]], COURSE.chapters, 0)).filter(function (p) { return !done[p]; });
     if (document.readyState === 'complete') loaded = true; else window.addEventListener('load', function () { loaded = true; pump(); }, { once: true });
   }
   /* The address a clip plays from: its blob when it was loaded ahead, else null (the clip's own file, as before). file: SF.motion.source()'s. */

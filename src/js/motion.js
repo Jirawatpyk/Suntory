@@ -381,6 +381,9 @@ SF.motion = (function () {
     })();
   }
 
-  return { on: on, words: words, index: index, cue: cue, clip: clip, patch: patch, source: source, token: token, ms: ms,
+  /* Whether a clip over its still (clip(): course home's Erica) plays in this browser: motion on, not Safari, video there. The start gate asks
+     it before loading course home's clip ahead (LMS-24), so Safari fetches no clip it would not play. */
+  function overStill() { return !!(on() && !WEBKIT_ONLY && window.HTMLVideoElement); }
+  return { on: on, overStill: overStill, words: words, index: index, cue: cue, clip: clip, patch: patch, source: source, token: token, ms: ms,
     hold: hold, loops: loops, again: again, keep: keep, transitioned: transitioned, room: room, leave: leave, countUp: { figure: figure, count: count }, get held() { return isHeld; } };
 })();
