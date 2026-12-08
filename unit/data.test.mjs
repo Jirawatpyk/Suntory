@@ -56,7 +56,7 @@ test('[ST-02 SH-31] the course language is a language tag; a missing or malforme
     expect(list.filter(x => x.id === 'course' && /not a language tag/.test(x.text) && x.stop === false)).toHaveLength(1);
     d.check(); expect(d.seen.filter(m => /^Course: lang/.test(m))).toHaveLength(1);
   }
-  for (const good of ['th-TH', 'vi-VN', 'th']) { const d = course(); d.w.COURSE.lang = good; expect(d.check()).toEqual([]); }
+  for (const good of ['th-TH', 'vi-VN', 'th', 'es-419', 'zh-Hant-TW']) { const d = course(); d.w.COURSE.lang = good; expect(d.check()).toEqual([]); }
 });
 
 test('[SH-31] data of the wrong shape (a missing request, a list where words should be, a number where lines should be) is reported and does not stop the course', () => {

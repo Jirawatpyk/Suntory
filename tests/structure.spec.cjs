@@ -21,6 +21,12 @@ test('the page takes its language from the course data: en-GB as shipped, and wh
   await q.addInitScript(() => { let c; Object.defineProperty(window, 'COURSE', { configurable: true, get: () => c, set: v => { v.lang = 'vi-VN'; c = v; } }); });
   await q.goto(base);
   assert.equal(await q.evaluate(() => document.documentElement.lang), 'vi-VN');
+  /* a malformed tag is not put on the page: it keeps en-GB, and the data check reports it */
+  const r = watch(await newPage(browser), []);
+  await r.addInitScript(() => { let c; Object.defineProperty(window, 'COURSE', { configurable: true, get: () => c, set: v => { v.lang = 'Vietnamese'; c = v; } }); });
+  await r.goto(base);
+  assert.deepEqual(await r.evaluate(() => [document.documentElement.lang, __course.engine.problems.map(x => x.id + ': ' + x.text)]), ['en-GB', ['course: lang "Vietnamese" is not a language tag such as "en-GB" (ST-02)']]);
+  await r.close();
   assert.deepEqual(errors, []);
   await p.close(); await q.close();
 });
