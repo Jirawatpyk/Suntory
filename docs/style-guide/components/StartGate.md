@@ -1,8 +1,8 @@
-> Copied from the Style guide design system (version 1796661927-c7b6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796696811-5dba) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # StartGate
 
-The first screen after launch. Browsers block sound until the learner clicks, so nothing plays before **Start course**.
+The first screen after launch. Browsers block sound until the learner clicks, so nothing plays before its button (**Open the course** on a first visit).
 
 ## Use
 - Shown on every launch, before anything else. Three short facts with icons: sound or subtitles, duration and saving, pass mark. On-screen text only.
@@ -20,7 +20,7 @@ From the board "Start gate", direction A, approved 7 Dec 2026 and built in the c
 - No eyebrow: the header already names the course.
 - The heading `sf-title` at 30 px (24 px on a phone, 22 px under 360 px); the place line on a return visit `sf-lead` at 18 px (16 px on a phone), close under it.
 - The three facts at 17 px (15 px on a phone), each with its icon in a 40 px circle (34 px on a phone) of `sf-bg-soft` with the icon in `sf-fg-accent` (4.9:1). A fact's last words keep together (`text-wrap: pretty`).
-- One primary button, `sf-btn--lg`: Start course, Resume Chapter N, Resume Final Assessment, Resume course.
+- One primary button, `sf-btn--lg`: Open the course (a first visit and a review visit), Resume Chapter N, Resume Final Assessment, Resume course.
 - The card's heading comes first in the screen, so it is the one heading a screen reader meets and the one focus goes to; the button is the only control in the screen (Help stays in the header and makes no sound).
 
 ## Motion (v2.23.0)
@@ -41,5 +41,5 @@ On a return visit the duration fact gives the time left, not the whole course: "
 ## The goodbye screens
 "Your progress is saved." after Leave course, and "You’ve left the review.", keep the card as it was before v2.23.0 (`sf-start`) on the HeroPanel's wave (`sf-wave`) along the bottom edge, still.
 
-## Words
-"Start course" stays. "Open the course" for a first visit is a DxT draft waiting for Suntory (board decision G7): course home's own main button, right after the gate, also reads "Start course".
+## Words (v2.23.2)
+A first visit's button reads "Open the course" (board decision G7, decided by DxT 8 Dec 2026): the press opens the course, and course home's own main button, right after the gate, is "Start course", so the two no longer say the same thing one after the other.

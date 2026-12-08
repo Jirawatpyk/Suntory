@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796661927-c7b6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796696811-5dba) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # MeetScene
 
@@ -25,7 +25,8 @@ Chapter 4's introduction of Erica: the office she works in, in depths, with Eric
   - the line that starts the focus pull and the line that ends it;
   - the badge, the slip's rows, the watch points and the cues they wait for.
 - The picture is `aria-hidden`; the screen has one text alternative of the picture, then each line as "Speaker: text", with what is shown only on screen read after its line ("On screen: …").
-- **Tablet** (768–1023px): a 4:3 picture (1:1 from 900px high) with Erica at about two thirds across, the badge and traits at the left, the subtitle under the picture. The colleague is outside this cut, so his bubble's corner points to the picture's left edge.
+- **Tablet held upright** (768–1023px): a 4:3 picture (1:1 from 900px high) with Erica at about two thirds across, the badge and traits at the left, the subtitle under the picture. The colleague is outside this cut, so his bubble's corner points to the picture's left edge.
+- **Tablet held wide** (768–1023px wide and wider than tall, from 560px high; v2.23.1): the desktop's layout, a 2.22 picture with the subtitle under it, as a story scene there. What is laid over the picture is placed in the picture's own box, so a subtitle that docks or comes back moves none of it. The traits sit a step lower (51% down) and the trust screen's column is 44% wide, so the slip's rows stay on one line. On a small picture (under 376px high: a window 768–1023px wide held wide, from 560px high, v2.23.1) the IdBadge is compact (padding 10px 12px 9px, the name 18px, the role and the years 13px), and so are the ApprovalSlip, the LessonCard and the WatchList (their pages). Under 560px high, held wide, the tablet's layout stays for now: no layout fitted every check there, and a course-wide rule for short windows is the open question.
 - **Phone:** the picture (4:3; the trust screen 2:1), the subtitle, then what arrives, in one column. The badge stays on the picture, so the meet screen does not scroll; the bubbles are not shown, as their words are the subtitle.
 - The course draws it in its own CSS (`course.css`, `.t-meet`). There is no class for it in the bundle.
 

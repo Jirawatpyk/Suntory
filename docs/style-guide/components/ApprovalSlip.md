@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796661927-c7b6) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796696811-5dba) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # ApprovalSlip
 
@@ -15,4 +15,5 @@ A small approval form on a story scene: one row already approved and signed by s
 ## Looks and motion
 - Slip: `sf-bg-surface`, `sf-radius-xl`, a 1px `sf-border-subtle` edge and a deep soft shadow (`sf-bg-inverse` at 32%, 24px down, 60px blur), as paper lying over the picture; rows 16px / 700, at least 40px high; boxes 26px, radius 7px, a 2px `sf-border-control` border.
 - It rises in turning (`sf-dur-story`); the tick pops at 0.35 s (`sf-dur-base`, `sf-ease-pop`); the initials draw from 0.55 to 1.65 s; the ring comes and goes in 2.4 s. Pause holds each half way; under reduced motion each is shown done.
+- On a small picture (under 376px high: a window 768–1023px wide held wide, from 560px high, v2.23.1): padding `sf-space-3` `sf-space-4`, gaps `sf-space-2`, rows 14px / 700 at least 30px high, the signature and the empty line 72px wide, in a column 44% of the scene wide (MeetScene), so it still lies on the picture at its longest words.
 - Rules: the course's `spec/behaviour.md`, ME-06 and ME-08.
