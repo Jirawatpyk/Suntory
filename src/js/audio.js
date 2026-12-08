@@ -1,5 +1,5 @@
 /* Voice-over: one line at a time, by VO ID (the ID is also the audio file name, e.g. C3-05.mp3).
-   A line whose file is not in COURSE_AUDIO is timed from its word count (140 words per minute),
+   A line whose file is not in COURSE_AUDIO, and every line in fast mode (?fast=1), is timed from its word count (140 words per minute),
    so the course can be built and tested before the recordings exist. Subtitles come from the same
    text, so they always match. A long line is shown as two-line cues, split at sentence ends.
    One clock drives everything: the subtitle cue and the screen's own timing (onProgress). */

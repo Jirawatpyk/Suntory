@@ -5,7 +5,8 @@
    Two passes of ffmpeg's loudnorm (the second with the first's measurements, linear where the peaks allow). Every output is then
    measured again with the EBU R128 meter, not taken from the normaliser's report, and checked: loudness within ±1 LU of −16, true peak at
    or under −1 dBTP, length within 50 ms of the master, and a speaking rate for the script's word count (test/fixtures/vo-script-v1.2.json)
-   that a person could speak (100 to 220 words a minute once the room tone is allowed for): a file under the wrong ID fails that.
+   that a person could speak (100 to 220 words a minute once the room tone is allowed for, up to 1 s and never more than 40% of a short line):
+   a file under the wrong ID fails that.
    Needs ffmpeg and ffprobe on the PATH. Prints one row per line and exits 1 if any check fails (the failed file is still written, to listen to). */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
@@ -39,11 +40,12 @@ for (const id of ids) {
   const before = meter(src), len0 = length(src);
   // pass 1: measure; pass 2: normalise with those measurements
   const m = ffmpegErr(['-nostats', '-i', src, '-af', `loudnorm=I=${TARGET}:TP=${TP}:LRA=11:print_format=json`, '-f', 'null', '-']).match(/\{[\s\S]*?\}/);
+  if (!m) { rows.push([id, path.basename(src), 'loudnorm measured nothing (a file ffmpeg cannot read?)']); bad++; continue; }
   const j = JSON.parse(m[0]);
   const out = path.join(OUT, id + '.mp3');
   const af = `loudnorm=I=${TARGET}:TP=${TP}:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`;
   run('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-af', af, '-ar', '44100', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '128k', '-map_metadata', '-1', out]);
-  const after = meter(out), len1 = length(out), wpm = line.words / Math.max(0.5, len1 - 1) * 60;   // ~0.5 s of room tone at each end (VO script)
+  const after = meter(out), len1 = length(out), wpm = line.words / Math.max(0.5, len1 - Math.min(1, 0.4 * len1)) * 60;   // ~0.5 s of room tone at each end (VO script); less on a very short line
   const fails = [];
   if (!(Math.abs(after.I - TARGET) <= 1)) fails.push('loudness');
   if (!(after.TP <= CEIL)) fails.push('true peak');

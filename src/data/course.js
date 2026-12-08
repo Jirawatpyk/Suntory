@@ -9,8 +9,8 @@ window.COURSE = {
   /* Recorded cue times, filled in after the voice-over is recorded: for a line, the second at which a phrase is spoken.
      { 'C2-05': [[6.4, 'Take one side away']] }. Only lines whose screen shows something at a phrase need one (a trait, a lesson, the side
      of the triangle that is taken away: tools/cues.cjs lists them). A line with no entry is timed evenly over its recording.
-     Measured from the recordings' pauses (ffmpeg silencedetect, 8 Dec 2026): C1-07's second sentence starts after the 2.68–3.09 s pause;
-     C1-08's name follows "In this story," (pause 0.87–1.11 s) and "it's". */
+     From the recordings' pauses (ffmpeg silencedetect, 8 Dec 2026): C1-07's second sentence starts after the 2.68–3.09 s pause (measured);
+     C1-08's name follows "In this story," (pause 0.87–1.11 s) and "it's", so 1.3 s is an estimate between pauses: to confirm by ear (AU-11). */
   timing: { 'C1-07': [[3.09, 'Any of them']], 'C1-08': [[1.3, 'Erica']] },
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',

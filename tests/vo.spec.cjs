@@ -9,7 +9,7 @@ const { SIZES, openCourse, goTo } = require('./helpers.cjs');
    or screen (AbortError) is not a refusal: audio.js treats it the same way. */
 const watchPlays = page => page.addInitScript(() => {
   window.__vo = []; const P = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function () { const r = P.apply(this, arguments), rec = { file: (this.src.match(/\/(C\d-\d+)\.mp3/) || [])[1] || null };
+  HTMLMediaElement.prototype.play = function () { const r = P.apply(this, arguments), rec = { file: /^data:audio/.test(this.src) ? 'silence' : (this.src.match(/\/(C\d-\d+)\.mp3/) || [])[1] || null, inPress: !!window.__inPress };
     if (rec.file) window.__el = this;
     if (rec.file) { window.__vo.push(rec); if (r && r.then) r.then(() => { rec.ok = true; }, e => { rec.err = String(e); }); } return r; };
 });
@@ -19,8 +19,12 @@ test('the welcome plays from its recording after the start gate, through to its 
   await page.setViewportSize(SIZES.desktop); await watchPlays(page);
   const errors = await openCourse(page, '');
   expect(await page.evaluate(() => window.__vo.length)).toBe(0);   // nothing before the press
+  await page.evaluate(() => { const b = document.getElementById('gate-go'); b.addEventListener('click', () => { window.__inPress = true; }, { capture: true }); b.addEventListener('click', () => { window.__inPress = false; }); });
   await page.click('#gate-go');
   await page.waitForFunction(() => window.__vo.some(v => v.file === 'C0-01' && v.ok), null, { timeout: 10000 });
+  // the voice's element was primed with silence inside the press, before the welcome's own play from a timer (AU-14: iOS allows sound only from a gesture)
+  // (with motion off the welcome starts in the press too: the veil clears at once)
+  expect(await page.evaluate(() => window.__vo.slice(0, 2).map((v, i) => v.file + (i === 0 && v.inPress ? ' in the press' : '')))).toEqual(['silence in the press', 'C0-01']);
   const t0 = Date.now();
   await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 30000 });
   const took = (Date.now() - t0) / 1000;
