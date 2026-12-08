@@ -277,6 +277,12 @@
         ctx.status('Listen to the feedback, then continue.'); SF.chrome.syncPause();
         var res = mail.querySelector('.t-stamp'); if (res) res.focus({ preventScroll: true });
         SF.chrome.show(res || mail, mail);   // at once: the stamp is seen as it lands
+        /* the verdict sound as the stamp lands (AU-31): at 55% of its arrival (course.css t-stamp), read from the stamp once it is drawn so it
+           follows the CSS (no animation with motion off: at once), placed early by the sound's own lead. Pause holds it, as it holds the beat;
+           leaving first means no sound. */
+        var ok = right(i), an = res && res.getAnimations ? res.getAnimations()[0] : null, land = an ? Math.round(an.effect.getComputedTiming().duration * 0.55) : 0;
+        var ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (SF.motion.held) { setTimeout(ring, 200); return; } SF.sound.verdict(ok); };
+        if (land) setTimeout(ring, Math.max(0, land - SF.sound.lead)); else ring();
         function after() {
           if (!ctx.isCurrent() || !win.isConnected) return;
           if (SF.motion.held) { setTimeout(after, 200); return; }   // Pause holds the beat too

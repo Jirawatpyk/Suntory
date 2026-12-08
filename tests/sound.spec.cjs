@@ -1,0 +1,145 @@
+// Feedback sounds (AU-25, AU-31 to AU-33; board "Feedback sounds", decided 8 Dec 2026). What started is read from SF.sound.state (a sound is
+// listed once its oscillators are placed) and that it really sounded from its analyser tap (SF.sound.level(), the loudest sample of the
+// last ~0.7 s). A browser with no Web Audio (Playwright's WebKit on Windows) makes no sound: there each moment must be skipped as
+// 'no-web-audio', with no error, so every check below holds with or without Web Audio.
+'use strict';
+const { test } = require('@playwright/test');
+const assert = require('assert');
+const { courseUrl, newPage, watch } = require('./helpers.cjs');
+
+test.describe.configure({ timeout: 180000 });
+const check = n => test.info().annotations.push({ type: 'check', description: n });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* the page's own helpers: go to a screen; press the first usable match (or the nth) and read what the press made, 0.4 s later */
+const go = (p, id) => p.evaluate(id => { const i = COURSE.screens.findIndex(s => s.id === id); if (i < 0) throw new Error('no screen ' + id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+const press = (p, sel, n) => p.evaluate(async ([sel, n]) => {
+  const all = [...document.querySelectorAll(sel)].filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getClientRects().length), el = all[n || 0];
+  if (!el) return { missing: sel };
+  const st0 = SF.sound.state, pb = st0.played.length, sb = st0.skipped.length; el.click();
+  await new Promise(r => setTimeout(r, 400));
+  const st = SF.sound.state, skipped = st.skipped.slice(sb);
+  /* without Web Audio a sound is skipped as 'no-web-audio': that skip is the sound this browser would have made */
+  return { sounds: st.played.slice(pb).map(x => x.name).concat(skipped.filter(x => x.why === 'no-web-audio').map(x => x.name)),
+    over: st.played.slice(pb).map(x => x.over), skipped: skipped.filter(x => x.why !== 'no-web-audio'), peak: SF.sound.level() };
+}, [sel, n]);
+const ready = (p, sel) => p.waitForFunction(sel => [...document.querySelectorAll(sel)].some(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getClientRects().length) && !__course.audio.playing, sel, { timeout: 20000 });
+const heard = (r, web) => !web || (r.peak > -40 && r.peak <= -18);   // it sounded, and under the ceiling
+
+test('each moment’s sound at the learner’s press, and none before the gate, on a decoy, a clue found again, a return visit, Replay, while muted or with a dialog open; never over −18 dBFS; the music dips @AU-31 @AU-32 @AU-33 @AU-14', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser), errors);
+  await p.goto(courseUrl()); await p.locator('#gate-go').waitFor();
+  let s = await p.evaluate(() => { SF.sound.tick(); return SF.sound.state; });
+  assert.deepEqual([s.played.length, s.skipped.map(x => x.why)], [0, ['locked']]);
+  check('[AU-32 AU-14] before the start gate’s press no sound is made');
+  await p.click('#gate-go'); await sleep(300);
+  const web = (await p.evaluate(() => SF.sound.state)).webAudio;
+
+  const moment = async (id, sel, want) => {
+    await go(p, id); await ready(p, sel); await sleep(300);
+    const r = await press(p, sel); assert.ok(!r.missing, id + ': nothing to press, ' + sel);
+    assert.deepEqual(r.sounds, want ? [want] : [], id + ' ' + JSON.stringify(r));
+    if (want) assert.ok(heard(r, web), id + ': not heard or too loud ' + JSON.stringify(r));
+    return r;
+  };
+  const exp = await p.evaluate(() => ['c7-vote-1', 'c7-vote-3'].map(id => COURSE.screens.find(s => s.id === id).expected));
+  await moment('c1-who', '.t-wd__panel', 'tick');
+  await moment('c8-prevent', '.sf-vote__btn', 'tick');
+  check('[AU-31] a tick where the choice has no right answer: Chapter 1’s colleague and Chapter 8’s Yes or No, heard and at or under −18 dBFS');
+  await moment('c3-inbox', '[data-choice="p"]', 'right');   // all three requests are to be paused
+  await moment('c3-inbox', '[data-choice="a"]', 'wrong');   // the next request, answered wrong
+  await moment('c7-vote-1', `.sf-vote__btn[data-v="${exp[0]}"]`, 'right');
+  await moment('c7-vote-3', `.sf-vote__btn:not([data-v="${exp[1]}"])`, 'wrong');
+  check('[AU-31] Correct or Incorrect as the screen marks the answer: Chapter 3’s stamp and Chapter 7’s vote, each way');
+  await moment('c2-ask', '.t-tri__opt', '');
+  check('[AU-31] Chapter 2’s question makes no sound (S2: the voice says the verdict)');
+
+  // the clue hunt: a decoy, a first find (the music dips for it), the same clue again, then the rest and the question
+  await go(p, 'c5-hunt'); await go(p, 'c5-hunt'); await ready(p, '.sf-hotspot[data-k]'); await sleep(300);   // drawn twice: one press still makes one sound
+  const keys = await p.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c5-hunt'); return { clues: sc.clues.map(c => c.key), decoys: sc.decoys.map(d => d.key), yes: sc.answers.find(a => a.right).key }; });
+  let r = await press(p, `.sf-hotspot[data-k="${keys.decoys[0]}"]`); assert.deepEqual(r.sounds, [], 'decoy');
+  r = await p.evaluate(async k => { document.querySelector(`.sf-hotspot[data-k="${k}"]`).click(); await new Promise(r => setTimeout(r, 100)); return { ducked: SF.music.state.ducked, music: SF.music.state.music }; }, keys.clues[0]);
+  assert.deepEqual([r.music, r.ducked], ['tension', web], 'the music dips for the chime ' + JSON.stringify(r));
+  check('[AU-33] the music dips under a sound (S8)');
+  await sleep(400); s = await p.evaluate(() => SF.sound.state); assert.deepEqual(s.played.concat(s.skipped.filter(x => x.why === 'no-web-audio')).filter(x => x.name === 'clue').length, 1, 'one chime for one press');
+  r = await press(p, `.sf-hotspot[data-k="${keys.clues[0]}"]`); assert.deepEqual(r.sounds, [], 'the same clue again');
+  check('[AU-31] the chime on a clue’s first find; a decoy and a clue found again are silent');
+  for (const k of keys.clues.slice(1)) await press(p, `.sf-hotspot[data-k="${k}"]`);
+  r = await press(p, `.sf-vote__btn[data-a="${keys.yes}"]`); assert.deepEqual(r.sounds, ['right'], 'c5 question ' + JSON.stringify(r)); assert.ok(heard(r, web));
+  check('[AU-31] Chapter 5’s question: Correct for the right answer');
+
+  const count = () => p.evaluate(() => SF.sound.state.played.length + SF.sound.state.skipped.length);
+  let n0 = await count(); for (const id of ['c8-prevent', 'c7-vote-1', 'c3-inbox', 'c5-hunt', 'c1-who']) { await go(p, id); await sleep(800); }
+  assert.equal(await count(), n0, 'a return visit');
+  n0 = await count(); await p.click('[data-act="replay"]'); await sleep(1500); assert.equal(await count(), n0, 'Replay');
+  check('[AU-32] a return visit to an answered screen and Replay make no sound');
+
+  s = await p.evaluate(async () => { SF.sound.clue(); await new Promise(r => setTimeout(r, 100)); SF.sound.clue(); await new Promise(r => setTimeout(r, 400)); return SF.sound.level(); });
+  assert.ok(!web || (s > -40 && s <= -18), 'two quick sounds: ' + s);
+  check('[AU-33] two sounds 0.1 s apart stay at or under −18 dBFS');
+
+  await p.click('[data-act="mute"]'); await go(p, 'c7-vote-2'); await ready(p, '.sf-vote__btn'); r = await press(p, '.sf-vote__btn');
+  assert.deepEqual([r.sounds, r.skipped.map(x => x.why)], [[], ['muted']]); await p.click('[data-act="mute"]');
+  await p.click('[data-act="help"]'); await sleep(300); s = await p.evaluate(() => { SF.sound.tick(); return SF.sound.state.skipped.slice(-1)[0]; }); await p.keyboard.press('Escape');
+  assert.equal(s.why, 'dialog');
+  check('[AU-32] muted, or with a dialog open, a press makes no sound');
+
+  // the Final Assessment stays quiet (S3)
+  await go(p, 'a-q1'); await p.locator('.t-opt').first().waitFor(); n0 = await p.evaluate(() => SF.sound.state.played.length);
+  await p.locator('.t-opt').nth(0).click(); await p.click('[data-act="next"]'); await sleep(500);
+  assert.equal(await p.evaluate(() => SF.sound.state.played.length), n0, 'the assessment');
+  check('[AU-31] the Final Assessment makes no sound, choosing or checking (S3)');
+  assert.deepEqual(errors, []);
+  await p.close();
+});
+
+test('Help’s Feedback sounds switch: On by default, Off silences the sounds alone, the choice survives a reload; Background music Off leaves them on @AU-25 @AU-32', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser), errors);
+  await p.goto(courseUrl()); await p.click('#gate-go');
+  await p.click('[data-act="help"]'); const sb = p.locator('dialog [data-sounds]');
+  assert.deepEqual([await sb.getAttribute('aria-pressed'), (await sb.textContent()).trim(), await sb.getAttribute('aria-labelledby')], ['true', 'On', 'hs-l']);
+  await p.locator('dialog [data-music]').click(); await p.keyboard.press('Escape');
+  await go(p, 'c1-who'); await ready(p, '.t-wd__panel'); let r = await press(p, '.t-wd__panel');
+  assert.deepEqual(r.sounds, ['tick'], 'music Off leaves the sounds on');
+  await p.click('[data-act="help"]'); await sb.click(); assert.deepEqual([await sb.getAttribute('aria-pressed'), (await sb.textContent()).trim()], ['false', 'Off']);
+  await p.keyboard.press('Escape');
+  await go(p, 'c8-prevent'); await ready(p, '.sf-vote__btn'); r = await press(p, '.sf-vote__btn');
+  assert.deepEqual([r.sounds, r.skipped.map(x => x.why)], [[], ['off']]);
+  check('[AU-25 AU-32] the switch is a toggle, On by default; Off silences the feedback sounds; Background music Off does not');
+  await p.reload(); await p.click('#gate-go');
+  assert.equal(await p.evaluate(() => SF.state.soundsOff), true);
+  await p.click('[data-act="help"]'); assert.deepEqual([await sb.getAttribute('aria-pressed'), (await sb.textContent()).trim()], ['false', 'Off']);
+  await sb.click(); assert.equal(await p.evaluate(() => SF.state.soundsOff), false);
+  check('[AU-25] the choice is kept with the other preferences: it survives a reload, and On again clears it');
+  assert.deepEqual(errors, []);
+  await p.close();
+});
+
+test('in real time: Chapter 1’s tick, then the recorded C1-07 with the music held down from the sound to the voice; a clue found while the Narrator speaks is 6 dB quieter @AU-33 @AU-31', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser), errors);
+  await p.goto(courseUrl('')); await p.click('#gate-go');
+  const web = (await p.evaluate(() => SF.sound.state)).webAudio;
+  await p.evaluate(() => { __course.state.data.a['c1-who'] = 'i'; });   // the intro already heard: the four open for a choice at once, as in vo.spec
+  await go(p, 'c1-who'); await ready(p, '.t-wd__panel');
+  /* from the press until the feedback's voice has started, the music is never back up (the sound's dip hands over to the voice's) */
+  const r = await p.evaluate(async () => {
+    const ups = []; let voice = false; const t0 = performance.now();
+    document.querySelector('.t-wd__panel').click();
+    /* the feedback's voice comes after the 0.9 s beat; anything playing before 0.5 s is not it */
+    while (performance.now() - t0 < 3000) { await new Promise(r => setTimeout(r, 50)); const t = Math.round(performance.now() - t0); if (SF.audio.playing && t > 500) { voice = t; break; } if (!SF.music.state.ducked) ups.push(t); }
+    return { voice, ups, played: SF.sound.state.played.map(x => x.name) };
+  });
+  assert.ok(r.voice, 'the feedback voice started ' + JSON.stringify(r));
+  if (web) assert.deepEqual([r.played, r.ups], [['tick'], []], 'the music stayed down ' + JSON.stringify(r));
+  check('[AU-33] Chapter 1: the tick dips the music and it stays down into the recorded feedback (C1-07)');
+
+  await go(p, 'c5-hunt'); await sleep(800);   // the tick has left the tap's 0.7 s
+  await p.waitForFunction(() => SF.audio.playing && [...document.querySelectorAll('.sf-hotspot[data-k]')].some(e => e.getClientRects().length && e.getAttribute('aria-disabled') !== 'true'), null, { timeout: 20000 });
+  const key = await p.evaluate(() => COURSE.screens.find(s => s.id === 'c5-hunt').clues[0].key);
+  const c = await press(p, `.sf-hotspot[data-k="${key}"]`);
+  assert.deepEqual(c.sounds, ['clue']);
+  if (web) { assert.deepEqual(c.over, [true]); assert.ok(c.peak > -40 && c.peak <= -24, 'over the voice, about 6 dB under its own peak: ' + c.peak); }
+  check('[AU-33] a clue found while the Narrator speaks is 6 dB quieter');
+  assert.deepEqual(errors, []);
+  await p.close();
+});

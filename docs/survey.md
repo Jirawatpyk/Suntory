@@ -72,7 +72,7 @@ From `src/media/`, the masters in `../Characters`, `../Backgrounds`, `../Audio`,
 | Per-question pictures | Assessment | Only q4 and q6 have one (`qp-purchase`, `qp-login`, made for the sample questions) | Decide: one per question (10), or none |
 | Suntory logo LG-01 | Gate and home | Placeholder `[Suntory logo]` (`chrome.js:127`) | Suntory |
 | Ambient office AM-01 | Story scenes | Master in `../Audio`, kept out of the package on purpose until a screen uses it (a9745e6) | DxT |
-| UI sounds UI-01 to UI-03 | Feedback, clue found | Not made (made in code) | DxT |
+| UI sounds UI-01 to UI-03 | Feedback, clue found | Made in code, no files (`src/js/sound.js`, board "Feedback sounds", decided 8 Dec 2026): Select, Correct, Incorrect, Clue found (the Style guide's four), AU-31 to AU-34; a "Feedback sounds" switch in Help | Claude Code |
 | Speak Up hotline details, QR code | Ch8 | Not supplied | Suntory |
 | `erica-phone.webp` | Ch5 scene 3 | In `src/media/img`, unused until Ch5 | – |
 

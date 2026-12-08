@@ -203,7 +203,7 @@
         if (isClue(c)) found[c.key] = true;
         if (hinted === c.key) hinted = null;
         var all6 = first && count() === N;
-        open = all6 ? null : c; var moved = draw(true); if (first) save();   // at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
+        open = all6 ? null : c; var moved = draw(true); if (first) { save(); SF.sound.clue(); }   // the chime on a clue's first find only (AU-31); at six of six the question takes the card's place: it would cover the desk (user, 4 Dec 2026)
         var words = isClue(c) ? [fill(W.badge, { n: sc.clues.indexOf(c) + 1 }), c.label, c.text, W.principle + ' ' + c.principle] : [W.decoy, c.text];
         if (all6) { words.push(W.all); if (!moved) words.push(sc.question); ctx.status(W.then); }   // the question is said as it appears (or read on focus), and the footer says what is left (a11y review)
         if (moved && !all6) return;   // the pressed marker went under the panel: focus is on the card, which is read there, once
@@ -226,10 +226,13 @@
         else if (x - pad < view.scrollLeft) view.scrollTo({ left: x - pad });
         else if (x + pad > view.scrollLeft + view.clientWidth) view.scrollTo({ left: x + pad - view.clientWidth });
       }
-      ctx.main.addEventListener('click', function (e) {
+      /* on the hunt's own root, drawn new with each visit: #main stays from screen to screen, so a listener there would pile up, and one press
+         ran find() once per visit (the card read out twice, two chimes) */
+      ctx.main.querySelector('.t-hunt').addEventListener('click', function (e) {
         var b = e.target.closest('.sf-hotspot[data-k]'); if (b) { find(byKey(b.getAttribute('data-k'))); return; }
         var a = e.target.closest('.sf-vote__btn'); if (a && !answer) {
           answer = a.getAttribute('data-a'); open = null; save(); draw();
+          SF.sound.verdict(sc.answers.some(function (x) { return x.key === answer && x.right; }));   // Correct or Incorrect, as the answer is marked (AU-31)
           var fb = side.querySelector('.sf-feedback');   // read on focus, once
           if (fb && room) { fb.focus({ preventScroll: true }); opened(function () { SF.chrome.show(side, fb); }); }   // the room is still opening: not scrolled inside it, but brought into view once open, with the question
           else if (fb) fb.focus({ preventScroll: false });

@@ -132,6 +132,7 @@
         var b = e.target.closest('.sf-vote__btn'); if (!b || ctx.listening || vote || b.getAttribute('aria-disabled') === 'true') return;
         vote = b.getAttribute('data-v'); ctx.answer = vote;
         SF.audio.stop(); SF.chrome.syncPause();   // nothing to replay during the beat (AU-07): Replay would bring back the instruction, which the feedback would cut
+        SF.sound.verdict(vote === sc.expected);   // as the Mark shows it (AU-31); after the voice is stopped, so never counted as over it
         draw(); if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
         ctx.focusNext();   // the pressed button is now disabled: keep keyboard focus on something
         if (BEAT) setTimeout(afterBeat, BEAT); else feedback(true);

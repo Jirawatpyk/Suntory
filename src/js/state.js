@@ -60,6 +60,7 @@ SF.state = (function () {
     },
     get subtitles() { return !!(d.p & 1); }, set subtitles(v) { d.p = v ? d.p | 1 : d.p & ~1; },
     get muted() { return !!(d.p & 2); }, set muted(v) { d.p = v ? d.p | 2 : d.p & ~2; },
-    get musicOff() { return !!(d.p & 4); }, set musicOff(v) { d.p = v ? d.p | 4 : d.p & ~4; }
+    get musicOff() { return !!(d.p & 4); }, set musicOff(v) { d.p = v ? d.p | 4 : d.p & ~4; },
+    get soundsOff() { return !!(d.p & 8); }, set soundsOff(v) { d.p = v ? d.p | 8 : d.p & ~8; }   // the feedback sounds' switch in Help (AU-25); a save from before has 0: On
   };
 })();

@@ -113,16 +113,19 @@ SF.chrome = (function () {
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
       ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : 'Saves your place. Next time you start where you left off.']];
     /* Style guide HelpDialog v2.4: the controls three to a row (two on a tablet, one on a phone), then Background music beside Using a keyboard
-       (left out on a phone), then saving and support. It fits 1280 × 720 with no scroll (SH-32). */
+       (left out on a phone), with Feedback sounds under it (board "Feedback sounds", S7), then saving and support. It fits 1280 × 720 with no scroll (SH-32). */
     dialog('dlg-help', 'sf-dialog--wide',
       '<ul class="sf-help__list">' + rows.map(function (r) { return '<li><span class="sf-help__icon">' + ic(r[0]) + '</span><span><b>' + r[1] + '</b>' + r[2] + '</span></li>'; }).join('') + '</ul>' +
-      '<div class="sf-help__extras"><div class="sf-help__music"><span><b id="hm-l">Background music</b><span id="hm-d">The voice-over stays on. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-music aria-labelledby="hm-l" aria-describedby="hm-d" aria-pressed="' + !SF.state.musicOff + '">' + (SF.state.musicOff ? 'Off' : 'On') + '</button></div>' +
+      '<div class="sf-help__extras"><div class="sf-help__switches"><div class="sf-help__music"><span><b id="hm-l">Background music</b><span id="hm-d">The voice-over stays on. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-music aria-labelledby="hm-l" aria-describedby="hm-d" aria-pressed="' + !SF.state.musicOff + '">' + (SF.state.musicOff ? 'Off' : 'On') + '</button></div>' +
+      '<div class="sf-help__music"><span><b id="hs-l">Feedback sounds</b><span id="hs-d">Short sounds when you answer. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-sounds aria-labelledby="hs-l" aria-describedby="hs-d" aria-pressed="' + !SF.state.soundsOff + '">' + (SF.state.soundsOff ? 'Off' : 'On') + '</button></div></div>' +
       '<div class="sf-help__kb"><h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span><span class="sf-kbd">Tab</span> moves to the next button or answer.</span></li><li><span><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</span></li>' +
       '<li><span><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</span></li><li><span><span class="sf-kbd">Esc</span> closes this window.</span></li></ul></div></div>' +
       '<p class="sf-small" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + ' If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
       '', 'How this course works');
     var mb = $('dlg-help').querySelector('[data-music]');   // Background music: on or off, kept with the other preferences (AU-25)
     mb.addEventListener('click', function () { var off = !SF.state.musicOff; SF.state.musicOff = off; SF.state.save(); SF.music.setOff(off); mb.setAttribute('aria-pressed', String(!off)); mb.textContent = off ? 'Off' : 'On'; });
+    var sb = $('dlg-help').querySelector('[data-sounds]');   // Feedback sounds: on or off, kept with the other preferences; Mute silences them too (AU-25)
+    sb.addEventListener('click', function () { var off = !SF.state.soundsOff; SF.state.soundsOff = off; SF.state.save(); sb.setAttribute('aria-pressed', String(!off)); sb.textContent = off ? 'Off' : 'On'; });
   }
 
   function openLeave() {
