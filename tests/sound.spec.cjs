@@ -17,7 +17,10 @@ const press = (p, sel, n) => p.evaluate(async ([sel, n]) => {
   const all = [...document.querySelectorAll(sel)].filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getClientRects().length), el = all[n || 0];
   if (!el) return { missing: sel };
   const st0 = SF.sound.state, pb = st0.played.length, sb = st0.skipped.length; el.click();
-  await new Promise(r => setTimeout(r, 400));
+  /* waits for the press's sound to be placed (a context still waking places it late; at most 2 s), then for it to sound (80 ms ahead, its
+     attack and peak within 0.25 s); a press that makes none waits the 2 s out */
+  const t0 = performance.now(); while (performance.now() - t0 < 2000) { const s = SF.sound.state; if (s.played.length > pb || s.skipped.length > sb) break; await new Promise(r => setTimeout(r, 25)); }
+  await new Promise(r => setTimeout(r, 250));
   const st = SF.sound.state, skipped = st.skipped.slice(sb);
   /* without Web Audio a sound is skipped as 'no-web-audio': that skip is the sound this browser would have made */
   return { sounds: st.played.slice(pb).map(x => x.name).concat(skipped.filter(x => x.why === 'no-web-audio').map(x => x.name)),
