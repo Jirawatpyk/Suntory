@@ -11,7 +11,7 @@ The first batch (C0-01, Chapters 1 and 2; PR #121) worked this way. Spoken words
 ## 0. Before you start
 
 - **The masters stay outside the repo**, in `../Audio/<date>_ENUK_Voices` (one folder per talent). They are only read. `docs/sources.md` says where they are.
-- **Ask the user which lines go in** when the folder holds more than one chapter. Import whole screens only: a screen with some lines recorded and some not plays two different voices.
+- **Ask the user which lines go in** when the folder holds more than one chapter. Import whole screens only: on a screen with some lines recorded and some not, some lines are spoken and the others pass in silence, timed by their words.
 - **List the lines per screen** from `src/data/chN.js` (`sc.vo`, `sc.ask`, the feedback lines). Check each ID is in the script fixture and that its talent matches the script's speaker.
 - Branch `feat/vo-<chapters>` from an up-to-date `main`. Needs `ffmpeg` and `ffprobe` on the PATH.
 
@@ -98,7 +98,7 @@ Follow CLAUDE.md:
 
 The Preview (artifact `acb2e44c-a730-4820-b7fa-ee1ab318f778`, "Fraud Prevention", shared publicly) mirrors `src/` file by file.
 
-1. **Check first.** Compare each changed file's sha256 (`list_files`) with the pre-merge version, so nothing newer is overwritten. The Preview's files have CRLF endings.
+1. **Check first.** Compare each changed file's sha256 (`list_files`) with the pre-merge version, so nothing newer is overwritten. Hash both the LF and the CRLF form: the Preview holds some files with each.
 2. **Publish everything in one `publish_files` call** (`shared_live: "public"`, `artifact_title: "Fraud Prevention"`):
    - the new `media/audio/<ID>.mp3`;
    - the changed JS and data files;
