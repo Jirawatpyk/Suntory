@@ -413,11 +413,8 @@ test.describe('with motion', () => {
 
   test('c8-prevent: as the hint goes with the answer, Yes and No ease up into its room from where they were, not at once @SU-09', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page);
-    /* the answers' arrival ends: wait until they stop moving, not a fixed time (WebKit on a busy CI machine once read them 14 px short) */
-    await page.evaluate(() => new Promise(done => { const g = document.querySelector('.t-pq__btns'); let last = null, still = 0, n = 0;
-      const tick = () => { const y = g.getBoundingClientRect().top; still = y === last ? still + 1 : 0; last = y;
-        if (still >= 6 || ++n > 300) done(); else requestAnimationFrame(tick); };
-      requestAnimationFrame(tick); }));
+    /* the answers' arrival ends: wait for it, not a fixed time (WebKit on a busy CI machine once read them 14 px short) */
+    expect(await settle(page, '.t-pq__btns'), 'the answers’ arrival ends').toBe(true);
     const top = () => page.evaluate(() => document.querySelector('.t-pq__btns').getBoundingClientRect().top);
     const was = await top();
     /* the press and the reading in one task, so a busy machine cannot let the ease run on in between */
