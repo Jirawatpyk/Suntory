@@ -2,8 +2,8 @@
    a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So once the
    page has loaded, the pictures are fetched in the background: on the start gate only those of the screen its press leads to; from the
    press on every picture of the course, in course order from where the learner is (each chapter's opening screen right after the learner's
-   own), at most two at a time. None is started while a picture of the screen on view is still loading (one drawn as a CSS background is not
-   waited for), and when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here
+   own), at most two at a time. None is started while the screen on view is still loading a picture (one drawn as a CSS background is not
+   waited for) or still moving (its arrival, a cue, a clip; at most 5 s), and when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here
    is held for the visit: an <img> with the same address in this page then takes it with no request at all.
    Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
    narration and music load as they play. The engine calls start() when the start gate is drawn, from() at each screen and course home;
@@ -12,7 +12,7 @@ var SF = window.SF || (window.SF = {});
 SF.preload = (function () {
   'use strict';
   var PIC = /^media\/img\/[^?#]+\.(webp|jpg|jpeg|png)$/;
-  var AT_ONCE = 2, WAIT_CAP = 3000;   // files in flight; how long the screen on view may hold the queue back (ms)
+  var AT_ONCE = 2, WAIT_CAP = 5000;   // files in flight; how long the screen on view may hold the queue back (ms): its motion has ended within 5 s (MO-01)
 
   /* Every picture path in one screen's data (and its chapter's: the chapter card's picture, LY-22), in the order the data names them. */
   function paths(v, out, seen, walked) {
@@ -36,10 +36,21 @@ SF.preload = (function () {
   }
 
   var queue = [], held = [], done = {}, flying = {}, busy = 0, on = false, loaded = false;
-  /* The screen's pictures still loading. One that has already been waited for WAIT_CAP is not waited for again: a picture that never ends
-     (a broken connection, a lazy one off the page) would otherwise stop the queue for good. */
-  function pending() { var m = document.getElementById('main'); return m ? [].filter.call(m.querySelectorAll('img'), function (i) { return !i.complete && !i._sfWaited; }) : []; }
-  /* The screen on view goes first: wait for its own pictures (or WAIT_CAP), then fetch the next of the queue. */
+  /* What the screen on view is still doing: its pictures loading, its clip playing, and its motion running (a screen's arrival, a cue; one
+     that runs without end, as the start gate's wave, is not waited for). Fetching meanwhile took frames from the arrivals: course home's ended late (motion tests,
+     8 Dec 2026). One already waited for WAIT_CAP is not waited for again: a picture that never ends (a broken connection, a lazy one off the
+     page) would otherwise stop the queue for good. */
+  function pending() {
+    var m = document.getElementById('main'), out = [];
+    if (m) [].forEach.call(m.querySelectorAll('img'), function (i) { if (!i.complete && !i._sfWaited) out.push(i); });
+    if (m) [].forEach.call(m.querySelectorAll('video'), function (v) { if (!v.ended && !v.error && !v._sfWaited) out.push(v); });   // a clip still to play or playing (MO-05)
+    if (document.getAnimations) document.getAnimations().forEach(function (a) {
+      var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      if (a.playState === 'running' && !a._sfWaited && t && isFinite(t.endTime)) out.push(a);
+    });
+    return out;
+  }
+  /* The screen on view goes first: wait for its own pictures and motion (or WAIT_CAP), then fetch the next of the queue. */
   function pump() {
     if (!on || !loaded) return;
     while (busy < AT_ONCE && queue.length) {
@@ -48,10 +59,14 @@ SF.preload = (function () {
       fetch1(queue.shift());
     }
   }
-  function hold(imgs) {
-    var left = imgs.length, gone = false, t = setTimeout(function () { imgs.forEach(function (i) { i._sfWaited = true; }); go(); }, WAIT_CAP);
+  function hold(items) {
+    var left = items.length, gone = false, t = setTimeout(function () { items.forEach(function (x) { x._sfWaited = true; }); go(); }, WAIT_CAP);
     function go() { if (gone) return; gone = true; clearTimeout(t); busy--; pump(); }
-    imgs.forEach(function (i) { function one() { if (--left <= 0) go(); } i.addEventListener('load', one, { once: true }); i.addEventListener('error', one, { once: true }); });
+    function one() { if (--left <= 0) go(); }
+    items.forEach(function (x) {
+      if (x.finished) x.finished.then(one, one);   // an animation: finished, or cancelled
+      else ['load', 'error', 'ended'].forEach(function (e) { x.addEventListener(e, one, { once: true }); });   // a picture loaded or failed; a clip ended (its error is the source's, caught by the cap)
+    });
   }
   function fetch1(p) {
     if (done[p]) return;

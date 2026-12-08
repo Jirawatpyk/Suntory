@@ -32,7 +32,7 @@ function stuck() {
   });
 }
 
-test('none before the page has loaded, at most two on their way at once, and none started while the screen on view still loads a picture (for up to 3 s)', { tag: '@LMS-24' }, async ({ page }) => {
+test('none before the page has loaded, at most two on their way at once, and none started while the screen on view still loads a picture (for up to 5 s)', { tag: '@LMS-24' }, async ({ page }) => {
   test.setTimeout(90000);
   await page.addInitScript(spy); await page.addInitScript(stuck);
   const errors = await openCourse(page);
@@ -43,7 +43,7 @@ test('none before the page has loaded, at most two on their way at once, and non
   expect(log.n).toBeGreaterThanOrEqual(150);   // the spy saw them all: a spy that saw none cannot pass
   expect(log.peak).toBeLessThanOrEqual(2);
   expect(log.peak).toBeGreaterThanOrEqual(1);
-  expect(log.first - log.t0).toBeGreaterThan(2500);   // the first picture loaded ahead waited for the screen's own (cap 3 s)
+  expect(log.first - log.t0).toBeGreaterThan(4500);   // the first picture loaded ahead waited for the screen's own (cap 5 s)
   expect(log.early).toBe(0);   // none before the page's load event, which they would hold back (an LMS may wait for it)
   expect(errors).toEqual([]);
 });
