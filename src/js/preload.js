@@ -1,7 +1,8 @@
 /* Pictures loaded ahead (spec LMS-24; user, 8 Dec 2026). A screen asks for its pictures only when it opens, and a host that is slow to send
    a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So from the
    moment the learner opens the course, every picture of the course is fetched in the background, in course order from where the learner
-   is, two at a time, and never while the screen on view is still loading its own. A picture fetched here is held for the visit: an <img>
+   is, at most two at a time, and none is started while a picture of the screen on view is still loading (one already on its way finishes;
+   a picture a screen draws as a CSS background is not waited for). A picture fetched here is held for the visit: an <img>
    with the same address in this page then takes it with no request at all.
    Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
    narration and music load as they play. The engine calls start() at the start gate, from() at each screen and course home; list() is
@@ -33,7 +34,9 @@ SF.preload = (function () {
   }
 
   var queue = [], held = [], done = {}, busy = 0, on = false;
-  function pending() { var m = document.getElementById('main'); return m ? [].filter.call(m.querySelectorAll('img'), function (i) { return !i.complete; }) : []; }
+  /* The screen's pictures still loading. One that has already been waited for WAIT_CAP is not waited for again: a picture that never ends
+     (a broken connection, a lazy one off the page) would otherwise stop the queue for good. */
+  function pending() { var m = document.getElementById('main'); return m ? [].filter.call(m.querySelectorAll('img'), function (i) { return !i.complete && !i._sfWaited; }) : []; }
   /* The screen on view goes first: wait for its own pictures (or WAIT_CAP), then fetch the next of the queue. */
   function pump() {
     if (!on) return;
@@ -44,7 +47,7 @@ SF.preload = (function () {
     }
   }
   function hold(imgs) {
-    var left = imgs.length, t = setTimeout(go, WAIT_CAP), gone = false;
+    var left = imgs.length, gone = false, t = setTimeout(function () { imgs.forEach(function (i) { i._sfWaited = true; }); go(); }, WAIT_CAP);
     function go() { if (gone) return; gone = true; clearTimeout(t); busy--; pump(); }
     imgs.forEach(function (i) { function one() { if (--left <= 0) go(); } i.addEventListener('load', one, { once: true }); i.addEventListener('error', one, { once: true }); });
   }
