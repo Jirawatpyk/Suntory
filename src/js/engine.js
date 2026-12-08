@@ -133,6 +133,7 @@ SF.engine = (function () {
       if (pressed) return; pressed = true;   // a double press opens the course once
       SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
       var to = Math.min(at, S().m, screens().length - 1), moving = SF.motion.on();
+      SF.preload.start(to);   // every picture of the course, fetched in the background from here on, from the learner's place (LMS-24)
       if (resume) {   // the card lifts away, then the screen transition into the place, as on any screen
         if (!moving) { unveil(false); return go(to); }
         main.classList.add('t-veiled--leaving');
@@ -224,6 +225,7 @@ SF.engine = (function () {
         if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
       }
       SF.state.save(); focusMain();
+      SF.preload.from(Math.min(m, screens().length - 1));   // the pictures still to fetch, in order from the learner's furthest screen (LMS-24)
     }
     if (veil) return wake;
     enter(true); wake();
@@ -333,6 +335,7 @@ SF.engine = (function () {
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
+    SF.preload.from(i);   // the pictures still to fetch, in order from this screen, after this screen's own (LMS-24)
   }
   /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
      picture, crop and cut, not held nearer (a zoom is another view of the room), and no moving patch (MO-13 keeps its own clock). */

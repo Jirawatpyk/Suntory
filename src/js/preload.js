@@ -1,0 +1,66 @@
+/* Pictures loaded ahead (spec LMS-24; user, 8 Dec 2026). A screen asks for its pictures only when it opens, and a host that is slow to send
+   a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So from the
+   moment the learner opens the course, every picture of the course is fetched in the background, in course order from where the learner
+   is, two at a time, and never while the screen on view is still loading its own. A picture fetched here is held for the visit: an <img>
+   with the same address in this page then takes it with no request at all.
+   Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
+   narration and music load as they play. The engine calls start() at the start gate, from() at each screen and course home; list() is
+   pure, for the unit tests. A file that fails is skipped: its screen asks for it again in the usual way. */
+var SF = window.SF || (window.SF = {});
+SF.preload = (function () {
+  'use strict';
+  var PIC = /^media\/img\/[^?#]+\.(webp|jpg|jpeg|png)$/;
+  var AT_ONCE = 2, WAIT_CAP = 3000;   // files in flight; how long the screen on view may hold the queue back (ms)
+
+  /* Every picture path in one screen's data (and its chapter's: the chapter card's picture, LY-22), in the order the data names them. */
+  function paths(v, out, seen, walked) {
+    if (typeof v === 'string') { if (PIC.test(v) && !seen[v]) { seen[v] = 1; out.push(v); } return; }
+    if (!v || typeof v !== 'object' || walked.indexOf(v) > -1) return;   // an object met before (shared, or one that refers back) is walked once
+    walked.push(v);
+    if (Array.isArray(v)) v.forEach(function (x) { paths(x, out, seen, walked); });
+    else Object.keys(v).forEach(function (k) { paths(v[k], out, seen, walked); });
+  }
+  /* The course's pictures in the order a learner at screen `from` meets them: that screen, the screens after it, then the screens before it
+     (Back, course home's Review answers). Each once. `chapters`: COURSE.chapters (a screen's `chapter` is a number, or a section's key). */
+  function list(screens, chapters, from) {
+    var out = [], seen = {}, walked = [], n = screens.length, start = Math.max(0, Math.min(from | 0, n - 1));
+    for (var k = 0; k < n; k++) {
+      var sc = screens[(start + k) % n], ch = typeof sc.chapter === 'number' && chapters ? chapters[sc.chapter - 1] : null;
+      if (ch) paths(ch, out, seen, walked);
+      paths(sc, out, seen, walked);
+    }
+    return out;
+  }
+
+  var queue = [], held = [], done = {}, busy = 0, on = false;
+  function pending() { var m = document.getElementById('main'); return m ? [].filter.call(m.querySelectorAll('img'), function (i) { return !i.complete; }) : []; }
+  /* The screen on view goes first: wait for its own pictures (or WAIT_CAP), then fetch the next of the queue. */
+  function pump() {
+    if (!on) return;
+    while (busy < AT_ONCE && queue.length) {
+      var wait = pending();
+      if (wait.length) { busy++; hold(wait); return; }
+      fetch1(queue.shift());
+    }
+  }
+  function hold(imgs) {
+    var left = imgs.length, t = setTimeout(go, WAIT_CAP), gone = false;
+    function go() { if (gone) return; gone = true; clearTimeout(t); busy--; pump(); }
+    imgs.forEach(function (i) { function one() { if (--left <= 0) go(); } i.addEventListener('load', one, { once: true }); i.addEventListener('error', one, { once: true }); });
+  }
+  function fetch1(p) {
+    if (done[p]) return;
+    done[p] = 1; busy++;
+    var img = new Image(); img.decoding = 'async';
+    img.onload = img.onerror = function () { img.onload = img.onerror = null; busy--; pump(); };
+    img.src = SF.asset(p); held.push(img);
+  }
+  /* The order again from screen i (a screen opened, or course home: -1 starts from the learner's furthest screen). */
+  function from(i) {
+    if (!on || !window.COURSE || !COURSE.screens) return;
+    queue = list(COURSE.screens, COURSE.chapters, i).filter(function (p) { return !done[p]; });
+    setTimeout(pump, 0);   // after the screen that called has drawn its own pictures, so pending() sees them
+  }
+  function start(i) { if (on) return; on = true; from(i); }
+  return { list: list, start: start, from: from, count: function () { return held.length; }, left: function () { return queue.length + busy; } };
+})();
