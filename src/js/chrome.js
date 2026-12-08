@@ -401,7 +401,7 @@ SF.chrome = (function () {
     out.id = 'sf-sub-rest';
     out.finished.then(function () {
       out.cancel(); if (!rested || !s.isConnected) return;
-      home(s);
+      if (homeFits(s)) home(s); else place(s);   // asked again: it may have grown while it faded (a learner's text spacing); then it stays docked
       if (!s.hidden) s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: e }).id = 'sf-sub-rest';
     }, function () { /* a new line, or Subtitles off, took over */ });
   }
