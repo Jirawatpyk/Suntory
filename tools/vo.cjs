@@ -43,9 +43,21 @@ for (const id of ids) {
   if (!m) { rows.push([id, path.basename(src), 'loudnorm measured nothing (a file ffmpeg cannot read?)']); bad++; continue; }
   const j = JSON.parse(m[0]);
   const out = path.join(OUT, id + '.mp3');
-  const af = `loudnorm=I=${TARGET}:TP=${TP}:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`;
-  run('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-af', af, '-ar', '44100', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '128k', '-map_metadata', '-1', out]);
-  const after = meter(out), len1 = length(out), wpm = line.words / Math.max(0.5, len1 - Math.min(1, 0.4 * len1)) * 60;   // ~0.5 s of room tone at each end (VO script); less on a very short line
+  const encode = af => run('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-af', af, '-ar', '44100', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '128k', '-map_metadata', '-1', out]);
+  let after;
+  if (len0 < 3) {
+    /* loudnorm needs about 3 s to measure: a shorter line ("Not quite.", 1.7 s) gets the gain its own EBU R128 reading asks for, a limiter
+       at −1.5 dBFS (0.841) for the true peak, and the gain is corrected from the result (the limiter takes some back), up to three times */
+    let gain = TARGET - before.I;
+    for (let k = 0; k < 3; k++) {
+      encode(`volume=${gain.toFixed(2)}dB,alimiter=limit=0.841:level=false:attack=1:release=50`); after = meter(out);
+      if (Math.abs(after.I - TARGET) <= 0.5) break; gain += TARGET - after.I;
+    }
+  } else {
+    encode(`loudnorm=I=${TARGET}:TP=${TP}:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`);
+    after = meter(out);
+  }
+  const len1 = length(out), wpm = line.words / Math.max(0.5, len1 - Math.min(1, 0.4 * len1)) * 60;   // ~0.5 s of room tone at each end (VO script); less on a very short line
   const fails = [];
   if (!(Math.abs(after.I - TARGET) <= 1)) fails.push('loudness');
   if (!(after.TP <= CEIL)) fails.push('true peak');

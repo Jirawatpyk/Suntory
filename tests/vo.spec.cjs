@@ -73,3 +73,26 @@ test('Chapter 1\'s feedback is not read into the live region while its recording
   expect(muted.heard).toBe(false); expect(muted.live).toContain('you can’t tell by looking');   // muted: the screen reader reads it
   expect([...on.errors, ...muted.errors]).toEqual([]);
 });
+
+test('Chapter 2\'s verdict is not read into the live region while its recording is heard, and is read out when muted; its fact still is @AU-30 @AU-11', async ({ browser }) => {
+  test.setTimeout(60000);
+  const run = async (mute) => {
+    const page = await browser.newPage({ viewport: SIZES.desktop }); await watchPlays(page);
+    const errors = await openCourse(page, '');
+    await page.click('#gate-go');
+    if (mute) await page.locator('#hdr [data-act="mute"], .sf-hero__player [data-act="mute"]').first().click();
+    await page.evaluate(() => { __course.state.data.a['c2-ask'] = 'i'; });   // the question already heard: the answers open at once
+    await goTo(page, 'c2-ask');
+    await page.waitForFunction(() => [...document.querySelectorAll('.t-tri__opt')].some(b => !b.disabled), null, { timeout: 15000 });
+    await page.locator('.t-tri__opt').first().click();
+    await page.waitForTimeout(1200);
+    const r = await page.evaluate(() => ({ live: document.getElementById('live').textContent, plays: window.__vo.map(v => v.file).filter(f => /^C2-/.test(f)) }));
+    await page.close(); return { ...r, errors };
+  };
+  const on = await run(false), muted = await run(true);
+  expect(on.plays[0]).toMatch(/^C2-0[78]$/);   // the verdict plays from its recording
+  expect(on.live).not.toMatch(/That’s right\.|Not quite\./); expect(on.live).not.toContain('Strong internal controls');
+  expect(on.live).toContain('Source:');   // what is not spoken (the fact) is still read out
+  expect(muted.live).toMatch(/That’s right\.|Not quite\./); expect(muted.live).toContain('Strong internal controls');
+  expect([...on.errors, ...muted.errors]).toEqual([]);
+});

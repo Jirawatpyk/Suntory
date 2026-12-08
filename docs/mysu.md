@@ -42,13 +42,13 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
 
 ## Test on MySU (a person, with the MySU admin and one test learner)
 
-1. Upload the zip as a new course: accepted, no manifest error. The package is about 12.3 MB with the welcome and Chapter 1 recorded (8 Dec 2026), and grows by about 1.2 MB a chapter (about 23 MB with all 78 lines): note any size limit MySU states.
+1. Upload the zip as a new course: accepted, no manifest error. The package is about 13.3 MB with the welcome and Chapters 1 and 2 recorded (8 Dec 2026), and grows by about 1.2 MB a chapter (about 23 MB with all 78 lines): note any size limit MySU states.
 2. Launch as a test learner: the course connects to the LMS and shows the learner's name where it uses it.
 3. Go part-way, close the window, relaunch: the course resumes where the learner left, with earlier answers kept.
 4. Fail the assessment: "not passed" and the score recorded as in the table above.
 5. Retake and pass: "passed", the score and the time recorded.
 6. Finish: returns to MySU; the report shows the final status, score and time.
-7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays. The voice: after the start gate the welcome (C0-01) plays on course home, and Chapter 1's lines play with their subtitles, with no "Sound didn't load" notice; on an iPhone this is the real test of the voice's priming in the gate's press (AU-14). In the browser's network tools: `.mp3` files are served as `audio/mpeg` and answer range requests (206), and no content-security policy blocks media. On an iPhone (Safari) and an Android phone (Chrome), on a story screen while the Narrator speaks:
+7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays. The voice: after the start gate the welcome (C0-01) plays on course home, and Chapters 1 and 2 play with their subtitles, with no "Sound didn't load" notice; on an iPhone this is the real test of the voice's priming in the gate's press (AU-14). In the browser's network tools: `.mp3` files are served as `audio/mpeg` and answer range requests (206), and no content-security policy blocks media. On an iPhone (Safari) and an Android phone (Chrome), on a story screen while the Narrator speaks:
    - press Mute, then Replay: the first tap restarts the line and its subtitle;
    - the page does not move sideways under a finger;
    - tap Subtitles while muted: the whole tip "Subtitles stay on while sound is muted" shows on the screen;
