@@ -147,3 +147,31 @@ test('in real time: Chapter 1’s tick, then the recorded C1-07 with the music h
   assert.deepEqual(errors, []);
   await p.close();
 });
+
+test('Chapter 3 with motion: the sound is heard as the stamp lands; Help opened in the beat while the stamp lands behind it means no sound afterwards @AU-31 @AU-32', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors);
+  await p.goto(courseUrl('')); await p.click('#gate-go');   // real time: fast mode turns motion off
+  const web = (await p.evaluate(() => SF.sound.state)).webAudio;
+  /* a request already decided before this one, as morning.spec does, so the inbox opens at the next request with no introduction to wait for */
+  const open = async (saved) => { await p.evaluate(s => { __course.state.data.a['c3-inbox'] = s; }, saved); await go(p, 'c3-key'); await go(p, 'c3-inbox');
+    await p.waitForFunction(() => { const b = document.querySelector('[data-choice="p"]'); return b && b.getAttribute('aria-disabled') !== 'true' && !b.disabled; }, null, { timeout: 30000 }); };
+  const decide = (help) => p.evaluate(async (help) => {
+    const n = SF.sound.state.played.length, k = SF.sound.state.skipped.length, t0 = performance.now();
+    document.querySelector('[data-choice="p"]').click();
+    const st = document.querySelector('.t-stamp'), an = st && st.getAnimations()[0], land = an ? an.effect.getComputedTiming().duration * 0.55 : 0;
+    if (help) { await new Promise(r => setTimeout(r, 50)); document.querySelector('[data-act="help"]').click(); await new Promise(r => setTimeout(r, 1200)); document.querySelector('#dlg-help').close(); }
+    await new Promise(r => setTimeout(r, 800));
+    const s = SF.sound.state;
+    return { land, played: s.played.slice(n).map(x => ({ name: x.name, heard: x.t - t0 + SF.sound.lead })), skipped: s.skipped.slice(k).map(x => x.why) };
+  }, help);
+  await open('p--'); let r = await decide(false);
+  assert.ok(r.land > 0, 'the stamp arrives with motion on ' + JSON.stringify(r));
+  if (web) { assert.deepEqual(r.played.map(x => x.name), ['right']); assert.ok(Math.abs(r.played[0].heard - r.land) < 60, 'heard as the stamp lands: ' + JSON.stringify(r)); }
+  else assert.deepEqual(r.skipped, ['no-web-audio']);
+  check('[AU-31] Chapter 3: Correct is heard within 0.06 s of the stamp landing (its arrival’s 55%, placed 80 ms ahead)');
+  await open('pp-'); r = await decide(true);
+  assert.deepEqual(r.played, [], 'no sound after Help closes ' + JSON.stringify(r));
+  check('[AU-32] Help opened in Chapter 3’s beat: the stamp lands behind it, and no sound comes on its own when Help closes');
+  assert.deepEqual(errors, []);
+  await p.close();
+});

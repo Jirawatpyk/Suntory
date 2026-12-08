@@ -281,8 +281,10 @@
            follows the CSS (no animation with motion off: at once), placed early by the sound's own lead. Pause holds it, as it holds the beat;
            leaving first means no sound. */
         var ok = right(i), an = res && res.getAnimations ? res.getAnimations()[0] : null, land = an ? Math.round(an.effect.getComputedTiming().duration * 0.55) : 0;
-        var ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (SF.motion.held) { setTimeout(ring, 200); return; }
-          /* after a Pause the stamp goes on from the frame it was held at: wait for what is left of its arrival, not the first timer */
+        var waited = false, ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (SF.motion.held) { waited = true; setTimeout(ring, 50); return; }
+          /* after a hold (Help opened in the beat; Pause is not available then): a stamp that landed behind the dialog has had its moment,
+             so no sound comes later on its own (AU-32); one still arriving is waited for, so the sound still lands with it */
+          if (waited && an && an.playState === 'finished') return;
           var left = an && an.playState === 'running' ? land - an.currentTime - SF.sound.lead : 0;
           if (left > 20) { setTimeout(ring, left); return; } SF.sound.verdict(ok); };
         if (land) setTimeout(ring, Math.max(0, land - SF.sound.lead)); else ring();
