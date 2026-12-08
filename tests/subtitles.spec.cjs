@@ -210,12 +210,13 @@ for (const [w, h, id] of [[900, 600, 'c5-reflect'], [900, 500, 'c6-bridge'], [80
     await page.waitForFunction(() => { const s = document.querySelector('#main .sf-subtitle'); return s && !s.hidden && s.textContent.trim(); }, null, { timeout: 20000 });
     await page.evaluate(() => { window.__werr = []; window.addEventListener('error', e => __werr.push(String(e.message))); });   // a ResizeObserver loop reaches neither pageerror nor the console
     await page.addStyleTag({ content: SPACING });
-    await page.waitForTimeout(400);
-    const mid = await barVsFoot(page);
+    /* the bar is placed again once its new size is observed: waited for (up to 3 s), not a fixed 400 ms, which a busy CI WebKit outran */
+    let mid = null;
+    await expect.poll(async () => { mid = await barVsFoot(page); return mid ? mid.under : Infinity; }, { timeout: 3000, message: 'while the line plays' }).toBeLessThanOrEqual(0);
     expect(mid.under, 'while the line plays: ' + JSON.stringify(mid)).toBeLessThanOrEqual(0);
     await page.waitForFunction(() => !__course.audio.playing && !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 30000 });
-    await page.waitForTimeout(600);
-    const end = await barVsFoot(page);
+    let end = null;
+    await expect.poll(async () => { end = await barVsFoot(page); return end ? end.under : Infinity; }, { timeout: 3000, message: 'after the lines' }).toBeLessThanOrEqual(0);
     expect(end.under, 'after the lines: ' + JSON.stringify(end)).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => __werr), 'no window error (a ResizeObserver loop)').toEqual([]);
     expect(errors).toEqual([]);
