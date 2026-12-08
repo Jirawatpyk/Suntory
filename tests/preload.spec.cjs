@@ -36,7 +36,8 @@ test('none before the page has loaded, at most two on their way at once, and non
   test.setTimeout(90000);
   await page.addInitScript(spy); await page.addInitScript(stuck);
   const errors = await openCourse(page);
-  await page.waitForFunction(() => SF.preload.left() === 0 && SF.preload.count() > 0, null, { timeout: 60000 });
+  await page.locator('#gate-go').click();   // the rest of the course follows the press
+  await page.waitForFunction(() => SF.preload.left() === 0 && SF.preload.count() > 100, null, { timeout: 60000 });
   const log = await page.evaluate(() => Object.assign({ t0: window.__t0 }, window.__pre));
   expect(log.t0).toBeGreaterThan(0);   // the stuck picture was there
   expect(log.n).toBeGreaterThanOrEqual(150);   // the spy saw them all: a spy that saw none cannot pass
@@ -47,7 +48,7 @@ test('none before the page has loaded, at most two on their way at once, and non
   expect(errors).toEqual([]);
 });
 
-test('on the start gate, before its press, loading starts from where the press leads: Chapter 1, or the kept place after a reload', { tag: '@LMS-24' }, async ({ page }) => {
+test('on the start gate, before its press, only the pictures of where the press leads are loaded: Chapter 1, or the kept place after a reload', { tag: '@LMS-24' }, async ({ page }) => {
   test.setTimeout(90000);
   await page.addInitScript(spy);
   const errors = await openCourse(page);
@@ -55,6 +56,10 @@ test('on the start gate, before its press, loading starts from where the press l
   expect(await page.locator('#gate-go').isVisible()).toBe(true);
   const [one, start] = await page.evaluate(() => [window.__pre.srcs[0].replace(/^.*?(media\/img\/)/, '$1'), SF.preload.list(COURSE.screens, COURSE.chapters, 0)[0]]);
   expect(start).toMatch(/^media\/img\//); expect(one).toBe(start);   // a first visit: from Chapter 1's first screen
+  /* unpressed, only that screen's pictures: a learner who leaves the gate has not fetched the course */
+  await page.waitForFunction(() => SF.preload.left() === 0, null, { timeout: 20000 }); await page.waitForTimeout(500);
+  const [got0, cap] = await page.evaluate(() => [SF.preload.count(), SF.preload.list([COURSE.screens[0]], COURSE.chapters, 0).length]);
+  expect(got0).toBeGreaterThan(0); expect(got0).toBeLessThanOrEqual(cap);
   // a kept place: c6-case-2, then a reload. On the gate, the first picture loaded ahead is that screen's own.
   await page.locator('#gate-go').click();
   await goTo(page, 'c6-case-2'); await page.evaluate(() => __course.state.save());

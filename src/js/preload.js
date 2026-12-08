@@ -1,12 +1,13 @@
 /* Pictures loaded ahead (spec LMS-24; user, 8 Dec 2026). A screen asks for its pictures only when it opens, and a host that is slow to send
-   a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So from the
-   moment the start gate shows, every picture of the course is fetched in the background, in course order from where the learner is (each
-   chapter's opening screen right after the learner's own), at most two at a time, and none is started while a picture of the screen on view is still loading (a picture a screen draws as a
-   CSS background is not waited for); when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here is held for the visit: an <img>
-   with the same address in this page then takes it with no request at all.
+   a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So once the
+   page has loaded, the pictures are fetched in the background: on the start gate only those of the screen its press leads to; from the
+   press on every picture of the course, in course order from where the learner is (each chapter's opening screen right after the learner's
+   own), at most two at a time. None is started while a picture of the screen on view is still loading (one drawn as a CSS background is not
+   waited for), and when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here
+   is held for the visit: an <img> with the same address in this page then takes it with no request at all.
    Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
-   narration and music load as they play. The engine calls start() when the start gate is drawn, from() at each screen and course home; list() is
-   pure, for the unit tests. A file that fails is skipped: its screen asks for it again in the usual way. */
+   narration and music load as they play. The engine calls start() when the start gate is drawn, from() at each screen and course home;
+   list() is pure, for the unit tests. A file that fails is skipped: its screen asks for it again in the usual way. */
 var SF = window.SF || (window.SF = {});
 SF.preload = (function () {
   'use strict';
@@ -80,8 +81,11 @@ SF.preload = (function () {
   }
   /* Not before the page has loaded: a picture fetched before then holds back the page's load event (Chromium and Firefox), which the gate's
      own pictures and fonts end and an LMS may wait for; behind a slow host 154 of them held it back over a minute (8 Dec 2026). */
-  function start(i) {
+  /* `first`: only the pictures of screen i (the start gate: a learner who leaves it unpressed has fetched one screen's, not the course's);
+     the next from() (the press) lifts it. */
+  function start(i, first) {
     if (on) return; on = true; from(i);
+    if (first) queue = list([COURSE.screens[Math.max(0, Math.min(i | 0, COURSE.screens.length - 1))]], COURSE.chapters, 0).filter(function (p) { return !done[p]; });
     if (document.readyState === 'complete') loaded = true; else window.addEventListener('load', function () { loaded = true; pump(); }, { once: true });
   }
   return { list: list, start: start, from: from, count: function () { return held.length; }, left: function () { return queue.length + busy; } };
