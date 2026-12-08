@@ -32,6 +32,27 @@ describe('saving', () => {
   });
 });
 
+describe('the location sent to the LMS', () => {
+  const saving = () => {
+    const w = load({ data: true, scripts: ['js/state.js'] }), sent = [];
+    w.SF.scorm = { save: (suspend, location, progress) => { sent.push(location); return true; } };
+    return { w, sent };
+  };
+
+  test('[LMS-05] is the id of the screen the learner is on, as in suspend_data', () => {
+    const { w, sent } = saving(), l = ids(w);
+    w.SF.state.data.m = 5; w.SF.state.data.c = 3; w.SF.state.save();
+    expect(sent).toEqual([l[3]]);
+    expect(JSON.parse(w.SF.state.serialize()).c).toBe(l[3]);
+  });
+
+  test('[LMS-05] is empty on course home, never a position', () => {
+    const { w, sent } = saving();
+    w.SF.state.data.c = -1; w.SF.state.save();
+    expect(sent).toEqual(['']);
+  });
+});
+
 describe('coming back', () => {
   test('[SH-07] progress comes back on the screen the learner left', () => {
     const w = withCourse(), l = ids(w);

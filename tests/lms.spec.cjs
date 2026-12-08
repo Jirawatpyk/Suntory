@@ -50,6 +50,7 @@ for (const ver of ['1.2', '2004']) {
       await p.close(); p = await firstVisit(open);
       st = await p.evaluate(() => __store);
       const saved = JSON.parse(st['cmi.suspend_data']); assert.equal(saved.c, 'c2-intro'); assert.equal(saved.m, 'c2-triangle'); ok('[LMS-03 LMS-05] suspend_data stores screen ids: ' + st['cmi.suspend_data']);
+      assert.equal(st[K.loc], 'c2-intro'); ok('[LMS-05] the location is the screen id: ' + K.loc + ' = ' + st[K.loc]);
       if (ver === '2004') { assert.ok(Number(st['cmi.progress_measure']) > 0 && Number(st['cmi.progress_measure']) < 1); ok('[LMS-04] progress_measure ' + st['cmi.progress_measure']); }
       assert.equal(st[K.raw], undefined); ok('[LMS-07] no score before the assessment');
       // leave from the Chapters menu
