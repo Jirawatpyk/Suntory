@@ -10,7 +10,7 @@ Built screens are listed from `src/data/scaffold.js`, which adds a `cN-intro` to
 
 | Chapter | Storyboard beats | Built (screen ids) | Placeholder | Missing | VO used / script |
 | --- | --- | --- | --- | --- | --- |
-| 0 Welcome | Course home (VO script only; no storyboard screen) | Start gate and course home, drawn by `src/js/engine.js` (not screens) | – | C0-01 is played nowhere | 0 / 1 |
+| 0 Welcome | Course home (VO script only; no storyboard screen) | Start gate and course home, drawn by `src/js/engine.js` (not screens) | – | C0-01 plays on course home after the gate (recorded 8 Dec 2026) | 0 / 1 |
 | 1 Fraud isn't always obvious | Opening; meet four colleagues; who is the fraudster; reveal Erica, bridge | `c1-intro`, `c1-who` (T07) | – | – | 9 / 9 |
 | 2 Why good people commit fraud | Opening; triangle forms; question; feedback + ACFE figure | `c2-intro` (no picture), `c2-triangle` and `c2-ask` (T08 `triangle`, redesigned 5 Dec 2026) | – | Opening picture BG-05; FT2-P, FT2-O, FT2-R in depths | 9 / 9 |
 | 3 Review and approval | Opening; bridge and principles; inbox instruction; requests A, B, C; key message; bridge | `c3-intro`, `c3-bridge` (T03), `c3-inbox` (T04), `c3-key` (T03) | – | – | 9 / 9 |
@@ -60,7 +60,7 @@ From `src/media/`, the masters in `../Characters`, `../Backgrounds`, `../Audio`,
 
 | Asset | Where | Status | Who supplies |
 | --- | --- | --- | --- |
-| All 78 voice-over lines (1,343 words, about 10.6 min) | Every chapter | Not recorded; no files, not even placeholders. Every line runs on a 140 wpm clock (`src/js/audio.js`) | Not stated anywhere (`docs/sources.md`, `docs/mysu.md`); after script lock, and v1.2 is not signed off |
+| All 78 voice-over lines (1,343 words, about 10.6 min) | Every chapter | First batch 8 Dec 2026: C0-01, Chapters 1 and 2 in the course (`tools/vo.cjs`); seven more lines (C4-03, C5-02, C5-06, C5-08, C6-02, C6-07, C8-06) kept with the masters until their chapters are recorded. Lines without a file run on a 140 wpm clock (`src/js/audio.js`) | Not stated anywhere (`docs/sources.md`, `docs/mysu.md`); after script lock, and v1.2 is not signed off |
 | BG-02 Erica's desk, close (clue hunt) | Ch5 | A master exists (`../Backgrounds/bg_clue-desk_v1`, and a Grok version), no WebP export; the list says "Not started" | DxT (Grok); confirm it is BG-02 |
 | BG-03 the same desk, empty | Ch8 ending | Not made | DxT, after Eric's answer on the ending |
 | BG-05 meeting room, BG-07 warehouse, BG-09 corridor | Ch2, Ch6, Ch8 openings | BG-05 and BG-07 made (BG-07 4 Dec 2026, in the course as `bg-warehouse.webp`); BG-09 not made | DxT (Grok) |
@@ -142,7 +142,7 @@ From `test/*.cjs`, `test/all.cjs`, `spec/`, `.github/workflows/ci.yml`, `.claude
 
 **Gaps.**
 
-- No test plays recorded audio: every line runs on the word clock. AU-11 waits for recordings.
+- `tests/vo.spec.cjs` plays recorded lines in real time (C0-01, C1-01, C1-02); fast mode times every line by its words. AU-11's by-hand part waits for each new batch.
 - `scorm.js` writes no `interactions`, while `docs/mysu.md:31` lists per-question answers under `interactions` for both versions.
 - On a 2004 fail, `scorm.js:120` and LMS-08 (`spec/technical.md:22`) agree: `success_status = failed`, `completion_status` stays `incomplete`. `docs/mysu.md` is the odd one out: its "What MySU should record" table (line 28) says `completed` + `failed`, which is what the October test package did on SCORM Cloud (line 16). Bring `mysu.md` in line with LMS-08, or change LMS-08, before the MySU test.
 

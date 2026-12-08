@@ -4,12 +4,23 @@
    `img` is the picture of the chapter's place on that screen (21:9, no one facing the viewer: Chapter 4's colleagues have their backs to us); a chapter without one shows the text panel at full width.
    `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4).
    On a tall card (SH-35) course.css places her by her picture's shape (erica-home.webp, 420 × 1454): another character needs its own numbers there.
-   `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini; until they exist the course is quiet). */
+   `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini). */
 window.COURSE = {
   /* Recorded cue times, filled in after the voice-over is recorded: for a line, the second at which a phrase is spoken.
      { 'C2-05': [[6.4, 'Take one side away']] }. Only lines whose screen shows something at a phrase need one (a trait, a lesson, the side
-     of the triangle that is taken away: tools/cues.cjs lists them). A line with no entry is timed evenly over its recording. */
-  timing: {},
+     of the triangle that is taken away: tools/cues.cjs lists them). A line with no entry is timed evenly over its recording.
+     From the recordings' pauses (ffmpeg silencedetect, 8 Dec 2026): C1-07's second sentence starts after the 2.68–3.09 s pause (measured);
+     C1-08's name follows "In this story," (pause 0.87–1.11 s) and "it's" (1.12–1.28 s), with a short gap before it: "Erica" from about 1.37 s
+     (a finer scan by the content check); to confirm by ear (AU-11). */
+  timing: {
+    'C1-07': [[3.09, 'Any of them']], 'C1-08': [[1.37, 'Erica']],
+    /* Chapter 2 (8 Dec 2026): each phrase starts as a pause ends (silencedetect at −40 dB/0.1 s for sentences, −33 dB/0.04 s for commas) */
+    'C2-02': [[1.94, 'A debt'], [2.66, 'A target'], [3.65, 'A family emergency']],
+    'C2-03': [[2.31, 'A gap in a process'], [4.11, 'A check nobody does'], [6.07, 'A system one person controls']],
+    'C2-04': [[5.03, '“I’ll pay it back.”'], [6.52, '“Everyone does it.”'], [7.97, '“I deserve this.”']],
+    'C2-05': [[2.51, 'Take one side away']],
+    'C2-09': [[7.46, 'we can design our processes']]
+  },
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
   subtitle: 'Ethics & Compliance · Suntory Beverage & Food Asia',

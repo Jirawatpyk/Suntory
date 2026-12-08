@@ -273,8 +273,8 @@ test.describe('with motion', () => {
     await page.waitForTimeout(300); await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0.5); });   // Play: the screen keeps its end
     await page.evaluate(() => { __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0); });     // Replay: the first card again
-    await page.waitForTimeout(1200);
-    expect(await page.evaluate(() => SF.chrome.clear(document.querySelector('.t-tk__card.is-on')))).toBe(true);
+    // brought back into view as it returns: waited for, not slept for (a busy CI runner can take longer than 1.2 s)
+    expect(await page.waitForFunction(() => SF.chrome.clear(document.querySelector('.t-tk__card.is-on')), null, { timeout: 5000 }).then(() => true, () => false)).toBe(true);
     expect(errors).toEqual([]);
   });
 

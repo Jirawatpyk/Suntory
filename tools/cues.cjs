@@ -7,6 +7,9 @@ const { chromium } = require('playwright'); const path = require('path');
     COURSE.screens.forEach(sc => { (Array.isArray(sc.vo) ? sc.vo : []).forEach(l => { (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(g => (g && Array.isArray(g.items) ? g.items : []).forEach(t => typeof t === 'string' ? add(sc, l, t, 'trait') : add(sc, l, t && t.at, 'trait: ' + (t && t.text)))); if (l.lesson) add(sc, l, l.lesson.text, 'lesson'); });
       if (sc.template === 'triangle') { (sc.part === 'form' && Array.isArray(sc.sides) ? sc.sides : []).forEach(s => s && s.vo && typeof s.words === 'string' && s.words.split(' · ').forEach(w => add(sc, s.vo, w, s.inside ? 'quote' : 'key word')));
         if (sc.all) add(sc, sc.all.vo, sc.all.from, 'side taken away'); if (sc.payoff && sc.why) add(sc, sc.why, sc.payoff.from, 'key thing taken'); }
+      if (sc.template === 'character') { const L = sc.vo || [];   // Chapter 1 (T04): the others stay at "Any of them", the reveal lands on the name
+        if (L[0]) add(sc, L[0], 'Any of them', 'any of them');
+        if (sc.people && sc.people[sc.reveal] && L[sc.revealAt]) add(sc, L[sc.revealAt], sc.people[sc.reveal].name, 'reveal'); }
       if (sc.template === 'meet') { const L = sc.vo || [];   // Chapter 4 (T17): the badge, the slip's rows, the watch points
         if (sc.badge && L[sc.badge.line]) add(sc, L[sc.badge.line], sc.badge.at, 'badge');
         (sc.slip && Array.isArray(sc.slip.rows) ? sc.slip.rows : []).forEach(r => r && L[r.line] && add(sc, L[r.line], r.at, 'slip: ' + r.text));
