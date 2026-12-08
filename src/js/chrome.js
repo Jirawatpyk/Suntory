@@ -286,14 +286,15 @@ SF.chrome = (function () {
       /* A bar that changes size where it lies (a learner's own text spacing, WCAG 1.4.12; a font arriving late) is placed again on the next frame,
          so it never grows under the footer unseen (8 Dec 2026). Not while it eases to a new line's height or rests: those place it themselves. */
       if (window.ResizeObserver) {
-        var seen = 0;
-        new ResizeObserver(function (es) {
+        var seen = 0, ro = new ResizeObserver(function (es) {
+          if (!el.isConnected) { ro.disconnect(); return; }   // the screen has changed: this bar is gone
           var h = es[0].contentRect.height; if (Math.abs(h - seen) < 1) return; seen = h;
           requestAnimationFrame(function () {
             if (!el.isConnected || el.hidden || el.getAnimations().some(function (a) { return (a.id === 'sf-sub-room' || a.id === 'sf-sub-rest') && a.playState === 'running'; })) return;
             place(el);
           });
-        }).observe(el);
+        });
+        ro.observe(el);
       }
     }
     return el;
