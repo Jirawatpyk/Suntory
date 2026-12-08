@@ -106,8 +106,9 @@ test('in real time, from the files: on a Chapter 5 scene the office room tone pl
   await p.goto(courseUrl('')); await p.click('#gate-go');
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-scene-1'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); });
   await p.waitForFunction(() => { const a = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)); return a && !a.paused && a.currentTime > 0.5; }, null, { timeout: 15000 });
+  /* read while the Narrator is still speaking, once the music has reached its lowered level (C5-01 is short: no fixed wait) */
+  await p.waitForFunction(() => { const m = window.__els.find(e => /music-tension\.mp3$/.test(e.src)); return SF.audio.playing && m && Math.abs(m.volume - 0.316) < 0.002; }, null, { timeout: 15000 });
   const s = await p.evaluate(async () => {
-    await new Promise(r => setTimeout(r, 1500));   // the fades in (1 s) are done
     const amb = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)), mus = window.__els.find(e => /music-tension\.mp3$/.test(e.src));
     return { ambPlaying: !amb.paused, ambError: amb.error && amb.error.code, ambVol: +amb.volume.toFixed(2), musVol: mus && +mus.volume.toFixed(3), voice: SF.audio.playing };
   });

@@ -1,4 +1,4 @@
-// The voice-over files (AU-11): every file in src/media/audio is a music loop or a line of the VO script, under its line ID, and the course
+// The voice-over files (AU-11): every file in src/media/audio is a music or ambient loop, the priming silence, or a line of the VO script under its line ID, and the course
 // run from src lists exactly those files (src/config.js COURSE_AUDIO; the build lists them itself). tools/vo.cjs makes the files.
 import { test, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';

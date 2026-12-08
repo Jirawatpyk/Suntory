@@ -56,7 +56,7 @@ SF.sound = (function () {
     var t0 = Math.round(performance.now()), why = quiet();
     if (why) { skipped.push({ name: name, why: why, t: t0 }); return; }
     try {   // a sound never breaks the press it follows
-      /* over the voice (a clue can be found while the Narrator speaks) a sound is 6 dB quieter, as the music is (AU-20) */
+      /* over the voice (a clue can be found while the Narrator speaks) a sound is 6 dB quieter (AU-33) */
       var over = !!(SF.audio && SF.audio.playing && !SF.audio.paused), k = K[name] * (over ? 0.5 : 1);
       var go = function () {
         var late = quiet();   // placed later (a resumed context): Mute, the switch or a dialog may have come in between
