@@ -56,4 +56,11 @@ function watch(page, errors, label = '') {
   return page;
 }
 
-module.exports = { SIZES, courseUrl, openCourse, goTo, newPage, watch };
+/* Waits until every animation and transition on `sel` and inside it has ended (at most `ms`), instead of a fixed sleep: WebKit on a busy
+   CI runner can draw no frame for over a second, so a sleep sized for a fast machine ends while the motion is still running. One that is
+   cancelled counts as ended. Returns false if the time ran out first. */
+const settle = (page, sel, ms = 5000) => page.evaluate(([s, ms]) => Promise.race([
+  Promise.all(document.querySelector(s).getAnimations({ subtree: true }).map(a => a.finished.catch(() => null))).then(() => true),
+  new Promise(r => setTimeout(() => r(false), ms))]), [sel, ms]);
+
+module.exports = { SIZES, courseUrl, openCourse, goTo, newPage, watch, settle };

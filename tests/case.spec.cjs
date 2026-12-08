@@ -1,7 +1,7 @@
 // Chapter 6's case studies (case.js, the bridge on scene.js; spec CA-01 to CA-08, AU-28, SC-14; board "Chapter 6", approved 4 Dec 2026).
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle } = require('./helpers.cjs');
 
 const DESKTOPS = { 'desktop 1280 x 720': { width: 1280, height: 720 }, 'short window 1280 x 620': { width: 1280, height: 620 }, 'laptop 1024 x 700': { width: 1024, height: 700 } };
 async function open(page, size, query = 'fast=1') {
@@ -289,7 +289,9 @@ test.describe('with motion on', () => {
     expect(r[0]).toMatch(/1\.03/);
   });
   test('at the lesson the question fades out as the lesson fades in, and is hidden from everyone once gone; Replay brings it back at once @CA-03 @MO-01', async ({ page }) => {
-    await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c6-case-1'); await page.waitForTimeout(1400);
+    await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c6-case-1');
+    /* the question's own arrival (t-up, 1.25 s in) has ended: a fixed wait could end first on CI's WebKit, and while it runs no fade starts */
+    expect(await settle(page, '.t-case__ask'), 'the question has arrived').toBe(true);
     await line(page, 0, 0.5); await line(page, 1, 1); await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
       __n.o.onLine(__n.lines[2], 2);
