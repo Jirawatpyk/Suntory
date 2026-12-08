@@ -2,7 +2,8 @@
 // a screen whose pictures were fetched shows them at once, with no request of its own. Spec LMS-24.
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { openCourse, goTo } = require('./helpers.cjs');
+const fs = require('fs'), http = require('http'), path = require('path');
+const { openCourse, goTo, newPage } = require('./helpers.cjs');
 
 const LATER = ['c5-hunt', 'c6-case-1', 'c8-concern'];   // screens far from the start, each drawing its pictures as <img>
 
@@ -88,4 +89,72 @@ test('every picture of the course is fetched, and later screens show theirs at o
   }
   expect(checked).toBeGreaterThanOrEqual(LATER.length);
   expect(errors).toEqual([]);
+});
+
+/* Clips are kept whole in the page, so a clip reached long after the start plays though the host has forgotten its file. Served over http:
+   a page opened from disk does not fetch() its own files (Chromium and WebKit refuse), and then a clip simply loads as before. Every clip
+   is slower to come than the 1 s a clip has for its first frame (0.5 s on course home). */
+async function slowClips() {
+  const root = path.resolve(__dirname, '../src'), asked = [];
+  const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg', webm: 'video/webm', mp4: 'video/mp4' };
+  const srv = http.createServer((q, r) => {
+    const f = decodeURIComponent(q.url.split('?')[0]), ext = f.split('.').pop(), file = path.resolve(root, '.' + (f === '/' ? '/index.html' : f));
+    if (!file.startsWith(root) || !fs.existsSync(file)) { r.writeHead(404); return r.end(); }
+    const clip = /\/media\/video\//.test(f); if (clip) asked.push(f.split('/').pop());
+    setTimeout(() => fs.readFile(file, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' }); r.end(d); }), clip ? 1500 : 0);
+  });
+  await new Promise(res => srv.listen(0, '127.0.0.1', res));
+  return { srv, asked, url: 'http://127.0.0.1:' + srv.address().port + '/index.html' };
+}
+
+test('a clip loaded ahead plays from the page, with no request of its own: c6-bridge on a first visit (the host slow for every clip)', { tag: '@LMS-24' }, async ({ browser, browserName }) => {
+  test.setTimeout(120000);
+  const { srv, asked, url } = await slowClips();
+  try {
+    const page = await newPage(browser, { reducedMotion: 'no-preference' }), errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.goto(url);
+    await page.locator('#gate-go').click();
+    await page.waitForFunction(() => SF.preload.left() === 0 && SF.preload.count() > 100, null, { timeout: 90000 });
+    expect(await page.evaluate(() => SF.preload.clip(SF.motion.source('media/video/br01-talk')))).toMatch(/^blob:/);
+    const before = asked.length;
+    const v = await page.evaluate(() => new Promise(done => {
+      const i = COURSE.screens.findIndex(s => s.id === 'c6-bridge'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
+      const c = document.querySelector('#main video.t-patch'); if (!c) return done(null);
+      setTimeout(() => done({ src: c.src.slice(0, 5), shown: c.isConnected && c.classList.contains('is-on') }), 1200);
+    }));
+    expect(v, 'the bridge has its clip').not.toBeNull();
+    expect(v.src).toBe('blob:');                   // it plays from what was loaded ahead
+    expect(asked.length).toBe(before);              // and asks the host for nothing
+    if (browserName !== 'webkit') expect(v.shown, 'a frame within its 1 s').toBe(true);   // Playwright's WebKit on Windows plays no clip at all, on main too
+    expect(errors).toEqual([]);
+    await page.close();
+  } finally { srv.close(); }
+});
+
+test('course home’s clip of Erica is loaded on the start gate, so it plays from the press on a first visit; Safari, which keeps the still, fetches none', { tag: '@LMS-24' }, async ({ browser, browserName }) => {
+  test.setTimeout(90000);
+  const { srv, asked, url } = await slowClips();
+  try {
+    const page = await newPage(browser, { reducedMotion: 'no-preference' }), errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.goto(url);
+    await page.waitForFunction(() => SF.preload.left() === 0, null, { timeout: 30000 }); await page.waitForTimeout(300);   // the gate, unpressed
+    const kept = await page.evaluate(() => SF.preload.clip(COURSE.home.clip.src));
+    if (browserName === 'webkit') {   // Playwright's WebKit is Safari to the course (MO-05): the still stays, and no clip is fetched for it
+      expect(kept).toBeNull(); expect(asked.filter(f => /erica-home/.test(f))).toEqual([]);
+    } else {
+      expect(kept).toMatch(/^blob:/);
+      const r = await page.evaluate(() => new Promise(done => {
+        document.getElementById('gate-go').click();
+        /* the veil opens first, then course home wakes and the clip starts, with 0.5 s for a frame: 2.5 s after the press it has played */
+        setTimeout(() => { const c = document.querySelector('video.t-clip'); done(c ? { src: c.src.slice(0, 5), there: c.isConnected, played: c.currentTime > 0 } : null); }, 2500);
+      }));
+      expect(r, 'course home has its clip').not.toBeNull();
+      expect(r).toEqual({ src: 'blob:', there: true, played: true });   // not dropped at its cut-off: it played
+      expect(asked.filter(f => /erica-home/.test(f)).length).toBe(1);   // fetched once, ahead
+    }
+    expect(errors).toEqual([]);
+    await page.close();
+  } finally { srv.close(); }
 });

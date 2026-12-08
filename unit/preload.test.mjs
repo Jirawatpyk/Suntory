@@ -6,13 +6,20 @@ import { fileURLToPath } from 'node:url';
 import { load } from './course.mjs';
 
 const w = load({ course: true }), P = w.SF.preload, S = w.COURSE.screens, C = w.COURSE.chapters;
-const IMG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'media', 'img');
+const IMG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'media', 'img'), VID = path.join(IMG, '..', 'video');
+/* a clip is named without its extension (a .webm and an .mp4 ship, SF.motion.source() picks one) or with it (course home's .webm) */
+const base = p => p.replace(/\.(webm|mp4)$/, '');
 
-test('[LMS-24] every picture the course names, each once, and every one of them is a file in media/img', () => {
-  const all = P.list(S, C, 0), files = new Set(readdirSync(IMG));
+test('[LMS-24] every picture and clip the course names, each once, and every one of them is a file in media/img or media/video', () => {
+  const all = P.list(S, C, 0), pics = new Set(readdirSync(IMG)), clips = readdirSync(VID);
   expect(all.length).toBeGreaterThan(100);   // the course names well over a hundred pictures: a walk that found none cannot pass
   expect(new Set(all).size).toBe(all.length);
-  for (const p of all) { expect(p, p).toMatch(/^media\/img\/[^/]+\.(webp|jpg|jpeg|png)$/); expect(files.has(p.slice('media/img/'.length)), p).toBe(true); }
+  const vids = all.filter(p => p.startsWith('media/video/'));
+  expect(vids.length).toBeGreaterThanOrEqual(2);   // Chapter 6's bridge and Chapter 7's opening
+  for (const p of all) {
+    if (p.startsWith('media/video/')) { expect(clips.some(f => base(f) === base(p.slice('media/video/'.length))), p).toBe(true); continue; }
+    expect(p, p).toMatch(/^media\/img\/[^/]+\.(webp|jpg|jpeg|png)$/); expect(pics.has(p.slice('media/img/'.length)), p).toBe(true);
+  }
 });
 
 test('[LMS-24] the order a learner meets them: the screen they are on, every chapter’s opening, the screens after it, then the ones before', () => {
@@ -34,14 +41,14 @@ test('[LMS-24] the order a learner meets them: the screen they are on, every cha
   expect(P.list(S, C, -1)).toEqual(first);
 });
 
-test('[LMS-24] what is walked: nested data and the chapter card; clips, sound and other strings are left out; shared or looping data is walked once', () => {
+test('[LMS-24] what is walked: nested data, the chapter card and clips; sound and other strings are left out; shared or looping data is walked once', () => {
   const loop = { far: 'media/img/a-far.webp' }; loop.self = loop;
   const screens = [
     { id: 'x', chapter: 1, bg: 'media/img/a.webp', layers: { far: 'media/img/a-far.webp', near: ['media/img/a-near.webp', 'media/img/a.webp'] },
       clip: 'media/video/a-talk', music: 'media/audio/a.mp3', vo: [{ text: 'media/img/not-a-path.webp is said' }], odd: 'media/img/b.webp?v=1', loop },
     { id: 'y', chapter: 'assessment', who: 'media/img/c.png' }];
-  expect(P.list(screens, [{ n: 1, img: 'media/img/card.webp' }], 0)).toEqual(['media/img/card.webp', 'media/img/a.webp', 'media/img/a-far.webp', 'media/img/a-near.webp', 'media/img/c.png']);
-  expect(P.list(screens, [{ n: 1, img: 'media/img/card.webp' }], 1)).toEqual(['media/img/c.png', 'media/img/card.webp', 'media/img/a.webp', 'media/img/a-far.webp', 'media/img/a-near.webp']);
+  expect(P.list(screens, [{ n: 1, img: 'media/img/card.webp' }], 0)).toEqual(['media/img/card.webp', 'media/img/a.webp', 'media/img/a-far.webp', 'media/img/a-near.webp', 'media/video/a-talk', 'media/img/c.png']);
+  expect(P.list(screens, [{ n: 1, img: 'media/img/card.webp' }], 1)).toEqual(['media/img/c.png', 'media/img/card.webp', 'media/img/a.webp', 'media/img/a-far.webp', 'media/img/a-near.webp', 'media/video/a-talk']);
   /* a chapter of three screens and a second chapter: from the first screen, the second chapter's opening comes before the chapter's own later screens */
   const two = [{ id: 'p', chapter: 1, bg: 'media/img/p.webp' }, { id: 'q', chapter: 1, bg: 'media/img/q.webp' }, { id: 'r', chapter: 1, bg: 'media/img/r.webp' }, { id: 's', chapter: 2, bg: 'media/img/s.webp' }, { id: 't', chapter: 2, bg: 'media/img/t.webp' }];
   expect(P.list(two, [], 0)).toEqual(['media/img/p.webp', 'media/img/s.webp', 'media/img/q.webp', 'media/img/r.webp', 'media/img/t.webp']);
@@ -82,4 +89,11 @@ test('[LMS-24] every picture in media/img is named by the course data (the scree
   const files = readdirSync(IMG).filter(f => !f.startsWith('.'));   // every file but a hidden one, whatever its type (all are WebP on 8 Dec 2026)
   expect(files.length).toBeGreaterThan(100);   // the folder was read: a check over no files cannot pass
   expect(files.filter(f => !named.has(f)), 'pictures nothing names').toEqual([]);
+});
+
+test('[LMS-24] every clip in media/video is named by the course data or course home, so none ships unused or is missed by the preload', () => {
+  const named = new Set([...P.list(S, C, 0), ...P.list([w.COURSE.home], [], 0)].filter(p => p.startsWith('media/video/')).map(p => base(p.slice('media/video/'.length))));
+  const files = readdirSync(VID).filter(f => !f.startsWith('.'));
+  expect(files.length).toBeGreaterThanOrEqual(3);
+  expect(files.filter(f => !named.has(base(f))), 'clips nothing names').toEqual([]);
 });
