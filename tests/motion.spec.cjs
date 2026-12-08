@@ -922,7 +922,7 @@ test('c6-bridge: Pause pressed before the clip\'s first frame keeps it, and Play
 
 /* Next glows once when it first opens (MO-22): with "You can continue.", Start's ring pulses twice and goes (2.8 s), outside #main so Pause does
    not hold it. Not on a later visit, not after Check answer, not with reduced motion. The narration is held; its end is called as it would be. */
-test('Next glows once when it first opens on a screen, with "You can continue."; not on a later visit, after Check answer or with reduced motion @MO-22 @SH-04 @MO-01', async ({ page, browser }) => {
+test('Next glows once when it first opens on a screen, with "You can continue."; also when a screen’s task is done; not on a later visit, after Check answer or with reduced motion @MO-22 @SH-04 @MO-01', async ({ page, browser }) => {
   const held = p => p.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
   const ended = p => p.evaluate(() => { const cb = __n && __n.o.onEnd; if (__n) __n.o.onEnd = null; if (cb) cb(); });
   const glow = p => p.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]');
@@ -941,6 +941,13 @@ test('Next glows once when it first opens on a screen, with "You can continue.";
   await page.evaluate(() => SF.motion.hold(false));
   expect(await motionEnds(page, '#ftr [data-act="next"]'), 'it ends').toBe(true);
   expect((await glow(page)).ready, 'and the class goes').toBe(false); cases++;
+  /* a screen's own task done (c2-ask: the answer's feedback ends, ctx.done(false)): Next glows, though focus is already on it */
+  await held(page); await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c2-ask'); __course.state.data.m = i; delete __course.state.data.a['c2-ask']; __course.engine.go(i); }); await ended(page);   // a first visit (c4-meet, later, was reached above): the question ends, the answers open
+  await page.waitForFunction(() => document.querySelector('.t-tri__opt') && getComputedStyle(document.querySelector('.t-tri__opt')).visibility === 'visible', null, { timeout: 3000 });
+  await page.waitForTimeout(500);   // the double-click guard after the screen opened (400 ms, engine.js `moved`) has passed
+  await page.locator('.t-tri__opt').first().focus(); await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__n && __n.o.onEnd, null, { timeout: 3000 }); await ended(page);   // the feedback ends
+  expect(await glow(page), 'a task done').toEqual({ ready: true, running: true, ms: 2800, open: true }); cases++;
   /* a later visit: Next is open from the start, nothing glows */
   await held(page); await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = Math.max(__course.state.data.m, i + 1); __course.engine.go(i); });
   await ended(page); await page.waitForTimeout(300);
@@ -956,5 +963,5 @@ test('Next glows once when it first opens on a screen, with "You can continue.";
   expect(await glow(p2), 'reduced motion').toEqual({ ready: false, running: false, ms: 0, open: true });
   expect(await said(p2), 'still announced').toBe(true); cases++;
   expect(e2).toEqual([]); await ctx.close();
-  expect(cases).toBe(4);
+  expect(cases).toBe(5);
 });
