@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   function boot() {
+    if (typeof COURSE.lang === 'string' && COURSE.lang) document.documentElement.lang = COURSE.lang;   // the page's language comes from the data (ST-02); index.html's en-GB covers only the moment before
     SF.chrome.init();
     var retry = null;
     var s = SF.scorm.init({ onSaveError: function (failed) {

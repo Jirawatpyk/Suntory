@@ -451,6 +451,10 @@ SF.engine = (function () {
     COURSE.chapters.forEach(function (c) { crops(c, function (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); });
       [['chapter title', c.title], ['chapter sentence', c.intro]].forEach(function (x) { var m = typeof x[1] === 'string' && tooLong(x[0], x[1]);
       if (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); if (!told['c' + c.n + x[0]]) { told['c' + c.n + x[0]] = 1; console.error('Chapter ' + c.n + ': ' + m); } } }); });
+    if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(typeof COURSE.lang === 'string' ? COURSE.lang : '')) {   // ST-02: a language tag such as en-GB, th-TH, vi-VN
+      var lm = 'lang ' + JSON.stringify(COURSE.lang) + ' is not a language tag such as "en-GB" (ST-02)';
+      bad.push({ id: 'course', stop: false, text: lm }); if (!told.lang) { told.lang = 1; console.error('Course: ' + lm); }
+    }
     return bad;
   }
   function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }

@@ -12,6 +12,19 @@ const base = courseUrl();
 test.describe.configure({ timeout: 60000 });
 // Each page is made as the older file made it: motion as the system has it (reducedMotion 'no-preference'), not the suite's 'reduce'.
 
+test('the page takes its language from the course data: en-GB as shipped, and whatever COURSE.lang says when it changes @ST-02', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser), errors);
+  await p.goto(base);
+  assert.equal(await p.evaluate(() => document.documentElement.lang + '|' + COURSE.lang), 'en-GB|en-GB');
+  const q = watch(await newPage(browser), errors);
+  /* a translated package: the data says vi-VN and nothing else changes */
+  await q.addInitScript(() => { let c; Object.defineProperty(window, 'COURSE', { configurable: true, get: () => c, set: v => { v.lang = 'vi-VN'; c = v; } }); });
+  await q.goto(base);
+  assert.equal(await q.evaluate(() => document.documentElement.lang), 'vi-VN');
+  assert.deepEqual(errors, []);
+  await p.close(); await q.close();
+});
+
 test('the course checks its data at load and the shipped data has no problem; a screen that cannot be shown, or whose template is unknown, is its title with Next open @SH-31 @SH-18', async ({ browser }) => {
   const errors = [], p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors);
   await p.goto(base);
