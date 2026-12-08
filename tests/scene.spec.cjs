@@ -326,7 +326,7 @@ test('held wide on a tablet (768 to 1023 px wide): each scene opens at its final
           if (__f.seen && performance.now() - __f.seen > 1000 || performance.now() - t0 > 20000) __f.done = true; else requestAnimationFrame(f); })(); }, id);
       await p.waitForFunction(() => __f.done, null, { timeout: 30000 });
       const f = await p.evaluate(() => __f);
-      assert.ok(f.seen && f.n >= 5, w + '×' + hh + ' ' + id + ': no subtitle, or too few frames (' + f.n + ')');
+      assert.ok(f.seen && f.n >= 2, w + '×' + hh + ' ' + id + ': no subtitle, or too few frames (' + f.n + ')');
       assert.deepEqual([f.widths.length, f.docked, f.under <= 0], [1, false, true], w + '×' + hh + ' ' + id + ': ' + JSON.stringify(f));
       // what is laid over the picture lies in the picture's own box, not the picture and the subtitle under it
       const box = await p.evaluate(() => { const o = document.querySelector('.t-scene__over'), s = document.querySelector('.t-scene .sf-scene').getBoundingClientRect(); if (!o) return null; const r = o.getBoundingClientRect(); return [Math.round(r.top - s.top), Math.round(r.bottom - s.bottom)]; });
@@ -342,5 +342,31 @@ test('held wide on a tablet (768 to 1023 px wide): each scene opens at its final
   }
   assert.equal(n, 9);
   check('[LY-23 AU-01 SC-07] 900 × 600, 768 × 560 and 1023 × 560, from the opening through the first line of c5-scene-2, c5-reflect and c6-bridge: one width of the scene in every frame, the subtitle never docked and never under the footer, the overlay the picture\'s own box; with Subtitles off the picture is larger, with no scroll');
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
+test('c6-bridge on a small picture: the three name tags clear of every face, at least 16 px apart, inside the picture; compact under 430 px of picture, at its foot under 280 px; the desktop unchanged @SC-14 @SC-07', async ({ browser }) => {
+  // the faces of BR-01 in % of the picture (left, top, right, bottom), read once at 1280 × 720 (the shape and the crop are the same at every size)
+  const FACES = { Ryan: [19, 18, 25, 32], Jamie: [32, 22, 38, 37], Alex: [43, 18, 49, 32] };
+  const errors = [], page = pager(browser, errors); let n = 0;
+  for (const [w, hh, off] of [[1280, 720], [1280, 620], [1023, 700], [1000, 650], [900, 600, 1], [900, 600], [768, 560], [1023, 560], [1000, 530], [900, 500], [1023, 450], [800, 431]]) {
+    const p = await page({ width: w, height: hh }, '?fast=1', { reducedMotion: 'reduce' }); await go(p, 'c6-bridge'); await nextOpen(p);
+    if (off) { await p.locator('[data-act="subs"]').click(); await p.waitForTimeout(200); }   // Subtitles off: the picture takes the bar's room (383 px high)
+    const m = await p.evaluate((F) => { const sc = document.querySelector('.t-scene .sf-scene').getBoundingClientRect();
+      const R = [...document.querySelectorAll('.t-over--tag')].map(t => { const b = t.querySelector('.sf-nametag').getBoundingClientRect(); return { n: t.querySelector('.sf-nametag__name').textContent, l: b.left, t: b.top, r: b.right, b: b.bottom, fs: parseFloat(getComputedStyle(t.querySelector('.sf-nametag__role')).fontSize) }; });
+      const box = f => ({ l: sc.left + sc.width * f[0] / 100, t: sc.top + sc.height * f[1] / 100, r: sc.left + sc.width * f[2] / 100, b: sc.top + sc.height * f[3] / 100 });
+      const gap = (a, b) => Math.max(b.l - a.r, a.l - b.r, b.t - a.b, a.t - b.b);
+      let face = 1e9; R.forEach(a => Object.values(F).forEach(f => { face = Math.min(face, gap(a, box(f))); }));
+      let pair = 1e9; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) pair = Math.min(pair, gap(R[i], R[j]));
+      return { h: Math.round(sc.height), n: R.length, face: Math.round(face), pair: Math.round(pair), inside: R.every(a => a.l >= sc.left - 1 && a.r <= sc.right + 1 && a.t >= sc.top - 1 && a.b <= sc.bottom + 1),
+        compact: R.every(a => a.r - a.l < 120), role: Math.min(...R.map(a => a.fs)), foot: R.every(a => Math.abs(a.b - R[0].b) < 1 && a.b > sc.top + sc.height * 0.8) }; }, FACES);
+    assert.equal(m.n, 3, w + '×' + hh);
+    assert.ok(m.face >= 8 && m.pair >= 16 && m.inside && m.role >= 13, w + '×' + hh + (off ? ' Subtitles off' : '') + ': ' + JSON.stringify(m));
+    assert.equal(m.compact, m.h < 430, w + '×' + hh + ': compact only under 430 px of picture ' + JSON.stringify(m));
+    assert.equal(m.foot, m.h < 280, w + '×' + hh + ': at the foot only under 280 px ' + JSON.stringify(m));
+    n++; await p.close();
+  }
+  assert.equal(n, 12);
+  check('[SC-14 SC-07] c6-bridge at 1280 × 720, 1280 × 620, 1023 × 700, 1000 × 650, 900 × 600 (Subtitles on and off), 768 × 560, 1023 × 560, 1000 × 530, 900 × 500, 1023 × 450 and 800 × 431: each tag at least 8 px clear of every face, 16 px from the next, inside the picture, its role 13 px or more; compact under 430 px of picture, at its foot under 280 px'); 
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });

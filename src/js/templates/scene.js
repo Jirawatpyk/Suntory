@@ -11,7 +11,8 @@
        vo: [{ id, speaker, text,                              // text = the VO script line, word for word
               bubble: { left, top, side, upright: { left, top } },   // shows this line as a speech bubble; side 'left' = speaker is below-left; upright = its place in the 4:3 cut of a tablet held upright (LY-19), where a character takes more of the width
               tag:    { name, role, left, top },              // name tag
-              tags:   [{ name, role, left, top, upright }],    // or several, one per person in the picture (c6-bridge; SC-14); on a phone in one row under it
+              tags:   [{ name, role, left, top, upright, small }],   // or several, one per person in the picture (c6-bridge; SC-14); on a phone in one row under it;
+                                                              // small: { left, top, foot }, its place on a picture under 430 px high, where the tag is compact; foot: its left at the picture's foot under 280 px
               traits: { items: [...], left, top, width, upright: { left, top } },   // each item must be words from this line; appears as it is spoken
                                                                // width: the most it may take, in % of the scene, so that beside a character it ends before the face on a small picture too (SC-07)
                                                                // Or { items, under: true }: in one column under the lesson card kept from an earlier line, at a fixed gap at every size (no place of its own; SC-07)
@@ -32,9 +33,9 @@
   'use strict';
   var h = SF.h;
   /* A place on the scene: the numbers go to custom properties, and the classes let course.css choose which apply at each size (t-at: the wide
-     picture; t-at--up: a tablet held upright). No inline left or top, so the stylesheet never has to beat one (survey change 4). */
-  function pos(o) { var u = o.upright; return { c: ' t-at' + (u ? ' t-at--up' : ''), s: '--l:' + o.left + '%;--t:' + o.top + '%;--w:' + Math.min(o.width || 100, 98 - o.left) + '%' +
-    (u ? ';--up-l:' + u.left + '%;--up-t:' + u.top + '%;--up-w:' + (98 - u.left) + '%' : '') }; }   // never past the scene's right edge (2% margin)
+     picture; t-at--up: a tablet held upright; t-at--sm: a small picture, for a name tag). No inline left or top, so the stylesheet never has to beat one (survey change 4). */
+  function pos(o) { var u = o.upright, m = o.small; return { c: ' t-at' + (u ? ' t-at--up' : '') + (m ? ' t-at--sm' : ''), s: '--l:' + o.left + '%;--t:' + o.top + '%;--w:' + Math.min(o.width || 100, 98 - o.left) + '%' +
+    (u ? ';--up-l:' + u.left + '%;--up-t:' + u.top + '%;--up-w:' + (98 - u.left) + '%' : '') + (m ? ';--sm-l:' + m.left + '%;--sm-t:' + m.top + '%' + (m.foot !== undefined ? ';--sm-f:' + m.foot + '%' : '') : '') }; }   // never past the scene's right edge (2% margin)
   var NOWHERE = { c: '', s: '' };   // an item with no place of its own (it sits in a column, or in a panel)
   function at(p) { return p.s ? ' style="' + p.s + '"' : ''; }
   /* share of the line (by words) at which a phrase begins; -1 if the phrase is not in the line */
@@ -67,7 +68,8 @@
         if (!n(o.left) || o.left < 0 || o.left > 90) stop(what + '.left must be a number from 0 to 90: ' + JSON.stringify(o.left));
         if (!n(o.top) || o.top < 0 || o.top > 95) stop(what + '.top must be a number from 0 to 95: ' + JSON.stringify(o.top));
         if (o.width !== undefined && (!n(o.width) || o.width <= 0 || o.width > 100)) stop(what + '.width must be a number above 0, up to 100: ' + JSON.stringify(o.width));
-        if (o.upright !== undefined) spot(o.upright, what + '.upright'); }
+        if (o.upright !== undefined) spot(o.upright, what + '.upright');
+        if (o.small !== undefined) { spot(o.small, what + '.small'); if (o.small && o.small.foot !== undefined && (!n(o.small.foot) || o.small.foot < 0 || o.small.foot > 90)) stop(what + '.small.foot must be a number from 0 to 90: ' + JSON.stringify(o.small.foot)); } }
       (sc.cast || []).forEach(function (c, k) { var w = 'cast[' + k + ']'; if (!c || typeof c !== 'object') { stop(w + ' must be { img, left, bottom, height }'); return; }
         if (!n(c.left) || c.left < 0 || c.left > 100) stop(w + '.left must be a number from 0 to 100: ' + JSON.stringify(c.left));
         if (!n(c.height) || c.height <= 0 || c.height > 400) stop(w + '.height must be a number above 0, up to 400: ' + JSON.stringify(c.height));
