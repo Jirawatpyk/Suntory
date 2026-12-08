@@ -79,7 +79,7 @@ test('[LMS-24] a screen opens: what is on its way and not shown there is stopped
 
 test('[LMS-24] every picture in media/img is named by the course data (the screens and chapters the preload walks, or course home), so none ships unused or is missed by the preload', () => {
   const named = new Set([...P.list(S, C, 0), ...P.list([w.COURSE.home], [], 0)].map(p => p.slice('media/img/'.length)));
-  const files = readdirSync(IMG).filter(f => /\.(webp|jpg|jpeg|png)$/.test(f));
+  const files = readdirSync(IMG).filter(f => !f.startsWith('.'));   // every file but a hidden one, whatever its type (all are WebP on 8 Dec 2026)
   expect(files.length).toBeGreaterThan(100);   // the folder was read: a check over no files cannot pass
   expect(files.filter(f => !named.has(f)), 'pictures nothing names').toEqual([]);
 });
