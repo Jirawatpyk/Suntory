@@ -273,7 +273,7 @@ test.describe('with motion on', () => {
     expect(r.every(t => t > 0)).toBe(true);
     for (let k = 1; k < r.length; k++) expect(r[k]).toBeGreaterThanOrEqual(r[k - 1]);   // in order
     expect(Math.max(...r)).toBeLessThanOrEqual(1300);
-    await page.waitForTimeout(1400);
+    expect(await settle(page, '.t-case__ask'), 'the card has arrived (the question comes last)').toBe(true);
     /* the face's zoom is a transition: wait for where it ends, not a fixed time (CI's WebKit at --cpus=2 is slower than its duration) */
     const scaleIs = re => page.waitForFunction(re => new RegExp(re).test(getComputedStyle(document.querySelector('.t-case__face')).scale), re, { timeout: 3000 });
     await line(page, 0, 0.5); await scaleIs('^1\.1$');
@@ -317,7 +317,7 @@ test.describe('with motion on', () => {
   });
 
   test('on a phone each item\u2019s room opens over 0.55 s with its words after, so the question box moves down smoothly; the lesson\u2019s room opens as the question\u2019s closes; the end is as with motion off @CA-03 @MO-01', async ({ page, browser }) => {
-    await open(page, SIZES.phone, ''); await hold(page); await goTo(page, 'c6-case-1'); await page.waitForTimeout(1400);
+    await open(page, SIZES.phone, ''); await hold(page); await goTo(page, 'c6-case-1'); expect(await settle(page, '.t-case__ask'), 'the card has arrived (the question comes last)').toBe(true);
     await line(page, 0, 0.5); await line(page, 1, 0);
     const at = await phrases(page, 'c6-case-1');
     expect(at.length).toBe(4);   // three points and the figure, each at its own phrase
@@ -350,7 +350,7 @@ test.describe('with motion on', () => {
   });
 
   test('on a phone Pause holds a room as it opens, and it opens after Play @CA-03 @AU-03', async ({ page }) => {
-    await open(page, SIZES.phone, ''); await hold(page); await goTo(page, 'c6-case-1'); await page.waitForTimeout(1400);
+    await open(page, SIZES.phone, ''); await hold(page); await goTo(page, 'c6-case-1'); expect(await settle(page, '.t-case__ask'), 'the card has arrived (the question comes last)').toBe(true);
     await line(page, 0, 0.5); await line(page, 1, 0);
     const [f] = await phrases(page, 'c6-case-1');
     await page.evaluate(f => { __n.o.onProgress(__n.lines[1], 1, f + 0.001); window.__room = document.querySelector('.t-case__room').getAnimations().find(a => a.transitionProperty === 'grid-template-rows');
@@ -376,7 +376,7 @@ test.describe('with motion on', () => {
   });
 
   test('on a phone an item that arrives below the fold is brought into view once its room has opened, not before @CA-07', async ({ page }) => {
-    await open(page, SIZES.phone, ''); await hold(page); await goTo(page, 'c6-case-3'); await page.waitForTimeout(1400);
+    await open(page, SIZES.phone, ''); await hold(page); await goTo(page, 'c6-case-3'); expect(await settle(page, '.t-case__ask'), 'the card has arrived (the question comes last)').toBe(true);
     await line(page, 0, 0.5); await line(page, 1, 1);
     /* settled: every point's room open and the page still for a few frames (CI's WebKit is slow: no fixed wait) */
     await page.waitForFunction(() => new Promise(done => { const y = scrollY; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() =>

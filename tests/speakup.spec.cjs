@@ -430,20 +430,19 @@ test.describe('with motion', () => {
   test('c8-prevent: a return draws what is already there at once (the answers, the feedback, the pins); a return before the feedback was heard still plays it as the first time @SU-09 @MO-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     const idx = await page.evaluate(() => COURSE.screens.findIndex(s => s.id === 'c8-prevent'));
-    const moving = () => page.evaluate(() => document.getAnimations().filter(a => /^t-c8-(stamp|up)$/.test(a.animationName) && a.playState === 'running' && a.effect.target.closest('.t-case8'))
-      .map(a => a.animationName + ':' + a.effect.target.className.split(' ').find(c => /^(t-pin|t-pq__btns|t-pq__fb)$/.test(c))).sort());
+    /* what is moving, read in the same task as the action that starts it: on a busy machine a separate read can come after a stamp has ended */
+    await page.evaluate(() => { window.__moving = () => document.getAnimations().filter(a => /^t-c8-(stamp|up)$/.test(a.animationName) && a.playState === 'running' && a.effect.target.closest('.t-case8'))
+      .map(a => a.animationName + ':' + a.effect.target.className.split(' ').find(c => /^(t-pin|t-pq__btns|t-pq__fb)$/.test(c))).sort(); });
     const back = async (answer, heard) => { await page.evaluate(([a, h, i]) => { __course.state.data.a['c8-prevent'] = a; if (h) __course.state.data.m = Math.max(__course.state.data.m, i + 1); window.__n = null; }, [answer, heard, idx]);
-      await hold(page); await goTo(page, 'c8-concern'); await goTo(page, 'c8-prevent'); };
+      await hold(page); await goTo(page, 'c8-concern');
+      return page.evaluate(i => { __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); return __moving(); }, idx); };
     /* left during the beat (answered, the feedback not heard): it plays as the first time, the panel arriving and the first pin at its word */
-    await back('y', false);
-    expect(await moving(), 'left during the beat').toEqual(['t-c8-up:t-pq__fb']);
-    await line(page, 0, 0); expect(await moving(), 'its first pin at its word').toContain('t-c8-stamp:t-pin');
+    expect(await back('y', false), 'left during the beat').toEqual(['t-c8-up:t-pq__fb']);
+    expect(await page.evaluate(() => { __n.o.onLine && __n.o.onLine(__n.lines[0], 0); __n.o.onProgress && __n.o.onProgress(__n.lines[0], 0, 0); return __moving(); }), 'its first pin at its word').toContain('t-c8-stamp:t-pin');
     /* the question heard, no answer yet: Yes and No are there */
-    await back('i', false);
-    expect(await moving(), 'the question heard').toEqual([]);
+    expect(await back('i', false), 'the question heard').toEqual([]);
     /* the feedback heard: the answer, the feedback and every pin are there */
-    await back('n', true);
-    expect(await moving(), 'the feedback heard').toEqual([]);
+    expect(await back('n', true), 'the feedback heard').toEqual([]);
     expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(5);
     expect(errors).toEqual([]);
   });
