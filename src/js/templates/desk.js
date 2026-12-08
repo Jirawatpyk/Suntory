@@ -278,8 +278,8 @@
         var res = mail.querySelector('.t-stamp'); if (res) res.focus({ preventScroll: true });
         SF.chrome.show(res || mail, mail);   // at once: the stamp is seen as it lands
         /* the verdict sound as the stamp lands (AU-31): at 55% of its arrival (course.css t-stamp), read from the stamp once it is drawn so it
-           follows the CSS (no animation with motion off: at once), placed early by the sound's own lead. Pause holds it, as it holds the beat;
-           leaving first means no sound. */
+           follows the CSS (no animation with motion off: at once), placed early by the sound's own lead. Leaving first means no sound; Help
+           opened in the beat is handled in ring() below (Pause is not available in the beat, AU-07). */
         var ok = right(i), an = res && res.getAnimations ? res.getAnimations()[0] : null, land = an ? Math.round(an.effect.getComputedTiming().duration * 0.55) : 0;
         var waited = false, ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (SF.motion.held) { waited = true; setTimeout(ring, 50); return; }
           /* after a hold (Help opened in the beat; Pause is not available then): a stamp that landed behind the dialog has had its moment,
