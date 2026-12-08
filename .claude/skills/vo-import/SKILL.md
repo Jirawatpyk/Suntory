@@ -73,7 +73,7 @@ Fast mode (`?fast=1`) times every line by its words and never asks for a file (A
 
 - **`spec/behaviour.md` AU-11:** "Recorded so far", with the date, and the number of cues set from the recordings.
 - **`docs/sources.md`:** the voice-over row (the batch, the folder).
-- **`docs/survey.md`:** the audio asset row and anything still listed as missing.
+- **`docs/survey.md`:** the recorded count in the coverage table, the recordings in "Open before release", the voice-over row under Assets, and anything still listed as missing.
 - **`docs/mysu.md`:**
   - step 1's package size: `npm run build`, then the zip sizes in `dist/`;
   - give the size before and after in the PR. MySU's upload limit is still unknown.
