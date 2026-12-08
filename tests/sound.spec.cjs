@@ -101,6 +101,7 @@ test('Help’s Feedback sounds switch: On by default, Off silences the sounds al
   await p.goto(courseUrl()); await p.click('#gate-go');
   await p.click('[data-act="help"]'); const sb = p.locator('dialog [data-sounds]');
   assert.deepEqual([await sb.getAttribute('aria-pressed'), (await sb.textContent()).trim(), await sb.getAttribute('aria-labelledby')], ['true', 'On', 'hs-l']);
+  assert.deepEqual(await p.evaluate(() => ['hs-l', 'hs-d'].map(id => document.getElementById(id).textContent)), ['Feedback sounds', 'Short sounds when you answer. Your choice is remembered.']);   // DxT drafts, as Background music's (board S7)
   await p.locator('dialog [data-music]').click(); await p.keyboard.press('Escape');
   await go(p, 'c1-who'); await ready(p, '.t-wd__panel'); let r = await press(p, '.t-wd__panel');
   assert.deepEqual(r.sounds, ['tick'], 'music Off leaves the sounds on');
