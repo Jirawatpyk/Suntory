@@ -57,4 +57,4 @@ If her face or outfit drifts, reply: *Keep her face, hair and outfit exactly as 
 1. Save the master as `../Characters/erica_e07_v1.png` and log it in the Character Bible's asset tracker.
 2. Cut it out (transparent background) as E-04 to E-06 were: crop to her, **1454 px high** (the width follows the pose; keep it near E-01's 420 px), WebP, as `src/media/img/erica-e07.webp`.
 3. In `src/data/ch3.js`, set `c3-key`'s `next.img` to `media/img/erica-e07.webp`.
-4. Check `c3-key` at 1280 × 720, 768 × 1024 and 390 × 664: she rises where the card was, her head under the header, the subtitle clear (DK-13), and nothing else moves. Run `tests/morning.spec.cjs` (Chapter 3) and `tests/ending.spec.cjs` (the Final Takeaways reuse `c3-key`'s card) in the three browsers.
+4. Check `c3-key` at 1280 × 720, 768 × 1024 and 390 × 664: she rises where the card was, her head in view below the header, the subtitle clear (DK-13), and nothing else moves. Run `tests/morning.spec.cjs` (Chapter 3) and `tests/ending.spec.cjs` (the Final Takeaways reuse `c3-key`'s card) in the three browsers.
