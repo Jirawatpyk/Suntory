@@ -107,10 +107,11 @@ test.describe('with motion', () => {
     const e = [...document.querySelectorAll('#main .t-scene > *, #main .t-meet > *')].find(x => x !== s && x.getClientRects().length && x.getBoundingClientRect().top >= b - 1);
     return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; });
   test('390 px, c4-meet: a new line of another height eases the bar from its old height to its own, what is under it moving with it; the end is the one motion off gives; Pause ends it at once @AU-01 @AU-03', async ({ page, browser }) => {
-    const { errors, say } = await walk(page, false);
+    const { errors } = await walk(page, false);
     const before = await under(page); expect(before).not.toBeNull();
-    await say(1);
-    const held = await page.evaluate(() => new Promise(r => requestAnimationFrame(() => { const a = document.querySelector('#main .sf-subtitle').getAnimations().find(x => x.id === 'sf-sub-room'); if (!a) { r(null); return; } a.pause(); a.currentTime = 0; r(true); })));
+    /* the line and the look at its ease in one step: a second round trip took up to 0.7 s in Firefox, after the ease (sf-dur-base) had ended */
+    const held = await page.evaluate(() => { const l = __n.lines[1]; __n.o.onLine(l, 1); SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text });
+      return new Promise(r => requestAnimationFrame(() => { const a = document.querySelector('#main .sf-subtitle').getAnimations().find(x => x.id === 'sf-sub-room'); if (!a) { r(null); return; } a.pause(); a.currentTime = 0; r(true); })); });
     expect(held).toBe(true);
     expect(Math.abs(await under(page) - before)).toBeLessThanOrEqual(2);   // nothing jumps
     await page.evaluate(() => SF.motion.hold(true));   // Pause: the bar is never held part way
@@ -118,8 +119,9 @@ test.describe('with motion', () => {
     await page.evaluate(() => SF.motion.hold(false));
     const end = await under(page); expect(Math.abs(end - before)).toBeGreaterThan(10);
     const other = await browser.newContext(), off = await other.newPage();   // the same lines with motion off, in a context of its own
-    const w = await walk(off, true); await w.say(1);
-    expect(await off.evaluate(() => new Promise(r => requestAnimationFrame(() => r(document.querySelector('#main .sf-subtitle').getAnimations().length))))).toBe(0);   // no easing with reduced motion
+    await walk(off, true);
+    expect(await off.evaluate(() => { const l = __n.lines[1]; __n.o.onLine(l, 1); SF.chrome.subtitle({ id: l.id, speaker: l.speaker, text: SF.audio.cues(l.text, 90)[0].text });   // in one step, as above: a late look could miss an ease
+      return new Promise(r => requestAnimationFrame(() => r(document.querySelector('#main .sf-subtitle').getAnimations().length))); })).toBe(0);   // no easing with reduced motion
     await off.waitForTimeout(300);
     expect(await under(off)).toBe(end);
     await other.close();
@@ -172,6 +174,50 @@ for (const [from, to] of [['c3-intro', 'c3-bridge'], ['c6-intro', 'c6-case-1'], 
         if (++n < 45) requestAnimationFrame(g); else res({ spread: Math.max(...tops) - Math.min(...tops), minGap: gaps.length ? Math.min(...gaps) : null }); })(); }), to);
     expect(r.spread).toBeLessThan(1);   // the footer keeps its height through the screen change
     if (r.minGap !== null) expect(r.minGap).toBeGreaterThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+/* Where the page cannot scroll (a window held wide on a tablet, its main area a size container), the subtitle is never left below the footer:
+   after its lines a bar whose own place is out of view stays docked, and a bar that changes size (a learner's own text spacing, WCAG 1.4.12)
+   is placed again (8 Dec 2026: the bar came home under the footer at 800 × 431, and grew under it with text spacing at 900 × 600). */
+const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+const barVsFoot = (page) => page.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'); if (!s || s.hidden || !s.textContent.trim()) return null;
+  return { under: Math.round(s.getBoundingClientRect().bottom - document.getElementById('ftr').getBoundingClientRect().top), docked: s.classList.contains('is-docked') }; });
+async function onScreen(page, size, id, query) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page, query);
+  await page.locator('#gate-go').click();
+  await page.evaluate((sid) => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  return errors;
+}
+for (const [w, h] of [[800, 431], [1023, 450]]) {
+  test(`${w} × ${h}, c6-bridge: after its lines the subtitle stays docked above the footer, its own place under the picture being out of view and the page not scrolling @AU-01 @LY-23`, async ({ page }) => {
+    const errors = await onScreen(page, { width: w, height: h }, 'c6-bridge');
+    await page.waitForFunction(() => !__course.audio.playing && !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 30000 });
+    await page.waitForTimeout(600);   // past the rest's fade
+    const b = await barVsFoot(page);
+    expect(b, 'the last words are shown').not.toBeNull();
+    expect(b.under, 'the bar ends above the footer: ' + JSON.stringify(b)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
+for (const [w, h, id] of [[900, 600, 'c5-reflect'], [900, 500, 'c6-bridge'], [800, 431, 'c6-bridge']]) {
+  test(`${w} × ${h}, ${id}: a learner's text spacing applied after the screen opens grows the subtitle, which is placed again above the footer, while its line plays and after @AU-01`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });   // motion on: c6-bridge's clip (MO-13) and its observer are there
+    const errors = await onScreen(page, { width: w, height: h }, id, '');   // the Narrator's pace: the clip is made then
+    await page.waitForFunction(() => { const s = document.querySelector('#main .sf-subtitle'); return s && !s.hidden && s.textContent.trim(); }, null, { timeout: 20000 });
+    await page.evaluate(() => { window.__werr = []; window.addEventListener('error', e => __werr.push(String(e.message))); });   // a ResizeObserver loop reaches neither pageerror nor the console
+    await page.addStyleTag({ content: SPACING });
+    await page.waitForTimeout(400);
+    const mid = await barVsFoot(page);
+    expect(mid.under, 'while the line plays: ' + JSON.stringify(mid)).toBeLessThanOrEqual(0);
+    await page.waitForFunction(() => !__course.audio.playing && !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 30000 });
+    await page.waitForTimeout(600);
+    const end = await barVsFoot(page);
+    expect(end.under, 'after the lines: ' + JSON.stringify(end)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => __werr), 'no window error (a ResizeObserver loop)').toEqual([]);
     expect(errors).toEqual([]);
   });
 }

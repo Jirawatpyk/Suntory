@@ -472,11 +472,14 @@ test.describe('with motion on', () => {
     const errors = await open(page, SIZES.phone, ''); await goTo(page, 'a-q7'); await page.waitForTimeout(4700);
     const r = await page.evaluate(() => new Promise(res => { const f = document.getElementById('ftr'), nx = () => document.querySelector('[data-act="next"]'), out = [];
       const read = () => [f.getBoundingClientRect().top, nx().getBoundingClientRect().top, f.getBoundingClientRect().height];
-      out.push(read()); document.querySelectorAll('.t-opt')[1].click(); out.push(read()); let n = 0;
-      (function g() { out.push(read()); if (++n < 25) requestAnimationFrame(g); else { let top = 0, next = 0; for (let i = 1; i < out.length; i++) { top = Math.max(top, Math.abs(out[i][0] - out[i - 1][0])); next = Math.max(next, Math.abs(out[i][1] - out[i - 1][1])); }
-        res({ from: Math.round(out[0][2]), to: Math.round(out[out.length - 1][2]), top, next }); } })(); }));
+      out.push(read()); document.querySelectorAll('.t-opt')[1].click(); out.push(read()); let n = 0, eased = 0;
+      (function g() { out.push(read()); f.getAnimations().forEach(a => { if (a.id === 'sf-ftr-room') eased = Math.max(eased, a.effect.getTiming().duration); }); if (++n < 25) requestAnimationFrame(g); else { let top = 0, next = 0; for (let i = 1; i < out.length; i++) { top = Math.max(top, Math.abs(out[i][0] - out[i - 1][0])); next = Math.max(next, Math.abs(out[i][1] - out[i - 1][1])); }
+        res({ from: Math.round(out[0][2]), to: Math.round(out[out.length - 1][2]), top, next, eased }); } })(); }));
     expect(r.from - r.to).toBeGreaterThan(15);   // the status line went
-    expect(r.next).toBeLessThan(1); expect(r.top).toBeLessThan(r.from - r.to - 2);   // eased: no one frame moves the whole way (a loaded runner's dropped frames can take two or three frames' worth, 17 to 20 px of the 23; WebKit in CI, 8 Dec 2026)
+    expect(r.next).toBeLessThan(1);   // the buttons stay where they are
+    /* eased: the footer's own room animation runs (sf-dur-fast), rather than a measure of the largest step between two frames, which a loaded
+       runner's dropped frames made 21.5 of the 23 px (WebKit in CI, twice on 8 Dec 2026) */
+    expect(r.eased, 'the footer eases its room: ' + JSON.stringify(r)).toBeGreaterThanOrEqual(100);
     expect(errors).toEqual([]);
   });
 

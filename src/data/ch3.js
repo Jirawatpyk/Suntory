@@ -98,6 +98,6 @@
       stop: 'It’s never a routine click',                                  // the pointer stops at these words and the checks tick
       checks: ['Understand its purpose', 'Examine the supporting information', 'Resolve anything unclear'],   // C3-01's words, recalled
       button: 'Approve',
-      next: { img: 'media/img/erica-home.webp', at: 'Now, meet someone everyone trusted' } }
+      next: { img: 'media/img/erica-e07.webp', at: 'Now, meet someone everyone trusted' } }   // E-07, folders held to her chest (docs/pictures-ch3.md): not E-01, which Chapter 4's three screens show next
   ];
 })();
