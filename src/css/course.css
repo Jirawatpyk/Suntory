@@ -3241,3 +3241,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-motion .t-watch__items li.is-on { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) both; }
   .sf-motion .t-meet__slot--watch.is-on .t-watch__cards li { animation: t-meet-card var(--sf-dur-arrive) var(--sf-ease-out) calc(.5s + var(--k) * 90ms) both; }
 }
+
+/* Help: Background music and Feedback sounds share the cell beside Using a keyboard, one under the other (board "Feedback sounds", S7;
+   AU-25). HelpDialog in the Style guide has one switch there until DxT adds the second. */
+.sf-help__switches { display: flex; flex-direction: column; gap: var(--sf-space-4); }
+.sf-help__music > .sf-toggle { flex: none; }   /* never squeezed by its description: on a phone both toggles keep the Style guide's width (--sf-btn-sm) */

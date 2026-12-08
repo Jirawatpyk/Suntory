@@ -93,7 +93,7 @@
       group.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
         var y0 = group.getBoundingClientRect().top;
-        vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw();
+        vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw(); SF.sound.tick();   // neutral: a tick (AU-31)
         /* the hint has gone: the answers ease up into its room rather than jump (a jump found by a layout-shift walk, 6 Dec 2026);
            measured before focusNext, which may scroll the page in a very short window */
         var dy = y0 - group.getBoundingClientRect().top;
