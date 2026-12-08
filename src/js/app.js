@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   function boot() {
+    if (SF.engine.langTag.test(COURSE.lang)) document.documentElement.lang = COURSE.lang;   // the page's language comes from the data (ST-02); index.html's en-GB stays for the moment before, and when the tag is malformed (the data check reports it)
     SF.chrome.init();
     var retry = null;
     var s = SF.scorm.init({ onSaveError: function (failed) {
