@@ -40,3 +40,27 @@ test('[LMS-24] listing the whole course is quick (it runs at every screen)', () 
   const t = performance.now(); for (let k = 0; k < 20; k++) P.list(S, C, k * 5); const ms = (performance.now() - t) / 20;
   expect(ms).toBeLessThan(30);
 });
+
+test('[LMS-24] a screen opens: what is on its way and not shown there is stopped and goes back in the queue; what it shows goes on', async () => {
+  /* jsdom fetches no pictures, so what is started stays on its way: the moment a screen opens, held still */
+  const v = load({ course: true }), made = [], I = v.Image;
+  v.Image = function () { const im = new I(); made.push(im); return im; };
+  v.document.body.insertAdjacentHTML('beforeend', '<main id="main"></main>');
+  const tick = () => new Promise(r => setTimeout(r, 20));
+  v.SF.preload.start(0); await tick();
+  expect(made.length).toBe(2);   // two at a time
+  const [a, b] = made, first = v.SF.preload.list(v.COURSE.screens, v.COURSE.chapters, 0);
+  expect([a.getAttribute('src'), b.getAttribute('src')]).toEqual(first.slice(0, 2));
+  v.document.getElementById('main').innerHTML = '<img alt="" src="' + first[0] + '">';   // the new screen shows the first of them
+  v.SF.preload.from(10);
+  expect(a.getAttribute('src')).toBe(first[0]);   // shown: it goes on, the screen shares it
+  expect(b.hasAttribute('src')).toBe(false);      // not shown: stopped
+  expect(v.SF.preload.count()).toBe(1);
+  await tick();
+  expect(made.length).toBe(2);   // the screen's own picture is still loading: nothing new starts (LMS-24's wait)
+  v.document.getElementById('main').innerHTML = '';
+  v.SF.preload.from(0); await tick();   // a screen with no pictures: the first is stopped too, and both are fetched again, in their order
+  const again = made.slice(2).map(im => im.getAttribute('src'));
+  expect(again.length).toBeGreaterThan(0);
+  expect(again).toEqual(first.slice(0, again.length));
+});

@@ -1,8 +1,8 @@
 /* Pictures loaded ahead (spec LMS-24; user, 8 Dec 2026). A screen asks for its pictures only when it opens, and a host that is slow to send
    a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So from the
    moment the learner opens the course, every picture of the course is fetched in the background, in course order from where the learner
-   is, at most two at a time, and none is started while a picture of the screen on view is still loading (one already on its way finishes;
-   a picture a screen draws as a CSS background is not waited for). A picture fetched here is held for the visit: an <img>
+   is, at most two at a time, and none is started while a picture of the screen on view is still loading (a picture a screen draws as a
+   CSS background is not waited for); when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here is held for the visit: an <img>
    with the same address in this page then takes it with no request at all.
    Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
    narration and music load as they play. The engine calls start() at the start gate, from() at each screen and course home; list() is
@@ -33,7 +33,7 @@ SF.preload = (function () {
     return out;
   }
 
-  var queue = [], held = [], done = {}, busy = 0, on = false;
+  var queue = [], held = [], done = {}, flying = {}, busy = 0, on = false;
   /* The screen's pictures still loading. One that has already been waited for WAIT_CAP is not waited for again: a picture that never ends
      (a broken connection, a lazy one off the page) would otherwise stop the queue for good. */
   function pending() { var m = document.getElementById('main'); return m ? [].filter.call(m.querySelectorAll('img'), function (i) { return !i.complete && !i._sfWaited; }) : []; }
@@ -54,13 +54,26 @@ SF.preload = (function () {
   function fetch1(p) {
     if (done[p]) return;
     done[p] = 1; busy++;
-    var img = new Image(); img.decoding = 'async';
-    img.onload = img.onerror = function () { img.onload = img.onerror = null; busy--; pump(); };
+    var img = new Image(); img.decoding = 'async'; flying[p] = img;
+    img.onload = img.onerror = function () { img.onload = img.onerror = null; delete flying[p]; busy--; pump(); };
     img.src = SF.asset(p); held.push(img);
+  }
+  /* A screen has opened: what is on its way and is not one of its pictures is stopped and goes back in the queue, so it does not take a
+     connection the screen's own pictures need (a browser opens about six to one host: a scene's seven pictures and two of these made two
+     rounds; the first screen of a jump took 1.7 to 3.1 s instead of 1.0 s, 8 Dec 2026). One the screen shows goes on: the screen shares it. */
+  function stop() {
+    var m = document.getElementById('main'), shown = {};
+    if (m) [].forEach.call(m.querySelectorAll('img'), function (im) { shown[im.src] = 1; });
+    Object.keys(flying).forEach(function (p) {
+      var img = flying[p]; if (shown[img.src]) return;
+      img.onload = img.onerror = null; img.removeAttribute('src');   // no address: the browser drops the request
+      delete flying[p]; delete done[p]; busy--; held.splice(held.indexOf(img), 1);
+    });
   }
   /* The order again from screen i (a screen opened, or course home: -1 starts from the learner's furthest screen). */
   function from(i) {
     if (!on || !window.COURSE || !COURSE.screens) return;
+    stop();
     queue = list(COURSE.screens, COURSE.chapters, i).filter(function (p) { return !done[p]; });
     setTimeout(pump, 0);   // after the screen that called has drawn its own pictures, so pending() sees them
   }
