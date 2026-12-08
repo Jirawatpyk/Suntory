@@ -24,7 +24,7 @@ const press = (p, sel, n) => p.evaluate(async ([sel, n]) => {
   const st = SF.sound.state, skipped = st.skipped.slice(sb);
   /* without Web Audio a sound is skipped as 'no-web-audio': that skip is the sound this browser would have made */
   return { sounds: st.played.slice(pb).map(x => x.name).concat(skipped.filter(x => x.why === 'no-web-audio').map(x => x.name)),
-    over: st.played.slice(pb).map(x => x.over), skipped: skipped.filter(x => x.why !== 'no-web-audio'), peak: SF.sound.level() };
+    over: st.played.slice(pb).map(x => x.over), src: st.played.slice(pb).map(x => x.src), skipped: skipped.filter(x => x.why !== 'no-web-audio'), peak: SF.sound.level() };
 }, [sel, n]);
 const ready = (p, sel) => p.waitForFunction(sel => [...document.querySelectorAll(sel)].some(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getClientRects().length) && !__course.audio.playing, sel, { timeout: 20000 });
 const heard = (r, web) => !web || (r.peak > -40 && r.peak <= -18);   // it sounded, and under the ceiling
@@ -37,12 +37,14 @@ test('each moment’s sound at the learner’s press, and none before the gate, 
   check('[AU-32 AU-14] before the start gate’s press no sound is made');
   await p.click('#gate-go'); await sleep(300);
   const web = (await p.evaluate(() => SF.sound.state)).webAudio;
+  if (web) { await p.waitForFunction(() => SF.sound.state.samples === 4, null, { timeout: 5000 }); check('[AU-31] the four recorded marimba hits are decoded at the start gate’s press'); }
 
   const moment = async (id, sel, want) => {
     await go(p, id); await ready(p, sel); await sleep(300);
     const r = await press(p, sel); assert.ok(!r.missing, id + ': nothing to press, ' + sel);
     assert.deepEqual(r.sounds, want ? [want] : [], id + ' ' + JSON.stringify(r));
     if (want) assert.ok(heard(r, web), id + ': not heard or too loud ' + JSON.stringify(r));
+    if (want && web) assert.deepEqual(r.src, ['sample'], id + ': played as the recorded hit ' + JSON.stringify(r));
     return r;
   };
   const exp = await p.evaluate(() => ['c7-vote-1', 'c7-vote-3'].map(id => COURSE.screens.find(s => s.id === id).expected));
@@ -179,6 +181,22 @@ test('Chapter 3 with motion: the sound is heard as the stamp lands; Help opened 
   if (r.behind) assert.deepEqual(r.played, [], 'the stamp landed behind Help: no sound afterwards ' + JSON.stringify(r));
   else if (web) { assert.deepEqual(r.played.map(x => x.name), ['right'], JSON.stringify(r)); assert.ok(r.landed !== null && r.played[0].heard > r.landed - 60 && r.played[0].heard < r.landed + 150, 'with the stamp, after Help: ' + JSON.stringify(r)); }
   check('[AU-32 AU-31] Help opened in Chapter 3’s beat: a stamp that lands behind it brings no sound when Help closes; one that Help holds lands after it, with its sound');
+  assert.deepEqual(errors, []);
+  await p.close();
+});
+
+test('if the recorded hits cannot be decoded, every sound is made in code instead, at the same level, with no error @AU-31 @AU-32', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser), errors);
+  /* decoding refused, as an old or locked-down browser might */
+  await p.addInitScript(() => { const C = window.AudioContext; if (C) C.prototype.decodeAudioData = function (a, ok, no) { const e = new Error('refused'); if (no) no(e); return Promise.reject(e); }; });
+  await p.goto(courseUrl()); await p.click('#gate-go'); await sleep(300);
+  const web = (await p.evaluate(() => SF.sound.state)).webAudio;
+  assert.equal(await p.evaluate(() => SF.sound.state.samples), 0);
+  await go(p, 'c1-who'); await ready(p, '.t-wd__panel'); await sleep(300);
+  const r = await press(p, '.t-wd__panel');
+  assert.deepEqual(r.sounds, ['tick']);
+  if (web) { assert.deepEqual(r.src, ['tone']); assert.ok(heard(r, web), 'the made-in-code tick sounds: ' + JSON.stringify(r)); }
+  check('[AU-31] with no recorded hit decoded, the made-in-code tick plays in its place');
   assert.deepEqual(errors, []);
   await p.close();
 });
