@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle } = require('./helpers.cjs');
 
 test.describe.configure({ timeout: 180000 });
 const ok = n => test.info().annotations.push({ type: 'check', description: n });
@@ -352,7 +352,8 @@ test.describe('with motion on', () => {
     const first = await page.evaluate(() => ({ cases: [...document.querySelectorAll('.t-ai__case')].filter(c => c.getAnimations().length).length, dots: [...document.querySelectorAll('.t-ai__dot.is-on')].filter(c => c.getAnimations().length).length }));
     expect(first).toEqual({ cases: 10, dots: 8 });
     expect(await longest(page)).toBeLessThanOrEqual(3000);
-    await page.waitForTimeout(3100); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
+    // the plan above ends by 3 s; that it has come to rest is waited for, not slept for (a busy CI runner can draw no frame for a second)
+    expect(await settle(page, 'body')).toBe(true); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
     await goTo(page, 'a-q1'); await goTo(page, 'a-intro'); await page.waitForTimeout(50);
     expect(await page.evaluate(() => ({ seen: document.querySelector('.t-ai').classList.contains('t-ai--seen'), running: [...document.querySelectorAll('.t-ai *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
     ok('[AI-02] with motion on, the ten cases deal in and the eight dots light, all at rest by 3 s; a later visit shows it at rest');
