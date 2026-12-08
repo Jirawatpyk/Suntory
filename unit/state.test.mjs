@@ -89,6 +89,18 @@ describe('coming back', () => {
     expect(w.SF.state.muted).toBe(true);
     expect(w.SF.state.subtitles).toBe(true);
   });
+
+  test('[AU-25] Feedback sounds Off is kept with the other preferences, apart from Background music; a save from before it existed loads as On', () => {
+    const w = withCourse();
+    expect(w.SF.state.soundsOff).toBe(false);
+    w.SF.state.soundsOff = true;
+    expect([w.SF.state.musicOff, w.SF.state.subtitles]).toEqual([false, true]);   // its own bit: the others stay as they were
+    const v = withCourse(); v.SF.state.load(w.SF.state.serialize());
+    expect([v.SF.state.soundsOff, v.SF.state.musicOff]).toEqual([true, false]);
+    v.SF.state.soundsOff = false; expect(v.SF.state.data.p).toBe(1);
+    const old = withCourse(); old.SF.state.load(JSON.stringify({ v: 1, m: 'c1-who', c: '', a: {}, k: 0, s: [0, 0, 0], p: 5, f: 0 }));
+    expect([old.SF.state.soundsOff, old.SF.state.musicOff]).toEqual([false, true]);
+  });
 });
 
 describe('the welcome (AU-26)', () => {
