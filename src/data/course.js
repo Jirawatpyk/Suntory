@@ -66,8 +66,8 @@ window.COURSE = {
      The closing section's label is a DxT draft, not yet reviewed by Suntory. */
   sections: [
     { key: 'assessment', name: 'Final Assessment', label: 'the Final Assessment', eyebrow: 'Final Assessment', title: 'Final Assessment · 10 questions', min: 6 },
-    { key: 'takeaways', name: 'Final Takeaways', label: 'the Final Takeaways', music: 'calm' },
-    { key: 'closing', label: 'the closing screen', music: 'calm' }
+    { key: 'takeaways', name: 'Final Takeaways', label: 'the Final Takeaways', music: 'closing' },   // a warmer loop to end on (music-closing.mp3, 8 Dec 2026)
+    { key: 'closing', label: 'the closing screen', music: 'closing' }
   ],
   built: {},      // chapter number (or section key) -> its screens, filled by ch4.js …
   screens: []

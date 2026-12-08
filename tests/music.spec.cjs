@@ -76,9 +76,10 @@ test('nothing at the gate or home; each chapter’s loop, lowered under the voic
   check('[AU-19] going calm, tension, calm starts each loop once and lets the old ones go (nothing left fading)');
   // the assessment and course home are quiet; the Final Takeaways have music
   await go('a-q1'); s = await st(); assert.equal(s.music, null);
-  await go('t-takeaways'); s = await st(); assert.equal(s.music, 'calm');
+  await go('t-takeaways'); s = await st(); assert.equal(s.music, 'closing');
+  await go('z-closing'); s = await st(); assert.equal(s.music, 'closing');
   await p.evaluate(() => __course.engine.home()); s = await st(); assert.deepEqual([s.music, s.ambient], [null, null]);
-  check('[AU-18] the Final Assessment and course home have no music; the Final Takeaways do');
+  check('[AU-18 AU-23] the Final Assessment and course home have no music; the Final Takeaways and the closing screen play the closing loop');
 
   // a screen can override the chapter's music; the office room tone (c4-meet has it in the data) is not lowered under the voice, carries on
   // to the next screen that has it, and stops on one that doesn't
@@ -93,7 +94,7 @@ test('nothing at the gate or home; each chapter’s loop, lowered under the voic
   assert.deepEqual(await p.evaluate(() => COURSE.chapters.map(c => c.music).join()), 'calm,calm,calm,calm,tension,calm,calm,tension');
   assert.deepEqual(errors, []);
   { const dir = path.resolve(__dirname, '../src/media/audio'), list = await p.evaluate(() => window.COURSE_AUDIO);
-    for (const n of ['music-calm', 'music-tension', 'ambient-office']) { assert.ok(fs.existsSync(path.join(dir, n + '.mp3')), n + '.mp3 is missing'); assert.ok(list.includes(n), n + ' is not listed in config.js'); } }
+    for (const n of ['music-calm', 'music-tension', 'music-closing', 'ambient-office']) { assert.ok(fs.existsSync(path.join(dir, n + '.mp3')), n + '.mp3 is missing'); assert.ok(list.includes(n), n + ' is not listed in config.js'); } }
   check('[AU-23 SH-18] chapters 1 to 4, 6 and 7 use "calm", 5 and 8 "tension"; both loops and the office room tone are in media/audio and listed; no error is reported');
   assert.ok(test.info().annotations.filter(a => a.type === 'check').length >= 11, 'fewer checks ran than the older file had');
   await p.close();
