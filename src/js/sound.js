@@ -1,11 +1,14 @@
-/* Feedback sounds (board "Feedback sounds", decided 8 Dec 2026; spec AU-31 to AU-34): four short UI sounds made in code, as the Style guide's
-   Sound section sets them, so there are no files. Select a soft tick, Correct two rising notes, Incorrect one soft low note (never a buzzer),
-   Clue found a soft chime (version B of each, S4). Each peaks at −19 dBFS, 1 dB under the Style guide's −18 ceiling. A sound follows the
+/* Feedback sounds (board "Feedback sounds", decided 8 Dec 2026; spec AU-31 to AU-34): four short UI sounds, as the Style guide's Sound
+   section sets them: Select a soft tick, Correct two rising notes, Incorrect one soft low note (never a buzzer), Clue found a soft chime.
+   They are recorded marimba hits (sound-samples.js, the user's choice of 8 Dec 2026), decoded at the start gate's press; the same four made
+   in code (version B of each, S4) play until a hit is decoded, or if it can't be. Each peaks at −19 dBFS, 1 dB under the Style guide's −18
+   ceiling. A sound follows the
    learner's own press only, so a return visit, Replay or a redraw is silent; each repeats a mark the screen shows and never carries meaning alone.
    - No sound before the start gate's press (AU-14): the context is made there (unlock()).
    - Mute silences them, and so does their own switch in Help, "Feedback sounds" (AU-25: not Background music); so does an open dialog.
    - No Web Audio (Playwright's WebKit on Windows has none): quiet, no error. A sound never throws into the press it follows.
-   - state: what was played and what was skipped and why, for the tests (a sound is listed only once its oscillators are placed). */
+   - state: what was played (and whether as the recorded 'sample' or the made-in-code 'tone') and what was skipped and why, for the tests (a
+     sound is listed only once it is placed); samples: how many recorded hits are decoded. */
 window.SF = window.SF || {};
 SF.sound = (function () {
   'use strict';
@@ -24,7 +27,7 @@ SF.sound = (function () {
      placed nearer loses its start, a 55 ms tick all of it (40 ms ahead lost it in 2 of 10 runs, 80 ms in 0 of 20). 80 ms is under the ~100 ms
      at which a delay is felt. */
   var LEAD = 0.08;
-  var ctx = null, out = null, tap = null, unlocked = false, played = [], skipped = [];
+  var ctx = null, out = null, tap = null, unlocked = false, played = [], skipped = [], buffers = {};
   function make() {
     var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
     /* the tap holds the last ~0.7 s (fftSize 32768), so one reading covers a whole sound: the tests' proof that it really sounded */
@@ -37,8 +40,24 @@ SF.sound = (function () {
      cancelAndHoldAtTime). The 80 ms lead leaves room for the 20. */
   var live = [];
   function hush(at) { var t = Math.max(ctx.currentTime, at - 0.02); live.forEach(function (v) { v.gain.setValueAtTime(1, t); v.gain.setTargetAtTime(0, t, 0.005); }); live = []; }
-  function build(r, at, k) {
+  /* The recorded marimba hits (sound-samples.js, made by tools/ui-sounds.cjs; the user's choice of 8 Dec 2026, AU-31), decoded at the start
+     gate's press: each is cut to the Style guide's length and peaks at −19 dBFS, so it plays at gain 1 (half over the voice). Until a sound's
+     buffer is ready, or if decoding fails, it is made in code as before (the recipes above), so a press is never silent for that. */
+  function decode() {
+    var S = window.SF_SAMPLES || {};
+    Object.keys(S).forEach(function (k) {
+      try {
+        var bin = atob(S[k]), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        var ok = function (b) { buffers[k] = b; }, no = function () {}, p = ctx.decodeAudioData(a.buffer, ok, no);   // the callbacks for older Safari
+        if (p && p.then) p.then(ok, no);
+      } catch (e) { /* the made-in-code sound stays */ }
+    });
+  }
+  function build(name, at, over) {
     var v = ctx.createGain(), dest = v; v.connect(out); live.push(v);
+    /* the over-voice half goes on a gain of its own: v stays at 1, as for a tone, so hush() fades it from where it is, with no jump */
+    if (buffers[name]) { var s = ctx.createBufferSource(), h = ctx.createGain(); s.buffer = buffers[name]; h.gain.value = over ? 0.5 : 1; s.connect(h); h.connect(v); s.start(at); return 'sample'; }
+    var r = SOUNDS[name], k = K[name] * (over ? 0.5 : 1);
     if (r.lp) { var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = r.lp; f.connect(dest); dest = f; }
     r.n.forEach(function (n) {
       var o = ctx.createOscillator(), g = ctx.createGain(), t0 = at + n[1], t1 = t0 + n[2];
@@ -46,6 +65,7 @@ SF.sound = (function () {
       g.gain.setValueAtTime(k * n[5] / 1000, t0); g.gain.exponentialRampToValueAtTime(k * n[5], t0 + 0.004); g.gain.exponentialRampToValueAtTime(k * n[5] / 1000, t1);
       o.connect(g); g.connect(dest); o.start(t0); o.stop(t1);
     });
+    return 'tone';
   }
   /* why a sound may not play now: before the gate, Mute, its switch Off (AU-25), a dialog open, no Web Audio */
   function quiet() {
@@ -57,14 +77,14 @@ SF.sound = (function () {
     if (why) { skipped.push({ name: name, why: why, t: t0 }); return; }
     try {   // a sound never breaks the press it follows
       /* over the voice (a clue can be found while the Narrator speaks) a sound is 6 dB quieter (AU-33) */
-      var over = !!(SF.audio && SF.audio.playing && !SF.audio.paused), k = K[name] * (over ? 0.5 : 1);
+      var over = !!(SF.audio && SF.audio.playing && !SF.audio.paused);
       var go = function () {
         var late = quiet();   // placed later (a resumed context): Mute, the switch or a dialog may have come in between
         if (late) { skipped.push({ name: name, why: late, t: t0 }); return; }
         /* S8: the music dips for the sound as it does for the voice (AU-20), so the sound is not lost under it; it comes back after the
            duck's hold, unless the voice has started meanwhile (duck(true) cancels the release) */
         if (SF.music && SF.music.duck && !over) { SF.music.duck(true); setTimeout(function () { if (!(SF.audio && SF.audio.playing)) SF.music.duck(false); }, 300); }
-        try { var at = ctx.currentTime + LEAD; hush(at); build(SOUNDS[name], at, k); played.push({ name: name, over: over, t: t0 }); }
+        try { var at = ctx.currentTime + LEAD; hush(at); played.push({ name: name, over: over, t: t0, src: build(name, at, over) }); }
         catch (e) { skipped.push({ name: name, why: 'error: ' + e.message, t: t0 }); }
       };
       /* a suspended context (Firefox, after a quiet while) is resumed first and the sound placed once it runs, or its start is lost */
@@ -74,13 +94,13 @@ SF.sound = (function () {
   return {
     unlock: function () {   // in the start gate's press: the first gesture (AU-14)
       if (unlocked) return; unlocked = true;
-      try { if (make() && ctx.resume) { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); } } catch (e) { ctx = null; }   // never throws into the gate's press
+      try { if (make()) { if (ctx.resume) { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); } decode(); } } catch (e) { ctx = null; }   // never throws into the gate's press
     },
     lead: LEAD * 1000,   // ms between placing a sound and hearing it: a caller timing a sound to a picture places it this much earlier
     tick: function () { play('tick'); }, clue: function () { play('clue'); },
     verdict: function (ok) { play(ok ? 'right' : 'wrong'); },
     /* the loudest sample of the last ~0.7 s, in dBFS (−Infinity when silent): the tests' measure that a sound really sounded */
     level: function () { if (!tap) return -Infinity; var d = new Float32Array(tap.fftSize), p = 0; tap.getFloatTimeDomainData(d); for (var i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i])); return p ? 20 * Math.log10(p) : -Infinity; },
-    get state() { return { unlocked: unlocked, webAudio: !!ctx, context: ctx ? ctx.state : 'none', played: played.slice(), skipped: skipped.slice() }; }
+    get state() { return { unlocked: unlocked, webAudio: !!ctx, context: ctx ? ctx.state : 'none', samples: Object.keys(buffers).length, played: played.slice(), skipped: skipped.slice() }; }
   };
 })();
