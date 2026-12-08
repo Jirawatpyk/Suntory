@@ -65,7 +65,7 @@ SF.motion = (function () {
     v.className = cls;
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-    v.src = SF.asset(src);
+    v.src = (SF.preload && SF.preload.clip && SF.preload.clip(src)) || SF.asset(src);   // loaded ahead and kept in the page, or its own file (LMS-24)
     return v;
   }
   /* What every clip over its still shares: a silent video placed after the still and kept framed to it as the still's box changes

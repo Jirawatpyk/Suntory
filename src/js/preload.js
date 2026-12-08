@@ -5,18 +5,17 @@
    own), at most two at a time. None is started while the screen on view is still loading a picture (one drawn as a CSS background is not
    waited for) or still moving (its arrival, a cue, a clip; at most 5 s), and when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here
    is held for the visit: an <img> with the same address in this page then takes it with no request at all.
-   Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
-   narration and music load as they play. The engine calls start() when the start gate is drawn, from() at each screen and course home;
+   Pictures and clips (about 8 MB for the whole course, once per visit); the narration and music load as they play. The engine calls start() when the start gate is drawn, from() at each screen and course home;
    list() is pure, for the unit tests. A file that fails is skipped: its screen asks for it again in the usual way. */
 var SF = window.SF || (window.SF = {});
 SF.preload = (function () {
   'use strict';
-  var PIC = /^media\/img\/[^?#]+\.(webp|jpg|jpeg|png)$/;
+  var PIC = /^media\/img\/[^?#]+\.(webp|jpg|jpeg|png)$/, CLIP = /^media\/video\/[^?#]+$/;   // a clip is named without its extension (SF.motion.source())
   var AT_ONCE = 2, WAIT_CAP = 5000;   // files in flight; how long the screen on view may hold the queue back (ms): its motion has ended within 5 s (MO-01)
 
   /* Every picture path in one screen's data (and its chapter's: the chapter card's picture, LY-22), in the order the data names them. */
   function paths(v, out, seen, walked) {
-    if (typeof v === 'string') { if (PIC.test(v) && !seen[v]) { seen[v] = 1; out.push(v); } return; }
+    if (typeof v === 'string') { if ((PIC.test(v) || CLIP.test(v)) && !seen[v]) { seen[v] = 1; out.push(v); } return; }
     if (!v || typeof v !== 'object' || walked.indexOf(v) > -1) return;   // an object met before (shared, or one that refers back) is walked once
     walked.push(v);
     if (Array.isArray(v)) v.forEach(function (x) { paths(x, out, seen, walked); });
@@ -70,21 +69,42 @@ SF.preload = (function () {
   }
   function fetch1(p) {
     if (done[p]) return;
+    if (CLIP.test(p)) return clip1(p);
     done[p] = 1; busy++;
     var img = new Image(); img.decoding = 'async'; flying[p] = img;
     img.onload = img.onerror = function () { img.onload = img.onerror = null; delete flying[p]; busy--; pump(); };
     img.src = SF.asset(p); held.push(img);
+  }
+  /* A clip is kept whole in the page for the visit, as a blob, and the clip plays from it (SF.motion's silent() asks clip()). Warming the
+     host is not enough: the Preview's keeps a file 5 minutes and the browser asks again every time, so a clip reached later was cold again,
+     had no frame within its 1 s (motion.js patch()) and was dropped: c6-bridge never played on a first visit (user, 8 Dec 2026). Where
+     fetch() is refused (a course opened from disk) or the clip fails, nothing is kept and the clip loads as before. */
+  var clips = {};
+  function clip1(base) {
+    var file = SF.motion && SF.motion.source ? SF.motion.source(base) : null;
+    done[base] = 1;
+    if (!file || clips[file] || !window.fetch || !window.URL || !URL.createObjectURL) return;
+    busy++;
+    var ctl = window.AbortController ? new AbortController() : null, end = function () { delete flying[base]; busy--; pump(); };
+    flying[base] = { src: new URL(SF.asset(file), location.href).href, cancel: function () { if (ctl) ctl.abort(); } };
+    fetch(SF.asset(file), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (b) {
+      if (!flying[base]) return;   // stopped meanwhile
+      clips[file] = URL.createObjectURL(new Blob([b], { type: /\.mp4$/.test(file) ? 'video/mp4' : 'video/webm' }));   // the type from the name: an LMS host's own may be wrong
+      end();
+    }, function () { if (flying[base]) end(); });
   }
   /* A screen has opened: what is on its way and is not one of its pictures is stopped and goes back in the queue, so it does not take a
      connection the screen's own pictures need (a browser opens about six to one host: a scene's seven pictures and two of these made two
      rounds; the first screen of a jump took 1.7 to 3.1 s instead of 1.0 s, 8 Dec 2026). One the screen shows goes on: the screen shares it. */
   function stop() {
     var m = document.getElementById('main'), shown = {};
-    if (m) [].forEach.call(m.querySelectorAll('img'), function (im) { shown[im.src] = 1; });
+    if (m) [].forEach.call(m.querySelectorAll('img, video'), function (el) { shown[el.src] = 1; });
     Object.keys(flying).forEach(function (p) {
-      var img = flying[p]; if (shown[img.src]) return;
-      img.onload = img.onerror = null; img.removeAttribute('src');   // no address: the browser drops the request
-      delete flying[p]; delete done[p]; busy--; held.splice(held.indexOf(img), 1);
+      var f = flying[p]; if (shown[f.src]) return;
+      delete flying[p]; delete done[p]; busy--;
+      if (f.cancel) { f.cancel(); return; }   // a clip
+      f.onload = f.onerror = null; f.removeAttribute('src');   // a picture with no address: the browser drops the request
+      held.splice(held.indexOf(f), 1);
     });
   }
   /* The order again from screen i (a screen opened, or course home: -1 starts from the learner's furthest screen). */
@@ -103,5 +123,7 @@ SF.preload = (function () {
     if (first) queue = list([COURSE.screens[Math.max(0, Math.min(i | 0, COURSE.screens.length - 1))]], COURSE.chapters, 0).filter(function (p) { return !done[p]; });
     if (document.readyState === 'complete') loaded = true; else window.addEventListener('load', function () { loaded = true; pump(); }, { once: true });
   }
-  return { list: list, start: start, from: from, count: function () { return held.length; }, left: function () { return queue.length + busy; } };
+  /* The address a clip plays from: its blob when it was loaded ahead, else null (the clip's own file, as before). file: SF.motion.source()'s. */
+  function clip(file) { return clips[file] || null; }
+  return { list: list, start: start, from: from, clip: clip, count: function () { return held.length + Object.keys(clips).length; }, left: function () { return queue.length + busy; } };
 })();

@@ -57,7 +57,7 @@ Every push to `main` runs `.github/workflows/ci.yml` on GitHub Actions: build bo
 | `src/js/engine.js` | Screen list, Next/Back, locks, chapter unlock, start gate, course home. |
 | `src/js/audio.js` | Voice-over by VO ID and subtitles. Lines without an audio file are timed from their word count. |
 | `src/js/chrome.js` | Header, footer, Chapters menu, Help, Leave course, notices. |
-| `src/js/preload.js` | Pictures loaded ahead in the background from the start gate, in course order from the learner's place (spec LMS-24). |
+| `src/js/preload.js` | Pictures and clips loaded ahead in the background from the start gate, in course order from the learner's place; clips kept whole in the page (spec LMS-24). |
 | `src/js/templates/` | One file per screen template. |
 | `src/data/` | Course content: `course.js` (settings, chapters) and one file per chapter. All wording lives here, not in the templates. |
 | `src/media/audio/` | Voice-over as `<VO ID>.mp3` (for example `C3-05.mp3`). |
