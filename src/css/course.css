@@ -73,24 +73,23 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   html:has([data-act="subs"][aria-pressed="false"]) .t-scene { --t-scene-sub: 0px; }
   .t-scene__over { bottom: auto; aspect-ratio: 1232 / 554; }
 }
-/* Name tags on a small picture (SC-14; 8 Dec 2026). The tags keep their size in px while the picture shrinks, so under 376 px high they covered
-   faces and, under 240 px, each other. Where what is laid over the picture is the picture's own box (a desktop, a window held wide; never the
-   column under it on a phone, a very short window or a low upright tablet), that box is a container: under 376 px of picture a tag is compact
-   (its name 13 px, its role 12 px, as wide as its words) at its small place from the data (beside or above its person, clear of the faces); under
-   240 px there is no room above the heads, so the tags sit in a row along the picture's foot, starting under the first person, 16 px apart. */
+/* Name tags on a small picture (SC-14; 8 Dec 2026). The tags keep their size in px while the picture shrinks, so under about 430 px high they
+   covered faces and, under 240 px, each other. Where what is laid over the picture is the picture's own box (a desktop, a window held wide; never
+   the column under it on a phone, a very short window or a low upright tablet), that box is a container: under 430 px of picture a tag is compact
+   (its name 14 px, its role 13 px, sf-caption; as wide as its words, under the CharacterTag's 128 px: the one place it is) at its small place from
+   the data (beside or above its person, clear of the faces); under 280 px there is no room above the heads, so each tag sits at the picture's foot,
+   at its own foot place from the data, under the faces. */
 @media (min-width: 1024px) and (min-height: 431px), (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 431px) {
   .t-scene__over { container: t-scene-over / size; }   /* named: elsewhere (a tablet held upright) the nearest container would be the main area */
-  .t-scene__over:has(> .t-over--tag) { display: flex; align-items: flex-end; gap: var(--sf-space-4); }   /* for the row below only, and with no padding: WebKit places a flex box's absolute children (a lesson card, its traits) differently, and sizes a padded box by aspect-ratio short */
 }
-@container t-scene-over (max-height: 375.9px) {
-  .t-scene .t-over--tag .sf-nametag { min-width: 0; padding: 3px 8px; gap: 0; border-radius: var(--sf-radius-sm); }
-  .t-scene .t-over--tag .sf-nametag__name { font-size: 13px; line-height: 1.15; }
-  .t-scene .t-over--tag .sf-nametag__role { font-size: 12px; line-height: 1.2; }
+@container t-scene-over (max-height: 429.9px) {
+  .t-scene .t-over--tag .sf-nametag { min-width: 0; padding: var(--sf-space-1) var(--sf-space-2); gap: 0; border-radius: var(--sf-radius-sm); }
+  .t-scene .t-over--tag .sf-nametag__name { font-size: 14px; line-height: 1.15; }
+  .t-scene .t-over--tag .sf-nametag__role { font-size: 13px; line-height: 1.2; }
   .t-scene .t-over--tag.t-at--sm { left: var(--sm-l); top: var(--sm-t); }
 }
-@container t-scene-over (max-height: 239.9px) {
-  .t-scene .t-over--tag.t-at { position: static; margin-bottom: var(--sf-space-3); }
-  .t-scene .t-over--tag.t-at:first-child { margin-left: 14%; }   /* the row starts under the first person */
+@container t-scene-over (max-height: 279.9px) {
+  .t-scene .t-over--tag.t-at--sm { left: var(--sm-f); top: auto; bottom: var(--sf-space-3); }
 }
 /* Things that appear with a voice-over line. Off = not there at all, so on a phone they take no room until shown. */
 .t-beat:not(.is-on) { display: none; }

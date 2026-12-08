@@ -21,11 +21,12 @@
       detail: { clip: 'media/video/br01-talk', x: 0, y: 0, w: 1440, h: 608 },
       alt: 'Ryan, Jamie and Alex stand together in the open-plan office, talking.',
       vo: [{ id: 'C6-01', speaker: 'Narrator', text: 'Erica’s story isn’t unusual. Here are three more, told by the colleagues you met at the start.', keep: true,
-        /* small: on a picture under 376 px high the tags are compact and sit beside or above their person, clear of the faces (Ryan to his left,
-           Jamie above her, Alex to his right; SC-14, 8 Dec 2026); under 240 px high they sit in a row along the picture's foot, under the faces */
-        tags: [{ name: 'Ryan', role: 'Payroll', left: 5, top: 12, upright: { left: 0, top: 10 }, small: { left: 8, top: 14 } },
-               { name: 'Jamie', role: 'Procurement', left: 28, top: 3, upright: { left: 30, top: 3 }, small: { left: 26.5, top: 0.8 } },
-               { name: 'Alex', role: 'Sales', left: 51, top: 12, upright: { left: 65, top: 12 }, small: { left: 51, top: 14 } }] }] },
+        /* small: on a picture under 430 px high the tags are compact and sit beside or above their person, clear of the faces (Ryan to his left,
+           Jamie above her, Alex to his right; SC-14, 8 Dec 2026); under 280 px high there is no room above the heads: each sits at the picture's
+           foot, its left at foot, in the people's order and 16 px apart at the smallest picture (167 px) */
+        tags: [{ name: 'Ryan', role: 'Payroll', left: 5, top: 12, upright: { left: 0, top: 10 }, small: { left: 6, top: 14, foot: 4 } },
+               { name: 'Jamie', role: 'Procurement', left: 28, top: 3, upright: { left: 30, top: 3 }, small: { left: 26.5, top: 0.8, foot: 25 } },
+               { name: 'Alex', role: 'Sales', left: 51, top: 12, upright: { left: 65, top: 12 }, small: { left: 51, top: 14, foot: 56.5 } }] }] },
     c({ id: 'c6-case-1', title: 'Ghost employees', saysAt: 0, caseAt: 1, lessonAt: 2,
       pic: Object.assign({ bg: 'media/img/cs01.webp' }, depths('cs01', 2128, 912)),
       alt: 'A quiet office at another company: on the screen, a grid of staff cards with blank faces, two of them highlighted; empty desks behind.',
