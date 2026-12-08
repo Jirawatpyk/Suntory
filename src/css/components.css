@@ -1061,6 +1061,8 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 .sf-help__music { display: flex; align-items: center; justify-content: space-between; gap: var(--sf-space-4); }
 .sf-help__music > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sf-fg-muted); }
 .sf-help__music b { color: var(--sf-fg-default); font-size: 15px; }
+.sf-help__switches { display: flex; flex-direction: column; gap: var(--sf-space-4); }   /* v2.25.0: Background music and Feedback sounds, one under the other */
+.sf-help__music > .sf-toggle { flex: none; }   /* v2.25.0: never squeezed by its line; on a phone both keep sf-btn-sm */
 .sf-help__kb { display: flex; flex-direction: column; gap: var(--sf-space-2); } .sf-help__kb > .sf-h3 { margin: 0; font-size: 15px; }   /* v2.5.1: Using a keyboard, beside Background music */
 .sf-root .sf-dialog .sf-dialog__actions--pair { margin-top: var(--sf-space-4); }   /* v2.5.1: the foot buttons as far from the last row as the rows' own gaps feel */
 /* v2.5.1: a body that scrolls inside its box (a dialog body, `sf-scroll`) has a thin bar in the system colours and no arrows. Chromium uses
