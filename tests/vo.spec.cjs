@@ -9,7 +9,7 @@ const { SIZES, openCourse, goTo } = require('./helpers.cjs');
    or screen (AbortError) is not a refusal: audio.js treats it the same way. */
 const watchPlays = page => page.addInitScript(() => {
   window.__vo = []; const P = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function () { const r = P.apply(this, arguments), rec = { file: /^data:audio/.test(this.src) ? 'silence' : (this.src.match(/\/(C\d-\d+)\.mp3/) || [])[1] || null, inPress: !!window.__inPress };
+  HTMLMediaElement.prototype.play = function () { const r = P.apply(this, arguments), rec = { file: /silence\.mp3/.test(this.src) ? 'silence' : (this.src.match(/\/(C\d-\d+)\.mp3/) || [])[1] || null, inPress: !!window.__inPress };
     if (rec.file) window.__el = this;
     if (rec.file) { window.__vo.push(rec); if (r && r.then) r.then(() => { rec.ok = true; }, e => { rec.err = String(e); }); } return r; };
 });
@@ -25,6 +25,8 @@ test('the welcome plays from its recording after the start gate, through to its 
   // the voice's element was primed with silence inside the press, before the welcome's own play from a timer (AU-14: iOS allows sound only from a gesture)
   // (with motion off the welcome starts in the press too: the veil clears at once)
   expect(await page.evaluate(() => window.__vo.slice(0, 2).map((v, i) => v.file + (i === 0 && v.inPress ? ' in the press' : '')))).toEqual(['silence in the press', 'C0-01']);
+  // and it really played (or was cut short by the welcome taking the element, with motion off): a refused primer would leave iOS refusing the voice
+  expect(await page.evaluate(() => { const s = window.__vo[0]; return s.ok === true || /AbortError/.test(s.err || ''); })).toBe(true);
   const t0 = Date.now();
   await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 30000 });
   const took = (Date.now() - t0) / 1000;
@@ -48,4 +50,26 @@ test('Chapter 1 plays from its recordings: C1-01 at its own length, then C1-02 a
   expect(s1).toContain('Four colleagues'); expect(s2).toContain('Erica');
   expect(await page.evaluate(() => ({ notice: document.querySelector('#notice').textContent.trim(), err: window.__vo.filter(v => v.err && !/AbortError/.test(v.err)).length }))).toEqual({ notice: '', err: 0 });
   expect(errors).toEqual([]);
+});
+
+test('Chapter 1\'s feedback is not read into the live region while its recording is heard, and is read out when muted @AU-30 @AU-11', async ({ browser }) => {
+  test.setTimeout(60000);
+  const run = async (mute) => {
+    const page = await browser.newPage({ viewport: SIZES.desktop }); await watchPlays(page);
+    const errors = await openCourse(page, '');
+    await page.click('#gate-go');
+    if (mute) await page.locator('#hdr [data-act="mute"], .sf-hero__player [data-act="mute"]').first().click();
+    await page.evaluate(() => { __course.state.data.a['c1-who'] = 'i'; });   // the intro already heard: the four open for a choice at once
+    await goTo(page, 'c1-who');
+    await page.waitForFunction(() => !!document.querySelector('.t-wd__panel:not([aria-disabled])'), null, { timeout: 15000 });
+    await page.locator('.t-wd__panel').first().click();
+    await page.waitForFunction(() => window.__vo.some(v => v.file === 'C1-07'), null, { timeout: 10000 });
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => ({ live: document.getElementById('live').textContent, heard: SF.audio.heard(COURSE.screens.find(s => s.id === 'c1-who').vo[0]) }));
+    await page.close(); return { ...r, errors };
+  };
+  const on = await run(false), muted = await run(true);
+  expect(on.heard).toBe(true); expect(on.live).not.toContain('you can’t tell by looking');   // heard in the voice: not read over it
+  expect(muted.heard).toBe(false); expect(muted.live).toContain('you can’t tell by looking');   // muted: the screen reader reads it
+  expect([...on.errors, ...muted.errors]).toEqual([]);
 });

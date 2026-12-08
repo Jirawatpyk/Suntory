@@ -10,8 +10,9 @@ window.COURSE = {
      { 'C2-05': [[6.4, 'Take one side away']] }. Only lines whose screen shows something at a phrase need one (a trait, a lesson, the side
      of the triangle that is taken away: tools/cues.cjs lists them). A line with no entry is timed evenly over its recording.
      From the recordings' pauses (ffmpeg silencedetect, 8 Dec 2026): C1-07's second sentence starts after the 2.68–3.09 s pause (measured);
-     C1-08's name follows "In this story," (pause 0.87–1.11 s) and "it's", so 1.3 s is an estimate between pauses: to confirm by ear (AU-11). */
-  timing: { 'C1-07': [[3.09, 'Any of them']], 'C1-08': [[1.3, 'Erica']] },
+     C1-08's name follows "In this story," (pause 0.87–1.11 s) and "it's" (1.12–1.28 s), with a short gap before it: "Erica" from about 1.37 s
+     (a finer scan by the content check); to confirm by ear (AU-11). */
+  timing: { 'C1-07': [[3.09, 'Any of them']], 'C1-08': [[1.37, 'Erica']] },
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
   subtitle: 'Ethics & Compliance · Suntory Beverage & Food Asia',

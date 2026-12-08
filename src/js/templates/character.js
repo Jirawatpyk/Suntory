@@ -214,12 +214,12 @@
         current(-1); arrange(!!announce);
         ctx.main.classList.add('sf-main--worded');
         upTo(0);
-        if (announce) SF.chrome.announce(sc.vo[0].text);
+        if (announce && !SF.audio.heard(sc.vo[0])) SF.chrome.announce(sc.vo[0].text);   // read out only when it will not be heard (AU-30)
         var swept = false, any = false;
         ctx.listen(sc.vo, WAIT, function () { sc.vo.forEach(function (l, j) { upTo(j); }); reveal(); mark(); fact(); ctx.done(arguments[0]); },
           { before: mark,
             onLine: function (l, j) {
-              if (j > 0 && announce !== null) SF.chrome.announce(sc.vo[j].text);
+              if (j > 0 && announce !== null && !SF.audio.heard(sc.vo[j])) SF.chrome.announce(sc.vo[j].text);
               upTo(j);
               if (j === 0 && !swept && announce !== null) { swept = true; wait(520, function () { cue('is-sweep'); }); }   // the lens once the four are in their new place
             },
