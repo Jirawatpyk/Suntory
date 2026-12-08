@@ -200,7 +200,7 @@ SF.engine = (function () {
     SF.motion.index(main.querySelector('.sf-hero__cast'), '.sf-avatar');
     SF.motion.index(main.querySelector('.sf-home-list'), '.sf-progress, .sf-chapter');
     var still = main.querySelector('img.sf-hero__character');
-    function clip() { if (hm.clip && still.isConnected) SF.motion.clip(still, { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500 }); }   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
+    function clip() { if (hm.clip && still.isConnected) SF.motion.clip(still, { src: hm.clip.src, ratio: hm.clip.ratio, scale: hm.clip.scale, lift: hm.clip.lift, delay: 0, cutoff: 500, seen: veil }); }   // plays as soon as it has a frame, rising with the screen (3 Dec 2026); by 0.5 s at the latest, so 0.5 + 4.5 s ends by 5 s (MO-01)
     /* On a phone Start is drawn in a bar at the window's foot (course.css, LY-07). The bar, the room under the page and the scroll padding take
        its height from Start's, so a label the learner's own text size wraps onto a third line never stands above the bar. */
     var start = document.getElementById('home-go'), doc = document.documentElement;   // not 'go': that is this file's go()
