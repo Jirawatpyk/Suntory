@@ -77,7 +77,7 @@ test('every picture of the course is fetched, and later screens show theirs at o
   const errors = await openCourse(page);
   await page.locator('#gate-go').click();
   await page.waitForFunction(() => SF.preload.left() === 0 && SF.preload.count() > 0, null, { timeout: 60000 });
-  expect(await page.evaluate(() => SF.preload.count())).toBeGreaterThanOrEqual(150);   // the whole course (154 pictures on 8 Dec 2026)
+  expect(await page.evaluate(() => SF.preload.count())).toBeGreaterThanOrEqual(150);   // the whole course (155 pictures on 8 Dec 2026)
   let checked = 0;
   for (const id of LATER) {
     const i = await page.evaluate(sid => COURSE.screens.findIndex(s => s.id === sid), id);
