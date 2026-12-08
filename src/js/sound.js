@@ -55,7 +55,8 @@ SF.sound = (function () {
   }
   function build(name, at, over) {
     var v = ctx.createGain(), dest = v; v.connect(out); live.push(v);
-    if (buffers[name]) { var s = ctx.createBufferSource(); s.buffer = buffers[name]; v.gain.value = over ? 0.5 : 1; s.connect(v); s.start(at); return 'sample'; }
+    /* the over-voice half goes on a gain of its own: v stays at 1, as for a tone, so hush() fades it from where it is, with no jump */
+    if (buffers[name]) { var s = ctx.createBufferSource(), h = ctx.createGain(); s.buffer = buffers[name]; h.gain.value = over ? 0.5 : 1; s.connect(h); h.connect(v); s.start(at); return 'sample'; }
     var r = SOUNDS[name], k = K[name] * (over ? 0.5 : 1);
     if (r.lp) { var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = r.lp; f.connect(dest); dest = f; }
     r.n.forEach(function (n) {

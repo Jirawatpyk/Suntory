@@ -13,7 +13,7 @@
 const fs = require('fs'), path = require('path');
 const DIR = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'Audio'));
 const OUT = path.join(__dirname, '..', 'src', 'js', 'sound-samples.js');
-const SOUNDS = { tick: ['ui-select.wav', 40, 65], right: ['ui-correct.wav', 200, 255], wrong: ['ui-incorrect.wav', 180, 220], clue: ['ui-clue.wav', 260, 340] };   // ms
+const SOUNDS = { tick: ['ui-select.wav', 40, 60], right: ['ui-correct.wav', 200, 250], wrong: ['ui-incorrect.wav', 180, 220], clue: ['ui-clue.wav', 280, 320] };   // ms, the Style guide's ranges (Clue found: about 300)
 
 /* the fmt and data chunks of a RIFF WAV; anything else (a LIST chunk an encoder added) is left out of the copy the course gets */
 function read(file) {
