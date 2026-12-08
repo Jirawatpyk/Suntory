@@ -1,0 +1,47 @@
+// The recorded voice-over (AU-11, AU-16), in real time, not fast mode (fast mode times every line by its words and never asks for a file):
+// a recorded line plays from its own file to its end at its real length, its subtitle moves through its cues, and nothing falls back to the
+// word clock (AU-12). A browser that refused to play would show the "Sound didn't load" notice: this test fails then, instead of passing quietly.
+'use strict';
+const { test, expect } = require('@playwright/test');
+const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+
+/* Records each play() of a voice file and whether it was allowed, before the course loads. A play cut short by the course's own next line
+   or screen (AbortError) is not a refusal: audio.js treats it the same way. */
+const watchPlays = page => page.addInitScript(() => {
+  window.__vo = []; const P = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { const r = P.apply(this, arguments), rec = { file: (this.src.match(/\/(C\d-\d+)\.mp3/) || [])[1] || null };
+    if (rec.file) window.__el = this;
+    if (rec.file) { window.__vo.push(rec); if (r && r.then) r.then(() => { rec.ok = true; }, e => { rec.err = String(e); }); } return r; };
+});
+
+test('the welcome plays from its recording after the start gate, through to its end @AU-11 @AU-26 @AU-14', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  expect(await page.evaluate(() => window.__vo.length)).toBe(0);   // nothing before the press
+  await page.click('#gate-go');
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C0-01' && v.ok), null, { timeout: 10000 });
+  const t0 = Date.now();
+  await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 30000 });
+  const took = (Date.now() - t0) / 1000;
+  expect(took).toBeGreaterThan(6);   // the recording is 9.5 s; the word clock would give about 10.7 s, so also check it was the file that played
+  expect(await page.evaluate(() => ({ notice: document.querySelector('#notice').textContent.trim(), err: window.__vo.filter(v => v.err && !/AbortError/.test(v.err)).length }))).toEqual({ notice: '', err: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 1 plays from its recordings: C1-01 at its own length, then C1-02 as it ends, each with its own subtitle @AU-11 @AU-16 @AU-01', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go'); await goTo(page, 'c1-who');
+  const sub = () => page.evaluate(() => ((document.querySelector('.sf-subtitle:not([hidden])') || {}).textContent || '').trim());
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C1-01' && v.ok), null, { timeout: 10000 });
+  const t1 = Date.now(), one = await page.evaluate(() => window.__el.duration), s1 = await sub();
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C1-02' && v.ok), null, { timeout: 15000 });
+  const gap = (Date.now() - t1) / 1000; await page.waitForTimeout(300); const s2 = await sub();
+  expect(Math.abs(one - 5.83)).toBeLessThan(0.15);   // the element holds C1-01's own file (tools/vo.cjs: 5.83 s)
+  expect(gap).toBeGreaterThan(5.3); expect(gap).toBeLessThan(7.5);   // C1-02 starts as C1-01 ends, not on the word clock
+  expect(s1).toContain('Four colleagues'); expect(s2).toContain('Erica');
+  expect(await page.evaluate(() => ({ notice: document.querySelector('#notice').textContent.trim(), err: window.__vo.filter(v => v.err && !/AbortError/.test(v.err)).length }))).toEqual({ notice: '', err: 0 });
+  expect(errors).toEqual([]);
+});

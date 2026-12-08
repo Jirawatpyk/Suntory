@@ -95,7 +95,7 @@ SF.audio = (function () {
     cues = split(line.text, PHONE.matches ? CUE_PHONE : CUE_MAX); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
     var my = ++gen;
-    if (!line.silent && have(line.id)) {
+    if (!FAST && !line.silent && have(line.id)) {   // fast mode skips narration timing, a recording's too: every line is timed by its words (AU-16)
       mode = 'audio';
       if (!el) el = new Audio();
       el.muted = SF.state.muted;
@@ -104,7 +104,15 @@ SF.audio = (function () {
     } else toTimer();
     ticker = setInterval(tick, TICK); tick();
   }
+  var SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';   // 1 ms of silence
   return {
+    /* Called in the start gate's press (AU-14): the voice's one element plays a moment of silence inside the gesture, so a browser that allows
+       sound only from a gesture (iOS) lets it play later from a timer (the welcome starts 0.64 s after the press, AU-26). It is paused only if
+       it still holds the silence, so a line that has started meanwhile is never stopped. */
+    unlock: function () {
+      try { if (!el) el = new Audio(); if (el.src) return; el.src = SILENCE; var p = el.play(); var done = function () { if (el.src === SILENCE) el.pause(); };
+        if (p && p.then) p.then(done, function () {}); else done(); } catch (e) { /* never stops the course opening */ }
+    },
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
     cues: split, warp: warp,
     /* lines: [{ id, speaker, text }], or { speaker, text, silent: true }: a line with no voice and no id (AU-28: timed by its words, never a sound
