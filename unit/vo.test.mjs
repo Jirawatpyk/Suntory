@@ -11,10 +11,10 @@ const files = readdirSync(path.join(ROOT, 'src', 'media', 'audio')).filter(f => 
 const ids = JSON.parse(readFileSync(path.join(ROOT, 'test', 'fixtures', 'vo-script-v1.2.json'), 'utf8')).lines.map(l => l.id);
 const listed = (() => { const w = {}; vm.runInNewContext(readFileSync(path.join(ROOT, 'src', 'config.js'), 'utf8'), { window: w }); return w.COURSE_AUDIO; })();
 
-test('[AU-11] every audio file is an .mp3 named for a music loop, a VO script line or the priming silence, and the voice files are there', () => {
-  const bad = files.filter(f => !/^[\w-]+\.mp3$/.test(f) || !(/^music-[a-z]+\.mp3$/.test(f) || f === 'silence.mp3' || ids.includes(f.replace(/\.mp3$/, ''))));   // silence.mp3: the voice's priming in the gate's press (AU-14)
+test('[AU-11] every audio file is an .mp3 named for a music loop, an ambient loop, a VO script line or the priming silence, and the voice files are there', () => {
+  const bad = files.filter(f => !/^[\w-]+\.mp3$/.test(f) || !(/^(music|ambient)-[a-z]+\.mp3$/.test(f) || f === 'silence.mp3' || ids.includes(f.replace(/\.mp3$/, ''))));   // silence.mp3: the voice's priming in the gate's press (AU-14)
   expect(bad).toEqual([]);
-  expect(files.filter(f => !/^music-/.test(f)).length).toBeGreaterThan(0);   // a loop that checks nothing cannot pass
+  expect(files.filter(f => !/^(music|ambient)-/.test(f)).length).toBeGreaterThan(0);   // a loop that checks nothing cannot pass
 });
 
 test('[AU-11] src/config.js lists exactly the files in src/media/audio, so the course run from src plays what the package plays', () => {

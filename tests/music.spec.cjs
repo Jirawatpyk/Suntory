@@ -24,9 +24,9 @@ test('nothing at the gate or home; each chapter’s loop, lowered under the voic
 
   // Chapter 1: its loop starts and is lowered while the Narrator speaks
   const during = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-intro'); __course.state.data.m = Math.max(__course.state.data.m, i + 1); __course.engine.go(i + 1); return SF.music.state; });
-  assert.deepEqual([during.music, during.ducked, during.musicLevel], ['calm', true, 0.5]);
+  assert.deepEqual([during.music, during.ducked, during.musicLevel], ['calm', true, 0.316]);   // −10 dB (board "Background sound")
   await idle(); s = await st(); assert.deepEqual([s.music, s.ducked, s.musicLevel], ['calm', false, 1]);
-  check('[AU-18 AU-20] Chapter 1 plays its loop ("calm"); under the voice-over it is lowered by 6 dB (half the level) and comes back when the narration ends');
+  check('[AU-18 AU-20] Chapter 1 plays its loop ("calm"); under the voice-over it is lowered by 10 dB (a gain of 0.316) and comes back when the narration ends');
 
   const starts = s.starts; await go('c2-intro'); await go('c2-triangle'); await go('c3-bridge'); s = await st();
   assert.deepEqual([s.music, s.starts], ['calm', starts]);
@@ -80,19 +80,43 @@ test('nothing at the gate or home; each chapter’s loop, lowered under the voic
   await p.evaluate(() => __course.engine.home()); s = await st(); assert.deepEqual([s.music, s.ambient], [null, null]);
   check('[AU-18] the Final Assessment and course home have no music; the Final Takeaways do');
 
-  // a screen can override the chapter's music, and carry an ambient loop that stops when the learner leaves it
-  await p.evaluate(() => { const sc = COURSE.screens.find(s => s.id === 'c4-meet'); sc.ambient = 'office'; COURSE.screens.find(s => s.id === 'c4-trust').music = null; });
+  // a screen can override the chapter's music; the office room tone (c4-meet has it in the data) is not lowered under the voice, carries on
+  // to the next screen that has it, and stops on one that doesn't
+  await p.evaluate(() => { COURSE.screens.find(s => s.id === 'c4-trust').music = null; });
   s = await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.engine.go(i); const a = SF.music.state; return [a.music, a.ambient, a.ambientLevel, a.ducked, __course.audio.playing]; });
   assert.deepEqual(s, ['calm', 'office', 1, true, true]);   // read while the voice speaks: the music is lowered, the ambient sound is not
-  await go('c4-trust'); s = await st(); assert.deepEqual([s.music, s.ambient], [null, null]);
-  check('[AU-22] a screen may give its own music (or none) and an ambient loop, which is not lowered under the voice and stops when the learner leaves the screen');
+  await go('c4-trust'); s = await st(); assert.deepEqual([s.music, s.ambient], [null, 'office']);
+  await go('c5-intro'); s = await st(); assert.deepEqual(s.ambient, null);
+  check('[AU-22] a screen may give its own music (or none); the office room tone is not lowered under the voice, carries on to the next screen that has it and stops on one that does not');
 
   // the data check: every chapter names a known loop
   assert.deepEqual(await p.evaluate(() => COURSE.chapters.map(c => c.music).join()), 'calm,calm,calm,calm,tension,calm,calm,tension');
   assert.deepEqual(errors, []);
   { const dir = path.resolve(__dirname, '../src/media/audio'), list = await p.evaluate(() => window.COURSE_AUDIO);
-    for (const n of ['music-calm', 'music-tension']) { assert.ok(fs.existsSync(path.join(dir, n + '.mp3')), n + '.mp3 is missing'); assert.ok(list.includes(n), n + ' is not listed in config.js'); } }
-  check('[AU-23 SH-18] chapters 1 to 4, 6 and 7 use "calm", 5 and 8 "tension"; both loops are in media/audio and listed; no error is reported');
+    for (const n of ['music-calm', 'music-tension', 'ambient-office']) { assert.ok(fs.existsSync(path.join(dir, n + '.mp3')), n + '.mp3 is missing'); assert.ok(list.includes(n), n + ' is not listed in config.js'); } }
+  check('[AU-23 SH-18] chapters 1 to 4, 6 and 7 use "calm", 5 and 8 "tension"; both loops and the office room tone are in media/audio and listed; no error is reported');
   assert.ok(test.info().annotations.filter(a => a.type === 'check').length >= 11, 'fewer checks ran than the older file had');
+  await p.close();
+});
+
+test('in real time, from the files: on a Chapter 5 scene the office room tone plays from its file at full level while the music is 10 dB down under the voice; c5-debrief has none @AU-20 @AU-22', async ({ browser }) => {
+  const errors = [], p = watch(await newPage(browser), errors);
+  /* the loops' <audio> elements, made by music.js with new Audio(), are kept so the test can read them (a file:// page uses their volume) */
+  await p.addInitScript(() => { const A = window.Audio; window.__els = []; window.Audio = function (src) { const a = new A(src); window.__els.push(a); return a; }; window.Audio.prototype = A.prototype; });
+  await p.goto(courseUrl('')); await p.click('#gate-go');
+  await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-scene-1'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); });
+  await p.waitForFunction(() => { const a = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)); return a && !a.paused && a.currentTime > 0.5; }, null, { timeout: 15000 });
+  const s = await p.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 1500));   // the fades in (1 s) are done
+    const amb = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)), mus = window.__els.find(e => /music-tension\.mp3$/.test(e.src));
+    return { ambPlaying: !amb.paused, ambError: amb.error && amb.error.code, ambVol: +amb.volume.toFixed(2), musVol: mus && +mus.volume.toFixed(3), voice: SF.audio.playing };
+  });
+  assert.deepEqual(s, { ambPlaying: true, ambError: null, ambVol: 1, musVol: 0.316, voice: true });   // the Narrator is speaking on c5-scene-1
+  check('[AU-22 AU-20] the room tone plays from ambient-office.mp3 at its own level, not lowered; the music under the voice is at 0.316');
+  await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); });
+  await p.waitForFunction(() => { const a = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)); return a.paused || a.volume === 0; }, null, { timeout: 5000 });
+  assert.equal(await p.evaluate(() => SF.music.state.ambient), null);
+  check('[AU-22] on c5-debrief, which has none, the room tone fades out');
+  assert.deepEqual(errors, []);
   await p.close();
 });

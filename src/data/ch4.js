@@ -13,7 +13,7 @@
 (function () {
   var IMG = 'media/img/', P401 = IMG + 'p401.webp', ERICA = IMG + 'erica-home.webp';
   COURSE.built[4] = [
-    { id: 'c4-meet', template: 'meet', part: 'meet', title: 'Meet Erica', bg: P401,
+    { id: 'c4-meet', ambient: 'office', template: 'meet', part: 'meet', title: 'Meet Erica', bg: P401,
       layers: { size: [2128, 912], cx: 0.76, far: IMG + 'p401-far.webp', farSoft: IMG + 'p401-far-soft.webp', mid: IMG + 'p401-mid.webp', midSoft: IMG + 'p401-mid-soft.webp', near: IMG + 'p401-near.webp' },
       who: { img: ERICA, at: [74, -24, 116], front: true },   // her centre across, her feet (below the picture's foot: it cuts her at the thighs), her height, in % of the picture
       focus: { line: 0, back: 2 },   // the room goes soft at "This is Erica", sharp again for the colleague's line
@@ -25,7 +25,7 @@
         { id: 'C4-02', speaker: 'Erica', text: 'Leave it with me. I’ll sort it out.', bubble: { side: 'erica' } },
         { id: 'C4-03', speaker: 'Colleague', text: 'If Erica approved it, it must be okay.', bubble: { side: 'colleague' } }
       ] },
-    { id: 'c4-trust', template: 'meet', part: 'trust', title: 'Trust is never a control', bg: P401, crop: '80% 50%',
+    { id: 'c4-trust', ambient: 'office', template: 'meet', part: 'trust', title: 'Trust is never a control', bg: P401, crop: '80% 50%',
       who: { img: ERICA },
       alt: 'Erica, nearer, behind an approval slip. Her earlier approval is signed; the box for your own checks is empty.',
       slip: { rows: [{ text: 'Earlier approval', who: 'Erica', told: 'Erica, approved', line: 0, at: 'Trust is a good thing' }, { text: 'Your own checks', told: 'not yet checked', line: 0, at: 'your own checks' }] },

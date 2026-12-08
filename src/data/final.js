@@ -27,7 +27,7 @@
     ]
   }];
   COURSE.built.closing = [{
-    id: 'z-closing', template: 'closing', title: 'Closing', nextLabel: 'Finish',
+    id: 'z-closing', ambient: 'office', template: 'closing', title: 'Closing', nextLabel: 'Finish',
     bg: IMG + 'bg-team-area.webp', crop: '50% 50%',
     vo: [{ id: 'C9-04', speaker: N, text: 'Thank you for completing this course.' }]
   }];

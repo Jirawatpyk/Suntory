@@ -52,7 +52,7 @@
       ] },
       inbox: { at: 'Let’s see how you handle a busy morning', head: 'Three requests are waiting' } },
 
-    { id: 'c3-inbox', template: 'desk', title: 'Your inbox', unlockNext: 'answered', room: DESK,
+    { id: 'c3-inbox', ambient: 'office', template: 'desk', title: 'Your inbox', unlockNext: 'answered', room: DESK,
       hint: 'Your feedback will appear here after each decision.',
       intro: [
         { id: 'C3-02', speaker: N, text: 'Three requests are waiting in your inbox. For each one, choose Approve, or Pause and check.' }
@@ -89,7 +89,7 @@
           principles: ['Declare conflicts of interest', 'Respond to pressure appropriately'] }
       ] },
 
-    { id: 'c3-key', template: 'routine', title: 'An approval means you’ve done your checks', room: DESK, inbox: 'c3-inbox',
+    { id: 'c3-key', ambient: 'office', template: 'routine', title: 'An approval means you’ve done your checks', room: DESK, inbox: 'c3-inbox',
       vo: [
         { id: 'C3-08', speaker: N, text: 'An approval means you’ve done your checks. It’s never a routine click.' },
         { id: 'C3-09', speaker: N, text: 'Now, meet someone everyone trusted to do these checks.' }

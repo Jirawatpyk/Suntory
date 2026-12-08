@@ -23,21 +23,21 @@
     cols: [0, 51, 112, 174, 239, 301, 364, 420], rows: [38, 129, 220, 309, 400, 470], note: { text: 'Leave left: 20 days', col: 4, row: 4 },
     said: 'The wall calendar for December 2026, with a note in pen: Leave left: 20 days.' };
   COURSE.built[5] = [
-    { id: 'c5-scene-1', template: 'scene', title: 'Moment 1', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(1),
+    { id: 'c5-scene-1', ambient: 'office', template: 'scene', title: 'Moment 1', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(1),
       cast: [{ img: E04, left: 46, bottom: 2, height: 88, shadow: { left: 44, width: 16 }, cut: { upright: 55 } }],
       alt: 'Erica at her desk, holding an invoice.',
       vo: [{ id: 'C5-01', speaker: 'Erica', text: 'This one’s from Kestrel Supplies. I’ll process it personally.', bubble: { left: 59, top: 10, side: 'left', upright: { left: 66, top: 12 } } }] },
-    { id: 'c5-scene-2', template: 'scene', title: 'Moment 2', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(2), grade: 1,
+    { id: 'c5-scene-2', ambient: 'office', template: 'scene', title: 'Moment 2', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(2), grade: 1,
       cast: [{ img: E01, left: 45.8, bottom: 2, height: 88, shadow: { left: 44, width: 16 }, cut: { upright: 52.8, phone: 48.5 } }],
       alt: 'Erica beside her desk, a folder in her hand.',
       vo: [
         { id: 'C5-02', speaker: 'Colleague', text: 'Kestrel again? That’s the third invoice this month.', bubble: { left: 74, top: 3, upright: { left: 66, top: 3 } } },
         { id: 'C5-03', speaker: 'Erica', text: 'They’re very reliable.', bubble: { left: 59, top: 12, side: 'left', upright: { left: 66, top: 12 } } }] },
-    { id: 'c5-scene-3', template: 'scene', title: 'Moment 3', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(3), grade: 2,
+    { id: 'c5-scene-3', ambient: 'office', template: 'scene', title: 'Moment 3', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(3), grade: 2,
       cast: [{ img: E02, left: 45.8, bottom: 2, height: 88, shadow: { left: 44, width: 16 }, cut: { upright: 55.7, phone: 50.5 } }],
       alt: 'Erica on her mobile phone, one hand on her hip.',
       vo: [{ id: 'C5-04', speaker: 'Erica', text: 'Kestrel need paying today, or they’ll stop work. I’ll release it now.', bubble: { left: 59, top: 9, side: 'left', upright: { left: 66, top: 12 } } }] },
-    { id: 'c5-scene-4', template: 'scene', title: 'Moment 4', bg: DESK, size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(4), grade: 3,
+    { id: 'c5-scene-4', ambient: 'office', template: 'scene', title: 'Moment 4', bg: DESK, size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(4), grade: 3,
       zoom: { x: 56.5, y: 38, s: 1.9, phone: { x: 57, y: 30, s: 2.2 } },   // close on Erica's screen
       surfaces: [{ kind: 'record', layer: 'near', w: 520, h: 310, quad: [[962, 207], [1478, 196], [1470, 512], [948, 500]],
         title: 'Supplier record', name: 'Kestrel Supplies',
@@ -46,20 +46,20 @@
         said: 'Erica’s screen shows the supplier record for Kestrel Supplies. Bank account ending 4417, crossed out. New account ending 9032. Changed by Erica. Verified by: nobody.' }],
       alt: 'Close on Erica’s screen: the supplier record for Kestrel Supplies, with a new bank account.',
       vo: [{ id: 'C5-05', speaker: 'Narrator', text: 'A new bank account for Kestrel. Erica updates it herself.' }] },
-    { id: 'c5-scene-5', template: 'scene', title: 'Moment 5', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(5), grade: 4,
+    { id: 'c5-scene-5', ambient: 'office', template: 'scene', title: 'Moment 5', bg: OFFICE, size: OFFICE_SIZE, layers: OFFICE_LAYERS, cut: CUT, moment: moment(5), grade: 4,
       cast: [{ img: E05, left: 46, bottom: 2, height: 88, shadow: { left: 44, width: 16 }, cut: { upright: 55 } }],
       alt: 'Erica waves a single quotation, smiling.',
       vo: [
         { id: 'C5-06', speaker: 'Colleague', text: 'Did we get other quotes for this one?', bubble: { left: 74, top: 3, upright: { left: 66, top: 3 } } },
         { id: 'C5-07', speaker: 'Erica', text: 'No need. Kestrel always gives us the best price.', bubble: { left: 58, top: 12, side: 'left', upright: { left: 64, top: 14 } } }] },
-    { id: 'c5-scene-6', template: 'scene', title: 'Moment 6', bg: DESK, crop: '0% 50%', size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(6), grade: 5,
+    { id: 'c5-scene-6', ambient: 'office', template: 'scene', title: 'Moment 6', bg: DESK, crop: '0% 50%', size: DESK_SIZE, layers: DESK_LAYERS, cut: CUT, moment: moment(6), grade: 5,
       surfaces: [CALENDAR],
       cast: [{ img: E06, left: 36, bottom: -80, height: 172, cut: { upright: 78 } }],   // nearer: from the waist up; on an upright tablet at the right, clear of the calendar's note
       alt: 'Erica at her desk beside the wall calendar, laughing tiredly.',
       vo: [
         { id: 'C5-08', speaker: 'Manager', text: 'Erica, you’ve still got twenty days of leave. Take a break.', bubble: { left: 72, top: 3, upright: { left: 4, top: 66 } } },
         { id: 'C5-09', speaker: 'Erica', text: 'Maybe next month. There’s too much to do.', bubble: { left: 57, top: 10, side: 'left', upright: { left: 4, top: 66 } } }] },
-    { id: 'c5-reflect', template: 'reflect', title: 'Each moment looked normal', bg: DESK, crop: '0% 50%', size: DESK_SIZE, layers: DESK_LAYERS, surfaces: [CALENDAR], grade: 6,
+    { id: 'c5-reflect', ambient: 'office', template: 'reflect', title: 'Each moment looked normal', bg: DESK, crop: '0% 50%', size: DESK_SIZE, layers: DESK_LAYERS, surfaces: [CALENDAR], grade: 6,
       alt: 'The six moments side by side over Erica’s desk, joined by a line.',
       frames: [{ bg: OFFICE, who: E04, pos: '78% 60%' }, { bg: OFFICE, who: E01, pos: '72% 55%' }, { bg: OFFICE, who: E02, pos: '75% 55%' },
         { bg: DESK, screen: true, pos: '56% 38%' }, { bg: OFFICE, who: E05, pos: '78% 60%' }, { bg: DESK, who: E06, pos: '12% 30%' }],
@@ -69,7 +69,7 @@
        Six clues, one for each moment's warning sign, in the order the moments showed them; four decoys (board D1, D2). The cards say only
        what the learner saw: Erica's scheme is revealed in Chapter 8 (user, 4 Dec 2026). Every on-screen word here is a DxT draft except
        the clue labels and principles (storyboard v5.2) and the question (storyboard v5.2, VO script v1.2). */
-    { id: 'c5-hunt', template: 'hunt', title: 'Find the clues', bg: DESK, size: DESK_SIZE, unlockNext: 'answered', wait: 'Find the six clues, then answer.',
+    { id: 'c5-hunt', ambient: 'office', template: 'hunt', title: 'Find the clues', bg: DESK, size: DESK_SIZE, unlockNext: 'answered', wait: 'Find the six clues, then answer.',
       alt: 'Erica’s desk: her screen with her inbox, sticky notes, a letter tray, a desk phone, a mug, a notebook and the wall calendar.',
       surfaces: [CALENDAR,
         { kind: 'mail', w: 520, h: 310, quad: [[962, 207], [1478, 196], [1470, 512], [948, 500]], title: 'Inbox · Erica',
