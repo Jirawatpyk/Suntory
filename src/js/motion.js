@@ -55,8 +55,7 @@ SF.motion = (function () {
      centred with translateX(-50%)), not its rect, because the still's rise is on the separate translate property. Where the Style guide
      crops the still (a phone: clip-path inset(0 0 calc(100% - Npx) 0)), the clip is cut at the same line. It plays once and stops on its
      last frame, its own starting pose.
-     One of the two is seen, never both in turn: the clip's pose is not quite the still's (course home: the folder is held higher), so a
-     swap after the still had shown would jump. Both wait unseen (t-pending) until the clip has a frame or the cut-off passes; then the one
+     One of the two is seen, never both in turn: a clip's pose need not be its still's, so a swap after the still had shown could jump. Both wait unseen (t-pending) until the clip has a frame or the cut-off passes; then the one
      chosen rises into place (t-shown). Where it loads at once, as from a package, that is the screen's own timing.
      o.seen: the still is already on screen and in place (course home under the start gate's veil, SH-37), so hiding it to wait would make
      her vanish and rise again. The still stays until the clip has drawn its first frame over it (course home's still is that frame), then
@@ -108,12 +107,13 @@ SF.motion = (function () {
       if (took || !v.isConnected) return;
       if (Date.now() - born > o.cutoff) { drop(); return; }   // too late: the screen is in place and the learner is reading
       took = true; fit();
-      if (seen) { v.classList.remove('t-pending'); drawn(function () { if (v.isConnected) img.classList.add('t-still'); }); }   // over the still, then the still goes
+      var under = function () { if (v.isConnected) img.classList.add('t-still'); };
+      if (seen) { v.classList.remove('t-pending'); drawn(under); }   // over the still, then the still goes (or once it plays, below)
       else { img.classList.remove('t-pending'); img.classList.add('t-still'); show(v); }
       setTimeout(function () {
         if (!v.isConnected || !on()) return;
         try { v.currentTime = 0; } catch (e) {}
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
+        var p = v.play(); if (p && p.then) p.then(function () { if (seen) under(); }, function () {});
       }, Math.max(0, o.delay - (Date.now() - born)));
     }
     if (v.readyState >= 2) ready(); else v.addEventListener('loadeddata', ready, { once: true });
