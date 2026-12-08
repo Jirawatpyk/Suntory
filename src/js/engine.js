@@ -74,7 +74,8 @@ SF.engine = (function () {
      opens: on a first visit (and a return whose place is course home, and a review visit) course home itself, drawn at its end, still, out of
      reach and silent, Erica sharp and the rest soft; on a return to a chapter, that chapter's opening picture. The press lifts the card away
      and clears the veil onto course home (one motion: home was there all along), or goes straight to the place. Nothing on the gate loops, so
-     it has no pause button (G2); the card has no eyebrow, the header says it (G3). Board "Welcome back on a phone" (2 Dec 2026): a return visit
+     it has no pause button (G2); the card has no eyebrow, the header says it (G3). A first visit's button opens the course, so it says so, and
+     course home's own Start course comes next (G7, decided by DxT 8 Dec 2026). Board "Welcome back on a phone" (2 Dec 2026): a return visit
      says where the place is, under "Welcome back" and on the button. */
   function gate() {
     var at = S().c, resume = restored && at > -1, place = resume ? chapterOf(Math.min(at, S().m, screens().length - 1)) : null;
@@ -90,7 +91,7 @@ SF.engine = (function () {
       row('volume-2', 'Turn your sound on, or use subtitles. Background music can be switched off in Help.') +
       row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.')) +
       row('check', 'Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.') + '</ul>' +
-      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg t-gate__row" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section></div>';
+      '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg t-gate__row" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Open the course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section></div>';
     /* The backdrop: a return to a chapter over its opening picture (G4); otherwise course home, drawn under the veil and woken by the press. */
     var ch = typeof place === 'number' ? COURSE.chapters[place - 1] : null, wake = null;
     if (resume && ch && ch.img) setMain('', '<div class="t-gate__place-pic">' + SF.img(ch.img, ch.crop) + (ch.who ? '<img class="t-gate__who" src="' + SF.asset(ch.who) + '" alt="">' : '') + '</div>');
