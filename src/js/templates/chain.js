@@ -1,4 +1,4 @@
-/* T13 ControlChain (board "Chapter 3 redesign", approved 6 Dec 2026; rules DK-02 to DK-04). Chapter 3's bridge, c3-bridge: C3-01 as a
+/* T13 ControlChain (board "Chapter 3 redesign", approved 6 Dec 2026; rules DK-02 to DK-04, DK-15). Chapter 3's bridge, c3-bridge: C3-01 as a
    drawing that builds with the line, its words beside it in a column.
    - The Fraud Triangle as Chapter 2 leaves it (navy sides, the pale fill, the word, the numbered sides; Opportunity in blue with its label).
    - At `path` the Opportunity side straightens into a line of five checkpoints; a request travels it and is ticked at each, except the
@@ -101,8 +101,18 @@
       var duties = q('.t-chain__duties'), was = null;
       function show(f, seen) {
         var act = null; acts.forEach(function (a) { if (f >= a[1]) act = a[0]; });
-        var turn = act !== was && !seen, h0 = turn ? duties.getBoundingClientRect().height : null;
-        beats.forEach(function (b) { b[0].classList.toggle('is-on', f >= b[1]); });
+        var turn = act !== was && !seen, h0 = turn ? duties.getBoundingClientRect().height : null, come = null;
+        beats.forEach(function (b) {
+          if (!seen && f >= b[1] && !b[0].classList.contains('is-on') && b[0].matches('.t-chain__lesson, .t-chain__duty')) come = b[0];   // the last part of the column to arrive
+          b[0].classList.toggle('is-on', f >= b[1]);
+        });
+        /* where the column is under the drawing and the page scrolls (a phone, a low window held wide), the lesson and each duty are brought into
+           view above the docked subtitle as they arrive, once each has risen into place; where they are in view already (a desktop, an upright
+           tablet) the page stays (DK-15, LY-12) */
+        if (come && !turn) {
+          var el = come, look = function () { if (el.isConnected && el.classList.contains('is-on') && !SF.chrome.clear(el)) SF.chrome.show(el, el, { bar: true }); };
+          Promise.all(el.getAnimations().map(function (x) { return x.finished; })).then(look, function () {});
+        }
         acts.forEach(function (a) { root.classList.toggle(a[0], a[0] === act || (a[0] === 'is-line' && !!act)); });   // the line stays under the sheet and the inbox (the duties' chips)
         if (!turn) return;
         was = act;

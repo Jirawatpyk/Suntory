@@ -448,14 +448,16 @@ SF.chrome = (function () {
   /* Bring what has just arrived into view (answers, a feedback, the request that was opened). `last` comes into view as far as it can without the top of
      `first` being pushed out (so a feedback taller than the room is shown from its top). Nothing above `first` is left cut in half under the header.
      Used by every template, at every size where the page scrolls. Not called while a line is only playing: the page is moved for the
-     learner only when something arrives (an item of the line that arrives under a scene's picture counts, T03). */
-  function show(first, last, o) {   // o: { instant: no smooth scroll, for what was just drawn (the review list opened at a question) }
+     learner only when something arrives (an item of the line that arrives under a scene's picture counts, T03, and the bridge's lesson and duties, DK-15). */
+  function show(first, last, o) {   // o: { instant: no smooth scroll, for what was just drawn (the review list opened at a question); bar: the room ends above a
+                                    // subtitle docked over the page (as clear() measures), for what arrives while a line plays (the bridge's duties, DK-15) }
     if (!first || !first.isConnected) return;
     last = last && last.isConnected ? last : first;
     /* in a very short window the footer scrolls with the page (LY-14). When an answer given from the keyboard has sent focus on to Next
        (focusNext), Next comes into view with what arrived, even where that pushes the top of a tall feedback above the window, so the
        focus is seen (WCAG 2.4.7; a11y review of Chapter 8, 6 Dec 2026). A tap or a click leaves no focus ring: the feedback keeps its top. */
-    var key = keyedNext(), r = room(), a = first.getBoundingClientRect();
+    var key = keyedNext(), r = room(), a = first.getBoundingClientRect(), bar = o && o.bar && document.querySelector('.sf-subtitle.is-docked:not([hidden])');
+    if (bar) r.bottom = Math.min(r.bottom, bar.getBoundingClientRect().top - 12);
     /* Not while keyboard focus rests on a header or footer control that scrolls with the page (a very short window, LY-17) and was not sent
        there by the answer itself: moving the page for what arrived would take the focused control out of the window (c2-ask's answers opening
        while the learner tabs through the footer, a11y review of #102, 7 Dec 2026; as TK-04's bring()). */
