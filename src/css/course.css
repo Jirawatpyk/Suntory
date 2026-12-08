@@ -1300,6 +1300,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 @keyframes t-in-left { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-light { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: .55; } }
 @keyframes t-drift { 0%, 100% { translate: 0 0; } 50% { translate: -36px 0; } }
+@keyframes t-glow-once { 0% { opacity: 0; scale: 1; } 25%, 75% { opacity: 1; scale: 1.04; } 50% { opacity: .6; scale: 1; } 100% { opacity: 0; scale: 1; } }   /* two pulses, then gone (Next, MO-22) */
 @keyframes t-glow  { 0% { opacity: 0; scale: 1; } 16.7%, 50%, 83.3% { opacity: 1; scale: 1.04; } 33.3%, 66.7% { opacity: .6; scale: 1; } 100% { opacity: 1; scale: 1; } }   /* three pulses, then still at full strength */
 @media (prefers-reduced-motion: no-preference) {
   /* A headline word by word (MO-03): each word rises into place in sf-dur-word, sf-step-word after the one before; the data's marked word
@@ -1332,6 +1333,11 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   /* Start glows three times when the welcome has played through, then keeps a still ring until the learner leaves course home (chosen
      3 Dec 2026): a ring outside the button, so the focus ring is untouched; the pulses take 4.2 s, then nothing moves. */
   .sf-motion #home-go { position: relative; isolation: isolate; }
+  /* Next glows once when it first opens on a screen (MO-22; Style guide 2.24.0, PlayerBar): Start's ring, two pulses, then gone (2.8 s); it is
+     the bar's own motion, so Pause does not hold it, and the footer is drawn again on the next screen, so it never comes along */
+  .sf-motion #ftr [data-act="next"] { position: relative; isolation: isolate; }
+  .sf-motion #ftr [data-act="next"].is-ready::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; animation: t-glow-once calc(2 * var(--sf-dur-light)) var(--sf-ease-in-out) both; }
+  @media (forced-colors: active) { .sf-motion #ftr [data-act="next"].is-ready::after { content: none; } }   /* high contrast draws it as a second black ring beside the system focus outline (a11y review): Next turning available says it there */
   .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; opacity: 1; animation: t-glow calc(3 * var(--sf-dur-light)) var(--sf-ease-in-out) backwards; }
 
   /* A clip over its still (MO-05; src/js/motion.js clip()): the still keeps its box, crop and alt text but is not seen, and does not move,
