@@ -410,7 +410,7 @@ test.describe('with motion', () => {
     expect(n).toBe(5); expect(errors).toEqual([]);
   });
 
-  test('a window held wide at real timing: the subtitle stays under the drawing, never docks, never covers a checkpoint and ends above the footer @DK-15 @AU-01', async ({ page }) => {
+  test('a window held wide at real timing: the subtitle stays under the drawing, never docks, never covers what the drawing shows (the checkpoints, the request’s rows, the laptop) and ends above the footer @DK-15 @AU-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); let n = 0;
     for (const vp of [{ width: 900, height: 600 }, { width: 768, height: 500 }]) {
       const w = vp.width + ' × ' + vp.height;
@@ -422,8 +422,10 @@ test.describe('with motion', () => {
           if (b && b.textContent.trim()) { const r = b.getBoundingClientRect(); window.__seen++;
             if (b.classList.contains('is-docked')) __bad.push('docked');
             if (r.bottom > ftr.getBoundingClientRect().top + 1) __bad.push('under the footer ' + Math.round(r.bottom));
-            if (!root.classList.contains('is-doc')) document.querySelectorAll('.t-ch__gates.is-on .t-ch__disc').forEach(d => { const c = d.getBoundingClientRect();
-              if (c.bottom > r.top && c.top < r.bottom && c.right > r.left && c.left < r.right) __bad.push('over a checkpoint'); }); }
+            /* what the drawing shows in front: the checkpoints, then the request's rows, then the laptop */
+            const front = root.classList.contains('is-tray') ? '.t-ch__tray.is-on .t-ch__tray-in' : root.classList.contains('is-doc') ? '.t-ch__row.is-on' : '.t-ch__gates.is-on .t-ch__disc';
+            document.querySelectorAll(front).forEach(d => { const c = d.getBoundingClientRect();
+              if (c.bottom > r.top && c.top < r.bottom && c.right > r.left && c.left < r.right) __bad.push('over ' + front); }); }
           if (!root.classList.contains('is-tray') || SF.audio.playing) requestAnimationFrame(look); })(); });
       await page.waitForFunction(() => document.querySelector('.t-chain').classList.contains('is-tray') && !SF.audio.playing, null, { timeout: 90000 });
       const r = await page.evaluate(() => ({ bad: [...new Set(__bad)], seen: __seen, scroll: scrollY }));
