@@ -83,7 +83,8 @@ SF.preload = (function () {
   function clip1(base) {
     var file = SF.motion && SF.motion.source ? SF.motion.source(base) : null;
     done[base] = 1;
-    if (!file || clips[file] || !window.fetch || !window.URL || !URL.createObjectURL) return;
+    /* not from disk: the files come at once there, and Chromium refuses fetch() on file:// with a console error */
+    if (!file || clips[file] || location.protocol === 'file:' || !window.fetch || !window.URL || !URL.createObjectURL) return;
     busy++;
     var ctl = window.AbortController ? new AbortController() : null, end = function () { delete flying[base]; busy--; pump(); };
     flying[base] = { src: new URL(SF.asset(file), location.href).href, cancel: function () { if (ctl) ctl.abort(); } };
@@ -100,9 +101,12 @@ SF.preload = (function () {
     var m = document.getElementById('main'), shown = {};
     if (m) [].forEach.call(m.querySelectorAll('img, video'), function (el) { shown[el.src] = 1; });
     Object.keys(flying).forEach(function (p) {
-      var f = flying[p]; if (shown[f.src]) return;
+      var f = flying[p];
+      /* a clip the screen shows is stopped too: a <video> shares no fetch(), so both would load it side by side and halve what its 1 s has;
+         the screen loads it, and it is not fetched again */
+      if (f.cancel) { delete flying[p]; busy--; f.cancel(); if (!shown[f.src]) delete done[p]; return; }
+      if (shown[f.src]) return;
       delete flying[p]; delete done[p]; busy--;
-      if (f.cancel) { f.cancel(); return; }   // a clip
       f.onload = f.onerror = null; f.removeAttribute('src');   // a picture with no address: the browser drops the request
       held.splice(held.indexOf(f), 1);
     });
