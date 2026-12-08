@@ -162,8 +162,11 @@ test('after the start gate\'s press Erica stays seen: the still until the clip h
       if (missing) COURSE.home.clip = Object.assign({}, COURSE.home.clip, { src: 'media/video/missing.webm' });
       window.__f = []; let t0 = 0;
       const seen = el => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+      /* the clip's own frames, where the browser reports them (requestVideoFrameCallback): an opacity of 1 does not mean it has drawn yet */
+      window.__drawn = null; let watched = null;
       const tick = () => {
         const img = document.querySelector('img.sf-hero__character'), v = document.querySelector('video.t-clip');
+        if (v && v !== watched && v.requestVideoFrameCallback) { watched = v; v.requestVideoFrameCallback(() => { if (__drawn === null) __drawn = __f.length; }); }
         __f.push({ t: performance.now() - t0, still: img ? seen(img) : 0, clip: v ? seen(v) : 0, rise: !!(v && v.getAnimations().some(a => a.animationName === 't-rise')) || !!(img && img.classList.contains('t-shown')) });
         if (performance.now() - t0 < 2500) requestAnimationFrame(tick);
       };
@@ -176,6 +179,10 @@ test('after the start gate\'s press Erica stays seen: the still until the clip h
     expect(f.length, label + ': frames sampled').toBeGreaterThan(10);
     expect(f.filter(x => Math.max(x.still, x.clip) < 0.95).map(x => Math.round(x.t)), label + ': frames where Erica is not fully seen').toEqual([]);
     expect(f.some(x => x.rise), label + ': nothing rises again').toBe(false);
+    /* the still goes only two page frames after the clip's first drawn frame: hidden at that frame, Erica was gone for one frame in Chromium
+       (a blink; user, 8 Dec 2026, seen frame by frame in a capture of the screen) */
+    const drawn = await page.evaluate(() => __drawn), gone = f.findIndex(x => x.still < 0.05);
+    if (gone > -1 && drawn !== null) expect(gone - drawn, label + ': page frames between the clip’s first frame and the still going').toBeGreaterThanOrEqual(2);
     if (missing || browserName === 'webkit') expect(r, label).toEqual({ clip: false, still: '1' });   // WebKit never tries a clip
     else expect([{ clip: true, still: '0' }, { clip: false, still: '1' }], label).toContainEqual(r);   // the clip took over and the still went under it; or, with no frame by the cut-off (a loaded machine), the still stayed
     expect(errors.filter(e => !/missing\.webm|ERR_FILE_NOT_FOUND|Failed to load/.test(e))).toEqual([]);
