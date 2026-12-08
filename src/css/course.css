@@ -58,9 +58,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* A window 768 to 1023 px wide held wide (over 430 px high): the subtitle sits under the picture (below), and the room for it is kept from the
    start, so a screen opens at its final size: the bar fits in its place and does not dock. Without it the picture opened wide and shrank when the first
    line docked the bar and the main area took the bar's room (852 to 803 px at 900 x 600; 8 Dec 2026, as T17 in #108). The room is the screen's tallest
-   bar (--sf-sub-h, measured by SF.chrome.subRoom() as the scene opens; one line, 49 px, until then) and 6 px: the bar then ends 12 px above the footer,
-   8 px from where it would dock, and a one-line screen keeps the size it had. If the bar docks after all (a learner's own text spacing), the main
-   area's room takes over from this one, in a rule of its own so a browser without :has() keeps it. With Subtitles off the picture takes the room.
+   bar (--sf-sub-h, measured by SF.chrome.subRoom() as the scene opens; one line, 49 px, until then) and 6 px: the bar then ends about 4 px above the
+   footer, where it ended before once its lines were over, and each screen keeps the size it had. That 6 px is also what the main area's room adds
+   when a bar docks, so if one docks after all (a learner's own text spacing) the picture keeps its size: that room takes over from this one, in a rule of its own so a browser without :has() keeps it. With Subtitles off the picture takes the room.
    What is laid over the picture is placed in the picture's own box, so the bar under it moves none of it. */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 431px) {
   .t-scene { --t-scene-sub: calc(var(--sf-sub-h, 49px) + 6px); width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - var(--t-scene-sub)) * 1232 / 554)); }
