@@ -1,11 +1,11 @@
 /* Pictures loaded ahead (spec LMS-24; user, 8 Dec 2026). A screen asks for its pictures only when it opens, and a host that is slow to send
    a file the first time (the Preview's: about 1 s before the first byte, 8 Dec 2026) made every scene's picture arrive late. So from the
-   moment the learner opens the course, every picture of the course is fetched in the background, in course order from where the learner
-   is, at most two at a time, and none is started while a picture of the screen on view is still loading (a picture a screen draws as a
+   moment the start gate shows, every picture of the course is fetched in the background, in course order from where the learner is (each
+   chapter's opening screen right after the learner's own), at most two at a time, and none is started while a picture of the screen on view is still loading (a picture a screen draws as a
    CSS background is not waited for); when a screen opens, one on its way that the screen does not show is stopped and fetched later. A picture fetched here is held for the visit: an <img>
    with the same address in this page then takes it with no request at all.
    Pictures only (about 7 MB for the whole course, once per visit): a clip shows its still picture first, which is loaded here, and the
-   narration and music load as they play. The engine calls start() at the start gate, from() at each screen and course home; list() is
+   narration and music load as they play. The engine calls start() when the start gate is drawn, from() at each screen and course home; list() is
    pure, for the unit tests. A file that fails is skipped: its screen asks for it again in the usual way. */
 var SF = window.SF || (window.SF = {});
 SF.preload = (function () {
@@ -21,25 +21,26 @@ SF.preload = (function () {
     if (Array.isArray(v)) v.forEach(function (x) { paths(x, out, seen, walked); });
     else Object.keys(v).forEach(function (k) { paths(v[k], out, seen, walked); });
   }
-  /* The course's pictures in the order a learner at screen `from` meets them: that screen, the screens after it, then the screens before it
-     (Back, course home's Review answers). Each once. `chapters`: COURSE.chapters (a screen's `chapter` is a number, or a section's key). */
+  /* The course's pictures in the order a learner at screen `from` meets them: that screen; then the opening screen of every chapter and
+     section (where the Chapters menu leads, so a jump finds its pictures there; user, 8 Dec 2026); then the screens after `from`, then the
+     screens before it (Back, course home's Review answers). Each once. `chapters`: COURSE.chapters (a screen's `chapter` is a number, or a
+     section's key). */
   function list(screens, chapters, from) {
     var out = [], seen = {}, walked = [], n = screens.length, start = Math.max(0, Math.min(from | 0, n - 1));
-    for (var k = 0; k < n; k++) {
-      var sc = screens[(start + k) % n], ch = typeof sc.chapter === 'number' && chapters ? chapters[sc.chapter - 1] : null;
-      if (ch) paths(ch, out, seen, walked);
-      paths(sc, out, seen, walked);
-    }
+    function one(sc) { var ch = typeof sc.chapter === 'number' && chapters ? chapters[sc.chapter - 1] : null; if (ch) paths(ch, out, seen, walked); paths(sc, out, seen, walked); }
+    if (n) one(screens[start]);
+    for (var i = 0; i < n; i++) if (i === 0 || String(screens[i].chapter) !== String(screens[i - 1].chapter)) one(screens[i]);
+    for (var k = 1; k < n; k++) one(screens[(start + k) % n]);
     return out;
   }
 
-  var queue = [], held = [], done = {}, flying = {}, busy = 0, on = false;
+  var queue = [], held = [], done = {}, flying = {}, busy = 0, on = false, loaded = false;
   /* The screen's pictures still loading. One that has already been waited for WAIT_CAP is not waited for again: a picture that never ends
      (a broken connection, a lazy one off the page) would otherwise stop the queue for good. */
   function pending() { var m = document.getElementById('main'); return m ? [].filter.call(m.querySelectorAll('img'), function (i) { return !i.complete && !i._sfWaited; }) : []; }
   /* The screen on view goes first: wait for its own pictures (or WAIT_CAP), then fetch the next of the queue. */
   function pump() {
-    if (!on) return;
+    if (!on || !loaded) return;
     while (busy < AT_ONCE && queue.length) {
       var wait = pending();
       if (wait.length) { busy++; hold(wait); return; }
@@ -77,6 +78,11 @@ SF.preload = (function () {
     queue = list(COURSE.screens, COURSE.chapters, i).filter(function (p) { return !done[p]; });
     setTimeout(pump, 0);   // after the screen that called has drawn its own pictures, so pending() sees them
   }
-  function start(i) { if (on) return; on = true; from(i); }
+  /* Not before the page has loaded: a picture fetched before then holds back the page's load event (Chromium and Firefox), which the gate's
+     own pictures and fonts end and an LMS may wait for; behind a slow host 154 of them held it back over a minute (8 Dec 2026). */
+  function start(i) {
+    if (on) return; on = true; from(i);
+    if (document.readyState === 'complete') loaded = true; else window.addEventListener('load', function () { loaded = true; pump(); }, { once: true });
+  }
   return { list: list, start: start, from: from, count: function () { return held.length; }, left: function () { return queue.length + busy; } };
 })();

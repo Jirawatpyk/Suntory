@@ -15,12 +15,20 @@ test('[LMS-24] every picture the course names, each once, and every one of them 
   for (const p of all) { expect(p, p).toMatch(/^media\/img\/[^/]+\.(webp|jpg|jpeg|png)$/); expect(files.has(p.slice('media/img/'.length)), p).toBe(true); }
 });
 
-test('[LMS-24] the order a learner meets them: the screen they are on, the screens after it, then the ones before', () => {
+test('[LMS-24] the order a learner meets them: the screen they are on, every chapter’s opening, the screens after it, then the ones before', () => {
   const at = S.findIndex(s => s.id === 'c3-inbox'), from = P.list(S, C, at), mine = P.list([S[at]], C, 0);
   expect(mine.length).toBeGreaterThan(0);
   expect(from.slice(0, mine.length)).toEqual(mine);   // c3-inbox's own (its chapter card's, then the desk's) come first
-  const first = P.list(S, C, 0), c1 = P.list([S[0]], C, 0);
-  expect(from.indexOf(c1[0])).toBeGreaterThan(from.indexOf(mine[0]));   // Chapter 1's come after, at the end (Back, Review answers)
+  /* then the opening screen of every chapter and section, where the Chapters menu leads: each one's pictures before any later screen's */
+  const opens = S.map((s, i) => i).filter(i => i === 0 || String(S[i].chapter) !== String(S[i - 1].chapter));
+  expect(opens.length).toBeGreaterThanOrEqual(8);
+  const opened = new Set(opens.flatMap(i => P.list([S[i]], C, 0)));
+  const next = S.slice(at + 1).flatMap(sc => P.list([sc], C, 0)).find(p => !mine.includes(p) && !opened.has(p)), nextAt = from.indexOf(next);   // the first picture of a later screen that no opening shows
+  expect(nextAt).toBeGreaterThan(-1);
+  for (const i of opens) for (const p of P.list([S[i]], C, 0)) expect(from.indexOf(p), S[i].id + ' ' + p).toBeLessThan(nextAt);
+  const first = P.list(S, C, 0), c1 = S.slice(1, S.findIndex(s => s.chapter === 2)).flatMap(sc => P.list([sc], C, 0)).find(p => !opened.has(p) && !mine.includes(p));
+  expect(c1).toBeTruthy();
+  expect(from.indexOf(c1)).toBeGreaterThan(nextAt);   // a later Chapter 1 screen's pictures come at the end (Back, Review answers)
   expect(new Set(from)).toEqual(new Set(first));   // the same pictures whatever the start
   expect(P.list(S, C, 9999)).toEqual(P.list(S, C, S.length - 1));   // a place past the end is the last screen
   expect(P.list(S, C, -1)).toEqual(first);
@@ -34,6 +42,10 @@ test('[LMS-24] what is walked: nested data and the chapter card; clips, sound an
     { id: 'y', chapter: 'assessment', who: 'media/img/c.png' }];
   expect(P.list(screens, [{ n: 1, img: 'media/img/card.webp' }], 0)).toEqual(['media/img/card.webp', 'media/img/a.webp', 'media/img/a-far.webp', 'media/img/a-near.webp', 'media/img/c.png']);
   expect(P.list(screens, [{ n: 1, img: 'media/img/card.webp' }], 1)).toEqual(['media/img/c.png', 'media/img/card.webp', 'media/img/a.webp', 'media/img/a-far.webp', 'media/img/a-near.webp']);
+  /* a chapter of three screens and a second chapter: from the first screen, the second chapter's opening comes before the chapter's own later screens */
+  const two = [{ id: 'p', chapter: 1, bg: 'media/img/p.webp' }, { id: 'q', chapter: 1, bg: 'media/img/q.webp' }, { id: 'r', chapter: 1, bg: 'media/img/r.webp' }, { id: 's', chapter: 2, bg: 'media/img/s.webp' }, { id: 't', chapter: 2, bg: 'media/img/t.webp' }];
+  expect(P.list(two, [], 0)).toEqual(['media/img/p.webp', 'media/img/s.webp', 'media/img/q.webp', 'media/img/r.webp', 'media/img/t.webp']);
+  expect(P.list(two, [], 4)).toEqual(['media/img/t.webp', 'media/img/p.webp', 'media/img/s.webp', 'media/img/q.webp', 'media/img/r.webp']);
 });
 
 test('[LMS-24] listing the whole course is quick (it runs at every screen)', () => {

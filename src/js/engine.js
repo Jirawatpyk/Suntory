@@ -128,12 +128,14 @@ SF.engine = (function () {
       if (under.getAnimations) under.getAnimations({ subtree: true }).forEach(function (an) { try { an.finish(); } catch (e) { /* an endless one cannot finish: none on course home */ } });
       if (woken) { SF.chrome.setHeader('home'); wake(); }
     }
+    /* Pictures are loaded ahead from here, before the press (nothing plays: AU-14), from where the press leads: the kept place, or course home's
+       next screen (Chapter 1's first on a first visit). What the gate itself shows goes first (LMS-24). */
+    SF.preload.start(resume ? Math.min(at, S().m, screens().length - 1) : Math.min(S().m, screens().length - 1));
     var pressed = false;
     document.getElementById('gate-go').addEventListener('click', function () {
       if (pressed) return; pressed = true;   // a double press opens the course once
       SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
       var to = Math.min(at, S().m, screens().length - 1), moving = SF.motion.on();
-      SF.preload.start(to);   // every picture of the course, fetched in the background from here on, from the learner's place (LMS-24)
       if (resume) {   // the card lifts away, then the screen transition into the place, as on any screen
         if (!moving) { unveil(false); return go(to); }
         main.classList.add('t-veiled--leaving');
