@@ -160,12 +160,11 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
   assert.equal(await p.evaluate(() => document.querySelector('.t-tri').getAttribute('data-hot')), 'r');
   check('[CB-05] keyboard focus resting on an answer when the answers open shows its side taken away at once, not only once it moves');
   assert.deepEqual(await p.evaluate(() => { const bs = [...document.querySelectorAll('.t-tri__opt')], sub = document.querySelector('.sf-subtitle');
-    return { open: bs.every(b => !b.disabled && !b.hasAttribute('aria-disabled') && !b.hasAttribute('aria-describedby')), radio: getComputedStyle(bs[0].querySelector('.t-tri__radio')).display, focus: document.activeElement === __f, sub: !sub || sub.hidden, saved: __course.state.data.a['c2-ask'], said: __said.join('|'),
-      replay: document.querySelector('[data-act="replay"]').getAttribute('aria-disabled'), play: document.querySelector('[data-act="pause"]').getAttribute('aria-disabled') }; }),
-    { open: true, radio: 'block', focus: true, sub: true, saved: 'i', said: 'Choose a part of the triangle.', replay: 'true', play: 'true' });
+    return { open: bs.every(b => !b.disabled && !b.hasAttribute('aria-disabled') && !b.hasAttribute('aria-describedby')), radio: getComputedStyle(bs[0].querySelector('.t-tri__radio')).display, focus: document.activeElement === __f, sub: !sub || sub.hidden, saved: __course.state.data.a['c2-ask'], said: __said.join('|') }; }),
+    { open: true, radio: 'block', focus: true, sub: true, saved: 'i', said: 'Choose a part of the triangle.' });
   assert.equal(await status(p), 'Choose a part of the triangle.'); assert.equal(await nextOpen(p), false);
-  await p.click('[data-act="replay"]', { force: true }); assert.equal(await p.evaluate(() => __course.audio.playing), false);
-  check('[CB-05 CB-14 AU-07 SH-04] when C2-06 ends the answers open with their round marks; focus stays where it was, the subtitle is cleared, Next is locked with "Choose a part of the triangle.", it is announced, and Replay and Play are unavailable and do nothing');
+  /* Replay here is checked with the narration really played (the test "the question (c2-ask) with its narration played"): held lines never reach SF.audio, so its Replay would be off for that reason alone */
+  check('[CB-05 SH-04] when C2-06 ends the answers open with their round marks; focus stays where it was, the subtitle is cleared, Next is locked with "Choose a part of the triangle.", and it is announced');
   // pointing at an answer, or focusing it, shows its side taken away; it chooses nothing
   const hot = (how, side) => p.evaluate(([how, side]) => { const b = document.querySelector('.t-tri__opt[data-side="' + side + '"]');
     if (how === 'point') b.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); else b.focus();
@@ -270,6 +269,36 @@ const tidy = (p) => p.evaluate(() => { const bad = [];
   document.querySelectorAll('.t-tri__plabel, .t-tri__tag, .t-tri__name, .t-tri__chip, .t-tri__recap li, .t-tri__bridge, .t-tri__q .sf-statement__text').forEach(e => { const r = e.getBoundingClientRect(); if (r.width < 2 || getComputedStyle(e).visibility === 'hidden') return;
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') bad.push('cut ' + e.className.split(' ')[0]); if (r.right > innerWidth + 0.5 || r.left < -0.5) bad.push('off ' + e.className.split(' ')[0]); });
   return { side: document.documentElement.scrollWidth - innerWidth, scroll: document.documentElement.scrollHeight - innerHeight, bad: [...new Set(bad)].join() }; });
+
+/* Replay on c2-ask with the narration really played: the held test above keeps the lines away from SF.audio, so it cannot see Replay here.
+   Before an answer Replay plays C2-06 again and the answers stay open; an answer during it stops the line and plays the feedback (CB-14, AU-05). */
+test('the question (c2-ask) with its narration played: Replay before an answer plays C2-06 again and the answers stay open; an answer during it plays the feedback; Replay after it plays the feedback and undoes nothing @CB-14 @AU-05 @AU-07', async ({ browser }) => {
+  const errors = [], page = pager(browser, errors);
+  const p = await page({ width: 1280, height: 720 });
+  /* the lines the narration shows, in order (c2-ask has no subtitle bar, but every line still passes through SF.chrome.subtitle) */
+  await p.evaluate((id) => { window.__lines = []; const C = SF.chrome, sub = C.subtitle; C.subtitle = function (l) { if (l && l.id && __lines[__lines.length - 1] !== l.id) __lines.push(l.id); return sub.apply(this, arguments); };
+    delete __course.state.data.a[id]; const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i; __course.engine.go(i); }, ASK);
+  await p.waitForFunction(() => !__course.audio.playing && document.getElementById('ftr-status').textContent === 'Choose a part of the triangle.', null, { timeout: 20000 });
+  const foot = () => p.evaluate(() => ({ replay: document.querySelector('[data-act="replay"]').getAttribute('aria-disabled'), play: document.querySelector('[data-act="pause"]').getAttribute('aria-disabled'),
+    open: [...document.querySelectorAll('.t-tri__opt')].every(b => !b.disabled && !b.hasAttribute('aria-disabled')), saved: __course.state.data.a['c2-ask'], lines: __lines.slice() }));
+  assert.deepEqual(await foot(), { replay: null, play: null, open: true, saved: 'i', lines: ['C2-06'] });
+  check('[CB-14 AU-07] when C2-06 has been heard and the answers are open, Replay and Play are available (the line is there to play again)');
+  await p.evaluate(() => { __lines = []; }); await p.click('[data-act="replay"]'); await idle(p);
+  assert.deepEqual(await foot(), { replay: null, play: null, open: true, saved: 'i', lines: ['C2-06'] });
+  check('[CB-14 AU-05] Replay before an answer plays C2-06 again; the answers stay open and nothing is chosen');
+  /* the press and the answer in one task, so the line is still playing when the answer comes (a line lasts 30 ms in the fast mode) */
+  const mid = await p.evaluate(() => { __lines = []; document.querySelector('[data-act="replay"]').click(); const playing = __course.audio.playing;
+    document.querySelector('.t-tri__opt[data-side="o"]').click(); return { playing, saved: __course.state.data.a['c2-ask'], status: document.getElementById('ftr-status').textContent }; });
+  assert.deepEqual(mid, { playing: true, saved: 'o', status: 'Listen to the feedback, then continue.' });
+  await p.waitForFunction(() => !__course.audio.playing && !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 20000 });
+  const fed = await foot(); assert.equal(fed.saved, 'o'); assert.equal(fed.lines[0], 'C2-06'); assert.ok(['C2-07', 'C2-08'].includes(fed.lines[1]), JSON.stringify(fed.lines)); assert.equal(fed.lines[fed.lines.length - 1], 'C2-09');
+  check('[CB-14 AU-05] an answer during the replayed question stops it and the feedback plays; Next opens when it ends');
+  await p.evaluate(() => { __lines = []; }); await p.click('[data-act="replay"]'); await idle(p);
+  const again = await foot(); assert.deepEqual(again.lines, fed.lines.slice(1)); assert.equal(again.saved, 'o'); assert.equal(await nextOpen(p), true);
+  check('[CB-14 AU-05] Replay after the answer plays the feedback again and undoes nothing');
+  assert.equal(checks(), 4, 'not every named check ran'); assert.deepEqual(errors, []);
+  await p.close();
+});
 
 test('a touch screen: an answer tapped while C2-06 is spoken leaves no preview when the answers open @CB-05', async ({ browser, browserName }) => {
   const errors = [], page = pager(browser, errors);
