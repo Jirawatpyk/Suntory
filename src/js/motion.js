@@ -108,12 +108,15 @@ SF.motion = (function () {
       if (Date.now() - born > o.cutoff) { drop(); return; }   // too late: the screen is in place and the learner is reading
       took = true; fit();
       var under = function () { if (v.isConnected) img.classList.add('t-still'); };
-      if (seen) { v.classList.remove('t-pending'); drawn(under); }   // over the still, then the still goes (or once it plays, below)
+      /* the still goes two page frames after the clip's frame callback: Chromium draws a video's frame on its own thread a frame or so after the
+         callback, and a still hidden at the callback left Erica gone for one frame (a blink, user, 8 Dec 2026; seen in a frame-by-frame capture) */
+      var late = function () { drawn(function () { requestAnimationFrame(function () { requestAnimationFrame(under); }); }); };
+      if (seen) v.classList.remove('t-pending');   // over the still; the still goes once the clip plays and has drawn (below)
       else { img.classList.remove('t-pending'); img.classList.add('t-still'); show(v); }
       setTimeout(function () {
         if (!v.isConnected || !on()) return;
         try { v.currentTime = 0; } catch (e) {}
-        var p = v.play(); if (p && p.then) p.then(function () { if (seen) under(); }, function () {});
+        var p = v.play(); if (p && p.then) p.then(function () { if (seen) late(); }, function () {});   // not at play() itself: the clip had drawn nothing yet
       }, Math.max(0, o.delay - (Date.now() - born)));
     }
     if (v.readyState >= 2) ready(); else v.addEventListener('loadeddata', ready, { once: true });
