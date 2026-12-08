@@ -3108,10 +3108,19 @@ html:not(.sf-motion) video.t-patch { display: none; }
 /* a window 768 to 1023 px wide held wide, from 560 px high: the desktop layout, the subtitle under the picture (as T03's scene), so what is laid
    over the picture is placed in the picture's own box (as the tablet's above): a subtitle that docks or comes back moves none of it */
 @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 560px) {
-  .t-meet__over { bottom: auto; aspect-ratio: 1232 / 554; }
+  /* the room for a two-line subtitle and its gap is kept under the picture from the start, so a screen opens at its final size: the bar fits
+     in its place and never docks here. Without it the picture opened wide and shrank when the first line docked the bar and the main area took
+     the bar's room (80 px; /verify, 8 Dec 2026). 80 px keeps the final size as it was: the watch note lies on the picture at 560 px high with
+     no px to spare, and a two-line bar ends within 1 px of where it would dock (4 px above the footer) at 560 px high: if a taller line box docks it, the picture moves by a pixel or two at most. With Subtitles off the picture takes the room; if a longer line
+     docks the bar after all, the main area's room takes over from this one, so the two never add up. */
+  .t-meet { --t-meet-sub: 80px; width: min(100%, calc((min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - var(--t-meet-sub)) * 1232 / 554)); }
+  @supports (container-type: size) { .t-meet { width: min(100%, calc((100cqh - var(--t-meet-sub)) * 1232 / 554)); } }
+  .sf-main.has-docked .t-meet { --t-meet-sub: 0px; }   /* its own rule: a browser without :has() drops a whole list, and the two rooms would add up */
+  html:has([data-act="subs"][aria-pressed="false"]) .t-meet { --t-meet-sub: 0px; }
+  .t-meet__over { bottom: auto; aspect-ratio: 1232 / 554; container-type: size; }   /* the picture's box, and the container the compact sizes below ask: the main area's height no longer shrinks with a docked bar (above) */
   .t-meet__traits { top: 51%; }   /* a step lower than the desktop's 46%, clear of the badge on the smaller picture */
   .t-meet__col { top: 3%; width: 44%; }   /* a little wider, so the slip's rows stay on one line (positions stay out of the container query below: Firefox did not apply them there to these boxes laid over the picture) */
-  /* under 376 px of picture (the picture is the main area's content height, or its content width / 2.22: 296 px at 1023 x 560, 336 at 900 x 600) the badge, the slip,
+  /* under 376 px of picture, or 835 px wide (the badge asks the picture, what is laid over it asks the over box, of the same size: 296 px at 1023 x 560, 336 at 900 x 600) the badge, the slip,
      the lesson card and the watch note are more compact, so they still lie on it at their longest (LY-21) and the first trait clears the badge;
      a larger picture (1023 x 700) keeps the desktop's sizes */
   @container (max-height: 375.9px) or (max-width: 834.9px) {
