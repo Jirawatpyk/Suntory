@@ -29,7 +29,7 @@ Reference: `Backgrounds/bg_your-desk_v2.png` (the old desk). Depths: far = the w
 
 > Flat illustration in the same style as the reference image: a single printed business letter on plain white paper lying flat, seen straight from above, a company letterhead as a simple coloured band and a round logo shape at the top, a few rows of grey lines standing for text, a short table of grey bars in the middle standing for bank details, and a signature scribble at the bottom. The lines and bars are abstract shapes only: no letters, numbers or words anywhere, no real company or bank logo. Plain light background around the paper. Aspect ratio 3:2. Not photographic.
 
-## E-07: Erica at the end of Chapter 3 (to make)
+## E-07: Erica at the end of Chapter 3
 
 **Why (8 Dec 2026, the user's choice):** `c3-key`'s last phrase ("Now, meet someone everyone trusted to do these checks") brings Erica in where the approval card was (DK-13). Until now that is the E-01 cut-out (`erica-home.webp`), so the learner saw the same picture in the same place on four screens in a row: `c3-key`, the Chapter 4 opening, `c4-meet` and `c4-trust`. The last two keep E-01 by design (the Chapter 4 board: one person in one room, the room dimming round her), and the opening's picture is also the start gate's "Welcome back" picture, so the one to change is `c3-key`'s.
 
@@ -41,7 +41,7 @@ Reference: `Backgrounds/bg_your-desk_v2.png` (the old desk). Depths: far = the w
 | Line | C3-09: "Now, meet someone everyone trusted to do these checks." |
 | Pose | standing, a small stack of document folders held against her chest with both arms, a warm, confident small smile, looking at the viewer: the trusted colleague who does the checks, before we know her story |
 | Not | a wave or a raised hand (the arms would make the cut-out wide), anything uneasy, a pose of Chapter 5 (E-02, E-04 to E-06) |
-| Stand-in | E-01 (`erica-home.webp`) until E-07 is made |
+| Made | by DxT in Grok on 8 Dec 2026: `../Characters/erica_e07_v1.png` (1152 × 1728, already a transparent cut-out), in the course as `erica-e07.webp` (cropped to her, 381 × 1454, WebP quality 88) |
 
 ### The prompt
 
