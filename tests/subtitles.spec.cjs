@@ -175,3 +175,44 @@ for (const [from, to] of [['c3-intro', 'c3-bridge'], ['c6-intro', 'c6-case-1'], 
     expect(errors).toEqual([]);
   });
 }
+
+/* Where the page cannot scroll (a window held wide on a tablet, its main area a size container), the subtitle is never left below the footer:
+   after its lines a bar whose own place is out of view stays docked, and a bar that changes size (a learner's own text spacing, WCAG 1.4.12)
+   is placed again (8 Dec 2026: the bar came home under the footer at 800 × 431, and grew under it with text spacing at 900 × 600). */
+const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+const barVsFoot = (page) => page.evaluate(() => { const s = document.querySelector('#main .sf-subtitle'); if (!s || s.hidden || !s.textContent.trim()) return null;
+  return { under: Math.round(s.getBoundingClientRect().bottom - document.getElementById('ftr').getBoundingClientRect().top), docked: s.classList.contains('is-docked') }; });
+async function onScreen(page, size, id) {
+  await page.setViewportSize(size);
+  const errors = await openCourse(page);
+  await page.locator('#gate-go').click();
+  await page.evaluate((sid) => { const i = COURSE.screens.findIndex(s => s.id === sid); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); }, id);
+  return errors;
+}
+for (const [w, h] of [[800, 431], [1023, 450]]) {
+  test(`${w} × ${h}, c6-bridge: after its lines the subtitle stays docked above the footer, its own place under the picture being out of view and the page not scrolling @AU-01 @LY-23`, async ({ page }) => {
+    const errors = await onScreen(page, { width: w, height: h }, 'c6-bridge');
+    await page.waitForFunction(() => !__course.audio.playing && !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 30000 });
+    await page.waitForTimeout(600);   // past the rest's fade
+    const b = await barVsFoot(page);
+    expect(b, 'the last words are shown').not.toBeNull();
+    expect(b.under, 'the bar ends above the footer: ' + JSON.stringify(b)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}
+for (const [w, h, id] of [[900, 600, 'c5-reflect'], [900, 500, 'c6-bridge']]) {
+  test(`${w} × ${h}, ${id}: a learner's text spacing applied after the screen opens grows the subtitle, which is placed again above the footer, while its line plays and after @AU-01`, async ({ page }) => {
+    const errors = await onScreen(page, { width: w, height: h }, id);
+    await page.waitForFunction(() => { const s = document.querySelector('#main .sf-subtitle'); return s && !s.hidden && s.textContent.trim(); }, null, { timeout: 20000 });
+    await page.addStyleTag({ content: SPACING });
+    await page.waitForTimeout(400);
+    const mid = await barVsFoot(page);
+    expect(mid.under, 'while the line plays: ' + JSON.stringify(mid)).toBeLessThanOrEqual(0);
+    await page.waitForFunction(() => !__course.audio.playing && !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'), null, { timeout: 30000 });
+    await page.waitForTimeout(600);
+    const end = await barVsFoot(page);
+    expect(end.under, 'after the lines: ' + JSON.stringify(end)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
