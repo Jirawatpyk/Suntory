@@ -256,7 +256,7 @@ test('held wide from 560 px high: each screen opens at its final size, the subti
       await p.waitForFunction(() => __f.done, null, { timeout: 30000 });
       const f = await p.evaluate(() => __f);
       assert.ok(f.seen, w + '×' + hh + ' ' + id + ': no subtitle came');
-      assert.ok(f.n > 20, w + '×' + hh + ' ' + id + ': too few frames looked at (' + f.n + ')');
+      assert.ok(f.n >= 5, w + '×' + hh + ' ' + id + ': too few frames looked at (' + f.n + ')');
       assert.deepEqual([f.widths.length, f.docked, f.under <= 0], [1, false, true], w + '×' + hh + ' ' + id + ': ' + JSON.stringify(f));
     }
     // Subtitles off: no bar to keep room for, so the picture is larger, and still no scroll

@@ -146,6 +146,7 @@
           (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + (plated ? SF.surface.plate(sc) : SF.img(sc.bg, sc.crop, 'sf-scene__bg')) + inScene + '</div>' +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       if (plated) SF.surface.fit(ctx.main);
+      SF.chrome.subRoom(lines);   // the subtitle's room under the picture, held wide on a tablet: the bar fits from the first line (LY-23)
       if (sc.detail) SF.motion.patch(ctx.main.querySelector('.sf-scene__bg'), sc.detail);   // MO-13: plays once as the screen opens and holds its last frame; nothing with motion off
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }

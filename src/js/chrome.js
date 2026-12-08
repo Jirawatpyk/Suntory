@@ -162,7 +162,7 @@ SF.chrome = (function () {
   /* Why Subtitles is locked while muted (AU-13): its tip, its description (heard on focus) and the announcement after a press. */
   var SUBS_WHY = 'Subtitles stay on while sound is muted';
   function setFooter(kind, o) {
-    dockRoom(0, true);   // a new screen: the room kept for the last screen's subtitle goes
+    dockRoom(0, true); roomLines = null;   // a new screen: the room kept for the last screen's subtitle goes (and the lines its scene measured)
     ftr.getAnimations().forEach(function (a) { if (a.id === 'sf-ftr-room') a.cancel(); });   // the last screen's footer ease (setNext) must not hold this one's height
     built = true; requestAnimationFrame(function () { built = false; });   // a footer just built gets its first status before it is drawn: that one is not eased (it would dip from the empty footer's height)
     o = o || {};
@@ -293,6 +293,32 @@ SF.chrome = (function () {
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
     dock(el, fresh === true, was);   // only a new line may dock: switching subtitles off and on does not put finished words back over the screen
+  }
+  /* The subtitle's own room, for a scene that keeps it under its picture (T03 in a window 768 to 1023 px wide held wide): the height of the
+     tallest bar among the screen's cues, at the bar's width there, as --sf-sub-h on the scene area. The stylesheet keeps that room from the
+     start, so the bar fits in its place from the first line and never docks there, and nothing jumps (8 Dec 2026). The bar's width follows the
+     picture's, which follows the room, so it is measured again until it holds (a longer room can only narrow it); again when the window
+     changes size and when the fonts arrive. At most two lines' room: where the picture is so small that a bar needs more (a very short window),
+     a room as tall would shrink it further and the bar wrap again, so that bar docks, as before. A probe of the bar's own class is measured and
+     taken away in the same task: nothing paints. */
+  var roomLines = null;
+  function subRoom(lines) {
+    roomLines = lines && lines.length ? lines : null; measureRoom();
+    if (roomLines && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(function () { if (lines === roomLines) measureRoom(); });
+  }
+  function measureRoom() {
+    var area = roomLines && main.querySelector('.sf-scene-area');
+    if (!area || !getComputedStyle(area).getPropertyValue('--t-scene-sub')) return;   // only where the stylesheet keeps the room (its media query decides)
+    var probe = document.createElement('div'); probe.className = 'sf-subtitle'; probe.setAttribute('aria-hidden', 'true'); probe.style.visibility = 'hidden';
+    area.appendChild(probe); probe.innerHTML = '<b>M</b><br>M';
+    var most = probe.getBoundingClientRect().height;   // two lines
+    for (var k = 0, was = -1; k < 3; k++) {
+      var tall = 0;
+      roomLines.forEach(function (l) { if (l.silent) return; SF.audio.cues(l.text).forEach(function (c) { probe.innerHTML = (l.speaker ? '<b>' + h(l.speaker) + ':</b> ' : '') + h(c.text); tall = Math.max(tall, probe.getBoundingClientRect().height); }); });
+      tall = Math.ceil(Math.min(tall, most)); if (tall === was) break;
+      area.style.setProperty('--sf-sub-h', tall + 'px'); was = tall;
+    }
+    area.removeChild(probe);
   }
   /* The room for the screen: between the header and the footer while they stay on the window; the whole window where they scroll with
      the page (a very short window). Their real heights are measured: on a narrow phone the footer wraps. */
@@ -457,6 +483,7 @@ SF.chrome = (function () {
       document.addEventListener('focusout', onTipLeave); document.addEventListener('focusin', onTipFocus); document.addEventListener('mouseout', onTipLeave);
       /* the footer may come into the window (a very short window: it scrolls with the page), and the subtitle's own place may come into view */
       var again = 0; function redock() { if (again) return; again = requestAnimationFrame(function () { again = 0; var s = main.querySelector('.sf-subtitle'); if (s && !s.hidden) place(s); }); }
+      window.addEventListener('resize', function () { if (roomLines) measureRoom(); });   // before the bar is placed again (redock waits a frame)
       window.addEventListener('resize', redock); window.addEventListener('scroll', redock, { passive: true });
       /* A very short window (LY-17): the page grows above the footer, which scrolls with it (cards arriving under a picture, the room under a
          docked subtitle), and would carry a footer control with keyboard focus out of the window. While such a control has focus, a frame loop
@@ -496,7 +523,7 @@ SF.chrome = (function () {
     },
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
-    subtitle: function (line) { subLine = line; showSubs(true); },
+    subtitle: function (line) { subLine = line; showSubs(true); }, subRoom: subRoom,
     notice: notice, clearNotice: clearNotice, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };

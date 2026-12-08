@@ -13,7 +13,7 @@ const checks = () => test.info().annotations.filter(a => a.type === 'check').len
 test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu and Help, resume with its notice, preferences kept, every chapter to the end, the largest suspend_data @AU-01 @AU-02 @LMS-03 @LY-05 @SH-01 @SH-02 @SH-03 @SH-05 @SH-06 @SH-07 @SH-09 @SH-12 @SH-14 @SH-18', async ({ browser }) => {
   const errors = [], p = watch(await newPage(browser, { reducedMotion: 'no-preference' }), errors);   // as the older file: motion as the system has it
   await p.goto(url);
-  assert.equal(await p.textContent('#gate-go'), 'Start course ' ); check('[SH-01] start gate, first visit');
+  assert.equal(await p.textContent('#gate-go'), 'Open the course ' ); check('[SH-01] start gate, first visit');
   await p.click('#gate-go');
   assert.equal(await p.locator('.sf-chapter.is-locked').count(), 9); check('[SH-02] home: chapters 2-8, the assessment and the takeaways are locked');
   assert.ok((await p.textContent('#home-go')).startsWith('Start course'));

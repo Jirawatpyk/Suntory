@@ -309,3 +309,38 @@ test('every scene places its items, characters and shadows with custom propertie
   check('[LY-07 SC-06 LY-19] course.css places nothing on a scene with !important, and finds no place by matching the style attribute');
   assert.equal(checks(), 2, 'not every named check ran'); assert.deepEqual(errors, []);
 });
+
+test('held wide on a tablet (768 to 1023 px wide): each scene opens at its final size, its subtitle in its place under the picture from the first frame, never docked; what is laid over the picture stays on it; Subtitles off gives the picture the room @LY-23 @AU-01 @SC-07', async ({ browser }) => {
+  // at the Narrator's pace, motion on, from the opening until the first line has been up a second (8 Dec 2026: the picture opened wide and shrank
+  // when the first line docked the bar); c5-scene-2 had the largest shrink, c5-reflect and c6-bridge need two lines under 830 px wide
+  const errors = [], page = pager(browser, errors); let n = 0;
+  for (const [w, hh] of [[900, 600], [768, 560], [1023, 560]]) {
+    const p = await page({ width: w, height: hh }, '');
+    for (const id of ['c5-scene-2', 'c5-reflect', 'c6-bridge']) {
+      await p.evaluate((id) => { window.__f = { widths: [], docked: false, under: 0, n: 0 }; const t0 = performance.now();
+        const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
+        (function f() { const t = document.querySelector('.t-scene'), s = document.querySelector('#main .sf-subtitle:not([hidden])'), foot = document.getElementById('ftr').getBoundingClientRect().top;
+          if (t) { const v = Math.round(t.getBoundingClientRect().width); if (__f.widths[__f.widths.length - 1] !== v) __f.widths.push(v); __f.n++; }
+          if (document.getElementById('main').classList.contains('has-docked')) __f.docked = true;
+          if (s && s.textContent.trim()) { if (!__f.seen) __f.seen = performance.now(); if (!s.classList.contains('is-docked')) __f.under = Math.max(__f.under, Math.round(s.getBoundingClientRect().bottom - foot)); }
+          if (__f.seen && performance.now() - __f.seen > 1000 || performance.now() - t0 > 20000) __f.done = true; else requestAnimationFrame(f); })(); }, id);
+      await p.waitForFunction(() => __f.done, null, { timeout: 30000 });
+      const f = await p.evaluate(() => __f);
+      assert.ok(f.seen && f.n >= 5, w + '×' + hh + ' ' + id + ': no subtitle, or too few frames (' + f.n + ')');
+      assert.deepEqual([f.widths.length, f.docked, f.under <= 0], [1, false, true], w + '×' + hh + ' ' + id + ': ' + JSON.stringify(f));
+      // what is laid over the picture lies in the picture's own box, not the picture and the subtitle under it
+      const box = await p.evaluate(() => { const o = document.querySelector('.t-scene__over'), s = document.querySelector('.t-scene .sf-scene').getBoundingClientRect(); if (!o) return null; const r = o.getBoundingClientRect(); return [Math.round(r.top - s.top), Math.round(r.bottom - s.bottom)]; });
+      if (box) assert.deepEqual(box.map(x => Math.abs(x) <= 1), [true, true], w + '×' + hh + ' ' + id + ': the overlay is not the picture\'s box ' + box);
+      n++;
+    }
+    // Subtitles off: no bar to keep room for, so the picture is larger, and still no scroll
+    const on = await p.evaluate(() => document.querySelector('.t-scene').getBoundingClientRect().width);
+    await p.locator('[data-act="subs"]').click(); await p.waitForTimeout(300);
+    const off = await p.evaluate(() => ({ w: document.querySelector('.t-scene').getBoundingClientRect().width, scroll: document.documentElement.scrollHeight - innerHeight }));
+    assert.ok(off.w > on + 40 && off.scroll === 0, w + '×' + hh + ': Subtitles off ' + JSON.stringify(off) + ' against ' + on);
+    await p.locator('[data-act="subs"]').click(); await p.close();
+  }
+  assert.equal(n, 9);
+  check('[LY-23 AU-01 SC-07] 900 × 600, 768 × 560 and 1023 × 560, from the opening through the first line of c5-scene-2, c5-reflect and c6-bridge: one width of the scene in every frame, the subtitle never docked and never under the footer, the overlay the picture\'s own box; with Subtitles off the picture is larger, with no scroll');
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
