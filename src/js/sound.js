@@ -31,10 +31,12 @@ SF.sound = (function () {
     try { ctx = new C(); out = ctx.createGain(); tap = ctx.createAnalyser(); tap.fftSize = 32768; out.connect(tap); tap.connect(ctx.destination); } catch (e) { ctx = null; }
     return ctx;
   }
-  /* The sounds still sounding: a new sound fades them out in 15 ms, so two quick sounds (two clues found) never add up past the ceiling.
-     Each sound has its own gain with nothing scheduled on it, so the fade needs no cancelling (Firefox has no cancelAndHoldAtTime). */
+  /* The sounds still sounding: a new sound fades them out, starting 20 ms before it begins (time constant 5 ms, so they are at 2% when it
+     starts), so two quick sounds (two clues found) never add up past the ceiling (a fade that began with the new sound let Firefox on Linux
+     reach −17.7 dBFS). Each sound has its own gain with nothing scheduled on it, so the fade needs no cancelling (Firefox has no
+     cancelAndHoldAtTime). The 80 ms lead leaves room for the 20. */
   var live = [];
-  function hush(at) { live.forEach(function (v) { v.gain.setValueAtTime(1, at); v.gain.setTargetAtTime(0, at, 0.005); }); live = []; }
+  function hush(at) { var t = Math.max(ctx.currentTime, at - 0.02); live.forEach(function (v) { v.gain.setValueAtTime(1, t); v.gain.setTargetAtTime(0, t, 0.005); }); live = []; }
   function build(r, at, k) {
     var v = ctx.createGain(), dest = v; v.connect(out); live.push(v);
     if (r.lp) { var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = r.lp; f.connect(dest); dest = f; }
