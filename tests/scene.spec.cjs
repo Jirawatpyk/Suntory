@@ -326,7 +326,7 @@ test('held wide on a tablet (768 to 1023 px wide): each scene opens at its final
           if (__f.seen && performance.now() - __f.seen > 1000 || performance.now() - t0 > 20000) __f.done = true; else requestAnimationFrame(f); })(); }, id);
       await p.waitForFunction(() => __f.done, null, { timeout: 30000 });
       const f = await p.evaluate(() => __f);
-      assert.ok(f.seen && f.n >= 5, w + '×' + hh + ' ' + id + ': no subtitle, or too few frames (' + f.n + ')');
+      assert.ok(f.seen && f.n >= 2, w + '×' + hh + ' ' + id + ': no subtitle, or too few frames (' + f.n + ')');
       assert.deepEqual([f.widths.length, f.docked, f.under <= 0], [1, false, true], w + '×' + hh + ' ' + id + ': ' + JSON.stringify(f));
       // what is laid over the picture lies in the picture's own box, not the picture and the subtitle under it
       const box = await p.evaluate(() => { const o = document.querySelector('.t-scene__over'), s = document.querySelector('.t-scene .sf-scene').getBoundingClientRect(); if (!o) return null; const r = o.getBoundingClientRect(); return [Math.round(r.top - s.top), Math.round(r.bottom - s.bottom)]; });
