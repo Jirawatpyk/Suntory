@@ -30,7 +30,7 @@ So a problem found on MySU is most likely a MySU setting, not the package.
 | Score | `score.raw` 0–100 | `score.raw` 0–100 and `score.scaled` 0–1 |
 | Per-question answers | `interactions` | `interactions` |
 | Time | `session_time` | `session_time` |
-| Resume | `suspend_data` + `lesson_location` | `suspend_data` + `location` |
+| Resume | `suspend_data`; `lesson_location` holds the screen id, for the LMS's reports (LMS-05) | `suspend_data`; `location` holds the screen id, for the LMS's reports (LMS-05) |
 
 SCORM 1.2 has one status field, so it cannot report "completed" and "passed" separately. If MySU's reports need both, use SCORM 2004.
 
