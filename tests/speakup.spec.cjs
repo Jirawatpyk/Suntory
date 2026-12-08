@@ -2,7 +2,7 @@
 // approved 6 Dec 2026). Each cue is reached by the screen's own hooks with the narration held, as the narration would call them.
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle } = require('./helpers.cjs');
 
 async function open(page, size, query = 'fast=1') {
   await page.setViewportSize(size);
@@ -412,7 +412,9 @@ test.describe('with motion', () => {
   });
 
   test('c8-prevent: as the hint goes with the answer, Yes and No ease up into its room from where they were, not at once @SU-09', async ({ page }) => {
-    const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page); await page.waitForTimeout(700);   // the answers' arrival ends
+    const errors = await open(page, SIZES.desktop, ''); await hold(page); await goTo(page, 'c8-prevent'); await end(page);
+    /* the answers' arrival ends: wait for it, not a fixed time (WebKit on a busy CI machine once read them 14 px short) */
+    expect(await settle(page, '.t-pq__btns'), 'the answers’ arrival ends').toBe(true);
     const top = () => page.evaluate(() => document.querySelector('.t-pq__btns').getBoundingClientRect().top);
     const was = await top();
     /* the press and the reading in one task, so a busy machine cannot let the ease run on in between */
@@ -421,7 +423,7 @@ test.describe('with motion', () => {
       return { easing: !!a, from: a ? parseFloat(a.effect.getKeyframes()[0].transform.replace(/[^0-9.-]/g, '')) : null, now: g.getBoundingClientRect().top }; });
     expect(r.easing).toBe(true);
     expect(Math.abs(r.now - was)).toBeLessThan(2);   // at the press they are still where they were (a jump would be all the way up)
-    await page.waitForTimeout(600); const after = await top();
+    expect(await settle(page, '.t-pq__btns'), 'the ease ends').toBe(true); const after = await top();   // not a fixed wait: CI's WebKit can draw no frame for 600 ms
     expect(after).toBeLessThan(was - 10); expect(Math.abs(was - after - r.from)).toBeLessThan(2);
     expect(errors).toEqual([]);
   });
@@ -429,20 +431,19 @@ test.describe('with motion', () => {
   test('c8-prevent: a return draws what is already there at once (the answers, the feedback, the pins); a return before the feedback was heard still plays it as the first time @SU-09 @MO-01', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     const idx = await page.evaluate(() => COURSE.screens.findIndex(s => s.id === 'c8-prevent'));
-    const moving = () => page.evaluate(() => document.getAnimations().filter(a => /^t-c8-(stamp|up)$/.test(a.animationName) && a.playState === 'running' && a.effect.target.closest('.t-case8'))
-      .map(a => a.animationName + ':' + a.effect.target.className.split(' ').find(c => /^(t-pin|t-pq__btns|t-pq__fb)$/.test(c))).sort());
+    /* what is moving, read in the same task as the action that starts it: on a busy machine a separate read can come after a stamp has ended */
+    await page.evaluate(() => { window.__moving = () => document.getAnimations().filter(a => /^t-c8-(stamp|up)$/.test(a.animationName) && a.playState === 'running' && a.effect.target.closest('.t-case8'))
+      .map(a => a.animationName + ':' + a.effect.target.className.split(' ').find(c => /^(t-pin|t-pq__btns|t-pq__fb)$/.test(c))).sort(); });
     const back = async (answer, heard) => { await page.evaluate(([a, h, i]) => { __course.state.data.a['c8-prevent'] = a; if (h) __course.state.data.m = Math.max(__course.state.data.m, i + 1); window.__n = null; }, [answer, heard, idx]);
-      await hold(page); await goTo(page, 'c8-concern'); await goTo(page, 'c8-prevent'); };
+      await hold(page); await goTo(page, 'c8-concern');
+      return page.evaluate(i => { __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); return __moving(); }, idx); };
     /* left during the beat (answered, the feedback not heard): it plays as the first time, the panel arriving and the first pin at its word */
-    await back('y', false);
-    expect(await moving(), 'left during the beat').toEqual(['t-c8-up:t-pq__fb']);
-    await line(page, 0, 0); expect(await moving(), 'its first pin at its word').toContain('t-c8-stamp:t-pin');
+    expect(await back('y', false), 'left during the beat').toEqual(['t-c8-up:t-pq__fb']);
+    expect(await page.evaluate(() => { __n.o.onLine && __n.o.onLine(__n.lines[0], 0); __n.o.onProgress && __n.o.onProgress(__n.lines[0], 0, 0); return __moving(); }), 'its first pin at its word').toContain('t-c8-stamp:t-pin');
     /* the question heard, no answer yet: Yes and No are there */
-    await back('i', false);
-    expect(await moving(), 'the question heard').toEqual([]);
+    expect(await back('i', false), 'the question heard').toEqual([]);
     /* the feedback heard: the answer, the feedback and every pin are there */
-    await back('n', true);
-    expect(await moving(), 'the feedback heard').toEqual([]);
+    expect(await back('n', true), 'the feedback heard').toEqual([]);
     expect(await page.evaluate(() => document.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting)').length)).toBe(5);
     expect(errors).toEqual([]);
   });

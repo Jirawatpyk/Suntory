@@ -152,6 +152,36 @@ test('a clip that cannot load leaves the still picture seen @MO-05', async ({ pa
   expect(errors.filter(e => !/missing\.webm|ERR_FILE_NOT_FOUND|Failed to load/.test(e))).toEqual([]);
 });
 
+/* Erica is seen under the start gate's veil, so after the press she never vanishes to wait for her clip: every frame from the press shows
+   her (the still, or the clip over it), and the clip takes over where she stands, with no rise. A clip that cannot load leaves the still. */
+test('after the start gate\'s press Erica stays seen: the still until the clip has drawn over it, then the clip in place, no rise; or the still stays @MO-05 @SH-37', async ({ page, browserName }) => {
+  for (const missing of [false, true]) {
+    await page.setViewportSize(SIZES.desktop);
+    const errors = await openCourse(page, '');
+    await page.evaluate(missing => {
+      if (missing) COURSE.home.clip = Object.assign({}, COURSE.home.clip, { src: 'media/video/missing.webm' });
+      window.__f = []; let t0 = 0;
+      const seen = el => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+      const tick = () => {
+        const img = document.querySelector('img.sf-hero__character'), v = document.querySelector('video.t-clip');
+        __f.push({ t: performance.now() - t0, still: img ? seen(img) : 0, clip: v ? seen(v) : 0, rise: !!(v && v.getAnimations().some(a => a.animationName === 't-rise')) || !!(img && img.classList.contains('t-shown')) });
+        if (performance.now() - t0 < 2500) requestAnimationFrame(tick);
+      };
+      document.getElementById('gate-go').addEventListener('click', () => { t0 = performance.now(); requestAnimationFrame(tick); }, { once: true });
+    }, missing);
+    await page.locator('#gate-go').click();
+    await page.waitForFunction(() => __f.length && __f[__f.length - 1].t >= 2500, null, { timeout: 15000 });
+    const f = await page.evaluate(() => __f), r = await page.evaluate(() => ({ clip: !!document.querySelector('video.t-clip'), still: getComputedStyle(document.querySelector('img.sf-hero__character')).opacity }));
+    const label = missing ? 'no clip' : 'the clip';
+    expect(f.length, label + ': frames sampled').toBeGreaterThan(10);
+    expect(f.filter(x => Math.max(x.still, x.clip) < 0.95).map(x => Math.round(x.t)), label + ': frames where Erica is not fully seen').toEqual([]);
+    expect(f.some(x => x.rise), label + ': nothing rises again').toBe(false);
+    if (missing || browserName === 'webkit') expect(r, label).toEqual({ clip: false, still: '1' });   // WebKit never tries a clip
+    else expect([{ clip: true, still: '0' }, { clip: false, still: '1' }], label).toContainEqual(r);   // the clip took over and the still went under it; or, with no frame by the cut-off (a loaded machine), the still stayed
+    expect(errors.filter(e => !/missing\.webm|ERR_FILE_NOT_FOUND|Failed to load/.test(e))).toEqual([]);
+  }
+});
+
 test('Start course glows three times when the welcome has played through, then keeps a still ring; not on a later visit @MO-04 @MO-01', async ({ page }) => {
   test.slow();   // the welcome plays at its real length (about 11 s)
   const errors = await firstVisit(page);
@@ -322,13 +352,17 @@ test('start gate: the press clears the veil onto course home, which then wakes (
   await page.waitForTimeout(1200);   // the card at rest
   expect(await page.evaluate(gateState)).toMatchObject({ playing: false, clip: false });
   const t = await page.evaluate(() => new Promise(done => {
-    const b = document.getElementById('gate-go'), card = document.querySelector('.t-gate__card'), t0 = performance.now(); b.click(); b.click(); window.__t0 = t0;
+    const b = document.getElementById('gate-go'), card = document.querySelector('.t-gate__card'), t0 = performance.now();
+    /* the moment the veil goes, read in the page: a later read from the test adds the polling and the round trip (WebKit on a busy CI machine once read 1346 ms) */
+    const mo = new MutationObserver(() => { if (!document.querySelector('.t-veil')) { window.__gone = performance.now() - t0; mo.disconnect(); } });
+    mo.observe(document.body, { childList: true, subtree: true });
+    b.click(); b.click();
     const r = { open: document.getElementById('main').classList.contains('t-veiled--open'), saved: __course.state.data.w }; let least = 1;
     (function frame() { if (!card.isConnected) return done({ ...r, faded: least < 0.5 }); least = Math.min(least, +getComputedStyle(card).opacity); requestAnimationFrame(frame); })();
   }));
   expect(t).toEqual({ open: true, saved: 0, faded: true });   // the welcome is not marked heard until course home wakes; the card fades before it goes
-  await page.waitForFunction(() => !document.querySelector('.t-veil'));
-  const took = await page.evaluate(() => performance.now() - window.__t0);
+  await page.waitForFunction(() => !document.querySelector('.t-veil') && window.__gone !== undefined);
+  const took = await page.evaluate(() => window.__gone);
   expect(took).toBeLessThan(1000);
   const r = await page.evaluate(() => ({ focus: document.activeElement.id, playing: SF.audio.playing, inert: !!document.querySelector('#main [inert]'), cur: __course.engine.current,
     leave: !!document.querySelector('#hdr [data-act="leave"], #hdr [data-leave]'), start: getComputedStyle(document.getElementById('home-go')).visibility, w: __course.state.data.w,

@@ -56,4 +56,15 @@ function watch(page, errors, label = '') {
   return page;
 }
 
-module.exports = { SIZES, courseUrl, openCourse, goTo, newPage, watch };
+/* Waits until every animation and transition on `sel` and inside it has ended (at most `ms`), instead of a fixed sleep: WebKit on a busy
+   CI runner can draw no frame for over a second, so a sleep sized for a fast machine ends while the motion is still running. One that is
+   cancelled counts as ended. Returns false if the time ran out first. It waits only for what is running when it is called: use it after
+   the action that starts the motion has run (the course starts a screen's arrival at once, in engine.go), not for motion that starts later. */
+const settle = (page, sel, ms = 5000) => page.evaluate(([s, ms]) => {
+  const box = document.querySelector(s);
+  if (!box) throw new Error('settle: nothing matches ' + s);
+  return Promise.race([Promise.all(box.getAnimations({ subtree: true }).map(a => a.finished.catch(() => null))).then(() => true),
+    new Promise(r => setTimeout(() => r(false), ms))]);
+}, [sel, ms]);
+
+module.exports = { SIZES, courseUrl, openCourse, goTo, newPage, watch, settle };
