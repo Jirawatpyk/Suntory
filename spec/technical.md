@@ -14,7 +14,7 @@ Draft: the MySU rules are final when the test account arrives. The Finish button
 ## Progress
 - **LMS-03** `test` Progress is saved in `suspend_data` in a compact form that names screens by id, never by position, and stays under 4,096 characters (the SCORM 1.2 limit) in the worst case.
 - **LMS-04** `test` SCORM 2004 also gets `progress_measure` with each save.
-- **LMS-05** `test` Progress is saved on every screen change; a relaunch resumes from `suspend_data`, not from `cmi.core.entry`.
+- **LMS-05** `test` Progress is saved on every screen change; a relaunch resumes from `suspend_data`, not from `cmi.core.entry`. The location (`cmi.core.lesson_location` on 1.2, `cmi.location` on 2004) is the id of the screen the learner is on, as in `suspend_data`, and empty on course home: it is for the LMS's own reports, and resume does not read it.
 - **LMS-06** `test` A save that fails (the commit fails, or the LMS refuses the progress data) shows a warning to the learner and is tried again every 10 seconds; the warning clears only when a save works again. No lesser notice replaces the warning while it is showing.
 
 ## Result

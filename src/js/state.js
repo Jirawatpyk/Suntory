@@ -55,8 +55,9 @@ SF.state = (function () {
     },
     serialize: serialize,
     save: function () {
-      var total = (window.COURSE && COURSE.screens.length) || 1;
-      return SF.scorm.save(serialize(), String(d.c), d.f ? 1 : d.m / total);
+      var total = (window.COURSE && COURSE.screens.length) || 1, l = ids();
+      /* The location is the screen's id, as in suspend_data, for the LMS's reports only: resume reads suspend_data (LMS-05). Course home is ''. */
+      return SF.scorm.save(serialize(), d.c < 0 || !l.length ? '' : l[Math.min(d.c, l.length - 1)], d.f ? 1 : d.m / total);
     },
     get subtitles() { return !!(d.p & 1); }, set subtitles(v) { d.p = v ? d.p | 1 : d.p & ~1; },
     get muted() { return !!(d.p & 2); }, set muted(v) { d.p = v ? d.p | 2 : d.p & ~2; },
