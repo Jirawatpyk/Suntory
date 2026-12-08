@@ -153,7 +153,9 @@ SF.motion = (function () {
       v.style.left = (ox + o.x * k).toFixed(2) + 'px'; v.style.top = (oy + o.y * k).toFixed(2) + 'px';
       v.style.width = (o.w * k).toFixed(2) + 'px'; v.style.height = (o.h * k).toFixed(2) + 'px';
     }
-    var ro = window.ResizeObserver ? new ResizeObserver(place) : null;
+    /* placed on the next frame, not inside the observer's own callback: resizing the clip there left Chromium a size change it could not deliver
+       ("ResizeObserver loop completed with undelivered notifications", c6-bridge when a learner's text spacing docked the subtitle, 8 Dec 2026) */
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { requestAnimationFrame(place); }) : null;
     if (ro) ro.observe(img);
     img.addEventListener('load', place);
     place();

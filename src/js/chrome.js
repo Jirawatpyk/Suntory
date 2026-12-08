@@ -283,6 +283,19 @@ SF.chrome = (function () {
       var host = main.querySelector('.sf-scene-area') || main.querySelector('[data-subtitles]') || main;   // a template can give the subtitle a place with data-subtitles
       if (host.getAttribute('data-subtitles') === 'mirror') el.setAttribute('aria-hidden', 'true');   // "mirror": the screen already lists every spoken line for screen readers, so the bar would only repeat them
       host.appendChild(el);
+      /* A bar that changes size where it lies (a learner's own text spacing, WCAG 1.4.12; a font arriving late) is placed again on the next frame,
+         so it never grows under the footer unseen (8 Dec 2026). Not while it eases to a new line's height or rests: those place it themselves. */
+      if (window.ResizeObserver) {
+        var seen = 0, ro = new ResizeObserver(function (es) {
+          if (!el.isConnected) { ro.disconnect(); return; }   // the screen has changed: this bar is gone
+          var h = es[0].contentRect.height; if (Math.abs(h - seen) < 1) return; seen = h;
+          requestAnimationFrame(function () {
+            if (!el.isConnected || el.hidden || el.getAnimations().some(function (a) { return (a.id === 'sf-sub-room' || a.id === 'sf-sub-rest') && a.playState === 'running'; })) return;
+            place(el);
+          });
+        });
+        ro.observe(el);
+      }
     }
     return el;
   }
@@ -382,14 +395,27 @@ SF.chrome = (function () {
   }
   function rest() {
     rested = true; var s = main && main.querySelector('.sf-subtitle.is-docked'); if (!s) return;
+    if (!homeFits(s)) return;   // its own place is out of view and the page cannot scroll to it: the last words stay docked above the footer (AU-01)
     if (!SF.motion.on() || document.documentElement.classList.contains('sf-held')) { home(s); return; }
     var d = SF.motion.ms('--sf-dur-fast'), e = SF.motion.token('--sf-ease-in-out'), out = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: e, fill: 'forwards' });
     out.id = 'sf-sub-rest';
     out.finished.then(function () {
       out.cancel(); if (!rested || !s.isConnected) return;
-      home(s);
+      if (homeFits(s)) home(s); else place(s);   // asked again: it may have grown while it faded (a learner's text spacing); then it stays docked
       if (!s.hidden) s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: e }).id = 'sf-sub-rest';
     }, function () { /* a new line, or Subtitles off, took over */ });
+  }
+  /* The footer's top where it is in the window (the window's foot where the footer has scrolled away). */
+  function footTop() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }
+  /* Whether the bar's own place can be read after its lines: in view above the footer, or on a page the learner can scroll to it (a phone, a very
+     short window). Where the page cannot scroll (a window held wide on a tablet: the main area is held to the window) and the place lies under the
+     footer, the bar stays docked instead (8 Dec 2026: at 800 x 431 it came home under the picture, three lines at its narrow width, under the footer).
+     Measured in its own place and put back in the same task: nothing paints. */
+  function homeFits(el) {
+    var was = el.classList.contains('is-docked'); el.classList.remove('is-docked');
+    var r = el.getBoundingClientRect(), ok = getComputedStyle(el).position === 'absolute' || r.bottom <= footTop() - 4 || document.documentElement.scrollHeight > window.innerHeight + 1;
+    if (was) el.classList.add('is-docked');
+    return ok;
   }
   /* Docked or not is measured at the bar's own height, never part way (the room under the content only grows): an ease under way is taken off
      for the measure and goes on from where it was for the time it had left, so a scroll in the middle of it (a redock) moves nothing at once. */
@@ -400,13 +426,14 @@ SF.chrome = (function () {
     if (run && left > 0 && el.isConnected && !el.hidden && flow(el) !== null) SF.motion.room(el, at, { ms: left, id: 'sf-sub-room' });
   }
   function placed(el) {
-    if (!el.isConnected || el.hidden || rested) { el.classList.remove('is-docked'); if (!el.isConnected || el.hidden) dockRoom(0, true); return; }
-    function foot() { var f = ftr && !ftr.hidden ? ftr.getBoundingClientRect() : null; return f && f.top < window.innerHeight ? f.top : window.innerHeight; }   // the footer, where it is in the window
+    if (!el.isConnected || el.hidden) { el.classList.remove('is-docked'); dockRoom(0, true); return; }
+    var foot = footTop;
     function pin() {   // fixed to the window, above the footer, as wide as the screen allows; the page keeps room under its content as tall as the bar
       var m = main.getBoundingClientRect(), g = m.width < 768 ? 12 : 24, w = Math.min(820, m.width - 2 * g);
       el.style.setProperty('--sf-dock-b', Math.round(window.innerHeight - foot()) + 8 + 'px'); el.style.setProperty('--sf-dock-l', Math.round(m.left + (m.width - w) / 2) + 'px'); el.style.setProperty('--sf-dock-w', Math.round(w) + 'px');
       dockRoom(el.getBoundingClientRect().height + 8);
     }
+    if (rested) { if (homeFits(el)) el.classList.remove('is-docked'); else { el.classList.add('is-docked'); pin(); } return; }   // after the lines: in its own place where it can be read there (AU-01)
     if (el.classList.contains('is-docked') && shortBars()) { pin(); return; }   // a very short window: docked until the lines end (LY-18)
     el.classList.remove('is-docked');   /* measured in its own place; the room under the content stays while measuring, or the page would shrink and the window jump back to its top */
     if (getComputedStyle(el).position === 'absolute') { dockRoom(0, true); return; }   // laid over a picture: it is in view with the picture
