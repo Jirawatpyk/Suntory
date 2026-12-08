@@ -138,7 +138,7 @@ SF.engine = (function () {
     var pressed = false;
     document.getElementById('gate-go').addEventListener('click', function () {
       if (pressed) return; pressed = true;   // a double press opens the course once
-      SF.music.unlock();   // the first gesture: sound may start from here on (AU-14)
+      SF.music.unlock(); SF.audio.unlock();   // the first gesture: sound may start from here on (AU-14), the voice's element too
       var to = Math.min(at, S().m, screens().length - 1), moving = SF.motion.on();
       if (resume) {   // the card lifts away, then the screen transition into the place, as on any screen
         if (!moving) { unveil(false); return go(to); }

@@ -327,7 +327,7 @@
     function feedback(announce) {
       var ok = answer === sc.answer, said = [ok ? sc.right : sc.wrong, sc.why], not = !ok && sc.whyNot ? sc.whyNot[answer] : '', f = sc.fact;
       open(false); var rooms = mark(announce);
-      if (announce) SF.chrome.announce([said[0].text, said[1].text, not, f ? f.text + ' Source: ' + f.source + (f.cite ? ', ' + f.cite : '') + '.' : '', sc.bridge || ''].filter(Boolean).join(' '));
+      if (announce) SF.chrome.announce([said[0], said[1]].filter(function (l) { return !SF.audio.heard(l); }).map(function (l) { return l.text; }).concat([not, f ? f.text + ' Source: ' + f.source + (f.cite ? ', ' + f.cite : '') + '.' : '', sc.bridge || '']).filter(Boolean).join(' '));   // the spoken lines only when they will not be heard (AU-30)
       ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { settle(quiet); ctx.done(quiet); },
         { onLine: function (l, i) { if (i === 1) reveal(); }, onProgress: function (l, i, at) { if (i === 1) reveal(); if (i === 1 && at >= payFrom) payoff(true); } });
       if (!announce) reveal();

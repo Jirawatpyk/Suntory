@@ -28,7 +28,8 @@ test('locks at real speed, Back, double clicks, dialogs and the narration, Start
   // real speed: the lock is there while the line plays, and gone on a screen already done
   { const g = await ctx.newPage(); await g.goto(courseUrl('fast=1')); assert.equal(await g.locator('#hdr [data-act="leave"]').count(), 0); await g.close(); }
   let p; const nav = async (act) => { await p.clock.runFor(450); await p.click('[data-act="' + act + '"]'); };   // real speed: a press within 0.4 s of a screen change is ignored (SH-25)
-  p = await open(''); await p.click('#home-go'); await nav('next');
+  // the word clock, which the installed clock moves (a recorded line ends on the audio's own `ended`, which it does not): recordings play in tests/vo.spec.cjs
+  p = await open('', () => { Object.defineProperty(window, 'COURSE_AUDIO', { get: () => ['music-calm', 'music-tension'], set: () => {} }); }); await p.click('#home-go'); await nav('next');
   assert.equal(await at(p), 'c1-who'); assert.equal(await nextLocked(p), true); assert.equal(await p.evaluate(() => __course.audio.playing), true);
   await p.evaluate(() => document.querySelector('[data-act="next"]').click()); assert.equal(await at(p), 'c1-who');
   await p.evaluate(() => __course.engine.go(__course.engine.current + 1)); assert.equal(await at(p), 'c1-who');
@@ -75,7 +76,7 @@ test('locks at real speed, Back, double clicks, dialogs and the narration, Start
   check('[SH-09] subtitles switched off stay off on the next visit'); await p.close();
 
   // a recording that will not load (the file does not exist): the learner is told, subtitles come on and stay on, the line still ends
-  p = await open('fast=1', () => { Object.defineProperty(window, 'COURSE_AUDIO', { get: () => ['C4-01'], set: () => {} }); });
+  p = await open('', () => { Object.defineProperty(window, 'COURSE_AUDIO', { get: () => ['C4-01'], set: () => {} }); });   // real timing: fast mode times every line by its words and never asks for the file (AU-16)
   assert.equal(await p.evaluate(() => __course.state.subtitles), false);
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = i; __course.engine.go(i); });
   await p.waitForFunction(() => /Sound didn’t load/.test(document.querySelector('#notice').textContent));

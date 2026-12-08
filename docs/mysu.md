@@ -13,7 +13,7 @@ What is known about Suntory's LMS, MySU, and what the course must send it. Sourc
 | Upload / manifest | No warnings | No warnings |
 | Launch, API connection, learner name | Pass | Pass |
 | Resume after closing mid-course | Pass | Pass |
-| Fail recorded | `failed`, score 20 | `completed` + `failed`, score 20 |
+| Fail recorded | `failed`, score 20 | `completed` + `failed`, score 20 (the 3-minute test package; the course itself sends `incomplete` + `failed`, see below) |
 | Pass recorded | `passed`, score 100 | `completed` + `passed`, score 100 |
 | Time spent recorded | Pass | Pass |
 | Finish returns to LMS | Pass | Pass |
@@ -25,7 +25,7 @@ So a problem found on MySU is most likely a MySU setting, not the package.
 
 | Item | SCORM 1.2 | SCORM 2004 |
 | --- | --- | --- |
-| Status after fail | `lesson_status = failed` | `completion = completed`, `success = failed` |
+| Status after fail | `lesson_status = failed` | `completion = incomplete`, `success = failed` (`completed` only once passed) |
 | Status after pass | `lesson_status = passed` | `completion = completed`, `success = passed` |
 | Score | `score.raw` 0–100 | `score.raw` 0–100 and `score.scaled` 0–1 |
 | Per-question answers | `interactions` | `interactions` |
@@ -42,13 +42,13 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
 
 ## Test on MySU (a person, with the MySU admin and one test learner)
 
-1. Upload the zip as a new course: accepted, no manifest error.
+1. Upload the zip as a new course: accepted, no manifest error. The package is about 13.3 MB with the welcome and Chapters 1 and 2 recorded (8 Dec 2026), and grows by about 1.2 MB a chapter (about 23 MB with all 78 lines): note any size limit MySU states.
 2. Launch as a test learner: the course connects to the LMS and shows the learner's name where it uses it.
 3. Go part-way, close the window, relaunch: the course resumes where the learner left, with earlier answers kept.
 4. Fail the assessment: "not passed" and the score recorded as in the table above.
 5. Retake and pass: "passed", the score and the time recorded.
 6. Finish: returns to MySU; the report shows the final status, score and time.
-7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays. On an iPhone (Safari) and an Android phone (Chrome), on a story screen while the Narrator speaks:
+7. Repeat on a phone (MySU app or mobile browser): layout fits, buttons work, sound plays. The voice: after the start gate the welcome (C0-01) plays on course home, and Chapters 1 and 2 play with their subtitles, with no "Sound didn't load" notice; on an iPhone this is the real test of the voice's priming in the gate's press (AU-14). In the browser's network tools: `.mp3` files are served as `audio/mpeg` and answer range requests (206), and no content-security policy blocks media. On an iPhone (Safari) and an Android phone (Chrome), on a story screen while the Narrator speaks:
    - press Mute, then Replay: the first tap restarts the line and its subtitle;
    - the page does not move sideways under a finger;
    - tap Subtitles while muted: the whole tip "Subtitles stay on while sound is muted" shows on the screen;

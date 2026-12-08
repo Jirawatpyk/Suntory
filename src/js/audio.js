@@ -1,5 +1,5 @@
 /* Voice-over: one line at a time, by VO ID (the ID is also the audio file name, e.g. C3-05.mp3).
-   A line whose file is not in COURSE_AUDIO is timed from its word count (140 words per minute),
+   A line whose file is not in COURSE_AUDIO, and every line in fast mode (?fast=1), is timed from its word count (140 words per minute),
    so the course can be built and tested before the recordings exist. Subtitles come from the same
    text, so they always match. A long line is shown as two-line cues, split at sentence ends.
    One clock drives everything: the subtitle cue and the screen's own timing (onProgress). */
@@ -15,7 +15,7 @@ SF.audio = (function () {
   'use strict';
   var FAST = /[?&]fast=1/.test(location.search), TICK = FAST ? 10 : 100, CUE_MAX = 140, CUE_PHONE = 90, PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // jsdom (the unit tests) has no matchMedia
   var el = null, queue = [], idx = 0, opts = {}, ticker = null, mode = 'timer', total = 0, elapsed = 0, last = 0,
-      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [];
+      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [], failed = false;   // failed: a recording has failed this visit (AU-12)
   function have(id) { return (window.COURSE_AUDIO || []).indexOf(id) > -1; }
   function words(t) { return t.trim().split(/\s+/).length; }
   function duration(text) { return FAST ? 30 : Math.max(1200, words(text) / 140 * 60000 + 400); }
@@ -56,7 +56,7 @@ SF.audio = (function () {
   /* Start (or resume) the sound for the current line. `my` names this start: an answer that arrives after the line was replayed,
      replaced or stopped is ignored. A play() cut short by our own pause (AbortError) is not a failure; anything else falls back to the timer and tells the learner. */
   function sound(my, fresh) {
-    function fallback(notify) { if (my !== gen || mode === 'timer') return; if (notify) SF.chrome.notice('sound'); toTimer(); }
+    function fallback(notify) { if (my !== gen || mode === 'timer') return; if (notify) { failed = true; SF.chrome.notice('sound'); } toTimer(); }
     if (fresh) { el.onended = function () { if (my === gen) nextLine(); }; el.onerror = function () { fallback(true); }; }
     var p = el.play(); if (p && p.catch) p.catch(function (e) { if (!e || e.name !== 'AbortError') fallback(true); });
   }
@@ -95,7 +95,7 @@ SF.audio = (function () {
     cues = split(line.text, PHONE.matches ? CUE_PHONE : CUE_MAX); cueIdx = -1; marks = points(line);
     if (opts.onLine) opts.onLine(line, idx);
     var my = ++gen;
-    if (!line.silent && have(line.id)) {
+    if (!FAST && !line.silent && have(line.id)) {   // fast mode skips narration timing, a recording's too: every line is timed by its words (AU-16)
       mode = 'audio';
       if (!el) el = new Audio();
       el.muted = SF.state.muted;
@@ -104,7 +104,18 @@ SF.audio = (function () {
     } else toTimer();
     ticker = setInterval(tick, TICK); tick();
   }
+  /* 0.1 s of silence, a file of its own (749 bytes): WebKit refuses a data: URL for audio, and an LMS may forbid data: media */
   return {
+    /* Called in the start gate's press (AU-14): the voice's one element plays a moment of silence inside the gesture, so a browser that allows
+       sound only from a gesture (iOS) lets it play later from a timer (the welcome starts 0.64 s after the press, AU-26). It is paused only if
+       it still holds the silence, so a line that has started meanwhile is never stopped. */
+    unlock: function () {
+      try { if (!el) el = new Audio(); if (el.src) return; el.src = SF.asset('media/audio/silence.mp3'); var mine = el.src, p = el.play(); var done = function () { if (el.src === mine) el.pause(); };
+        if (p && p.then) p.then(done, function () {}); else done(); } catch (e) { /* never stops the course opening */ }
+    },
+    /* Whether a line will be heard in its recorded voice: recorded, in real time, sound on, and no recording has failed this visit (AU-30).
+       A screen that reads a spoken line into the live region does so only when it will not be heard, so a screen reader is not read over. */
+    heard: function (line) { return !!line && !FAST && !line.silent && have(line.id) && !(SF.state && SF.state.muted) && !failed; },
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
     cues: split, warp: warp,
     /* lines: [{ id, speaker, text }], or { speaker, text, silent: true }: a line with no voice and no id (AU-28: timed by its words, never a sound
