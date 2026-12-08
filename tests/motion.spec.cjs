@@ -3,7 +3,7 @@
 // on fixed sleeps.
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle: motionEnds } = require('./helpers.cjs');
 const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 test.use({ reducedMotion: 'no-preference' });   // the suite's default is reduce (playwright.config): motion is what these look at
@@ -918,4 +918,43 @@ test('c6-bridge: Pause pressed before the clip\'s first frame keeps it, and Play
   expect(r, 'the clip is still there over 1 s after Play').not.toBeNull();
   expect(r.t).toBeGreaterThan(t0); expect(r.seen).toBe('1'); expect(r.pushes).toBe(0);
   expect(errors).toEqual([]);
+});
+
+/* Next glows once when it first opens (MO-22): with "You can continue.", Start's ring pulses twice and goes (2.8 s), outside #main so Pause does
+   not hold it. Not on a later visit, not after Check answer, not with reduced motion. The narration is held; its end is called as it would be. */
+test('Next glows once when it first opens on a screen, with "You can continue."; not on a later visit, after Check answer or with reduced motion @MO-22 @SH-04 @MO-01', async ({ page, browser }) => {
+  const held = p => p.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
+  const ended = p => p.evaluate(() => { const cb = __n && __n.o.onEnd; if (__n) __n.o.onEnd = null; if (cb) cb(); });
+  const glow = p => p.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]');
+    const a = document.getAnimations().find(x => x.animationName === 't-glow-once' && x.effect.target === b);
+    return { ready: b.classList.contains('is-ready'), running: !!a && a.playState === 'running', ms: a ? Math.round(a.effect.getTiming().duration) : 0, open: b.getAttribute('aria-disabled') !== 'true' }; });
+  const said = p => p.waitForFunction(() => /You can continue\./.test((document.getElementById('live') || {}).textContent || ''), null, { timeout: 3000 }).then(() => true, () => false);
+  let cases = 0;
+  await page.setViewportSize(SIZES.desktop);
+  const errors = await openCourse(page, ''); await page.locator('#gate-go').click();
+  /* the first visit: the narration ends, Next opens and glows; Pause does not hold it; it ends and the class goes */
+  await held(page); await goTo(page, 'c4-meet'); await ended(page);
+  expect(await glow(page), 'first visit').toEqual({ ready: true, running: true, ms: 2800, open: true });
+  expect(await said(page), 'announced with it').toBe(true);
+  await page.evaluate(() => SF.motion.hold(true));
+  expect((await glow(page)).running, 'Pause does not hold it').toBe(true);
+  await page.evaluate(() => SF.motion.hold(false));
+  expect(await motionEnds(page, '#ftr [data-act="next"]'), 'it ends').toBe(true);
+  expect((await glow(page)).ready, 'and the class goes').toBe(false); cases++;
+  /* a later visit: Next is open from the start, nothing glows */
+  await held(page); await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = Math.max(__course.state.data.m, i + 1); __course.engine.go(i); });
+  await ended(page); await page.waitForTimeout(300);
+  expect(await glow(page), 'a later visit').toEqual({ ready: false, running: false, ms: 0, open: true }); cases++;
+  /* a quiz answer checked: Next opens quietly, nothing glows */
+  await goTo(page, 'a-q1'); await page.locator('.t-opt').first().click(); await page.locator('#ftr [data-act="next"]').click(); await page.waitForTimeout(300);
+  expect(await glow(page), 'after Check answer').toMatchObject({ ready: false, running: false }); cases++;
+  expect(errors).toEqual([]);
+  /* reduced motion: announced, nothing glows */
+  const ctx = await browser.newContext({ viewport: SIZES.desktop, reducedMotion: 'reduce' }), p2 = await ctx.newPage();
+  const e2 = await openCourse(p2, ''); await p2.locator('#gate-go').click();
+  await held(p2); await goTo(p2, 'c4-meet'); await ended(p2);
+  expect(await glow(p2), 'reduced motion').toEqual({ ready: false, running: false, ms: 0, open: true });
+  expect(await said(p2), 'still announced').toBe(true); cases++;
+  expect(e2).toEqual([]); await ctx.close();
+  expect(cases).toBe(4);
 });

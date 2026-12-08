@@ -344,7 +344,8 @@ SF.engine = (function () {
     if (i !== cur) return;
     if (S().m < i + 1) S().m = i + 1;
     SF.chrome.setNext(true, '');
-    if (!quiet) SF.chrome.announce('You can continue.');
+    /* the first time Next opens here (not a later visit, not after Check answer): screen readers hear it, and Next glows once (MO-22) */
+    if (!quiet) { SF.chrome.announce('You can continue.'); SF.motion.cue(document.querySelector('#ftr [data-act="next"]'), 'is-ready'); }
     SF.state.save();
   }
   /* ---------- the course data is checked when the course loads ----------
