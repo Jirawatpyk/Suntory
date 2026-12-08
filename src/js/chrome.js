@@ -307,7 +307,8 @@ SF.chrome = (function () {
     if (roomLines && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(function () { if (lines === roomLines) measureRoom(); });
   }
   function measureRoom() {
-    var area = roomLines && main.querySelector('.sf-scene-area'); if (!area) return;
+    var area = roomLines && main.querySelector('.sf-scene-area');
+    if (!area || !getComputedStyle(area).getPropertyValue('--t-scene-sub')) return;   // only where the stylesheet keeps the room (its media query decides)
     var probe = document.createElement('div'); probe.className = 'sf-subtitle'; probe.setAttribute('aria-hidden', 'true'); probe.style.visibility = 'hidden';
     area.appendChild(probe); probe.innerHTML = '<b>M</b><br>M';
     var most = probe.getBoundingClientRect().height;   // two lines
