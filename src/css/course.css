@@ -1337,6 +1337,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
      the bar's own motion, so Pause does not hold it, and the footer is drawn again on the next screen, so it never comes along */
   .sf-motion #ftr [data-act="next"] { position: relative; isolation: isolate; }
   .sf-motion #ftr [data-act="next"].is-ready::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; animation: t-glow-once calc(2 * var(--sf-dur-light)) var(--sf-ease-in-out) both; }
+  @media (forced-colors: active) { .sf-motion #ftr [data-act="next"].is-ready::after { content: none; } }   /* high contrast draws it as a second black ring beside the system focus outline (a11y review): Next turning available says it there */
   .sf-motion #home-go.is-glowing::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; opacity: 1; animation: t-glow calc(3 * var(--sf-dur-light)) var(--sf-ease-in-out) backwards; }
 
   /* A clip over its still (MO-05; src/js/motion.js clip()): the still keeps its box, crop and alt text but is not seen, and does not move,
