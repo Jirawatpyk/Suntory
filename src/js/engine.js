@@ -128,6 +128,10 @@ SF.engine = (function () {
       if (under.getAnimations) under.getAnimations({ subtree: true }).forEach(function (an) { try { an.finish(); } catch (e) { /* an endless one cannot finish: none on course home */ } });
       if (woken) { SF.chrome.setHeader('home'); wake(); }
     }
+    /* The pictures of the screen the press leads to are loaded ahead from here, before the press (nothing plays: AU-14): the kept place, or
+       course home's next screen (Chapter 1's first on a first visit). What the gate itself shows goes first; the rest of the course follows
+       the press (LMS-24). */
+    SF.preload.start(resume ? Math.min(at, S().m, screens().length - 1) : Math.min(S().m, screens().length - 1), true);
     var pressed = false;
     document.getElementById('gate-go').addEventListener('click', function () {
       if (pressed) return; pressed = true;   // a double press opens the course once
@@ -224,6 +228,7 @@ SF.engine = (function () {
         if (!S().w && m === 0) { S().w = 1; SF.audio.play(hm.vo, { onEnd: function () { if (cur === -1) SF.motion.cue(document.getElementById('home-go'), 'is-glowing', true); } }); } else SF.audio.ready(hm.vo);
       }
       SF.state.save(); focusMain();
+      SF.preload.from(Math.min(m, screens().length - 1));   // the pictures still to fetch, in order from the learner's furthest screen (LMS-24)
     }
     if (veil) return wake;
     enter(true); wake();
@@ -333,6 +338,7 @@ SF.engine = (function () {
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
+    SF.preload.from(i);   // the pictures still to fetch, in order from this screen, after this screen's own (LMS-24)
   }
   /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
      picture, crop and cut, not held nearer (a zoom is another view of the room), and no moving patch (MO-13 keeps its own clock). */
