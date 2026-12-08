@@ -57,7 +57,10 @@ SF.motion = (function () {
      last frame, its own starting pose.
      One of the two is seen, never both in turn: the clip's pose is not quite the still's (course home: the folder is held higher), so a
      swap after the still had shown would jump. Both wait unseen (t-pending) until the clip has a frame or the cut-off passes; then the one
-     chosen rises into place (t-shown). Where it loads at once, as from a package, that is the screen's own timing. */
+     chosen rises into place (t-shown). Where it loads at once, as from a package, that is the screen's own timing.
+     o.seen: the still is already on screen and in place (course home under the start gate's veil, SH-37), so hiding it to wait would make
+     her vanish and rise again. The still stays until the clip has drawn its first frame over it (course home's still is that frame), then
+     the clip takes over where it is, with no rise (t-held); without a frame by the cut-off, or if the clip fails, the still simply stays. */
   function silent(src, cls) {   // a silent clip, hidden from screen readers and out of the Tab order
     var v = document.createElement('video');
     v.className = cls;
@@ -94,15 +97,19 @@ SF.motion = (function () {
   function clip(img, o) {
     if (!img || !on() || WEBKIT_ONLY || !window.HTMLVideoElement) return null;
     if (!img.offsetParent) return null;   // the still is not shown at this size (course home between 1000 and 1099 px): no clip to load
-    var c = video(img, o, img.className + ' t-clip t-pending'), v = c.v, ro = c.ro, fit = c.fit, born = Date.now(), took = false;
-    img.classList.add('t-pending');
+    var seen = !!o.seen, c = video(img, o, img.className + ' t-clip t-pending' + (seen ? ' t-held' : '')), v = c.v, ro = c.ro, fit = c.fit, born = Date.now(), took = false;
+    if (!seen) img.classList.add('t-pending');
     function show(el) { el.classList.remove('t-pending'); el.classList.add('t-shown'); }
-    function drop() { if (took) return; took = true; v.remove(); if (ro) ro.disconnect(); show(img); }   // no clip: the still rises in its place
+    function drop() { if (took) return; took = true; v.remove(); if (ro) ro.disconnect(); if (!seen) show(img); }   // no clip: the still rises in its place (or, already seen, stays)
+    /* the clip has drawn a frame: the video's own frame callback where there is one, else two frames of the page */
+    function drawn(fn) { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { fn(); }); else requestAnimationFrame(function () { requestAnimationFrame(fn); }); }
     function broke() { if (!took) { drop(); return; } v.remove(); img.classList.remove('t-still'); if (ro) ro.disconnect(); }   // failed after taking over: the still again
     function ready() {
       if (took || !v.isConnected) return;
       if (Date.now() - born > o.cutoff) { drop(); return; }   // too late: the screen is in place and the learner is reading
-      took = true; fit(); img.classList.remove('t-pending'); img.classList.add('t-still'); show(v);
+      took = true; fit();
+      if (seen) { v.classList.remove('t-pending'); drawn(function () { if (v.isConnected) img.classList.add('t-still'); }); }   // over the still, then the still goes
+      else { img.classList.remove('t-pending'); img.classList.add('t-still'); show(v); }
       setTimeout(function () {
         if (!v.isConnected || !on()) return;
         try { v.currentTime = 0; } catch (e) {}
