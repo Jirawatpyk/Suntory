@@ -47,6 +47,18 @@ test('[SH-31] a wrong answer key, a bad vote, an empty line, a short question, a
   expect(c.seen).toHaveLength(told);   // told once, not again on the next check
 });
 
+test('[ST-02 SH-31] the course language is a language tag; a missing or malformed one is reported once and does not stop the course', () => {
+  const c = course();
+  expect(c.w.COURSE.lang).toBe('en-GB');
+  for (const bad of [undefined, '', 'english', 'en_GB', 7]) {
+    const d = course(); d.w.COURSE.lang = bad;
+    const list = d.check();
+    expect(list.filter(x => x.id === 'course' && /not a language tag/.test(x.text) && x.stop === false)).toHaveLength(1);
+    d.check(); expect(d.seen.filter(m => /^Course: lang/.test(m))).toHaveLength(1);
+  }
+  for (const good of ['th-TH', 'vi-VN', 'th', 'es-419', 'zh-Hant-TW']) { const d = course(); d.w.COURSE.lang = good; expect(d.check()).toEqual([]); }
+});
+
 test('[SH-31] data of the wrong shape (a missing request, a list where words should be, a number where lines should be) is reported and does not stop the course', () => {
   const c = course();
   c.by('c3-inbox').requests[0] = null; c.by('c2-triangle').sides[0].words = ['a', 'b'];

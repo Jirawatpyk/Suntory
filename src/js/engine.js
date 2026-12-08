@@ -419,6 +419,8 @@ SF.engine = (function () {
       Object.keys(v).forEach(function (k) { if (v[k] && typeof v[k] === 'object') walk(v[k], where + '.' + k); });
     })(o, 'screen');
   }
+  /* A language tag (ST-02): a language, then a script and a region if any, e.g. en-GB, th-TH, vi-VN, es-419, zh-Hant-TW. */
+  var LANG = /^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|\d{3}))?$/;
   function tooLong(kind, t) { return t.length > LIMITS[kind] ? kind + ' is ' + t.length + ' characters, over the limit of ' + LIMITS[kind] + ' (LY-21): "' + t.slice(0, 40) + '…"' : ''; }
   function problems(sc) {
     var out = [], tpl = SF.templates[sc.template];
@@ -451,13 +453,17 @@ SF.engine = (function () {
     COURSE.chapters.forEach(function (c) { crops(c, function (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); });
       [['chapter title', c.title], ['chapter sentence', c.intro]].forEach(function (x) { var m = typeof x[1] === 'string' && tooLong(x[0], x[1]);
       if (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); if (!told['c' + c.n + x[0]]) { told['c' + c.n + x[0]] = 1; console.error('Chapter ' + c.n + ': ' + m); } } }); });
+    if (!LANG.test(typeof COURSE.lang === 'string' ? COURSE.lang : '')) {   // ST-02
+      var lm = 'lang ' + JSON.stringify(COURSE.lang) + ' is not a language tag such as "en-GB" (ST-02)';
+      bad.push({ id: 'course', stop: false, text: lm }); if (!told.lang) { told.lang = 1; console.error('Course: ' + lm); }
+    }
     return bad;
   }
   function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }
 
   return {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
-    problems: [], check: checkAll, limits: LIMITS, texts: texts,
+    problems: [], check: checkAll, limits: LIMITS, texts: texts, langTag: LANG,
     go: go, home: home,
     next: function () { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
     back: function () { if (pager && pager.back) { if (!held()) pager.back(); return; } if (Date.now() < moved) return; go(cur - 1); },
@@ -496,7 +502,7 @@ SF.engine = (function () {
         theme(true);
         var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
         var best = S().s[0] || 0, done = (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', best);
-        var now = new Date(), day = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), iso = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+        var now = new Date(), day = now.toLocaleDateString(document.documentElement.lang || 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), iso = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
         setMain('t-main--byeb', '<div class="t-byeb"><section class="t-byeb__card" data-theme="light" aria-labelledby="bye-t"><span class="t-byeb__seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' +
           '<h1 id="bye-t" class="t-byeb__badge">' + h(COURSE.home.doneBadge) + '</h1><p class="t-byeb__name">' + h(name || COURSE.title) + '</p>' +
           '<p class="t-byeb__course">' + (name ? '<b>' + h(COURSE.title) + '</b>' : '') + '<span>' + h(COURSE.org) + '</span><time class="t-byeb__day" datetime="' + iso + '">' + h(day) + '</time></p>' +

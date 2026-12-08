@@ -21,6 +21,8 @@ window.COURSE = {
     'C2-05': [[2.51, 'Take one side away']],
     'C2-09': [[7.46, 'we can design our processes']]
   },
+  /* The language of every word in the course, set on the page at load (ST-02); a translated package changes it here, with its words. */
+  lang: 'en-GB',
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
   subtitle: 'Ethics & Compliance · Suntory Beverage & Food Asia',
