@@ -44,7 +44,7 @@ The course is plain files. There is no build step and no server for this: open `
   - `__course.state.data`: `m` furthest screen, `w` welcome heard, `s` scores
   - `.sf-subtitle` with `is-docked`, and `#main` with `has-docked`
 - **Clicking:** click real buttons with `page.locator(...)`. The footer and the hero use `[data-act=replay|pause|mute|subs|next|back]`. Dialogs: `#dlg-reset [data-go]` confirms Start over; Help and Chapters are `#dlg-help` and `#dlg-chapters`.
-- **More:** `docs/testing.md` has the rest of the hooks. The reference window sizes and the board for each screen are in `docs/survey.md` and the Design canvas.
+- **More:** `docs/testing.md` has the rest of the hooks. The reference window sizes are in `.claude/rules/screens.md`; the board for each screen is on the Design canvas (https://claude.ai/artifact/RuHZNFAyKTpyGYWUyqEHBA).
 
 ## Worth probing
 
