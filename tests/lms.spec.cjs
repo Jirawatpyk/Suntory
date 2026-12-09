@@ -173,7 +173,36 @@ for (const ver of ['1.2', '2004']) {
     test('Initialize refused: the course runs and says nothing will be recorded', { tag: ['@LMS-21', '@SH-18'] }, async ({ browser }) => {
       // the LMS is there but will not start the session (already open in another tab): the learner is told
       const p = await opener(browser)({ __init: 'false' }); assert.ok((await p.textContent('#notice')).includes('isn’t connected to the learning platform')); await p.click('#gate-go'); assert.ok((await p.textContent('#notice')).includes('won’t be recorded'));
-      ok('[LMS-21] Initialize refused: the course runs and the warning that nothing will be recorded stays'); await p.close();
+      ok('[LMS-21] Initialize refused: the course runs and the warning that nothing will be recorded stays');
+      await p.close();
+      // refused, and every commit fails too: the saves still go out, but no save warning is raised, so nothing retries every 10 s
+      const q = await opener(browser)({ __init: 'false' }, 1e6); await q.click('#gate-go');
+      await q.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'), d = __course.state.data; COURSE.screens.filter(s => s.template === 'question').forEach(x => { d.a[x.id] = x.correct; }); d.m = r; __course.engine.go(1); __course.engine.go(r); });
+      assert.equal(await q.locator('#main h1').textContent(), 'You passed.');
+      const commits = () => q.evaluate(() => __calls.filter(c => c === 'commit').length), n = await commits();
+      assert.ok(n > 0, 'the saves still go out');
+      await q.waitForTimeout(10600); assert.equal(await commits(), n, 'a save was retried');
+      assert.ok((await q.textContent('#notice')).includes('won’t be recorded'));
+      ok('[LMS-21] a refused session still sends, but a failed save raises no warning and is not retried every 10 s'); await q.close();
+    });
+
+    test('a completion the LMS holds when the saved progress is lost: a fail counts no attempt and is not a failed save', { tag: ['@LMS-10', '@SH-18'] }, async ({ browser }) => {
+      const done = ver === '1.2' ? { 'cmi.core.lesson_status': 'passed', [K.raw]: '90' } : { 'cmi.completion_status': 'completed', 'cmi.success_status': 'passed', [K.raw]: '90' };
+      const p = await opener(browser)(done); await p.click('#gate-go');
+      await p.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'), d = __course.state.data; COURSE.screens.filter(s => s.template === 'question').forEach(q => { d.a[q.id] = q.correct === 'A' ? 'B' : 'A'; }); d.m = r; __course.engine.go(r); });
+      assert.ok((await p.locator('#main h1').textContent()).startsWith('Not this time.'));
+      const st = await p.evaluate(() => __store), sent = await p.evaluate(() => __calls.filter(c => /status=|success|score/.test(c)));
+      assert.deepEqual(sent, []); assert.equal(st[K.raw], '90');
+      assert.equal(await p.evaluate(() => __course.state.data.s.join()), '0,0,0');
+      assert.equal(await p.evaluate(() => __course.state.data.a['a-result']), '0');   // handled: opening the result again does not try to send it again
+      assert.equal(await p.locator('#notice .sf-notice--warning').count(), 0);
+      ok('[LMS-10] the LMS holds a completion and the saved progress is lost: a fail sends no score or status, counts no attempt, is marked as handled, and raises no save warning');
+      // a pass no higher than the held 90 (8 of 10): nothing sent, no attempt counted, but the course knows it is passed
+      await p.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'), d = __course.state.data, Q = COURSE.screens.filter(s => s.template === 'question'); Q.forEach((x, k) => { d.a[x.id] = k < 8 ? x.correct : (x.correct === 'A' ? 'B' : 'A'); }); delete d.a['a-result']; __course.engine.go(r); });
+      assert.equal(await p.locator('#main h1').textContent(), 'You passed.');
+      assert.deepEqual(await p.evaluate(() => __calls.filter(c => /^set .*(status|success|score)/.test(c))), []); assert.equal(await p.evaluate((k) => __store[k], K.raw), '90');
+      assert.equal(await p.evaluate(() => __course.state.data.s.join()), '80,0,1');
+      ok('[LMS-10] a pass no higher than the held score: nothing sent, no attempt counted, and the course records it as passed'); await p.close();
     });
 
     test('the LMS refuses the score: sent again when the result is opened again', { tag: ['@LMS-22', '@SH-18'] }, async ({ browser }) => {
