@@ -56,7 +56,8 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - **Ch7:** "Expected", "Statement N", the summary pairings, titles, "Your vote", the footer statuses (`ch7.js:8-14`).
    - **Ch8:** titles, route details, timeline labels, "Confidential", "What you need to speak up", "You", "Check", "Your answer", the seal, the headings after Yes and No (`ch8.js:4-11`).
    - **Assessment:** the a-intro rules (`assessment.js:153`).
-   - **Final Takeaways:** cards 4 and 5 follow the VO script, not the storyboard's bullets (E11, PR #87).
+   - **Final Takeaways:** cards 4 and 5 follow the VO script, not the storyboard's bullets (E11, PR #87). The takeaways and the closing add no words of their own (`final.js:1-13`).
+   - **Result and review:** the course-home result card's words are DxT drafts (HomeResult, PR #101). Two notes go with them: rereading chapters between attempts (R4), and asking again before the answer is shown (R6), which would take the eighth interactive moment and is not built (PR #99).
 4. **MySU unknowns** (`docs/mysu.md`). *Waits on: the MySU test account (asked for by 27 Nov).*
    - Which SCORM version (`:7`) and MySU's own limits (`:8`). Nothing has run on MySU yet, only on SCORM Cloud (`:9`, `:46-49`).
    - Package size: about 14.3 MB today, about 23 MB with every recording (`:45`). A size limit is unknown.
@@ -78,9 +79,7 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - *For DxT:*
      - a11y M3: the "Sound didn't load" notice stays after leaving the screen whose recording failed (PR #121).
      - The footer status text jumps; a Style guide change (PR #91).
-   - *For a course-wide short-window rule:*
-     - c2-ask's Next falls below a window under 560 px high (PRs #103, #105).
-     - A T03 scene's picture narrows by about one frame when the subtitle docks at 768–1023 px wide (PR #108).
+   - *For a course-wide short-window rule:* c2-ask's Next falls below a window under 560 px high (PRs #103, #105).
 
 ## 3. Carried over
 
@@ -97,11 +96,11 @@ Every item the survey of 1 Dec 2026 left open, with its state on 0efc77b. "Done"
 | Change 7, `lesson_location` | Done, #132 (0ddc3f7): the screen id, empty on course home (LMS-05) |
 | Change 7, `config.js` names `build.cjs` | Done 5 Dec |
 | Change 7, the English " Pause. " join | Open, smaller: it is now in the data check that the parts of a request add up to its VO line (`src/js/templates/desk.js:90`), not in shown text. §6 |
-| Change 7, inbox `why` repeats the VO | Not rechecked; the desk template replaced the inbox (Chapter 3 rebuild, PR #73) |
+| Change 7, inbox `why` repeats the VO | Done: `why` is now optional and used once (`ch3.js:80`), only where it is the start of the line (`desk.js:23`) |
 | §3, all 78 VO lines | Open: §2 item 1 (19 recorded) |
 | §3, BG-02, BG-03, BG-05, BG-07, BG-09 | Done: `bg02-*`, `bg03-*`, `bg-meeting-room`, `bg-warehouse`, `bg-corridor` in `src/media/img` |
 | §3, Erica E-04 to E-06 | Done: `erica-e04` to `erica-e06` (and E-07 for c3-key, PR #120) |
-| §3, Erica E-03 (sad) | Dropped: the Chapter 8 board (approved 6 Dec) ends on the empty desk (BG-03), with no Erica |
+| §3, Erica E-03 (sad) | Dropped: E-03 is not used. The Chapter 8 board (approved 6 Dec) ends on the empty desk (BG-03) |
 | §3, `erica-reveal`, `office-open-plan.jpg` | Dropped for the course. Still named in `docs/style-guide/characters.md:9, 13`, which is the Style guide's own page |
 | §3, Alex, Jamie, Ryan second poses; Chapter 6 pictures | Done 4 Dec |
 | §3, per-question pictures | Done: one per question (`qp01` to `qp10`) |
@@ -111,6 +110,8 @@ Every item the survey of 1 Dec 2026 left open, with its state on 0efc77b. "Done"
 | §4, T09, T10, T12 to build | Done: the clue hunt, the case and the Chapter 8 templates. No `todo` rule is left in `spec/` |
 | §4, the stub template | Unused, still loaded: §4 item 7 |
 | §5, the concept CB-12 flake | Dropped: `concept.spec` was replaced with the Chapter 2 rebuild (`triangle.spec.cjs`) |
+| §5, the SH-33 flake (`transition.spec`) | Done, #100: it waits for the class to go instead of a fixed 600 ms |
+| §5, the SH-30 flake (`cross.spec`, Help on a phone) | Not seen again since 3 Dec; not rechecked |
 | §5, `interactions` | Open: §2 item 4 |
 | §5, LMS-08 against `mysu.md` | Done: `docs/mysu.md:28` now says `incomplete` + `failed`, as LMS-08 does |
 | §5, slow files, brittle tests, moving to `@playwright/test` | Done: the move is complete (`test/all.cjs` runs only `spec`). Today's slow and brittle points: §7 |
@@ -169,7 +170,7 @@ Proposals only, ranked by how much each would cut the cost of the next changes: 
    - Size and duplication:
      - 3,267 lines, against 1,166 in `components.css`.
      - About 307 of its rules touch a Style guide `sf-*` class. The most are `.sf-subtitle` (31), `.sf-main` (28), `.sf-hero` (19) and `.sf-header` (17).
-     - 11 selectors are defined twice or more and win only by their order: `.sf-home-list` (lines 10, 585, 1305, with gaps 5 then 3), three `.t-tri--ask` pairs (725/735, 746/769, 751/768), `.t-ch__tick`, `.t-rt__card`, `.t-pad.is-empty .t-pad__in`, and others. The scene rules that win by order since change 4 are among the ones to keep in order.
+     - 11 selectors are defined twice or more and win only by their order: `.sf-home-list` (lines 10, 585, 1305, its `gap` set to 5 and later 3), three `.t-tri--ask` pairs (725/735, 746/769, 751/768), `.t-ch__tick`, `.t-rt__card`, `.t-pad.is-empty .t-pad__in`, and others. The scene rules that win by order since change 4 are among the ones to keep in order.
      - About 18 near-identical fade-and-rise `@keyframes`.
    - Raw values:
      - About 280 literal `font-size: Npx`; the type tokens are used nowhere in `course.css`.
@@ -183,7 +184,7 @@ Proposals only, ranked by how much each would cut the cost of the next changes: 
      4. Fixes that recur on Style guide components go upstream and come back through `/sync-style-guide`.
    - Risk: low per step, if each step reruns the size and scene geometry tests.
 7. **Small LMS and state points.** Read from the code, not run.
-   - **A refused session keeps retrying.** When the LMS refuses Initialize (LMS-21), `SF.scorm.save` still calls SetValue and Commit (`scorm.js:108-115`). Each fails, and `app.js:10` retries every 10 s for as long as the window is open. The learner sees only the "won't be recorded" notice, which outranks the save one. Change: `save` returns at once when `refused`, as `engine.finish()` already checks.
+   - **A refused session keeps retrying** (read from the code; a ten-line unit test with `fakeLMS()` and an Initialize that answers `'false'` would confirm it first). When the LMS refuses Initialize (LMS-21), `SF.scorm.save` still calls SetValue and Commit (`scorm.js:108-115`). Each fails, and `app.js:10` retries every 10 s for as long as the window is open. The learner sees only the "won't be recorded" notice, which outranks the save one. Change: `save` returns at once when `refused`, as `engine.finish()` already checks.
    - **A failed attempt on a completed course reads as a failed save.** `setResult` returns `false` for a failed attempt when the LMS already holds a completion (`scorm.js:122`). `ctx.record` (`engine.js:322-327`) reads that as "the LMS refused", so it undoes the attempt count and shows the save warning. `result.js:50` prevents this while the saved progress knows of the pass. It is reachable only when the LMS kept the completion and lost the suspend data. Change: a distinct return value for "ignored by design".
    - **Spec wording.** LMS-14 says Finish sends no result. `engine.finish()` re-sends a pass that never reached the LMS (`engine.js:489-493`), a recovery path. LMS-02 names `unknown`, a SCORM 2004 value only. Change: reword both.
    - **Dead code:**
@@ -249,7 +250,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
 - **Length limits.** `LIMITS` are English character counts (`engine.js:369`).
 - **Fonts.** Plus Jakarta Sans has no Thai glyphs, and its Vietnamese coverage was not checked. The fallback is `system-ui`.
 - **Layouts at risk:**
-  - `text-transform: uppercase` on content (8 places in `course.css`);
+  - `text-transform: uppercase` on content (7 places in `course.css`, 1 in `components.css`);
   - `white-space: nowrap` on content (5 in each CSS file);
   - the ellipsis on the mail subject (`course.css:1573`);
   - the fixed logo slot (128 px) and QR box.
@@ -261,7 +262,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
 **Coverage.**
 
 - `spec/` has 302 rules: 282 `test`, 10 `eye`, 10 `manual`, and no `gap` or `todo`.
-- `node test/spec.cjs` passes. Every `test` rule is named by a test, across 462 Playwright tests and 63 Vitest tests, and every tag names a real rule.
+- `node test/spec.cjs` passes. Every `test` rule is named by a test, across 462 Playwright tests and 71 Vitest tests, and every tag names a real rule.
 - The `manual` rules are listed in §2 item 5.
 - The `eye` rules compare screens with their boards: SH-38, LY-11, LY-20, DK-14, AI-03, QU-14, RS-11, RS-14, TK-06 and FN-06.
 
@@ -283,7 +284,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
   Where a test only waits for an arrival, `settle()` (`tests/helpers.cjs`, PR #109) or a fake clock would do it faster.
 - `sweep.spec` has a 600 s timeout.
 
-**Known flakes.** All were seen only in WebKit on CI. None reproduces on Windows.
+**Known flakes.** The first four were seen in WebKit on GitHub CI only and passed on rerun; none was reproduced on Windows WebKit.
 
 | Test | Rule | Where seen | State |
 | --- | --- | --- | --- |
@@ -292,7 +293,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
 | `edge.spec`, "locks at real speed … a recording that fails" | AU-12, AU-13 and others | GitHub CI, PR #133 | Hit the 180 s timeout waiting for "Sound didn't load" on c4-meet; rerun passed |
 | `sound.spec`, Chapter 3 stamp sound | AU-31, AU-32 | GitHub CI, PR #132 | The sound was heard about 100 ms early; rerun passed |
 | `case.spec` | CA-10, CA-04, CA-01 | The CI image at 2 CPUs on main (4 in 46), not on GitHub | — |
-| `hunt.spec` | — | A comment notes a 4 s wait that ran out once in about 100 runs | — |
+| `hunt.spec` | — | A comment in the test notes a 4 s wait that ran out once in about 100 runs (engine not recorded) | — |
 
 The way to fix them is recorded: reproduce in `mcr.microsoft.com/playwright:v1.63.0-noble` with `--cpus=2` and `CI=1`. Then wait for the condition, or act and read in one `evaluate`. Fix them one at a time, each on its own branch.
 
@@ -336,7 +337,7 @@ For the team:
 
 ## 9. Suggested order of work
 
-1. **Now, no decision needed:**
+1. **Small, needs only a go-ahead:**
    - A `fix/` branch for §4 item 7: the refused-session save, the result's return value, the LMS-14 and LMS-02 wording, and the dead code.
    - A `chore/` branch for the CI groups and `test/browser.cjs` (§7), once the change in check names is agreed.
 2. **Before the next recording batch:** §4 item 1 (one cue helper), then item 2 (`ctx`). Chapters 3 to 9 will be retimed with their recordings, and the timing should then live in one place. Item 3 can follow.
