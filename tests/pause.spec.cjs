@@ -119,6 +119,9 @@ test('the start gate has nothing a dialog would need to hold: no motion that las
   expect(await settle(page, 'body', 5000), 'the card comes to rest within 5 s').toBe(true);
   await page.click('#hdr [data-act="help"]');
   await page.locator('#dlg-help[open]').waitFor();
+  /* the pointer leaves Help before the dialog closes: WebKit gives the button its hover look a moment after the dialog goes, sometimes
+     after settle() has found the page still, and that 160 ms colour change was then counted as motion that lasts (CI, 9 Dec) */
+  await page.mouse.move(0, 0);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.documentElement.classList.contains('sf-held'));
   expect(await settle(page, 'body', 5000), 'Help\'s own button eases back from its pressed look within 5 s').toBe(true);
