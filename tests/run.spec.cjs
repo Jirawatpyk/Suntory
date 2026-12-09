@@ -67,9 +67,9 @@ test('the walk: start gate, home, locks, subtitles and mute, the Chapters menu a
     if (await p.locator('.t-byeb').count()) { await p.evaluate(() => __course.engine.home()); break; }   // Finish on the closing screen shows the Course complete card (FN-04); home from there, as a reopened course would (FN-05)
   }
   assert.equal(await p.locator('.sf-chapter.is-done').count(), 10); check('[SH-05 SH-03] all chapters, the assessment and the takeaways done; back at home');
-  // worst-case suspend_data size (SCORM 1.2 limit: 4,096 characters)
-  const size = await p.evaluate(() => { const d = __course.state.data; d.m = 1e6; d.c = 0; for (let i = 0; i < 40; i++) d.a['c8-speak-up-screen-' + i] = 'abcd'; d.k = 63; d.s = [100, 9, 1]; const n = __course.state.serialize().length; __course.state.reset(); return n; });
-  assert.ok(size < 2500, 'suspend_data ' + size); check('[LMS-03] worst-case suspend_data = ' + size + ' characters (limit 4,096)');
+  // worst-case suspend_data size (SCORM 1.2 limit: 4,096 characters): an answer on every screen, the same case as unit/state.test.mjs
+  const size = await p.evaluate(() => { const d = __course.state.data; d.m = 1e6; d.c = 0; COURSE.screens.forEach(x => { d.a[x.id] = 'ABCD'; }); d.s = [100, 99, 1]; const n = __course.state.serialize().length; __course.state.reset(); return n; });
+  assert.ok(size < 4096, 'suspend_data ' + size); check('[LMS-03] worst-case suspend_data = ' + size + ' characters (limit 4,096)');
   assert.deepEqual(errors, []); check('[SH-18] no console errors');
   assert.ok(checks() >= 17, 'fewer checks ran than the older file had');
   await p.close();
