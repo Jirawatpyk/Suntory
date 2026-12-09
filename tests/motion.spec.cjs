@@ -569,6 +569,7 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
      left 1,174 ms after Play with the beat itself on time (CI, and the CI image at 2 CPUs, 5 in 30 runs); later the fade out measured 1.2 to
      1.7 s between frames for its 170 ms wait (4 in 30). Each step must change the screen in the first frame that reaches its wait's end, and
      each wait keeps its length: a course that waited more, by a timer or a poll, changes frames later (tried: 120 ms more fails) */
+  expect(await page.evaluate(() => __waits.length), 'the beat is a wait on .t-wd__sweep (character.js wait()); if it no longer is, read the steps another way').toBeGreaterThan(0);
   await page.evaluate(() => { window.__t0 = performance.now(); window.__W = __waits[0]; window.__held = __W.currentTime; SF.motion.hold(false);
     window.__fr = []; requestAnimationFrame(function f(t) { __fr.push(t - __t0); if (performance.now() - __t0 < 10000) requestAnimationFrame(f); }); });
   await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-chosen') && !document.querySelector('.t-wd').classList.contains('is-arriving'), null, { timeout: 10000 });
