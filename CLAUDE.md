@@ -20,7 +20,7 @@ npm run test:unit                                # unit tests (Vitest, unit/): l
 npx playwright test tests/<name>.spec.cjs        # one test file while working
 ```
 
-The commands are POSIX shell (Git Bash, CI on Ubuntu). In Windows PowerShell 5.1, `&&` and `VAR=x cmd` don't work: run steps one by one and set `$env:BROWSER = 'webkit'` first. Open `src/index.html` directly to try the course (mock LMS); `?fast=1` skips narration timing.
+The commands are POSIX shell (Git Bash, CI on Ubuntu). In Windows PowerShell 5.1, `&&` and `VAR=x cmd` don't work: run steps one by one. Open `src/index.html` directly to try the course (mock LMS); `?fast=1` skips narration timing.
 
 ## How Claude Code is set up here
 
