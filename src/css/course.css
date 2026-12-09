@@ -579,6 +579,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-main:has(> .sf-split--hero) { display: grid; }
 .sf-split--hero { align-items: stretch; }
 .sf-home-list > .sf-chapters:not(.sf-chapters--after) { flex: 1; justify-content: space-between; }
+.t-review-line { display: inline-flex; align-items: center; gap: var(--sf-space-2); }   /* review or browse mode: course home's top line says the visit is not recorded, in place of the notice row (LMS-23) */
+.t-review-line + .sf-badge { margin-top: var(--sf-space-2); }
 
 /* Start gate and "Your progress is saved.": one card on an otherwise empty stage. The hero's wave runs along the bottom edge, so the
    screen belongs to the same family as course home without a picture competing with the card. */

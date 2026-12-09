@@ -84,6 +84,9 @@ SF.engine = (function () {
      says where the place is, under "Welcome back" and on the button. */
   function gate() {
     var at = S().c, resume = restored && at > -1, place = resume ? chapterOf(Math.min(at, S().m, screens().length - 1)) : null;
+    /* Review or browse mode (LMS-23): on a return to a screen the notice row says the visit is not recorded; course home says it in its
+       hero instead (home()), so the row never lengthens it (it made the main button fall below a 1280 × 720 window; the user, 9 Dec 2026) */
+    if (SF.scorm.viewOnly && !SF.scorm.orphan && !SF.scorm.refused) { if (resume) SF.chrome.notice('review'); else SF.chrome.infoGone(); }
     /* the clock line: the whole course on a first visit and on a review visit (nothing is left to do there); on a return visit the minutes left
        from the furthest chapter reached (a place kept in an earlier chapter is a revisit, not work still to do), never more than the whole course
        (the chapters' estimates add up to a minute or so more), and none once only the takeaways or the closing screen are left. DxT wording, 3 Dec 2026. */
@@ -195,7 +198,7 @@ SF.engine = (function () {
     setMain('',
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset(hm.still) + '" alt="Erica, Senior Accounts Officer">' +
-      '<div class="sf-hero__content">' + (fail !== null ? '' : complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
+      '<div class="sf-hero__content">' + (SF.scorm.viewOnly ? '<span class="sf-eyebrow sf-eyebrow--lg t-review-line">' + ic('info', 'sf-icon sf-icon--sm') + 'Review visit · nothing is recorded</span>' : '') + (fail !== null || (SF.scorm.viewOnly && !complete) ? '' : complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
       '<h1 id="home-t" class="sf-h1">' + (fail !== null ? h(hm.headline) : SF.motion.words(hm.headline, hm.mark)) + '</h1>' +
       (fail !== null ? hres() : '<p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>') +
       (complete || fail !== null ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen

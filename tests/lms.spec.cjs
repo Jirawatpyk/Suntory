@@ -116,12 +116,10 @@ for (const ver of ['1.2', '2004']) {
       const open = opener(browser);
       for (const mode of ['browse', 'review']) {
         const p = await open({ [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode }); await p.click('#gate-go');
-        assert.ok((await p.textContent('#notice')).includes('You’re viewing this course in review mode')); assert.equal(await p.getAttribute('#notice [role]', 'role'), 'status');
-        // on the screen the start gate opened, a warning in its place, then gone: the review notice is back, quietly (no role, so it is not read a second time)
-        await p.evaluate(() => SF.chrome.notice('sound')); assert.equal(await p.getAttribute('#notice [role]', 'role'), 'alert');
-        await p.evaluate(() => SF.chrome.clearNotice('sound')); await p.waitForFunction(() => !document.getElementById('notice').hidden);
-        assert.deepEqual(await p.evaluate(() => ({ text: document.getElementById('notice').textContent.slice(0, 40), live: document.querySelectorAll('#notice [role], #notice [aria-live]').length })),
-          { text: 'You’re viewing this course in review mod', live: 0 });
+        // course home says it in its hero, not in the notice row (the row made the main button fall below a 1280 × 720 window); a warning that comes and goes leaves no row
+        assert.deepEqual(await p.evaluate(() => ({ row: !document.getElementById('notice').hidden, line: (document.querySelector('.sf-hero .t-review-line') || {}).textContent })), { row: false, line: 'Review visit · nothing is recorded' });
+        await p.evaluate(() => { SF.chrome.notice('sound'); SF.chrome.clearNotice('sound'); }); await p.waitForTimeout(50);
+        assert.equal(await p.evaluate(() => document.getElementById('notice').hidden), true);
         await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.screens.filter(s => s.template === 'question').forEach(q => { d.a[q.id] = q.correct; }); d.m = r; __course.engine.go(r); });
         assert.equal(await p.locator('#main h1').textContent(), 'You passed.');
         // the learner has gone on: the review notice has left (information, the Style guide's Notice) and a warning that comes and goes does not bring it back
@@ -134,11 +132,23 @@ for (const ver of ['1.2', '2004']) {
         assert.equal(await p.textContent('#main h1'), 'You’ve left the review.'); assert.equal(await p.evaluate(() => document.getElementById('notice').hidden), true);
         assert.ok((await p.textContent('#main')).includes('Nothing from this visit is recorded.'));   // the goodbye screen says it itself
         await p.close();
-        // a warning holding the row when the learner goes on: once it goes, the review notice does not come back; Leave from the first screen: none on the goodbye screen
-        const q = await open({ [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode }); await q.click('#gate-go');
-        await q.evaluate(() => { SF.chrome.notice('sound'); __course.engine.go(0); SF.chrome.clearNotice('sound'); }); await q.waitForTimeout(50);
+        // a return to a screen: the notice row says it there (role status); a warning in its place, then gone: back quietly (no role, so it is not
+        // read a second time); the learner goes on: it leaves, and a warning held across the change brings nothing back once it goes
+        const base = await open({}); await base.click('#gate-go');
+        await base.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c2-triangle'); __course.state.data.m = i + 1; __course.engine.go(i); __course.state.save(); });
+        const kept = await base.evaluate(() => __store); await base.close();
+        const q = await open(Object.assign({}, kept, { [entry]: 'resume', [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode })); await q.click('#gate-go');
+        await q.waitForFunction(() => document.querySelector('#notice [role]'));
+        assert.deepEqual(await q.evaluate(() => ({ at: COURSE.screens[__course.engine.current].id, role: document.querySelector('#notice [role]').getAttribute('role'), text: document.getElementById('notice').textContent.slice(0, 40), line: !!document.querySelector('.t-review-line') })),
+          { at: 'c2-triangle', role: 'status', text: 'You’re viewing this course in review mod', line: false });
+        await q.evaluate(() => SF.chrome.notice('sound')); assert.equal(await q.getAttribute('#notice [role]', 'role'), 'alert');
+        await q.evaluate(() => SF.chrome.clearNotice('sound')); await q.waitForFunction(() => !document.getElementById('notice').hidden);
+        assert.deepEqual(await q.evaluate(() => ({ text: document.getElementById('notice').textContent.slice(0, 40), live: document.querySelectorAll('#notice [role], #notice [aria-live]').length })),
+          { text: 'You’re viewing this course in review mod', live: 0 });
+        await q.evaluate(() => { SF.chrome.notice('sound'); __course.engine.go(__course.engine.current + 1); SF.chrome.clearNotice('sound'); }); await q.waitForTimeout(50);
         assert.equal(await q.evaluate(() => document.getElementById('notice').hidden), true);
         await q.close();
+        // Leave from the first screen: no row on the goodbye screen, which says it itself
         const r = await open({ [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode }); await r.click('#gate-go'); await r.evaluate(() => __course.engine.leave());
         assert.equal(await r.textContent('#main h1'), 'You’ve left the review.'); assert.equal(await r.evaluate(() => document.getElementById('notice').hidden), true); assert.ok((await r.textContent('#main')).includes('Nothing from this visit is recorded.'));
         await r.close();

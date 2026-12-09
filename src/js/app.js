@@ -11,7 +11,7 @@
       if (!retry) retry = setTimeout(function () { retry = null; SF.state.save(); }, 10000);   // keeps trying every 10 s until the LMS accepts it
     } });
     if (SF.scorm.orphan || SF.scorm.refused) SF.chrome.notice('lms');
-    else if (SF.scorm.viewOnly) SF.chrome.notice('review');
+    // review or browse mode: the start gate shows the review notice where it belongs (engine.js gate(), LMS-23)
     var restored = SF.state.load(s.suspend);
     SF.engine.boot(restored);
     window.__course = { state: SF.state, scorm: SF.scorm, engine: SF.engine, audio: SF.audio };   // for the test scripts
