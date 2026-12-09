@@ -21,7 +21,7 @@
       if (!sc.people || sc.people.length !== 3) stop('three people'); if (!sc.check || !sc.at) stop('check and at');
     },
     render: function (sc, ctx) {
-      var t = sc.vo[0].text, from = Math.max(0, SF.words.startOf(sc.at, t));
+      var t = sc.vo[0].text, from = SF.words.from(sc.at, t);
       var steps = sc.duties.map(function (d, k) {
         return '<li class="t-flow__step" style="--k:' + k + '"><span class="t-flow__duty"><span class="t-flow__icon" aria-hidden="true">' + SF.icon(d.icon, 'sf-icon') + '</span><b>' + h(d.text) + '</b></span>' +
           '<span class="t-flow__who"><span class="t-flow__faces" aria-hidden="true"><img class="t-flow__face t-flow__face--one" src="' + h(SF.asset(sc.one.face)) + '" alt="">' +
@@ -35,12 +35,12 @@
       var root = ctx.main.querySelector('.t-split'), lis = root.querySelectorAll('.t-flow__step');
       /* each step lights as it is named, all with the one person; then the people change, one step after another */
       var was = null;
-      function at(f) { sc.duties.forEach(function (d, k) { lis[k].classList.toggle('is-named', !!d.at && f >= Math.max(0, SF.words.startOf(d.at, t))); }); var split = f >= from; if (split === was) return; was = split; root.classList.toggle('is-split', split);
+      function at(f) { sc.duties.forEach(function (d, k) { lis[k].classList.toggle('is-named', !!d.at && f >= SF.words.from(d.at, t)); }); var split = f >= from; if (split === was) return; was = split; root.classList.toggle('is-split', split);
         /* a screen reader reads who does each step now: Erica before the split, the new person after (WCAG 1.3.1) */
         [].forEach.call(root.querySelectorAll('.t-flow__name--one'), function (n) { n.setAttribute('aria-hidden', String(split)); });
         [].forEach.call(root.querySelectorAll('.t-flow__name--new'), function (n) { n.setAttribute('aria-hidden', String(!split)); }); }
       if (ctx.seen) { root.classList.add('t-c8--seen'); at(1); }
-      return { onLine: function () { at(0); }, onProgress: function (_, i, f) { at(f); } };
+      return ctx.follow(function (_, f) { at(f); });
     }
   };
 })();
