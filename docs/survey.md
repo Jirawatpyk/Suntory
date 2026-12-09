@@ -4,6 +4,24 @@ What is left before the course can go to MySU and to Suntory's review, and what 
 
 Screens and VO IDs were counted from the loaded data (`COURSE.screens`, through `unit/course.mjs`), not by reading. Items marked "read from the code" were not run. Items marked "measured" were run in the course on 9 Dec 2026.
 
+## Done since this survey (9 Dec 2026)
+
+Everything below "Claude can do now" in this survey was taken up the same day. Merged, each through `/code-review`, the course reviewers that apply and `/verify`, and patched into the public Preview where it changed `src/`:
+
+| PR | What | Survey item |
+| --- | --- | --- |
+| #137 | CI: one `spec` job instead of four test groups; the Firefox and WebKit jobs run only their shard; `test/browser.cjs` removed (CI has 15 checks now) | §7 |
+| #138 | "Sound didn't load" goes when a recording plays again, and lines count as heard again | §2 item 6 (a11y M3) |
+| #139 | LMS: a refused session no longer retries its saves; a completion the LMS holds is never lowered; dead state field and exports removed; one suspend-data bound | §4 item 7, §7 gaps |
+| #140 | `course.css`: 23 duplicated selectors merged, 4 repeated keyframes collapsed, one exact type token; no visible change | §4 item 6 (in part) |
+| #141 | `ctx.follow` and `SF.words.from`: narrated arrivals in one place; a later visit stays at its end while its lines play (found by the UI review) | §4 item 1 |
+| #142 | A session that is not recorded no longer says progress is saved (shell words: DxT's to fix, decided 9 Dec) | §2 item 7 |
+| #143 | Tests: CI flakes MO-11, AU-20/22, CA-10 and the AU-12 wait fixed by waiting for the condition; long sleeps wait for motion to end | §7 |
+| #144 | A double click on Next or Back moves one screen also when the next screen is slow to draw (SH-25; found by #143) | new |
+| *open* | The template–shell boundary: `ctx` covers what templates use (ST-01 widened), per-template data checks, `summary` in its own file, the inbox's and vote's shared parts in modules | §4 items 2, 3, 4 |
+
+The Asset list is up to date as `docs/assets.md` and the claude.ai Sheet (§5).
+
 ## 1. Coverage by chapter
 
 The course has every screen the storyboard asks for. There are 57 screens and no stub (`src/data/scaffold.js` adds none). Course home and the start gate are drawn by the shell (`src/js/engine.js`) and are not screens.
@@ -77,11 +95,13 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - *Waits on:* DxT and QA devices; LMS-17 waits on MySU.
 6. **Open points recorded in earlier PRs, not rechecked here.**
    - *For DxT:*
-     - a11y M3: the "Sound didn't load" notice stays after leaving the screen whose recording failed (PR #121).
+     - ~~a11y M3: the "Sound didn't load" notice stays after leaving the screen whose recording failed (PR #121).~~ Done, #138.
      - The footer status text jumps; a Style guide change (PR #91).
    - *For a course-wide short-window rule:* c2-ask's Next falls below a window under 560 px high (PRs #103, #105).
 7. **Found by the reviews of 9 Dec 2026, on `main` before, not changed there** (each needs a decision first).
-   - **A session the LMS refused, or an orphan launch, still says progress is saved.** The start gate's row ("Your progress is saved as you go.", `src/js/engine.js:92`), Help (`src/js/chrome.js:123`), the Leave dialog ("Saves your place", `chrome.js:114, 134`) and the goodbye screen (`engine.js:519`) check only review mode, while the notice above says nothing will be recorded (LMS-19, LMS-21). The fix needs new on-screen words, a DxT draft for Suntory. Found by scorm-tester on PR #139.
+   - **In Firefox the course-complete heading on course home reads "crime ." with a gap before the full stop** (1280 × 720, reduced motion; the same on main). Found by the UI review of #140.
+   - **In WebKit two taps 150 ms apart on Next moved two screens** (taps report a click count of 1; 250 ms apart moved one). Possibly the same on main; not compared. Found by the a11y review of #144.
+   - **Done, #142.** ~~A session the LMS refused, or an orphan launch, still says progress is saved.~~ The start gate's row ("Your progress is saved as you go.", `src/js/engine.js:92`), Help (`src/js/chrome.js:123`), the Leave dialog ("Saves your place", `chrome.js:114, 134`) and the goodbye screen (`engine.js:519`) check only review mode, while the notice above says nothing will be recorded (LMS-19, LMS-21). The fix needs new on-screen words, a DxT draft for Suntory. Found by scorm-tester on PR #139.
    - **In review mode the review notice is read out again whenever a warning clears.** `clearNotice` puts the review status back with a new `role="status"` (`chrome.js:506`), so a screen reader hears "You're viewing this course in review mode…" a second time: after a save recovers, and since #138 when sound comes back. Possible fix: restore it without re-announcing. Found by the a11y review of PR #138.
    - **Two stray `}` in `src/css/course.css` (after the phone header block, about line 573) drop the rule after them.** `.sf-header__slot { display: flex; align-items: center; gap }` never applies, so a screen's lent header slot lays its children out in block flow. Removing the braces brings the rule to life, which changes how the slot looks: check it against the Course shell board first. Found by the CSS tidy (branch `chore/course-css-tidy`).
 
@@ -301,18 +321,27 @@ The count holds only while multi-step activities count once. Counted apart, the 
 
 The way to fix them is recorded: reproduce in `mcr.microsoft.com/playwright:v1.63.0-noble` with `--cpus=2` and `CI=1`. Then wait for the condition, or act and read in one `evaluate`. Fix them one at a time, each on its own branch.
 
+**Since #143 (9 Dec 2026):** MO-11, AU-20/22 and CA-10 pass 30, 30 and 20 of their runs in the CI image; the AU-12 wait waits for the gate to go. Still open:
+
+| Test | Rule | State |
+| --- | --- | --- |
+| `pause.spec`, the start gate | MO-09 | Still failed on CI WebKit after #143's bounded wait (PR #144, 9 Dec): an animation still running at the read. Not reproduced in 50 container runs |
+| `sound.spec`, Chapter 3 stamp sound | AU-31 | Early failures gone; late ones remain under heavy load (12 of 30 at 100 % CPU): the timer that places the sound (`desk.js ring()`) fires late. A `src/` idea: schedule it on the audio clock at the press |
+| `case.spec` | CA-04, CA-01 | Not addressed: CA-01 skips in the CI image (no clip), CA-04 hit one 30 s timeout in 6 runs |
+| `states.spec:78`, `subtitles.spec:207` | — | Seen once each in CI WebKit logs during #143; not investigated |
+
 **What is left in `test/`.**
 
 - `spec.cjs` is the rule check.
 - `fixtures/` is still read by `unit/`, `tests/` and `tools/`.
-- `browser.cjs` is dead: nothing requires it. `docs/testing.md:29` and `.claude/rules/tests.md:17` still describe it.
-- `all.cjs` keeps four groups, of which groups 2–4 are empty. In CI the `test (group 2–4)` jobs each start a container to run nothing (about 0.5 min each). The Firefox and WebKit jobs run the same empty `node test/all.cjs --group N` step under a `BROWSER=` variable that no longer reaches anything.
+- Done, #137: `browser.cjs` removed, and the docs no longer name it. Before: `browser.cjs` was dead, and
+- `all.cjs` kept four groups, of which groups 2–4 were empty. In CI the `test (group 2–4)` jobs each start a container to run nothing (about 0.5 min each). The Firefox and WebKit jobs run the same empty `node test/all.cjs --group N` step under a `BROWSER=` variable that no longer reaches anything.
 - Proposal: one `spec` job, and the browser jobs only running their Playwright shard. `main` has no branch protection, so no required check breaks. But the job names change, and the habit of counting 18 green checks before a merge changes with them.
 
 **Gaps.**
 
 - No test runs against a real LMS. That is LMS-17 and LMS-15 by hand.
-- `unit/state.test.mjs:25` bounds suspend data at 4,096 characters and `tests/run.spec.cjs:72` at 2,500. Both pass. Choose one if either is touched.
+- Done, #139: both suspend-data checks use one case and the 4,096 bound. Before: `unit/state.test.mjs:25` bounded suspend data at 4,096 characters and `tests/run.spec.cjs:72` at 2,500. Both passed. Choose one if either is touched.
 
 ## 8. Open questions
 
@@ -340,6 +369,8 @@ For the team:
     Which of these are designed for, and which accepted?
 
 ## 9. Suggested order of work
+
+Steps 1 and 2 were done on 9 Dec 2026 (see "Done since this survey"); step 7 in part (#143).
 
 1. **Small, needs only a go-ahead:**
    - A `fix/` branch for §4 item 7: the refused-session save, the result's return value, the LMS-14 and LMS-02 wording, and the dead code.
