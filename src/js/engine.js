@@ -286,8 +286,15 @@ SF.engine = (function () {
       answerOf: function (id) { return S().a[id]; },   // read only: another screen's saved answer (a scene showing the results of an inbox, T03)
       /* follow(at, reset): the hooks for a screen whose parts arrive with the narration's words. at(i, f) draws what is due at fraction f of
          line i (0 at each line's start). Replay plays the first line again after a line has started: reset() then puts the parts back to their
-         start, so they arrive with their words again (AU-04). A later visit draws its end itself before it returns these. */
-      follow: function (at, reset) { var went = false; return { onLine: function (l, k) { if (k === 0 && went && reset) reset(); went = true; at(k, 0); }, onProgress: function (l, k, f) { at(k, f); } }; },
+         start, so they arrive with their words again (AU-04). A later visit draws its end itself before it returns these, and it stays at its
+         end while the lines play; only Replay lets them draw again. */
+      follow: function (at, reset) {
+        var went = false, held = seen;
+        return {
+          onLine: function (l, k) { if (k === 0 && went) { if (reset) reset(); held = false; } went = true; if (!held) at(k, 0); },
+          onProgress: function (l, k, f) { if (!held) at(k, f); }
+        };
+      },
       say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); },
       /* Listen, then act: the one way a screen waits for the Narrator. The first time, the screen is `listening` until the lines end: the
          footer says why (`wait`), and `after(false)` runs at the end. On a screen the learner has completed nothing waits: the lines

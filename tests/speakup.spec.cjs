@@ -330,7 +330,7 @@ test.describe('with motion off', () => {
     await page.click('.t-pq__btns [data-v="y"]'); await page.waitForSelector('.t-pq__fb .sf-feedback'); await page.waitForTimeout(150);
     const said = (await page.evaluate(() => window.__said)).join(' | ');
     expect(said).toContain('Looking back, it could have been.'); expect(said).toContain('Review of unusual transactions');
-    await hold(page); await goTo(page, 'c8-controls'); await line(page, 0, 0);
+    await hold(page); await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c8-controls'); __course.state.data.m = i; __course.engine.go(i); }); await line(page, 0, 0);   // as a first visit (a later one opens at its end, AU-04)
     const read = () => page.evaluate(() => [...document.querySelectorAll('.t-flow__names')].map(n => [...n.children].filter(c => c.getAttribute('aria-hidden') !== 'true').map(c => c.textContent).join('')));
     expect(await read()).toEqual(['Erica', 'Erica', 'Erica']);
     await line(page, 0, 1);
@@ -372,6 +372,23 @@ test.describe('with motion off', () => {
     }
     expect(n).toBe(8);
   });
+});
+
+test('a later visit opens at its end and stays there while its line plays again; Replay brings the parts in with their words again @AU-04 @SU-01', async ({ page }) => {
+  const errors = await open(page, SIZES.desktop);
+  const later = id => page.evaluate(id => { const i = COURSE.screens.findIndex(s => s.id === id); __course.state.data.m = i + 1; __course.engine.go(i); }, id);
+  for (const [id, sel, cls] of [['c8-concern', '.t-bar', ['is-turned', 'is-low', 'is-sealed']], ['c8-controls', '.t-split', ['is-split']]]) {
+    await hold(page); await later(id);
+    const state = () => page.evaluate(([s, c]) => c.map(x => document.querySelector(s).classList.contains(x)), [sel, cls]);
+    expect(await state(), id + ' opens at its end').toEqual(cls.map(() => true));
+    await line(page, 0, 0); await page.evaluate(() => __n.o.onProgress(__n.lines[0], 0, 0.05));   // the narration plays on a later visit too: the end stays
+    expect(await state(), id + ' keeps its end while the line plays').toEqual(cls.map(() => true));
+    await line(page, 0, 0);   // Replay: the first line again, after it had started
+    expect(await state(), id + ' starts again on Replay').toEqual(cls.map(() => false));
+    await page.evaluate(() => __n.o.onProgress(__n.lines[0], 0, 1));
+    expect(await state(), id + ' arrives again with its words').toEqual(cls.map(() => true));
+  }
+  expect(errors).toEqual([]);
 });
 
 test.describe('with motion', () => {
