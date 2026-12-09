@@ -117,6 +117,11 @@ for (const ver of ['1.2', '2004']) {
       for (const mode of ['browse', 'review']) {
         const p = await open({ [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode }); await p.click('#gate-go');
         assert.ok((await p.textContent('#notice')).includes('You’re viewing this course in review mode')); assert.equal(await p.getAttribute('#notice [role]', 'role'), 'status');
+        // a warning in its place, then gone: the review notice is back, quietly (no role, so it is not read a second time)
+        await p.evaluate(() => SF.chrome.notice('sound')); assert.equal(await p.getAttribute('#notice [role]', 'role'), 'alert');
+        await p.evaluate(() => SF.chrome.clearNotice('sound')); await p.waitForFunction(() => !document.getElementById('notice').hidden);
+        assert.deepEqual(await p.evaluate(() => ({ text: document.getElementById('notice').textContent.slice(0, 40), live: document.querySelectorAll('#notice [role], #notice [aria-live]').length })),
+          { text: 'You’re viewing this course in review mod', live: 0 });
         await p.evaluate(() => { const d = __course.state.data, r = COURSE.screens.findIndex(s => s.id === 'a-result'); COURSE.screens.filter(s => s.template === 'question').forEach(q => { d.a[q.id] = q.correct; }); d.m = r; __course.engine.go(r); });
         assert.equal(await p.locator('#main h1').textContent(), 'You passed.'); await p.evaluate(() => __course.engine.leave());
         const sets = await p.evaluate(() => __calls.filter(c => c.startsWith('set ') || c === 'commit'));

@@ -485,7 +485,9 @@ SF.chrome = (function () {
     var a = el.getBoundingClientRect(), r = room(), d = document.querySelector('.sf-subtitle.is-docked:not([hidden])'), b = d ? Math.min(r.bottom + 12, d.getBoundingClientRect().top) : r.bottom + 12;
     return a.top >= r.top - 12 && a.bottom <= b;
   }
-  function notice(kind) {
+  /* quiet: the review notice coming back after a warning has gone (clearNotice): shown as it was, but without its role, so a screen
+     reader does not read it a second time (it was read when the visit began; LMS-23) */
+  function notice(kind, quiet) {
     var map = {
       save: ['triangle-alert', 'alert', '<b>Your progress couldn’t be saved.</b> Check your connection. We’ll try again automatically.'],
       sound: ['triangle-alert', 'alert', '<b>Sound didn’t load.</b> Subtitles are on so you can keep going.'],
@@ -500,10 +502,10 @@ SF.chrome = (function () {
     var rank = { review: 2, sound: 3, save: 4, lms: 5 }, now = noticeBox.getAttribute('data-kind');
     if (now === kind || (!noticeBox.hidden && rank[now] > rank[kind])) return;      // one row: a warning is never replaced by a lesser message
     noticeBox.setAttribute('data-kind', kind);
-    noticeBox.innerHTML = '<div class="sf-notice' + (map[1] === 'status' ? '' : ' sf-notice--warning') + '" role="' + map[1] + '">' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
+    noticeBox.innerHTML = '<div class="sf-notice' + (map[1] === 'status' ? '' : ' sf-notice--warning') + '"' + (quiet ? '' : ' role="' + map[1] + '"') + '>' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
     noticeBox.hidden = false;
   }
-  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { setTimeout(function () { if (SF.scorm.viewOnly && noticeBox.hidden) notice('review'); }, 0);   /* review mode stays on view */
+  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { setTimeout(function () { if (SF.scorm.viewOnly && noticeBox.hidden) notice('review', true); }, 0);   /* review mode stays on view, quietly */
     noticeBox.hidden = true; noticeBox.innerHTML = ''; noticeBox.removeAttribute('data-kind'); } }
 
   return {
