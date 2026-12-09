@@ -556,7 +556,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); }, subRoom: subRoom,
-    notice: notice, clearNotice: clearNotice, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openLeave: openLeave, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();
