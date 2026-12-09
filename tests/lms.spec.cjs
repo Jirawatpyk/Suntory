@@ -174,6 +174,18 @@ for (const ver of ['1.2', '2004']) {
       // the LMS is there but will not start the session (already open in another tab): the learner is told
       const p = await opener(browser)({ __init: 'false' }); assert.ok((await p.textContent('#notice')).includes('isn’t connected to the learning platform')); await p.click('#gate-go'); assert.ok((await p.textContent('#notice')).includes('won’t be recorded'));
       ok('[LMS-21] Initialize refused: the course runs and the warning that nothing will be recorded stays'); await p.close();
+      // and no screen says progress is saved: the gate, Help, the Leave dialog and the goodbye screen say nothing is recorded (LMS-19)
+      const q = await opener(browser)({ __init: 'false' });
+      const gate = await q.textContent('#main'); assert.ok(!/progress is saved/i.test(gate) && /nothing is recorded/.test(gate), gate);
+      await q.click('#gate-go'); await q.locator('#home-t').waitFor();
+      const help = await q.evaluate(() => { SF.chrome.openHelp ? SF.chrome.openHelp() : document.querySelector('[data-act="help"]').click(); return document.getElementById('dlg-help').textContent; });
+      assert.ok(!/progress is saved/i.test(help) && /nothing is recorded/.test(help), help);
+      await q.evaluate(() => document.getElementById('dlg-help').close());
+      const leave = await q.evaluate(() => { document.querySelector('[data-act="leave"]').click(); return document.getElementById('dlg-leave').textContent; });
+      assert.ok(!/progress is saved|saves your place/i.test(leave) && /nothing (from it )?is recorded/i.test(leave), leave);
+      await q.evaluate(() => { document.getElementById('dlg-leave').close(); __course.engine.leave(); });
+      const bye = await q.textContent('#main h1'); assert.ok(!/progress is saved/i.test(bye), bye);
+      ok('[LMS-21 LMS-19] a refused session: the gate, Help, the Leave dialog and the goodbye screen say nothing is recorded, none that progress is saved'); await q.close();
     });
 
     test('the LMS refuses the score: sent again when the result is opened again', { tag: ['@LMS-22', '@SH-18'] }, async ({ browser }) => {
