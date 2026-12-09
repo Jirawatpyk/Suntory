@@ -205,12 +205,13 @@ test.describe('with motion off', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Finish in a review visit: "You’ve left the review.", light, nothing recorded @FN-04', async ({ page }) => {
+  test('Finish in a review visit: "You’ve finished the review." on the light goodbye card, nothing recorded @FN-04 @SH-39', async ({ page }) => {
     await page.addInitScript(nameLMS, { name: 'Tan, Mei Ling', mode: 'review' });
     const errors = await open(page); await passed(page); await goTo(page, 'z-closing');
     await page.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
     await page.click('[data-act="next"]');
-    await expect(page.locator('#main h1')).toHaveText('You’ve left the review.');
+    await expect(page.locator('#main .t-bye h1')).toHaveText('You’ve finished the review.');
+    await expect(page.locator('#main .t-bye__body')).toHaveText('Nothing from this visit is recorded, so your record stays as it was.');
     expect(await page.evaluate(() => ({ theme: document.body.dataset.theme || '', byeb: !!document.querySelector('.t-byeb'), view: __course.scorm.viewOnly, sets: Object.keys(__store).filter(k => !['cmi.learner_name', 'cmi.mode', 'adl.nav.request'].includes(k)) })))
       .toEqual({ theme: '', byeb: false, view: true, sets: [] });
     expect(errors).toEqual([]);

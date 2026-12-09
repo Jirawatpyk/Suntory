@@ -130,7 +130,7 @@ for (const ver of ['1.2', '2004']) {
         const sets = await p.evaluate(() => __calls.filter(c => c.startsWith('set ') || c === 'commit'));
         assert.deepEqual(sets, ver === '2004' ? ['set adl.nav.request=exitAll'] : []); assert.equal(await p.evaluate(() => __calls.filter(c => c === 'terminate').length), 1); assert.ok(await p.locator('#notice .sf-notice--warning').count() === 0);
         assert.equal(await p.textContent('#main h1'), 'You’ve left the review.'); assert.equal(await p.evaluate(() => document.getElementById('notice').hidden), true);
-        assert.ok((await p.textContent('#main')).includes('Nothing from this visit is recorded.'));   // the goodbye screen says it itself
+        assert.ok((await p.textContent('#main')).includes('Nothing from this visit is recorded, so your record stays as it was.'));   // the goodbye screen says it itself
         await p.close();
         // a return to a screen: the notice row says it there (role status); a warning in its place, then gone: back quietly (no role, so it is not
         // read a second time); the learner goes on: it leaves, and a warning held across the change brings nothing back once it goes
@@ -150,7 +150,7 @@ for (const ver of ['1.2', '2004']) {
         await q.close();
         // Leave from the first screen: no row on the goodbye screen, which says it itself
         const r = await open({ [ver === '1.2' ? 'cmi.core.lesson_mode' : 'cmi.mode']: mode }); await r.click('#gate-go'); await r.evaluate(() => __course.engine.leave());
-        assert.equal(await r.textContent('#main h1'), 'You’ve left the review.'); assert.equal(await r.evaluate(() => document.getElementById('notice').hidden), true); assert.ok((await r.textContent('#main')).includes('Nothing from this visit is recorded.'));
+        assert.equal(await r.textContent('#main h1'), 'You’ve left the review.'); assert.equal(await r.evaluate(() => document.getElementById('notice').hidden), true); assert.ok((await r.textContent('#main')).includes('Nothing from this visit is recorded, so your record stays as it was.'));
         await r.close();
       }
       ok('[LMS-23] browse and review mode: a notice says nothing is recorded; passing, saving and leaving send no SetValue and no Commit (2004: only exitAll, so the LMS closes the course), one Terminate, no save warning, and no screen says progress is saved');

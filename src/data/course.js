@@ -40,6 +40,17 @@ window.COURSE = {
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
   subtitle: 'Ethics & Compliance · Suntory Beverage & Food Asia',
+  lms: 'MySU',                            // the learning platform's name, said on the goodbye card ("Open the course again from MySU") only when the course found it (SH-39)
+  /* The goodbye pair (SH-39): the light card after Leave course and after Finish in a review visit. Shell words, written by DxT (9 Dec 2026).
+     {lms} is the platform's name above, {n} the number of chapters, {done} the chapters done. */
+  bye: {
+    saved: 'Your progress is saved.', left: 'You’ve left the course.', reviewLeft: 'You’ve left the review.', reviewFinished: 'You’ve finished the review.',
+    where: 'Where you stopped', count: '{done} of {n} chapters done.', all: 'All {n} chapters done.',
+    back: 'Open the course again from {lms} to carry on.', backHere: 'Open the course again to carry on.',
+    unsaved: 'Your last steps couldn’t be saved, so the course may open a little before where you stopped.',
+    unrecorded: 'Nothing from this visit was recorded.', review: 'Nothing from this visit is recorded, so your record stays as it was.',
+    close: 'You can close this window.', frame: 'You can go back to {lms} now.'
+  },
   helpContact: 'MySU helpdesk',            // placeholder until Suntory names the contact
   minutes: 35,
   clues: 6,
