@@ -92,14 +92,20 @@ test('a control focused while the screen is still arriving is shown at once, foc
   expect(errors).toEqual([]);
 });
 
+/* A heading's text as a screen reader reads it in browse mode: its text outside what is hidden from screen readers (the arriving words) */
+const HEARD = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let s = '', n;
+  while ((n = w.nextNode())) if (!n.parentElement.closest('[aria-hidden="true"]')) s += n.data; return s; };
+
 test('the headline arrives word by word, keeps its text and name, and underlines the marked word\'s letters only @MO-03', async ({ page }) => {
   const errors = await home(page);
-  const h = await page.evaluate(() => {
+  const h = await page.evaluate(heard => {
     const t = document.getElementById('home-t');
-    return { text: t.textContent, label: t.getAttribute('aria-label'), words: [...t.querySelectorAll('.t-word')].map(w => w.textContent), mark: [...t.querySelectorAll('.t-word__mark')].map(m => m.textContent), data: COURSE.home.headline };
-  });
-  expect(h.text).toBe(h.data);
-  expect(h.label).toBe(h.data);
+    return { heard: eval(heard)(t), label: t.getAttribute('aria-label'), words: [...t.querySelectorAll('.t-word')].map(w => w.textContent), hidden: [...t.querySelectorAll('.t-word')].every(w => w.closest('[aria-hidden="true"]')),
+      mark: [...t.querySelectorAll('.t-word__mark')].map(m => m.textContent), data: COURSE.home.headline };
+  }, HEARD.toString());
+  expect(h.heard).toBe(h.data);   // not "Fraud rarelylooks likea crime ." (Firefox, Safari: inline-block words where a line wraps)
+  expect(h.label).toBe(null);
+  expect(h.hidden).toBe(true);
   expect(h.words).toEqual(h.data.split(' '));
   expect(h.mark).toEqual(['crime']);   // not "crime."
   await expect(page.getByRole('heading', { level: 1, name: h.data })).toBeVisible();
@@ -261,7 +267,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       expect(wide, id).toBe(0);
       expect(list.every(a => Number.isFinite(a.end) && a.end <= 5000), id + JSON.stringify(list)).toBe(true);
       expect(list.filter(a => !long.includes(a.name)).every(a => a.end <= 1500), id + JSON.stringify(list)).toBe(true);
-      expect(list.filter(a => a.name === 't-word').length, id).toBe(await page.evaluate(() => document.getElementById('ci-t').textContent.trim().split(/\s+/).length));
+      expect(list.filter(a => a.name === 't-word').length, id).toBe(await page.evaluate(() => document.querySelectorAll('#ci-t .t-word').length));
       expect(list.filter(a => a.name === 't-breath').map(a => a.iterations), id).toEqual(kind === 'character' ? [1] : []);
       expect(list.filter(a => a.name === 't-push').length, id).toBe(kind === 'plain' ? 0 : 1);
       expect(list.filter(a => a.name === 't-band').length, id).toBe(kind === 'plain' ? 0 : 1);
@@ -279,9 +285,11 @@ for (const [name, size] of Object.entries(SIZES)) {
         expect(ends.length, id).toBe(2);
         expect(ends.every(([l, r]) => l <= 0 && r <= 0), id + JSON.stringify(ends)).toBe(true);
       }
-      const h =await page.evaluate(id => ({ text: document.getElementById('ci-t').textContent, label: document.getElementById('ci-t').getAttribute('aria-label'), title: COURSE.chapters[+id.match(/^c(\d+)/)[1] - 1].title }), id);
-      expect(h.text, id).toBe(h.title);
-      expect(h.label, id).toBe(h.title);
+      const h = await page.evaluate(([id, heard]) => ({ heard: eval(heard)(document.getElementById('ci-t')), label: document.getElementById('ci-t').getAttribute('aria-label'), title: COURSE.chapters[+id.match(/^c(\d+)/)[1] - 1].title,
+        words: document.querySelectorAll('#ci-t [aria-hidden="true"] .t-word').length }), [id, HEARD.toString()]);
+      expect(h.heard, id).toBe(h.title);
+      expect(h.label, id).toBe(null);
+      expect(h.words, id).toBe(h.title.split(' ').length);
       await expect(page.getByRole('heading', { level: 1, name: h.title, exact: true }), id).toBeVisible();
       expect(errors).toEqual([]);
       seen++;

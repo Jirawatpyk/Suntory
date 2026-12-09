@@ -17,14 +17,16 @@ SF.motion = (function () {
   sync();
   if (reduce) { if (reduce.addEventListener) reduce.addEventListener('change', sync); else if (reduce.addListener) reduce.addListener(sync); }
 
-  /* A headline as words that arrive one after another (MO-03). Returns HTML: escaped words in spans, separated by the same spaces, so the
-     heading's text is unchanged. Its name is not: where a line wraps, Firefox and Safari drop the space between two inline-block words
-     ("rarelylooks"), so the heading that holds them takes its text as aria-label (engine.js home()). mark: the one word to underline in yellow (from the data, so a translation names its
-     own); compared without punctuation or case. With motion off it is the plain escaped text. */
+  /* A headline as words that arrive one after another (MO-03). Returns HTML: the whole text once, visually hidden, for screen readers, and
+     the escaped words in spans, separated by the same spaces, hidden from them. Read from the words, the heading would not be its text:
+     where a line wraps, Firefox and Safari drop the space between two inline-block words ("rarelylooks"), and a marked word's punctuation
+     sits in a span of its own ("crime ."); an aria-label names the heading but is not what browse mode reads. mark: the one word to
+     underline in yellow (from the data, so a translation names its own); compared without punctuation or case. With motion off it is the
+     plain escaped text. */
   function words(text, mark) {
     if (!on()) return SF.h(text);
     var key = function (w) { return w.replace(/[^\p{L}\p{M}\p{N}]/gu, '').toLowerCase(); }, m = mark ? key(mark) : null;
-    return text.trim().split(/\s+/).map(function (w, i) {
+    var list = text.trim().split(/\s+/).map(function (w, i) {
       var inner = SF.h(w);
       if (m && key(w) === m) {   // underline the letters only, not the punctuation around them ("crime." → "crime" and ".")
         var p = /^([^\p{L}\p{M}\p{N}]*)(.*?)([^\p{L}\p{M}\p{N}]*)$/u.exec(w);   // \p{M}: Thai and Vietnamese marks stay in the word
@@ -32,6 +34,7 @@ SF.motion = (function () {
       }
       return '<span class="t-word" style="--i:' + i + '">' + inner + '</span>';
     }).join(' ');
+    return '<span class="sf-visually-hidden">' + SF.h(text) + '</span><span aria-hidden="true">' + list + '</span>';
   }
   /* Numbers the items that arrive in turn (--r: 0, 1, 2 …), for the stylesheet's delays. */
   function index(root, selector) {
