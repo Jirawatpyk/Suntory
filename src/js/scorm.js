@@ -96,18 +96,19 @@ SF.scorm = (function () {
       var out = { ok: ok, name: name, entry: get(E.entry), suspend: get(E.suspend) };
       viewOnly = !mock && /^(browse|review)$/.test(get(E.mode));
       if (viewOnly) { log('lesson mode ' + get(E.mode) + ': nothing is sent'); }
+      else if (refused) { log('the LMS refused the session: nothing is sent'); }
       else if (IS12) { var st = get(E.status); if (st === 'not attempted' || st === '') set(E.status, 'incomplete'); }
       else { var cs = get(E.completion); if (cs === 'not attempted' || cs === 'unknown' || cs === '') set(E.completion, 'incomplete'); }
-      if (!viewOnly) commit();
+      if (!viewOnly && !refused) commit();
       window.addEventListener('pagehide', function () { SF.scorm.finish(false); });
       window.addEventListener('beforeunload', function () { SF.scorm.finish(false); });
       return out;
     },
     /* Save progress. suspend: compact string (max 4,096 characters on SCORM 1.2). progress: 0..1. */
-    commit: function () { return finished ? false : commit(); },
     save: function (suspend, location, progress) {
       if (finished) return false;
       if (viewOnly) return true;      // a review visit keeps its place in this window only
+      if (refused) return true;       // the LMS refused the session (LMS-21): every call would fail, so nothing is sent, the save warning is not raised and nothing retries; the "won't be recorded" notice says so
       var kept = set(E.suspend, suspend); set(E.location, location);
       if (!IS12) set(E.progress, (isDone() ? 1 : Math.max(0, Math.min(1, progress))).toFixed(2));
       var ok = commit() && kept;      // the LMS refusing the progress itself (too long, or an error) is a failed save even when the commit succeeds
@@ -117,16 +118,16 @@ SF.scorm = (function () {
     /* Assessment result. The score is always recorded. A pass is the course's completion and is sent at once (decided 11 Nov): a learner
        who passes and closes the window before the closing screen is complete in the LMS. A recorded pass is never lowered. */
     setResult: function (percent, passed) {
-      if (viewOnly) return true;      // shown to the learner, never recorded
+      if (viewOnly || refused) return true;      // shown to the learner, never recorded
       var done = isDone();
-      if (done && !passed) return false;
+      if (done && !passed) return 'kept';   // the LMS holds a completion: a fail sends nothing and is not a failed save (LMS-10)
       var a = set(E.min, 0), b = set(E.max, 100), c = set(E.raw, Math.round(percent)), d = IS12 || set(E.scaled, (percent / 100).toFixed(2));
       var sent = passed ? this.complete() : ((IS12 ? set(E.status, 'failed') : set(E.success, 'failed')) && commit());
       return a && b && c && d && sent;      // false = the LMS did not take the whole result: the caller keeps it as not sent
     },
     /* Passed = complete. Called by setResult on a pass, and again by Finish on the closing screen (it changes nothing then). */
     complete: function () {
-      if (viewOnly) return true;
+      if (viewOnly || refused) return true;
       var ok = IS12 ? set(E.status, 'passed') : (set(E.completion, 'completed') && set(E.success, 'passed'));
       return commit() && ok;
     },
@@ -137,6 +138,7 @@ SF.scorm = (function () {
        back to ending the attempt (exit normal; 2004 exitAll), for an LMS that needs it (to be confirmed on MySU, LMS-17). */
     finish: function (learnerExit, atEnd) {
       if (finished) return;
+      if (refused) { finished = true; return; }   // a session that never started is not ended either (LMS-21)
       if (viewOnly) {      // a review visit sends no tracking data, not even its time; the LMS is still asked to close the course (without it the learner was left inside the LMS frame in the MySU test)
         if (!IS12 && learnerExit) set('adl.nav.request', 'exitAll');
         finished = true; call('term', ''); return;

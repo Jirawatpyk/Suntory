@@ -322,7 +322,9 @@ SF.engine = (function () {
       record: function (pct, passed) {
         var before = S().s.slice();
         S().s = [Math.max(before[0] || 0, pct), (before[1] || 0) + 1, passed ? 1 : 0];
-        if (SF.scorm.setResult(pct, passed)) { S().a[sc.id] = String(pct); return true; }
+        var sent = SF.scorm.setResult(pct, passed);
+        if (sent === 'kept') { S().s = before; S().a[sc.id] = String(pct); return true; }   // the LMS already holds a completion: this fail counts no attempt and is not a failed save (LMS-10)
+        if (sent) { S().a[sc.id] = String(pct); return true; }
         S().s = before; SF.chrome.notice('save'); return false;
       },
       lockAfter: function () { S().m = Math.min(S().m, i); },   // nothing after this screen is open

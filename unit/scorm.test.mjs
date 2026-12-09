@@ -37,7 +37,7 @@ describe.each(['1.2', '2004'])('SCORM %s', (version) => {
     scorm.init();
     expect(scorm.setResult(90, true)).toBe(true);
     const before = sets(lms).length;
-    expect(scorm.setResult(40, false)).toBe(false);
+    expect(scorm.setResult(40, false)).toBe('kept');   // kept by design, not a failed save
     expect(sets(lms).length).toBe(before);
     expect(lms.store[version === '1.2' ? 'cmi.core.score.raw' : 'cmi.score.raw']).toBe('90');
   });
@@ -48,6 +48,23 @@ describe.each(['1.2', '2004'])('SCORM %s', (version) => {
     expect(scorm.viewOnly).toBe(true);
     expect(sets(lms)).toEqual([]);
     expect(lms.calls).not.toContain('commit');
+  });
+
+  test('[LMS-21] a session the LMS refused sends nothing more and raises no save warning, so nothing retries', () => {
+    const lms = fakeLMS(version, {}), no = () => 'false';
+    const fns = version === '1.2' ? ['LMSInitialize', 'LMSSetValue', 'LMSCommit', 'LMSFinish'] : ['Initialize', 'SetValue', 'Commit', 'Terminate'];
+    fns.forEach(f => { const real = lms.api[f]; lms.api[f] = (...a) => { real(...a); return no(); }; });
+    lms.api[version === '1.2' ? 'LMSGetLastError' : 'GetLastError'] = () => '301';
+    const errors = [];
+    const w = load({ scripts: ['js/scorm.js'], before: w => { w.COURSE_CFG = { version, passMark: 0.8 }; w[lms.name] = lms.api; } });
+    const scorm = w.SF.scorm;
+    scorm.init({ onSaveError: failed => errors.push(failed) });
+    expect(scorm.refused).toBe(true);
+    expect(scorm.save('{}', 'c1-who', 0.5)).toBe(true);
+    expect(scorm.setResult(90, true)).toBe(true);
+    scorm.finish(true, true);
+    expect(errors).toEqual([]);
+    expect(lms.calls.filter(c => c.startsWith('set ') || c === 'commit' || c === 'terminate')).toEqual([]);
   });
 });
 

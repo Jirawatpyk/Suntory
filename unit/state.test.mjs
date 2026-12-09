@@ -24,7 +24,7 @@ describe('saving', () => {
 
   test('[LMS-03] the worst case stays under the 4,096 characters of SCORM 1.2 suspend_data', () => {
     const w = withCourse(), d = w.SF.state.data, l = ids(w);
-    d.m = l.length; d.c = l.length - 1; d.k = 0xffff; d.s = [100, 99, 1]; d.p = 7; d.f = 1;
+    d.m = l.length; d.c = l.length - 1; d.s = [100, 99, 1]; d.p = 7; d.f = 1;
     l.forEach(id => { d.a[id] = 'ABCD'; });   // an answer on every screen, longer than any the course keeps
     const size = w.SF.state.serialize().length;
     expect(size).toBeLessThan(4096);
@@ -99,7 +99,8 @@ describe('coming back', () => {
     w.SF.state.load(JSON.stringify({ v: 1, m: l[4], c: '', a: { [l[2]]: '0', nowhere: '1', [l[3]]: { x: 1 } }, k: 'lots', s: [1, 'x', 2], p: 1, f: 0 }));
     const d = w.SF.state.data;
     expect(d.m).toBe(4);
-    expect(d.k).toBe(0);
+    expect('k' in d).toBe(false);   // a save from before 9 Dec 2026 carries k, which nothing used: dropped, and not written back
+    expect(JSON.parse(w.SF.state.serialize())).not.toHaveProperty('k');
     expect([...d.s]).toEqual([0, 0, 0]);
     expect(Object.keys(d.a)).toEqual([l[2]]);   // an unknown screen and a value of the wrong kind are dropped
   });
