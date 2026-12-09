@@ -15,22 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The test files in four groups side by side (test/all.cjs GROUPS), so the run takes about as long as its longest group.
-  test:
-    name: test (group ${{ matrix.group }})
+  # The rule check (test/spec.cjs, through test/all.cjs): every spec rule marked `test` is named by a test, and every tag names a real rule.
+  # It lists the tests without running them, so it needs no browser. One job since 9 Dec 2026 (the four groups ran nothing after the first).
+  spec:
     runs-on: ubuntu-latest
-    # The browsers and their fonts come ready in Playwright's own image (no apt downloads: the Ubuntu mirrors kept timing out).
-    # Its version must be the one in package.json.
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-      options: --ipc=host
-    env:
-      HOME: /root
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [1, 2, 3, 4]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,8 +27,8 @@ jobs:
           node-version: 22
       - name: Install the test packages (the course itself has no dependencies)
         run: npm install --no-audit --no-fund
-      - name: Spec, content, behaviour, states and accessibility checks, group ${{ matrix.group }}
-        run: node test/all.cjs --group ${{ matrix.group }}
+      - name: Rule check
+        run: npm test
 
   # The unit tests (Vitest, unit/): the course's logic without a browser, in seconds.
   unit:
@@ -117,9 +106,9 @@ jobs:
         run: test "${{ needs.playwright-test-shard.result }}" = success
 
   # The same tests in Firefox and in WebKit (the engine of Safari), required like Chromium since 1 Dec 2026 (spec/behaviour.md, SH-21).
-  # In the same four groups as Chromium, each with a quarter of the @playwright/test suite, so each browser takes about as long as its longest group.
+  # Four shards per browser, so each browser takes about as long as its longest shard.
   other-browsers:
-    name: ${{ matrix.browser }} (group ${{ matrix.group }})
+    name: ${{ matrix.browser }} (shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -131,7 +120,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-        group: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -147,16 +136,13 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y -qq --no-install-recommends pulseaudio
           pulseaudio -D --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=silent
-      - name: Group ${{ matrix.group }} in ${{ matrix.browser }}
-        run: BROWSER=${{ matrix.browser }} node test/all.cjs --group ${{ matrix.group }}
-      # The @playwright/test suite in four shards, one per group, so no group carries all of it.
-      - name: The @playwright/test suite in ${{ matrix.browser }}, shard ${{ matrix.group }} of 4
-        run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.group }}/4
+      - name: The @playwright/test suite in ${{ matrix.browser }}, shard ${{ matrix.shard }} of 4
+        run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/4
       - name: Keep the @playwright/test report when it fails (screenshots, videos, traces)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.browser }}-${{ matrix.group }}-${{ github.sha }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.sha }}
           path: |
             playwright-report/
             test-results/
