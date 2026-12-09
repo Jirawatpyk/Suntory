@@ -16,6 +16,7 @@
   var h = SF.h, st = SF.words.startOf;
   function ico(name, cls) { return SF.icon(name, cls || 'sf-icon'); }
   SF.templates.routine = {
+    texts: function (sc, add, arr) { arr(sc.checks).forEach(function (c) { add('card check', c); }); },   // for the course data check's limits (engine.js LIMITS, LY-21)
     layout: 'story', mainClass: 't-main--routine',
     check: function (sc, stop, warn, line) {
       if (!sc.vo || sc.vo.length !== 2) { stop('two lines (C3-08, C3-09)'); return; }

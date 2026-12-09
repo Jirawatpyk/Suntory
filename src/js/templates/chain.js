@@ -28,6 +28,10 @@
   var GX = [120, 240, 360, 480, 600], GAP = 2, DUTY_GATE = [0, 1, 3, 4], PY = 252;
 
   SF.templates.chain = {
+    texts: function (sc, add, arr) {   // for the course data check's limits (engine.js LIMITS, LY-21)
+      add('lesson', sc.lesson); arr(sc.duties).forEach(function (d) { add('duty', d && d.text); }); if (sc.independent) add('independent check', sc.independent.text);
+      if (sc.review) { add('review heading', sc.review.label); arr(sc.review.items).forEach(function (d) { add('review check', d && d.text); }); } if (sc.inbox) add('inbox heading', sc.inbox.head);
+    },
     layout: 'story', mainClass: 't-main--chain',
     check: function (sc, stop, warn, line) {
       if (!sc.vo || sc.vo.length !== 1) { stop('one line (C3-01)'); return; }

@@ -53,6 +53,11 @@
 
   SF.templates.scene = {
     layout: 'story', mainClass: 'sf-main--scene',
+    /* Two scenes in the same picture, one after the other (MO-19, engine.js go()): the same picture, crop and cut, not held nearer (a zoom
+       is another view of the room), and no moving patch (MO-13 keeps its own clock) */
+    samePlace: function (a, b) {
+      return !!(a.bg && a.bg === b.bg && (a.crop || '') === (b.crop || '') && !a.zoom && !b.zoom && !a.detail && !b.detail && JSON.stringify(a.cut || null) === JSON.stringify(b.cut || null));
+    },
     check: function (sc, stop, warn) {
       if (!sc.bg) stop('no background picture (bg)');
       SF.surface.check(sc, stop);

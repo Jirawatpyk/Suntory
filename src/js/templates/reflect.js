@@ -15,6 +15,7 @@
   'use strict';
   var h = SF.h;
   SF.templates.reflect = {
+    texts: function (sc, add) { add('lesson', sc.lesson); },   // for the course data check's limits (engine.js LIMITS, LY-21; SC-13)
     layout: 'story', mainClass: 'sf-main--scene',
     check: function (sc, stop, warn) {
       if (!sc.bg) stop('no background picture (bg)');

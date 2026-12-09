@@ -28,6 +28,10 @@
   var SIG = '<svg class="t-slip__sig" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 27c6-12 15-19 20-17 4 2-4 12-9 15-4 2 2-6 7-5 4 1 1 9 5 9 5 0 9-14 13-13 3 1-3 13 0 13 4 0 8-12 12-12 4 0 0 11 4 11 5 0 8-9 12-9 3 0 0 8 4 8 6 0 12-10 18-12 5-2 9 0 14 1"/></svg>';
 
   SF.templates.meet = {
+    texts: function (sc, add, arr) {   // for the course data check's limits (engine.js LIMITS, LY-21)
+      if (sc.badge) { add('name tag', sc.badge.name); add('name tag role', sc.badge.role); add('name tag role', sc.badge.dept); add('badge years', sc.badge.years); }
+      arr(sc.slip && sc.slip.rows).forEach(function (r) { if (r) add('slip row', r.text); }); arr(sc.watch && sc.watch.items).forEach(function (t) { add('watch point', t && typeof t === 'object' ? t.text : t); }); if (sc.watch) add('watch label', sc.watch.label);
+    },
     layout: 'story', mainClass: 'sf-main--scene t-main--meet',
     check: function (sc, stop, warn) {
       var lines = sc.vo || [];

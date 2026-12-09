@@ -28,6 +28,10 @@
   function room(inner, cls) { return '<span class="t-case__room"><span' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</span></span>'; }
   function idx(v, n) { return typeof v === 'number' && v === Math.floor(v) && v >= -1 && v < n; }
   SF.templates['case'] = {
+    texts: function (sc, add, arr) {   // for the course data check's limits (engine.js LIMITS, LY-21)
+      add('case heading', sc.heading); arr(sc.points).forEach(function (p) { add('case point', p && p.text); }); if (sc.figure) { add('figure', sc.figure.value); add('figure label', sc.figure.label); }
+      add('case lesson', sc.lesson); add('principle', sc.principle); add('case question', sc.ask); add('case label', sc.lessonHead); add('case label', sc.eyebrow); arr(sc.vo).forEach(function (l) { if (l && l.silent) add('teller line', l.text); });
+    },
     layout: 'story', mainClass: 't-main--case',
     check: function (sc, stop, warn) {   // words that are not in their line only warn, as on a scene: the screen can still be shown
       var vo = Array.isArray(sc.vo) ? sc.vo : [], n = vo.length, P = sc.pic || {};

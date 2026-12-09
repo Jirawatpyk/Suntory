@@ -380,11 +380,11 @@ SF.engine = (function () {
     SF.state.save(); focusMain();
     SF.preload.from(i);   // the pictures still to fetch, in order from this screen, after this screen's own (LMS-24)
   }
-  /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
-     picture, crop and cut, not held nearer (a zoom is another view of the room), and no moving patch (MO-13 keeps its own clock). */
+  /* Two screens in the same place, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). Both of
+     one template, and that template says whether they are the same place (its samePlace(a, b): the scene's, T03). */
   function samePlace(a, b) {
-    return !!(a && b && a.template === 'scene' && b.template === 'scene' && a.bg && a.bg === b.bg && (a.crop || '') === (b.crop || '') && !a.zoom && !b.zoom && !a.detail && !b.detail &&
-      JSON.stringify(a.cut || null) === JSON.stringify(b.cut || null));
+    var tpl = a && b && a.template === b.template && SF.templates[a.template];
+    return !!(tpl && tpl.samePlace && tpl.samePlace(a, b));
   }
   function complete(i, quiet) {
     if (i !== cur) return;
@@ -412,24 +412,23 @@ SF.engine = (function () {
     duty: 40, 'independent check': 62, 'review heading': 40, 'review check': 40, 'inbox heading': 30, 'card check': 40,   // Chapter 3's bridge (T13) and key screen (T14)
     'pass sentence': 40, 'opening rule': 70,   // the Final Assessment's opening (T05a)
     'badge years': 12, 'slip row': 30, 'watch point': 45, 'watch label': 12 };   // Chapter 4 (T17): the badge's years, the approval slip's rows, the watch note's points and label
-  /* [kind, text] for every on-screen text of a screen, whatever its template (a field the screen does not have is simply not there) */
+  /* [kind, text] for every on-screen text of a screen (a field the screen does not have is simply not there). The fields any template may
+     have are read here; a template's own fields are read by its texts(sc, add, arr), where add(kind, text) takes a text (a value that is not
+     a string is skipped) and arr(v) is v if it is a list, else an empty one. So a new or reworked template says its own texts and needs no
+     edit here; only a new kind of text needs its limit in LIMITS above. */
   function texts(sc) {
     var out = [], add = function (k, t) { if (typeof t === 'string') out.push([k, t]); }, arr = function (a) { return Array.isArray(a) ? a : []; };
     arr(sc.vo).forEach(function (l) { if (!l) return; if (l.lesson) add('lesson', l.lesson.text); if (l.bubble) add('speech bubble', l.text); if (l.tag) { add('name tag', l.tag.name); add('name tag role', l.tag.role); } arr(l.tags).forEach(function (t) { if (t) { add('name tag', t.name); add('name tag role', t.role); } }); if (l.fact) add('fact', l.fact.text);
       (!l.traits ? [] : Array.isArray(l.traits) ? l.traits : [l.traits]).forEach(function (g) { arr(g && g.items).forEach(function (t) { add('trait', t && typeof t === 'object' ? t.text : t); }); }); });
     arr(sc.requests).forEach(function (r) { if (!r) return; add('request subject', r.subject); add('request sender', r.from); arr(r.body).forEach(function (b) { add('request paragraph', b); }); add('pause step', r.pause); add('check step', r.check); add('ask step', r.ask); arr(r.marks).forEach(function (q) { add('request mark', q); }); if (r.forward) { add('forward line', r.forward.by); add('forward line', r.forward.text); } if (r.attach) add('attachment label', r.attach.label); });
     add('statement', sc.statement); add('scenario', sc.scenario); add(sc.scenario ? 'question' : 'question alone', sc.question);   // a question under a scenario is short ("What should you do?"); one with no scenario carries the situation itself
-    if (sc.template === 'assessintro') { add('pass sentence', sc.pass); arr(sc.rules).forEach(function (r) { if (r) add('opening rule', r.text); }); }
     arr(sc.options).forEach(function (o) { add('option', o); }); add('review title', sc.review);
     if (sc.feedback) typeof sc.feedback === 'string' ? add('feedback', sc.feedback) : (add('feedback', sc.feedback.correct), add('feedback', sc.feedback.incorrect));
     arr(sc.sides).forEach(function (x) { if (!x) return; add('side name', x.name); add('lead line', x.lead); (typeof x.words === 'string' ? x.words.split(' · ') : []).forEach(function (w) { add(x.inside ? 'bubble quote' : 'key words', w); }); });   // words said inside the picture are written on it (Chapter 2's bubble): one line each, in its narrow box
     if (sc.fact) add('fact', sc.fact.text);
     if (sc.whyNot && typeof sc.whyNot === 'object') Object.keys(sc.whyNot).forEach(function (k) { add('why-not line', sc.whyNot[k]); }); add('bridge', sc.bridge);
     arr(sc.people).forEach(function (x) { if (!x) return; add('person name', x.name); add('person role', x.role); });
-    if (sc.template === 'case') { add('case heading', sc.heading); arr(sc.points).forEach(function (p) { add('case point', p && p.text); }); if (sc.figure) { add('figure', sc.figure.value); add('figure label', sc.figure.label); }
-      add('case lesson', sc.lesson); add('principle', sc.principle); add('case question', sc.ask); add('case label', sc.lessonHead); add('case label', sc.eyebrow); arr(sc.vo).forEach(function (l) { if (l && l.silent) add('teller line', l.text); }); }
-    if (sc.template === 'vote') add('vote tag', sc.expectedLabel); if (sc.template === 'summary' && typeof sc.statementLabel === 'string') add('statement chip', sc.statementLabel.replace('{n}', '5'));   // T11
-    if (sc.moment) add('moment label', sc.moment.label); if (typeof sc.lesson === 'string' && sc.template !== 'case') add('lesson', sc.lesson);   // Chapter 5: the moment marker, the reflection's lesson (SC-12, SC-13)
+    if (sc.moment) add('moment label', sc.moment.label);   // Chapter 5: the moment marker (SC-12)
     arr(sc.surfaces).forEach(function (x) { if (!x) return;   // words on a picture's surfaces (SC-11): each surface is a fixed design size, so its words have room for these lengths only
       if (x.kind === 'record') { add('record title', x.title); add('record name', x.name); arr(x.rows).forEach(function (r) { if (r) { add('record label', r.label); add('record value', r.value); } }); }
       if (x.kind === 'calendar') { add('calendar month', x.month); if (x.note) add('calendar note', x.note.text); }
@@ -438,11 +437,7 @@ SF.engine = (function () {
     arr(sc.clues).forEach(function (c) { if (!c) return; add('clue label', c.label); add('clue line', c.text); add('hint place', c.place); });   // the clue hunt (T09)
     arr(sc.decoys).forEach(function (c) { if (c) add('decoy line', c.text); });
     arr(sc.answers).forEach(function (a) { if (a) { add('answer', a.label); add('feedback', a.feedback); } });
-    if (sc.template === 'chain') { arr(sc.duties).forEach(function (d) { add('duty', d && d.text); }); if (sc.independent) add('independent check', sc.independent.text);   // T13
-      if (sc.review) { add('review heading', sc.review.label); arr(sc.review.items).forEach(function (d) { add('review check', d && d.text); }); } if (sc.inbox) add('inbox heading', sc.inbox.head); }
-    if (sc.template === 'routine') arr(sc.checks).forEach(function (c) { add('card check', c); });   // T14
-    if (sc.template === 'meet') { if (sc.badge) { add('name tag', sc.badge.name); add('name tag role', sc.badge.role); add('name tag role', sc.badge.dept); add('badge years', sc.badge.years); }   // T17
-      arr(sc.slip && sc.slip.rows).forEach(function (r) { if (r) add('slip row', r.text); }); arr(sc.watch && sc.watch.items).forEach(function (t) { add('watch point', t && typeof t === 'object' ? t.text : t); }); if (sc.watch) add('watch label', sc.watch.label); }
+    var tpl = SF.templates[sc.template]; if (tpl && tpl.texts) tpl.texts(sc, add, arr);   // the template's own fields, said by the template
     return out;
   }
   /* LY-22: a picture's crop is 'x% y%'; the older names (`at`, `bgAt`) are reported, so a screen written the old way is not cut in the middle unnoticed */
@@ -523,7 +518,7 @@ SF.engine = (function () {
       if (finishing) return; finishing = true;
       var live = !SF.scorm.viewOnly && !SF.scorm.refused && !SF.scorm.ended, was = { f: S().f, c: S().c };   // a session already over (pagehide, a bfcache restore) can take nothing more: Finish then only shows the card
       if (live && S().s[2] !== 1) {   // the pass never reached the LMS (a failed save at the result): send it again from the answers
-        var Q = SF.assessment.questions(), pct = Math.round(Q.filter(SF.assessment.isRight).length / Q.length * 100), r = COURSE.screens.filter(function (x) { return x.template === 'result'; })[0];
+        var Q = SF.assessment.questions(), pct = Math.round(Q.filter(SF.assessment.isRight).length / Q.length * 100), r = resultScreen();
         if (pct >= Math.round(SF.scorm.passMark * 100) && SF.scorm.setResult(pct, true)) { S().s = [Math.max(S().s[0] || 0, pct), Math.max(S().s[1] || 0, 1), 1]; if (r) S().a[r.id] = String(pct); }
         else { SF.chrome.notice('save'); finishing = false; return; }
       }

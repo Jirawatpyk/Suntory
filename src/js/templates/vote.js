@@ -63,6 +63,7 @@
     else if (!/^\d+(\.\d+)?% \d+(\.\d+)?%$/.test(L.at) || L.at.split(' ').some(function (v) { return parseFloat(v) > 100; })) stop('layers.at must be "x% y%" within the picture (0 to 100)');
   }
   SF.templates.vote = {
+    texts: function (sc, add) { add('vote tag', sc.expectedLabel); },   // for the course data check's limits (engine.js LIMITS, LY-21)
     layout: 'story', ownAudio: true, mainClass: 't-main--vote',
     check: function (sc, stop, warn, line) {
       if (sc.expected !== 'a' && sc.expected !== 'n') stop('expected must be a or n');
@@ -148,6 +149,7 @@
      that belong to it with the learner's own mark (a tick where the vote matched, an open ring where it did not). Nothing is counted:
      the votes are not scored. The phrases arrive as they are spoken; on a later visit everything is there at once. */
   SF.templates.summary = {
+    texts: function (sc, add) { if (typeof sc.statementLabel === 'string') add('statement chip', sc.statementLabel.replace('{n}', '5')); },   // for the course data check's limits (engine.js LIMITS, LY-21)
     layout: 'story', ownAudio: true, mainClass: 't-main--vote sf-main--worded',
     check: function (sc, stop, warn) {
       if (!Array.isArray(sc.vo) || !sc.vo.length) { stop('the summary needs its lines (vo)'); return; }
