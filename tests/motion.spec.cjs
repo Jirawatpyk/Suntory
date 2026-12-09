@@ -92,9 +92,10 @@ test('a control focused while the screen is still arriving is shown at once, foc
   expect(errors).toEqual([]);
 });
 
-/* A heading's text as a screen reader reads it in browse mode: its text outside what is hidden from screen readers (the arriving words) */
+/* A heading's text as a screen reader reads it in browse mode: its text outside what is hidden from screen readers (the arriving words; the
+   spaces between them are left, and read as nothing) */
 const HEARD = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let s = '', n;
-  while ((n = w.nextNode())) if (!n.parentElement.closest('[aria-hidden="true"]')) s += n.data; return s; };
+  while ((n = w.nextNode())) if (!n.parentElement.closest('[aria-hidden="true"]')) s += n.data; return s.replace(/\s+/g, ' ').trim(); };
 
 test('the headline arrives word by word, keeps its text and name, and underlines the marked word\'s letters only @MO-03', async ({ page }) => {
   const errors = await home(page);
@@ -286,7 +287,7 @@ for (const [name, size] of Object.entries(SIZES)) {
         expect(ends.every(([l, r]) => l <= 0 && r <= 0), id + JSON.stringify(ends)).toBe(true);
       }
       const h = await page.evaluate(([id, heard]) => ({ heard: eval(heard)(document.getElementById('ci-t')), label: document.getElementById('ci-t').getAttribute('aria-label'), title: COURSE.chapters[+id.match(/^c(\d+)/)[1] - 1].title,
-        words: document.querySelectorAll('#ci-t [aria-hidden="true"] .t-word').length }), [id, HEARD.toString()]);
+        words: document.querySelectorAll('#ci-t .t-word[aria-hidden="true"]').length }), [id, HEARD.toString()]);
       expect(h.heard, id).toBe(h.title);
       expect(h.label, id).toBe(null);
       expect(h.words, id).toBe(h.title.split(' ').length);
