@@ -22,9 +22,10 @@ async function leaveFrom(browser, errors, o, size = SIZES.desktop) {
   const p = watch(await newPage(browser, { viewport: size }), errors, o.at + ' ' + size.width + ': ');
   if (o.lms) await p.addInitScript(lms, o.lms);
   await p.goto(courseUrl()); await p.click('#gate-go'); await p.locator('#home-t').waitFor();
-  const at = o.at === 'home' ? -1 : await idx(p, o.at), m = Math.max(at, o.m ? await idx(p, o.m) : at);   // never less than the place: a screen past the furthest reached is locked
+  const at = o.at === 'home' ? -1 : await idx(p, o.at), m = o.m === 'all' ? await p.evaluate(() => COURSE.screens.length) : Math.max(at, o.m ? await idx(p, o.m) : at);   // 'all': every screen seen, the closing screen's line included   // never less than the place: a screen past the furthest reached is locked
   await p.evaluate(([at, m, s]) => { const d = __course.state.data; d.m = Math.max(d.m, m); if (s) d.s = s; if (at < 0) __course.engine.home(); else __course.engine.go(at); }, [at, m, o.s || null]);
   if (o.before) await p.evaluate(o.before);
+  if (o.m === 'all') await p.evaluate(() => { __course.state.data.m = COURSE.screens.length; });   // again after go(): the screen's own line is not heard yet
   await p.evaluate(() => __course.engine.leave()); await p.locator('#bye-t').waitFor();
   return [p, await card(p)];
 }
@@ -49,7 +50,7 @@ test('saved: the place, how far and how to come back, as the board shows; MySU o
   expect([r.row, r.body]).toEqual([null, '2 of 8 chapters done. Open the course again from MySU to carry on.']); await p.close();
   [p, r] = await leaveFrom(browser, errors, { lms: {}, at: 'a-q3' });
   expect([r.row, r.body]).toEqual(['Where you stoppedFinal Assessment', 'All 8 chapters done. Open the course again from MySU to carry on.']); await p.close();
-  [p, r] = await leaveFrom(browser, errors, { lms: {}, at: 'z-closing', m: 'z-closing', s: [90, 1, 1] });
+  [p, r] = await leaveFrom(browser, errors, { lms: {}, at: 'z-closing', m: 'all', s: [90, 1, 1] });
   expect([r.row, r.body]).toEqual([null, 'You’ve completed the course and passed the Final Assessment with 90%.']); await p.close();
   /* no LMS (the Preview, a local file): no platform to name */
   [p, r] = await leaveFrom(browser, errors, { at: 'c3-inbox' });
