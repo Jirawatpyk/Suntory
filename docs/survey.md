@@ -19,6 +19,11 @@ Everything below "Claude can do now" in this survey was taken up the same day. M
 | #143 | Tests: CI flakes MO-11, AU-20/22, CA-10 and the AU-12 wait fixed by waiting for the condition; long sleeps wait for motion to end | §7 |
 | #144 | A double click on Next or Back moves one screen also when the next screen is slow to draw (SH-25; found by #143) | new |
 | #145 | The template–shell boundary: `ctx` covers what templates use (ST-01 widened), per-template data checks, `summary` in its own file, the inbox's and vote's shared parts in modules | §4 items 2, 3, 4 |
+| #146 | Test: the start gate's MO-09 test moves the pointer off Help before the dialog closes; WebKit's late hover colour change had turned `main` red | §7 |
+| #149 | Review mode: the notice comes back quietly (no role) when a warning that replaced it goes | §2 item 7 |
+| #150 | A word-by-word heading is read as its text: the whole text once, visually hidden, and each arriving word hidden from screen readers | §2 item 7 |
+| #151 | `course.css`: two stray `}` removed; the header slot's rule applies again (the clue counter no longer runs into Show a hint at 861–1023 px) | §2 item 7 |
+| #152 | Review mode: the notice leaves after the first screen change and does not come back (the user's choice C, 9 Dec); the review goodbye screen says nothing is recorded | §2 item 7 |
 
 The Asset list is up to date as `docs/assets.md` and the claude.ai Sheet (§5).
 
@@ -58,12 +63,12 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - Six masters already delivered are kept in `../Audio/2026-12-08_ENUK_Voices/` until their chapters are recorded: C5-02, C5-06, C5-08, C6-02, C6-07 and C8-06 (C4-03 is in, from the 9 Dec folder). `tools/vo.cjs` measures C5-06 at about 290 words a minute over its speech, above its limit of 260 for a short line: listen to it before its batch.
    - With each batch: `/vo-import`, then AU-11 by ear, and CA-09 (the case points, figure and lesson still arrive with their words).
    - The VO script v1.2 is not signed off (`docs/sources.md:10`).
-2. **Visible placeholders.** *Waits on: Suntory.*
+2. **Visible placeholders.** *Waits on: Suntory; asked for with draft 1 on 9 Dec 2026.*
    - The Suntory logo: `[Suntory logo]` in a dashed 128 × 36 box on course home (`src/js/chrome.js:154`).
    - The Speak Up hotline number: "Hotline number · from Suntory" (`src/data/ch8.js:51`, `src/js/templates/routes.js:31`).
    - The QR code: a dashed box with a QR icon (`routes.js:32`).
    - The help contact: "MySU helpdesk" (`src/data/course.js:29`, marked as a placeholder).
-3. **DxT drafts not yet reviewed by Suntory.** Each data file's header comment names them. *Waits on: Suntory, in the review rounds (`docs/scope.md`).*
+3. **DxT drafts not yet reviewed by Suntory.** Each data file's header comment names them. *Waits on: Suntory: draft 1 went to them for review on 9 Dec 2026 (`docs/scope.md`, the review rounds).*
    - **Course:** the chapter opening sentences, the course-complete words, the closing section's label (`course.js:3, 48, 68`).
    - **Ch1:** "Meet four colleagues", "Her story follows", the ACFE fact's wording; Suntory to confirm the figures (`ch1.js:13-16`).
    - **Ch2:** the c2-ask heading (screen readers only), "Fraud", the source line, the key words and leads per side, `whyNot`, `bridge` (`ch2.js:3-5`).
@@ -76,7 +81,7 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - **Assessment:** the a-intro rules (`assessment.js:153`).
    - **Final Takeaways:** cards 4 and 5 follow the VO script, not the storyboard's bullets (E11, PR #87). The takeaways and the closing add no words of their own (`final.js:1-13`).
    - **Result and review:** the course-home result card's words are DxT drafts (HomeResult, PR #101). Two notes go with them: rereading chapters between attempts (R4), and asking again before the answer is shown (R6), which would take the eighth interactive moment and is not built (PR #99).
-4. **MySU unknowns** (`docs/mysu.md`). *Waits on: the MySU test account (asked for by 27 Nov).*
+4. **MySU unknowns** (`docs/mysu.md`). *Waits on: the MySU test account (asked for by 27 Nov, and again with draft 1 on 9 Dec 2026).*
    - Which SCORM version (`:7`) and MySU's own limits (`:8`). Nothing has run on MySU yet, only on SCORM Cloud (`:9`, `:46-49`).
    - Package size: about 14.3 MB today, about 23 MB with every recording (`:45`). A size limit is unknown.
    - Whether the report shows the location and accepts an empty one (LMS-05, `:50`).
@@ -98,12 +103,15 @@ What stands between today's course and a package for MySU and for Suntory's revi
      - ~~a11y M3: the "Sound didn't load" notice stays after leaving the screen whose recording failed (PR #121).~~ Done, #138.
      - The footer status text jumps; a Style guide change (PR #91).
    - *For a course-wide short-window rule:* c2-ask's Next falls below a window under 560 px high (PRs #103, #105).
-7. **Found by the reviews of 9 Dec 2026, on `main` before, not changed there** (each needs a decision first).
-   - **In Firefox the course-complete heading on course home reads "crime ." with a gap before the full stop** (1280 × 720, reduced motion; the same on main). Found by the UI review of #140.
-   - **In WebKit two taps 150 ms apart on Next moved two screens** (taps report a click count of 1; 250 ms apart moved one). Possibly the same on main; not compared. Found by the a11y review of #144.
+7. **Found by the reviews of 9 Dec 2026, on `main` before.** All taken up the same day (the user asked for them to be fixed).
+   - **Done, #150.** ~~"crime ." on course home~~. Two things were reported as one:
+     - **Screen readers:** with motion on, browse mode read the word spans: seven text nodes in Chromium ("crime" and "." apart), and "Fraud rarelylooks likea crime." in Firefox and WebKit where a line wraps. Now the heading holds its text once, visually hidden, and each word is hidden from screen readers (MO-03); the same for the chapter openings, c1-who and c3-routine.
+     - **The visible gap is not a bug:** measured 0 px between "crime" and "." in all three engines; the full stop in Plus Jakarta Sans 800 at 44 px is 18 px wide with its ink 5 px in, and plain text (motion off) looks the same.
+   - **Not a bug: in WebKit two taps 150 ms apart on Next moved two screens.** Rechecked on `main` (3605e73), WebKit at 390 × 664: presses that really landed under 400 ms apart (153–394 ms, 12 runs) move one screen, as in Chromium; one that landed 587 ms apart moved two, as SH-25 allows. Playwright's `tap()` adds 150–200 ms of its own in WebKit, so the reported "150 ms" taps landed about 440 ms apart.
    - **Done, #142.** ~~A session the LMS refused, or an orphan launch, still says progress is saved.~~ The start gate's row ("Your progress is saved as you go.", `src/js/engine.js:92`), Help (`src/js/chrome.js:123`), the Leave dialog ("Saves your place", `chrome.js:114, 134`) and the goodbye screen (`engine.js:519`) check only review mode, while the notice above says nothing will be recorded (LMS-19, LMS-21). The fix needs new on-screen words, a DxT draft for Suntory. Found by scorm-tester on PR #139.
-   - **In review mode the review notice is read out again whenever a warning clears.** `clearNotice` puts the review status back with a new `role="status"` (`chrome.js:506`), so a screen reader hears "You're viewing this course in review mode…" a second time: after a save recovers, and since #138 when sound comes back. Possible fix: restore it without re-announcing. Found by the a11y review of PR #138.
-   - **Two stray `}` in `src/css/course.css` (after the phone header block, about line 573) drop the rule after them.** `.sf-header__slot { display: flex; align-items: center; gap }` never applies, so a screen's lent header slot lays its children out in block flow. Removing the braces brings the rule to life, which changes how the slot looks: check it against the Course shell board first. Found by the CSS tidy (branch `chore/course-css-tidy`).
+   - **Done, #149.** ~~In review mode the review notice is read out again whenever a warning clears.~~ It comes back without its role. Then the user chose (9 Dec, option C over keeping it or a close button) that it leaves after the first screen change and does not come back, as the Style guide's Notice says for information: #152. Warnings get no close button: they stay until solved (SH-27). `a-intro` and `a-result` then say nothing about recording; the user accepted that with C.
+   - **Course home with the review notice is taller than the window** at 1280 × 720 (795 px), 1024 × 700 and 768 × 1024: the same on `main`, found by the UI review of #152. Since #152 the notice shows on the first screen only, so only a review visit's course home scrolls a little. *Open; for the course-wide short-window rule with §2 item 6.*
+   - **Done, #151.** ~~Two stray `}` in `src/css/course.css` drop the rule after them.~~ The header slot is a flex row again: the only visible change is on c5-hunt at 861–1023 px, where the clue counter no longer runs into Show a hint (a 12 px gap, centred).
    - **The live region against a recorded voice (AU-30), in every chapter that reads feedback out (Chapters 1 to 3).** Found by the a11y review of the Chapter 3 and 4 voice-over (9 Dec). What is decided when a line starts is not revisited: a learner who mutes part-way through a recorded line, or whose recording fails then, hears neither the rest of it nor a reading of it (the subtitle still shows it). And the on-screen-only part (c3-inbox's principles and unspoken steps, c2-ask's fact) is read out as the voice starts, so a screen reader speaks over the voice for the line's length; it could come when the line ends, with "Open the next request.". One rule for all three templates, so decided for the course, not in the voice-over PR.
 
 ## 3. Carried over
@@ -326,7 +334,7 @@ The way to fix them is recorded: reproduce in `mcr.microsoft.com/playwright:v1.6
 
 | Test | Rule | State |
 | --- | --- | --- |
-| `pause.spec`, the start gate | MO-09 | Still failed on CI WebKit after #143's bounded wait (PR #144, 9 Dec): an animation still running at the read. Not reproduced in 50 container runs |
+| `pause.spec`, the start gate | MO-09 | Done, #146: the pointer was left on Help, and WebKit gave the button its hover colour (160 ms) after `settle()` found the page still; reproduced locally in 8 of 265 runs, 0 of 150 after |
 | `sound.spec`, Chapter 3 stamp sound | AU-31 | Early failures gone; late ones remain under heavy load (12 of 30 at 100 % CPU): the timer that places the sound (`desk.js ring()`) fires late. A `src/` idea: schedule it on the audio clock at the press |
 | `case.spec` | CA-04, CA-01 | Not addressed: CA-01 skips in the CI image (no clip), CA-04 hit one 30 s timeout in 6 runs |
 | `states.spec:78`, `subtitles.spec:207` | — | Seen once each in CI WebKit logs during #143; not investigated |
@@ -346,7 +354,7 @@ The way to fix them is recorded: reproduce in `mcr.microsoft.com/playwright:v1.6
 
 ## 8. Open questions
 
-For Suntory (in the review rounds, `docs/scope.md`):
+For Suntory (in the review rounds, `docs/scope.md`). Questions 1 to 7 went with draft 1 on 9 Dec 2026, with the request for the MySU test account and the placeholders' content:
 
 1. The DxT drafts in §2 item 3, and the figures: ACFE (Ch1 and Ch2) and the three loss figures (Ch6).
 2. The logo, the hotline number, the QR code and the help contact (§2 item 2).
@@ -381,7 +389,7 @@ Steps 1 and 2 were done on 9 Dec 2026 (see "Done since this survey"); step 7 in 
 4. **Before Suntory's review round:**
    - a hand pass of the `manual` rules on the QA devices (§2 item 5), with a real screen reader;
    - LMS-15 again on SCORM Cloud with today's packages;
-   - send §8 questions 1–7 with the course.
+   - ~~send §8 questions 1–7 with the course.~~ Sent with draft 1 on 9 Dec 2026.
 5. **When the MySU account arrives:** the steps in `docs/mysu.md`. Then fix the SCORM version, decide `interactions`, and write E13's line if the course runs in a frame.
 6. **As files are touched:** words into data (§4 item 5), the `course.css` steps (§4 item 6), splitting the long render functions (§4 item 8). A sweep of words into data only if a translation is ordered.
 7. **Flakes:** one at a time in the CI container (§7), each on its own branch, as they show up.
