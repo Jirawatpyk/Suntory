@@ -568,8 +568,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .sf-header.has-slot:has(> .sf-header__slot button) > .sf-header__slot > * { order: 4; }
   .sf-header.has-slot:has(> .sf-header__slot button) > .sf-header__slot > [role="status"] { order: 5; flex: 0 0 auto; margin-right: auto; }
 }
-}
-}
 /* The header's slot and the footer's tool, lent to a screen (chrome.js slot(), tool()): empty, they take no room */
 .sf-header__slot { display: flex; align-items: center; gap: var(--sf-space-3); }
 .sf-header__slot:empty, .sf-footer__tool:empty { display: none; }
