@@ -15,7 +15,7 @@ SF.audio = (function () {
   'use strict';
   var FAST = /[?&]fast=1/.test(location.search), TICK = FAST ? 10 : 100, CUE_MAX = 140, CUE_PHONE = 90, PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // jsdom (the unit tests) has no matchMedia
   var el = null, queue = [], idx = 0, opts = {}, ticker = null, mode = 'timer', total = 0, elapsed = 0, last = 0,
-      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [], failed = false;   // failed: a recording has failed this visit (AU-12)
+      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [], failed = false;   // failed: a recording failed and none has played since (AU-12, AU-30)
   function have(id) { return (window.COURSE_AUDIO || []).indexOf(id) > -1; }
   function words(t) { return t.trim().split(/\s+/).length; }
   function duration(text) { return FAST ? 30 : Math.max(1200, words(text) / 140 * 60000 + 400); }
@@ -113,7 +113,7 @@ SF.audio = (function () {
       try { if (!el) el = new Audio(); if (el.src) return; el.src = SF.asset('media/audio/silence.mp3'); var mine = el.src, p = el.play(); var done = function () { if (el.src === mine) el.pause(); };
         if (p && p.then) p.then(done, function () {}); else done(); } catch (e) { /* never stops the course opening */ }
     },
-    /* Whether a line will be heard in its recorded voice: recorded, in real time, sound on, and no recording has failed this visit (AU-30).
+    /* Whether a line will be heard in its recorded voice: recorded, in real time, sound on, and no recording has failed since the last one that played (AU-30).
        A screen that reads a spoken line into the live region does so only when it will not be heard, so a screen reader is not read over. */
     heard: function (line) { return !!line && !FAST && !line.silent && have(line.id) && !(SF.state && SF.state.muted) && !failed; },
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
