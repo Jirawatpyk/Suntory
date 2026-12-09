@@ -19,7 +19,21 @@ window.COURSE = {
     'C2-03': [[2.31, 'A gap in a process'], [4.11, 'A check nobody does'], [6.07, 'A system one person controls']],
     'C2-04': [[5.03, '“I’ll pay it back.”'], [6.52, '“Everyone does it.”'], [7.97, '“I deserve this.”']],
     'C2-05': [[2.51, 'Take one side away']],
-    'C2-09': [[7.46, 'we can design our processes']]
+    'C2-09': [[7.46, 'we can design our processes']],
+    /* Chapters 3 and 4 (9 Dec 2026), the same way; a phrase after a short word in its pause ("and disclose", "But trust") starts that word
+       later, and one inside a run of speech is placed by its syllables between the pauses either side */
+    'C3-01': [[3.08, 'But controls only work'], [8.72, 'Everyone has a part in preventing fraud.'], [11.44, 'Follow the required approval process'],
+      [13.99, 'Keep records accurate'], [15.75, 'Protect your access'], [17.30, 'Disclose conflicts of interest'],
+      [19.53, 'Where an independent check is required, make sure it happens.'], [23.79, 'If you review or approve a request'],
+      [26.22, 'Understand its purpose'], [28.09, 'Examine the supporting information'], [30.33, 'Resolve anything unclear'],
+      [33.58, 'Let’s see how you handle a busy morning']],
+    'C3-02': [[2.79, 'For each one']],
+    'C3-06': [[8.41, 'Pause'], [9.46, 'Call the supplier on the number you already have – not the one in the email.'], [14.41, 'Ask Finance before any change goes through.']],
+    'C3-07': [[9.12, 'Pause the decision.'], [10.31, 'Follow the policy.'], [11.70, 'Seek guidance from Procurement or Compliance.']],
+    'C3-08': [[2.71, 'It’s never a routine click']],
+    'C4-01': [[1.34, 'Fourteen years'], [3.65, 'Reliable'], [4.72, 'Helpful'], [5.75, 'She hasn’t taken a proper holiday']],
+    'C4-04': [[2.19, 'Trust is never a control.'], [8.29, 'your own checks']],
+    'C4-05': [[5.60, 'which checks are needed'], [6.96, 'whether anything deserves clarification']]
   },
   /* The language of every word in the course, set on the page at load (ST-02); a translated package changes it here, with its words. */
   lang: 'en-GB',
