@@ -15,7 +15,7 @@ SF.audio = (function () {
   'use strict';
   var FAST = /[?&]fast=1/.test(location.search), TICK = FAST ? 10 : 100, CUE_MAX = 140, CUE_PHONE = 90, PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // jsdom (the unit tests) has no matchMedia
   var el = null, queue = [], idx = 0, opts = {}, ticker = null, mode = 'timer', total = 0, elapsed = 0, last = 0,
-      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [], failed = false;   // failed: a recording has failed this visit (AU-12)
+      cues = [], cueIdx = -1, paused = false, playing = false, gen = 0, marks = [], failed = false;   // failed: a recording failed and none has played since (AU-12, AU-30)
   function have(id) { return (window.COURSE_AUDIO || []).indexOf(id) > -1; }
   function words(t) { return t.trim().split(/\s+/).length; }
   function duration(text) { return FAST ? 30 : Math.max(1200, words(text) / 140 * 60000 + 400); }
@@ -58,7 +58,7 @@ SF.audio = (function () {
   function sound(my, fresh) {
     function fallback(notify) { if (my !== gen || mode === 'timer') return; if (notify) { failed = true; SF.chrome.notice('sound'); } toTimer(); }
     if (fresh) { el.onended = function () { if (my === gen) nextLine(); }; el.onerror = function () { fallback(true); }; }
-    var p = el.play(); if (p && p.catch) p.catch(function (e) { if (!e || e.name !== 'AbortError') fallback(true); });
+    var p = el.play(); if (p && p.then) p.then(function () { if (my === gen && failed) { failed = false; SF.chrome.clearNotice('sound'); } }, function (e) { if (!e || e.name !== 'AbortError') fallback(true); });   // a recording that plays means sound is back: an earlier "Sound didn't load" goes, and lines count as heard again (SH-27, AU-12, AU-30)
   }
   /* Progress through a line is counted in words, because everything on the screen is tied to words (a subtitle cue ends at a word, a
      trait appears at its word). Without a recording the clock is spread evenly over the words. A voice is not even: so once a line is
@@ -113,7 +113,7 @@ SF.audio = (function () {
       try { if (!el) el = new Audio(); if (el.src) return; el.src = SF.asset('media/audio/silence.mp3'); var mine = el.src, p = el.play(); var done = function () { if (el.src === mine) el.pause(); };
         if (p && p.then) p.then(done, function () {}); else done(); } catch (e) { /* never stops the course opening */ }
     },
-    /* Whether a line will be heard in its recorded voice: recorded, in real time, sound on, and no recording has failed this visit (AU-30).
+    /* Whether a line will be heard in its recorded voice: recorded, in real time, sound on, and no recording has failed since the last one that played (AU-30).
        A screen that reads a spoken line into the live region does so only when it will not be heard, so a screen reader is not read over. */
     heard: function (line) { return !!line && !FAST && !line.silent && have(line.id) && !(SF.state && SF.state.muted) && !failed; },
     get paused() { return paused; }, get playing() { return playing; }, get hasLines() { return queue.length > 0; },
