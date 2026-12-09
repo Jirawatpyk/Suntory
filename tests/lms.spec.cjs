@@ -184,6 +184,18 @@ for (const ver of ['1.2', '2004']) {
       await q.waitForTimeout(10600); assert.equal(await commits(), n, 'a save was retried');
       assert.ok((await q.textContent('#notice')).includes('won’t be recorded'));
       ok('[LMS-21] a refused session still sends, but a failed save raises no warning and is not retried every 10 s'); await q.close();
+      // and no screen says progress is saved: the gate, Help, the Leave dialog and the goodbye screen say nothing is recorded (LMS-19)
+      const w = await opener(browser)({ __init: 'false' });
+      const gate = await w.textContent('#main'); assert.ok(!/progress is saved/i.test(gate) && /nothing from this visit is recorded/i.test(gate), gate);
+      await w.click('#gate-go'); await w.locator('#home-t').waitFor();
+      const help = await w.evaluate(() => { SF.chrome.openHelp ? SF.chrome.openHelp() : document.querySelector('[data-act="help"]').click(); return document.getElementById('dlg-help').textContent; });
+      assert.ok(!/progress is saved/i.test(help) && /nothing from this visit is recorded/i.test(help), help);
+      await w.evaluate(() => document.getElementById('dlg-help').close());
+      const leave = await w.evaluate(() => { document.querySelector('[data-act="leave"]').click(); return document.getElementById('dlg-leave').textContent; });
+      assert.ok(!/progress is saved|saves your place/i.test(leave) && /nothing (from it )?is recorded/i.test(leave), leave);
+      await w.evaluate(() => { document.getElementById('dlg-leave').close(); __course.engine.leave(); });
+      const bye = await w.textContent('#main h1'); assert.ok(!/progress is saved/i.test(bye), bye);
+      ok('[LMS-21 LMS-19] a refused session: the gate, Help, the Leave dialog and the goodbye screen say nothing is recorded, none that progress is saved'); await w.close();
     });
 
     test('a completion the LMS holds when the saved progress is lost: a fail counts no attempt and is not a failed save', { tag: ['@LMS-10', '@SH-18'] }, async ({ browser }) => {
@@ -254,7 +266,11 @@ test('framed with no LMS API: a warning that nothing will be recorded; none in t
   assert.equal(await f.evaluate(() => __course.scorm.isMock), true); assert.ok((await f.textContent('#notice')).includes('isn’t connected to the learning platform')); assert.equal(await f.getAttribute('#notice [role]', 'role'), 'alert');
   await f.click('#gate-go'); await f.click('#home-go'); await f.evaluate(() => { SF.chrome.notice('review'); SF.chrome.notice('save'); SF.chrome.clearNotice('save'); SF.chrome.clearNotice('review'); });
   assert.ok((await f.textContent('#notice')).includes('won’t be recorded')); assert.equal(await f.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0);
-  ok('[LMS-19] framed with no LMS API: the course runs, and a warning that nothing will be recorded stays on every screen'); await p.close();
+  ok('[LMS-19] framed with no LMS API: the course runs, and a warning that nothing will be recorded stays on every screen');
+  assert.equal(await f.evaluate(() => __course.scorm.unrecorded), true);
+  const leave = await f.evaluate(() => { __course.engine.home(); document.querySelector('[data-act="leave"]').click(); return document.getElementById('dlg-leave').textContent; });
+  assert.ok(!/progress is saved/i.test(leave) && /Nothing from it is recorded/.test(leave), leave);
+  ok('[LMS-19] framed with no LMS API: the Leave dialog says nothing is recorded, not that progress is saved'); await p.close();
   [p, f] = await inFrame(() => { window.COURSE_PREVIEW = true; }); assert.ok(await f.locator('#notice').isHidden()); await p.close();
   p = await newPage(browser, { reducedMotion: 'no-preference' }); await p.goto(url); assert.ok(await p.locator('#notice').isHidden()); await p.close();
   ok('[LMS-19] no warning in the web preview, or when the course is opened on its own');

@@ -93,7 +93,7 @@ SF.engine = (function () {
       '<h1 id="gate-t" class="sf-title t-gate__row">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place t-gate__row">We’ve kept your place in ' + label(place) + '.</p>' : '') +
       '<ul class="sf-start__list t-gate__list">' +
       row('volume-2', 'Turn your sound on, or use subtitles. Background music can be switched off in Help.') +
-      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.')) +
+      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : SF.scorm.unrecorded ? 'Nothing from this visit is recorded.' : 'Your progress is saved as you go.')) +
       row('check', 'Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.') + '</ul>' +
       '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg t-gate__row" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Open the course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section></div>';
     /* The backdrop: a return to a chapter over its opening picture (G4); otherwise course home, drawn under the veil and woken by the press. */
@@ -288,6 +288,17 @@ SF.engine = (function () {
       },
       get answer() { return S().a[sc.id]; }, set answer(v) { S().a[sc.id] = v; SF.state.save(); },
       answerOf: function (id) { return S().a[id]; },   // read only: another screen's saved answer (a scene showing the results of an inbox, T03)
+      /* follow(at, reset): the hooks for a screen whose parts arrive with the narration's words. at(i, f) draws what is due at fraction f of
+         line i (0 at each line's start). Replay plays the first line again after a line has started: reset() then puts the parts back to their
+         start, so they arrive with their words again (AU-04). A later visit draws its end itself before it returns these, and it stays at its
+         end while the lines play; only Replay lets them draw again. */
+      follow: function (at, reset) {
+        var went = false, held = seen;
+        return {
+          onLine: function (l, k) { if (k === 0 && went) { if (reset) reset(); held = false; } went = true; if (!held) at(k, 0); },
+          onProgress: function (l, k, f) { if (!held) at(k, f); }
+        };
+      },
       say: function (lines, onEnd, hooks) { hooks = hooks || {}; SF.audio.play(lines, { onEnd: onEnd, onLine: hooks.onLine, onProgress: hooks.onProgress }); SF.chrome.syncPause(); },
       /* Listen, then act: the one way a screen waits for the Narrator. The first time, the screen is `listening` until the lines end: the
          footer says why (`wait`), and `after(false)` runs at the end. On a screen the learner has completed nothing waits: the lines
@@ -522,7 +533,7 @@ SF.engine = (function () {
     leave: function () {
       SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
       SF.chrome.hideChrome(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
-      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
+      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}
     }

@@ -85,7 +85,7 @@
           R.items.map(function (it, k) { return '<li class="t-chain__check" data-check="' + k + '"><span class="t-chain__cb" aria-hidden="true">' + ico('check') + '</span><span>' + h(it.text) + '</span></li>'; }).join('') + '</ol></section>' +
         '<p class="t-chain__arrive">' + ico('mail') + '<span>' + h(sc.inbox.head) + '</span></p></div></div>';
       var root = ctx.main.querySelector('.t-chain'), q = function (s) { return root.querySelector(s); };
-      var at = function (p) { return Math.max(0, st(p, line)); };
+      var at = function (p) { return SF.words.from(p, line); };
       /* [element, the share of the line where it arrives]: lit (is-on) when the line reaches it; toggled, so Replay plays them again */
       var beats = [[q('.t-ch__base'), 0], [q('.t-ch__gates'), at(sc.path)], [q('.t-ch__env'), at(sc.path)], [q('.t-ch__tri'), at(sc.path)],
         [q('.t-chain__lesson'), at(sc.lesson)], [q('.t-chain__duties'), at(sc.lesson)]].concat(
@@ -127,7 +127,7 @@
       }
       /* a later visit: the end at once (the narration still plays, and Replay plays it again) */
       if (ctx.seen) { show(1, true); root.classList.add('t-chain--seen'); return {}; }
-      return { onProgress: function (_l, _i, f) { show(f); }, onLine: function () { show(0); } };
+      return ctx.follow(function (_, f) { show(f); });
     }
   };
 })();

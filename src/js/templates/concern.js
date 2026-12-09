@@ -19,7 +19,7 @@
       if (!sc.turn || !sc.high || !sc.low || !sc.lowAt || !sc.seal || !sc.seal.at) stop('turn, high, low, lowAt and seal: { text, at }');
     },
     render: function (sc, ctx) {
-      var t = sc.vo[0].text, s = function (p) { return Math.max(0, SF.words.startOf(p, t)); };
+      var t = sc.vo[0].text, s = function (p) { return SF.words.from(p, t); };
       ctx.main.innerHTML = '<div class="t-c8 t-bar" data-subtitles>' + (sc.bg ? '<img class="t-bar__bg" src="' + h(SF.asset(sc.bg)) + '" alt="">' : '') +
         '<section class="t-bar__why"><p class="sf-eyebrow">' + h(sc.eyebrow) + '</p><h1 class="sf-h2 t-bar__h">' + h(sc.title) + '</h1>' +
           '<ul class="t-bar__weights">' + sc.reasons.items.map(function (r, k) { return '<li class="t-bar__weight" style="--k:' + k + '"><span>' + h(r.text) + '</span>' + (r.doubt ? '<small>“' + h(r.doubt) + '”</small>' : '') + '</li>'; }).join('') + '</ul></section>' +
@@ -35,9 +35,8 @@
         root.classList.toggle('is-low', f >= s(sc.lowAt));
         root.classList.toggle('is-sealed', f >= s(sc.seal.at));
       }
-      var went = false;
       if (ctx.seen) { root.classList.add('t-c8--seen'); at(1); }
-      return { onLine: function () { if (went) { [].forEach.call(w, function (x) { x.classList.remove('is-on'); }); at(0); } went = true; }, onProgress: function (_, i, f) { at(f); } };
+      return ctx.follow(function (_, f) { at(f); }, function () { [].forEach.call(w, function (x) { x.classList.remove('is-on'); }); });
     }
   };
 })();
