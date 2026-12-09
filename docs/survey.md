@@ -18,7 +18,7 @@ Everything below "Claude can do now" in this survey was taken up the same day. M
 | #142 | A session that is not recorded no longer says progress is saved (shell words: DxT's to fix, decided 9 Dec) | §2 item 7 |
 | #143 | Tests: CI flakes MO-11, AU-20/22, CA-10 and the AU-12 wait fixed by waiting for the condition; long sleeps wait for motion to end | §7 |
 | #144 | A double click on Next or Back moves one screen also when the next screen is slow to draw (SH-25; found by #143) | new |
-| *open* | The template–shell boundary: `ctx` covers what templates use (ST-01 widened), per-template data checks, `summary` in its own file, the inbox's and vote's shared parts in modules | §4 items 2, 3, 4 |
+| #145 | The template–shell boundary: `ctx` covers what templates use (ST-01 widened), per-template data checks, `summary` in its own file, the inbox's and vote's shared parts in modules | §4 items 2, 3, 4 |
 
 The Asset list is up to date as `docs/assets.md` and the claude.ai Sheet (§5).
 
