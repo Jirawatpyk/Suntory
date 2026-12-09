@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796741311-1dd0) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796825966-5ef1) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # StartGate
 
@@ -39,7 +39,7 @@ From the board "Welcome back on a phone", approved 2 Dec 2026. On a return visit
 On a return visit the duration fact gives the time left, not the whole course: "About N minutes left." (the chapter reached furthest in full, the chapters after it and the Final Assessment unless it is passed, never more than the whole course). With only the Final Takeaways or the closing screen left it gives no minutes. A first visit and a review visit keep "About 35 minutes.". A place on the closing screen has no name, so the button reads "Resume course" and no line names a place.
 
 ## The goodbye screens
-"Your progress is saved." after Leave course, and "You’ve left the review.", keep the card as it was before v2.23.0 (`sf-start`) on the HeroPanel's wave (`sf-wave`) along the bottom edge, still.
+Since v2.26.0 the screens after Leave course and after Finish in a review visit are CompleteCard's light card (CompleteCard, “Light: the goodbye pair”) on the HeroPanel's wave, still. StartGate keeps `sf-start`.
 
 ## Words (v2.23.2)
 A first visit's button reads "Open the course" (board decision G7, decided by DxT 8 Dec 2026): the press opens the course, and course home's own main button, right after the gate, is "Start course", so the two no longer say the same thing one after the other.
