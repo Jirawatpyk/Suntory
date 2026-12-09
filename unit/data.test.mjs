@@ -104,12 +104,13 @@ test('[LY-21 LY-22] the course data check warns for a text over its limit (scree
   const c = course(), L = c.w.SF.engine.limits;
   const v = c.by('c7-vote-1'); v.statement = 'x'.repeat(L.statement + 1); v.crop = 'centre';
   const q = c.by('a-q4'); q.picture = { src: q.pic.far, at: '50% 50%' };   // a picture written the old way (the questions' pictures are `pic` since 7 Dec 2026)
-  c.w.COURSE.chapters[0].intro = 'y'.repeat(L['chapter sentence'] + 5);
+  c.w.COURSE.chapters[0].intro = 'y'.repeat(L['chapter sentence'] + 5); c.w.COURSE.chapters[1].goal = 'z'.repeat(L['chapter goal'] + 1);
   const list = c.check(), w = list.map(x => x.id + ': ' + x.text);
   expect(w.some(x => x.startsWith('c7-vote-1: statement is ' + (L.statement + 1)))).toBe(true);
   expect(w.some(x => /c7-vote-1: screen\.crop must be/.test(x))).toBe(true);
   expect(w.some(x => /a-q4: screen\.picture: "at" is now called "crop"/.test(x))).toBe(true);
   expect(w.some(x => x.startsWith('chapter 1: chapter sentence is'))).toBe(true);
+  expect(w.some(x => x.startsWith('chapter 2: chapter goal is'))).toBe(true);
   expect(list.every(x => !x.stop)).toBe(true);
 });
 

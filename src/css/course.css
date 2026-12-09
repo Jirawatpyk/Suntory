@@ -296,6 +296,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    (::after, soft-light, so it lightens without a colour of its own) passes over it with motion on. */
 .t-intro__spot { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 50%), transparent 0, transparent calc(var(--sr, 10%) * 0.9), color-mix(in srgb, var(--sf-ink-900) 36%, transparent) calc(var(--sr, 10%) * 1.7)); }
 .t-intro__spot::after { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 50%), rgb(255 255 255 / .75) 0, rgb(255 255 255 / .35) calc(var(--sr, 10%) * 0.6), transparent var(--sr, 10%)); mix-blend-mode: soft-light; }
+.t-intro__spot:not([data-placed]) { visibility: hidden; }
 @media (min-width: 768px) { .t-intro__spot { -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 66%); mask-image: linear-gradient(90deg, transparent 40%, #000 66%); } }
 /* The character is close to the camera and cut by the card at the hips: no feet, so nothing has to stand on the picture's floor
    (a full figure looked pasted on: tried 11 and 13 Nov). */

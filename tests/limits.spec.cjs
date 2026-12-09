@@ -27,7 +27,7 @@ for (const [w, h, desk] of SIZES) {
       const L = SF.engine.limits, pad = (t, n) => { let s = t; const w = t.replace(/[.?!”’]+$/, '').split(' '); let k = 0; while (s.length < n) s = s.replace(/[.?!]?$/, '') + ' ' + w[k++ % w.length].toLowerCase() + (/[.?!]$/.test(t) ? '.' : ''); return s.slice(0, n).replace(/\s+\S*$/, m => m.length > 12 ? '' : m).trim(); };
       const fix = (o, k, kind) => { if (o && typeof o[k] === 'string') o[k] = pad(o[k], L[kind]); };
       const bridge = COURSE.screens.find(s => s.id === 'c6-bridge'); bridge.vo[0].fact = { figure: '43%', text: 'of frauds are detected by a tip', source: 'Occupational Fraud 2026: A Report to the Nations', left: 60, top: 40 };   // no built screen has a fact since Chapter 4's T17 (7 Dec 2026): one on a story scene with name tags
-      COURSE.chapters.forEach(c => { fix(c, 'title', 'chapter title'); fix(c, 'intro', 'chapter sentence'); });
+      COURSE.chapters.forEach(c => { fix(c, 'title', 'chapter title'); fix(c, 'intro', 'chapter sentence'); fix(c, 'goal', 'chapter goal'); });
       const used = new Set();
       COURSE.screens.forEach(sc => {
         SF.engine.texts(sc).forEach(x => used.add(x[0]));
@@ -58,7 +58,7 @@ for (const [w, h, desk] of SIZES) {
         (sc.decoys || []).forEach(c => fix(c, 'text', 'decoy line'));
         (sc.answers || []).forEach(a => { fix(a, 'label', 'answer'); fix(a, 'feedback', 'feedback'); });
       });
-      return [...used].concat(['chapter title', 'chapter sentence']);
+      return [...used].concat(['chapter title', 'chapter sentence', 'chapter goal']);
     });
     const seen = new Set(kinds);
     const measure = (id) => p.evaluate((id) => {

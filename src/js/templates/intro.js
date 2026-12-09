@@ -50,6 +50,7 @@ SF.templates.intro = {
       el.style.setProperty('--sx', ((cw - rw) * pos[0] + s[0] / 100 * rw).toFixed(1) + 'px');
       el.style.setProperty('--sy', ((chh - rh) * (pos.length > 1 ? pos[1] : 0.5) + s[1] / 100 * rh).toFixed(1) + 'px');
       el.style.setProperty('--sr', (s[2] / 100 * rw).toFixed(1) + 'px');
+      el.setAttribute('data-placed', '');   // until then it is not drawn: a picture that never loads gets no darkened circle on the bare card
     };
     if (img.complete) place(); else img.addEventListener('load', place);
     if (window.ResizeObserver) { ro = new ResizeObserver(place); ro.observe(box); }
