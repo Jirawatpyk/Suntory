@@ -149,7 +149,7 @@
             (l.tag ? '<p>On screen: ' + h(l.tag.name) + ', ' + h(l.tag.role) + '.</p>' : '') +
             (Array.isArray(l.tags) ? '<p>On screen: ' + l.tags.map(function (t) { return h(t.name) + ', ' + h(t.role); }).join('; ') + '.</p>' : '') +
             (l.fact ? '<p>On screen: ' + (l.fact.figure ? h(l.fact.figure) + ' ' : '') + h(l.fact.text) + ' Source: ' + h(l.fact.by || 'ACFE') + ', ' + h(l.fact.source) + '.</p>' : '') + (told[i] || ''); }).join('') + '</div>' +
-        '<div class="sf-scene-area t-scene' + (sc.layers ? ' t-scene--depth' : '') + (sc.cut && sc.cut.phone ? ' t-scene--cut-phone' : '') + (sc.cut && sc.cut.upright ? ' t-scene--cut-up' : '') + '"' +
+        '<div class="sf-scene-area t-scene' + (sc.layers ? ' t-scene--depth' : '') + (sc.detail && sc.detail.clip ? ' t-scene--clip' : '') + (sc.cut && sc.cut.phone ? ' t-scene--cut-phone' : '') + (sc.cut && sc.cut.upright ? ' t-scene--cut-up' : '') + '"' +
           (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + (plated ? SF.surface.plate(sc) : SF.img(sc.bg, sc.crop, 'sf-scene__bg')) + inScene + '</div>' +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       if (plated) SF.surface.fit(ctx.main);

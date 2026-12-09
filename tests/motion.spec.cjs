@@ -257,26 +257,33 @@ async function opening(page, id, size, plain) {
 for (const [name, size] of Object.entries(SIZES)) {
   test(`chapter openings at ${name}: words in place by 1.5 s, everything still by 5 s, nothing widens the page @MO-08 @MO-01`, async ({ page }) => {
     let seen = 0;
-    for (const [id, kind] of [['c1-intro', 'picture'], ['c4-intro', 'character'], ['c8-intro', 'plain']]) {
+    for (const [id, kind] of [['c1-intro', 'spot'], ['c6-intro', 'picture'], ['c4-intro', 'character'], ['c8-intro', 'plain']]) {
       const errors = await opening(page, id, size, kind === 'plain');
       const list = await page.evaluate(`(${anims})()`);
       const wide = await page.evaluate(() => new Promise(done => {
         const t0 = performance.now(); let most = 0;
         (function frame() { most = Math.max(most, document.documentElement.scrollWidth - document.documentElement.clientWidth); if (performance.now() - t0 < 1600) requestAnimationFrame(frame); else done(most); })();
       }));
-      const long = ['t-push', 't-band', 't-breath', 't-drift-s'];   // the light's one pass ends at 1.9 s; the rest are the slow ones
+      const long = ['t-push', 't-band', 't-breath', 't-drift-s', 't-intro-dim', 't-intro-glow'];   // the light's one pass ends at 1.9 s, the spot's light at 3.2 s; the rest are the slow ones
       expect(wide, id).toBe(0);
       expect(list.every(a => Number.isFinite(a.end) && a.end <= 5000), id + JSON.stringify(list)).toBe(true);
       expect(list.filter(a => !long.includes(a.name)).every(a => a.end <= 1500), id + JSON.stringify(list)).toBe(true);
       expect(list.filter(a => a.name === 't-word').length, id).toBe(await page.evaluate(() => document.querySelectorAll('#ci-t .t-word').length));
       expect(list.filter(a => a.name === 't-breath').map(a => a.iterations), id).toEqual(kind === 'character' ? [1] : []);
       expect(list.filter(a => a.name === 't-push').length, id).toBe(kind === 'plain' ? 0 : 1);
-      expect(list.filter(a => a.name === 't-band').length, id).toBe(kind === 'plain' ? 0 : 1);
+      expect(list.filter(a => a.name === 't-band').length, id).toBe(kind === 'plain' || kind === 'spot' ? 0 : 1);   // a spot replaces the band of light
+      expect(list.filter(a => a.name === 't-intro-dim').length, id).toBe(kind === 'spot' ? 1 : 0);
+      expect(list.filter(a => a.name === 't-intro-glow').map(a => a.end <= 3200), id).toEqual(kind === 'spot' ? [true] : []);
       expect(list.filter(a => a.name === 't-drift-s').length, id).toBe(kind === 'plain' ? 2 : 0);
       expect(list.filter(a => a.name === 't-push').map(a => a.fill), id).toEqual(kind === 'plain' ? [] : ['both']);   // the picture stays at 103%: no jump back at 4.5 s
       // Stopped mid-way: the band of light shows on the picture (it is painted above it), and the wave at the far end of its drift still reaches both edges of the card.
       await page.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1150; }));
-      if (kind !== 'plain') {
+      if (kind === 'spot') {   // at 2.4 s the edges are darker and the light is on the thing the sentence names: both show on the picture
+        await page.evaluate(() => document.getAnimations().forEach(a => { a.currentTime = 2400; }));
+        const card = page.locator('.t-intro'), lit = await card.screenshot();
+        await page.addStyleTag({ content: '.t-intro__spot, .t-intro__spot::after { visibility: hidden !important; }' });
+        expect(lit.equals(await card.screenshot()), id + ': the spot shows').toBe(false);
+      } else if (kind !== 'plain') {
         const card = page.locator('.t-intro'), lit = await card.screenshot();
         await page.addStyleTag({ content: '.t-intro__pic::before { visibility: hidden !important; }' });
         expect(lit.equals(await card.screenshot()), id + ': the band of light shows').toBe(false);
@@ -295,7 +302,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       expect(errors).toEqual([]);
       seen++;
     }
-    expect(seen).toBe(3);
+    expect(seen).toBe(4);
   });
 }
 
@@ -784,6 +791,17 @@ for (const [name, size] of Object.entries(SIZES)) {
     expect(errors).toEqual([]);
   });
 }
+
+test('c6-bridge: no band of light over the clip of the three talking, while a scene with no clip keeps its band @MO-14 @MO-13', async ({ page }) => {
+  const errors = await desk(page, 'c6-bridge');
+  const band = () => page.evaluate(() => { const cs = getComputedStyle(document.querySelector('.sf-scene'), '::after'); return { content: cs.content, name: cs.animationName,
+    running: document.getAnimations().filter(a => a.animationName === 't-band').length }; });
+  expect(await band()).toEqual({ content: 'none', name: 'none', running: 0 });
+  await page.evaluate(() => { const s = COURSE.screens.find(x => x.id === 'c6-bridge'); delete s.detail; });   // the same screen without its clip: the band is back
+  await goTo(page, 'c5-intro'); await goTo(page, 'c6-bridge');
+  expect((await band()).name).toBe('t-band');
+  expect(errors).toEqual([]);
+});
 
 test('story scene: a cue arrives with its line and has ended within 1 s of it @MO-14', async ({ page }) => {
   const errors = await desk(page, 'c4-meet');

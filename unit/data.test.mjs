@@ -274,3 +274,15 @@ test('[AU-22] the office room tone plays on the screens where you are in the off
     'c5-scene-6', 'c5-reflect', 'c5-hunt', 'z-closing'].map(id => id + ':office'));
   expect(w.COURSE_AUDIO).toContain('ambient-office');   // the course run from src lists its file (the package lists media/audio itself)
 });
+
+test('[SH-31 SH-06 MO-08] a chapter opening\'s goal and spot are checked: empty words, a missing lead, a spot of the wrong shape, out of range or without a picture each stop the opening', () => {
+  const cases = [[w => { w.COURSE.chapters[0].goal = '  '; }, 'c1-intro', /goal must be words/],
+    [w => { w.COURSE.goalLead = ''; }, 'c2-intro', /goal must be words/],
+    [w => { w.COURSE.chapters[1].spot = [70, 50]; }, 'c2-intro', /spot must be \[x, y, size\]/],
+    [w => { w.COURSE.chapters[2].spot = [70, 150, 10]; }, 'c3-intro', /spot must be \[x, y, size\]/],
+    [w => { w.COURSE.chapters[4].spot = [70, 50, 0]; }, 'c5-intro', /spot must be \[x, y, size\]/],
+    [w => { const c = w.COURSE.chapters[6]; delete c.img; delete c.crop; delete c.clip; }, 'c7-intro', /spot must be \[x, y, size\].*picture/]];
+  let n = 0;
+  for (const [spoil, id, re] of cases) { const c = course(); spoil(c.w); expect(has(c.check(), id, re, true), id + ' ' + re).toBe(true); n++; }
+  expect(n).toBe(6);
+});

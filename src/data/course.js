@@ -1,7 +1,13 @@
 /* Course settings and chapter list. Each chapter file (ch4.js …) adds its screens to COURSE.built; scaffold.js puts them in order.
    Chapter minutes are DxT estimates until the voice-over is recorded (on-screen text only).
    `intro` is the one sentence on the chapter's opening screen: on-screen text only, drafted by DxT from the storyboard, not yet reviewed by Suntory.
-   `img` is the picture of the chapter's place on that screen (21:9, no one facing the viewer: Chapter 4's colleagues have their backs to us); a chapter without one shows the text panel at full width.
+   `goal` follows that sentence, after COURSE.goalLead ("You’ll be able to …"): what the learner will be able to do by the chapter's end, each
+   tied to one of the course's five objectives (docs/scope.md). On-screen text only; DxT drafts, not yet reviewed by Suntory (board "Chapter
+   openings", decided 10 Dec 2026, D1).
+   `img` is the picture of the chapter's place on that screen (21:9); a chapter without one shows the text panel at full width.
+   `spot` ([x, y, size], in the picture's own percent: its centre and the radius of the part kept bright, as a share of its width) is what
+   the sentence names; on the opening the picture's edges darken around it and one soft light passes over it, in place of the band of light
+   (MO-08; board D3). A chapter whose picture has no one thing to point at has none (4: Erica is the focus already; 6, 8).
    `who` is a character shown in front of that picture from the hips up (only where the chapter is about that person: Chapter 4).
    On a tall card (SH-35) course.css places her by her picture's shape (erica-home.webp, 420 × 1454): another character needs its own numbers there.
    `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini). */
@@ -75,16 +81,25 @@ window.COURSE = {
     done: 'You’ve completed the course and passed the Final Assessment with {score}%. You can go back to any chapter, or to the takeaways, at any time.',
     review: 'Review the course'
   },
+  goalLead: 'You’ll be able to',   // DxT draft, before each chapter's goal on its opening
   chapters: [
-    { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.', img: 'media/img/bg-team-area.webp' },
-    { n: 2, music: 'calm', title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.', img: 'media/img/bg-meeting-room.webp' },   // the four from Chapter 1 in a meeting: the good people the chapter is about (board "Chapter 2", 2 Dec 2026)
-    { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.', img: 'media/img/c3desk.webp', crop: '84% 50%' },   // P1 (board "Chapter 3 redesign", D10): framed on the laptop and the mug where the picture is cut (an upright tablet)
-    { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.', img: 'media/img/p401.webp', who: 'media/img/erica-home.webp' },
-    { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.', img: 'media/img/bg-clue-desk.webp' },
-    { n: 6, music: 'calm', title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.', img: 'media/img/bg-warehouse.webp', crop: '78% 50%' },   // BG-07: a warehouse, not our office (the three cases are at other companies; board "Chapter 6", 4 Dec 2026)
-    { n: 7, music: 'calm', title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.', img: 'media/img/bg-desk-morning.webp', crop: '82% 50%',
+    { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.',
+      goal: 'explain why fraud is hard to spot just by looking.', img: 'media/img/bg-team-work.webp', spot: [76, 60, 18] },   // BG-10: the four at their desks (the user's picture, 10 Dec 2026, board D5)
+    { n: 2, music: 'calm', title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.',
+      goal: 'explain how pressure, opportunity and rationalisation can lead to fraud.', img: 'media/img/bg-meeting-room.webp', spot: [73, 58, 15] },   // the four from Chapter 1 in a meeting: the good people the chapter is about (board "Chapter 2", 2 Dec 2026)
+    { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.',
+      goal: 'check a request’s purpose and evidence before you approve it.', img: 'media/img/c3desk.webp', crop: '84% 50%', spot: [76, 42, 10] },   // P1 (board "Chapter 3 redesign", D10): framed on the laptop and the mug where the picture is cut (an upright tablet)
+    { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.',
+      goal: 'describe how trust and checks work together in a team.', img: 'media/img/p401.webp', who: 'media/img/erica-home.webp' },
+    { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.',
+      goal: 'recognise warning signs in everyday work and decide when to speak up.', img: 'media/img/bg-clue-desk.webp', spot: [72, 64, 11] },
+    { n: 6, music: 'calm', title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.',
+      goal: 'link each kind of fraud to the control that would stop it.', img: 'media/img/bg-warehouse.webp', crop: '78% 50%' },   // BG-07: a warehouse, not our office (the three cases are at other companies; board "Chapter 6", 4 Dec 2026)
+    { n: 7, music: 'calm', title: 'Everyday Decisions and Fraud Prevention', min: 3, intro: 'Small shortcuts at work: decide which are acceptable and which are not.',
+      goal: 'use company resources and access only as authorised, and pause when unsure.', img: 'media/img/bg-desk-morning.webp', crop: '82% 50%', spot: [76, 46, 10],
       clip: { src: 'media/video/bg08-wake', w: 1440, h: 608 } },   // BG-08: your desk on an ordinary morning; its clip wakes the laptop, held (the user's clip, board "Chapter 7", 5 Dec 2026)
-    { n: 8, music: 'tension', title: 'If You Notice Something', min: 5, img: 'media/img/bg-corridor.webp', crop: '70% 50%', intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.' }
+    { n: 8, music: 'tension', title: 'If You Notice Something', min: 5, img: 'media/img/bg-corridor.webp', crop: '70% 50%', intro: 'You have noticed something about Erica. See what speaking up involves, and what happens next.',
+      goal: 'describe when and how to raise a concern through the right channels.' }
   ],
   /* The sections after the chapters, in this order (survey change 1, 1 Dec 2026). A section's screens carry its `key` as their chapter, and the
      course finds a section by its key, never by its place. `name` is what Resume says on course home, `label` ends "We’ve kept your place in …",
