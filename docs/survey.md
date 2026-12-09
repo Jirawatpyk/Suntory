@@ -25,6 +25,7 @@ Everything below "Claude can do now" in this survey was taken up the same day. M
 | #151 | `course.css`: two stray `}` removed; the header slot's rule applies again (the clue counter no longer runs into Show a hint at 861–1023 px) | §2 item 7 |
 | #152 | Review mode: the notice leaves after the first screen change and does not come back (the user's choice C, 9 Dec); the review goodbye screen says nothing is recorded | §2 item 7 |
 | #154 | Review mode: course home says the visit is not recorded in its hero's top line, not in the notice row, so it fits the window (the user's choice B, 9 Dec) | §2 item 7 |
+| #155, #156 | The goodbye pair: CompleteCard's light card (Style guide 2.26.0) after Leave course and after Finish in a review visit: the place, how far, how to come back; a failed save says so (SH-39) | §4 item 9 |
 
 The Asset list is up to date as `docs/assets.md` and the claude.ai Sheet (§5).
 
@@ -230,12 +231,7 @@ Proposals only, ranked by how much each would cut the cost of the next changes: 
    - Where: `desk.js` (about 226 lines), `character.js` (about 208), `hunt.js` (about 188), `scene.js`, `triangle.js` `quiz`, `meet.js`, `result.js`.
    - Change: split them into setup, draw and bind only when a template is next reworked.
    - Risk: high, as they carry the most behaviour.
-9. **The two goodbye screens, rebuilt as one pair** (the user asked for it to be noted, 9 Dec 2026).
-   - Problem: "Your progress is saved." (Leave) and, in review mode, "You've left the review." are a plain card on an empty stage with the wave (`course.css` "Start gate and \"Your progress is saved.\""), while Finish ends on the badge card (`t-byeb`: seal, name, day). Nothing is wrong with them; they are plainer than the rest of the course's ending.
-   - Change: design both as one pair, in the family of the Finish card, on a board first (directions, an independent critique, the user's approval), then build them together.
-   - When: with the polishing round after Suntory's review of draft 1, not before.
-   - Files: `engine.js` (`leave()`, `finish()` in review mode), `course.css`; SH-15 and LMS-23 wording if the words change.
-   - Risk: low; `ending.spec`, `lms.spec` and the reload checks cover them.
+9. **Done, #155 and #156.** ~~The two goodbye screens, rebuilt as one pair.~~ The board "Goodbye screens" decided direction B (9 Dec 2026): CompleteCard's light card (Style guide 2.26.0, synced #155). Leave course and Finish in a review visit show it (`engine.js goodbye()`, words in `COURSE.bye`, SH-39), with where the learner stopped, how far and how to come back, and a failed save that says so. Built on the user's word, ahead of the polishing round. Left: the short-window sizes (844 × 390, 640 × 360) are to be written into the Style guide's CompleteCard page at its next change.
 
 Not proposed: a bundler or module loader (CLAUDE.md), or splitting the `SF.*` globals.
 
