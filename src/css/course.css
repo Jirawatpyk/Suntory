@@ -959,7 +959,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-vote__part { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sf-space-4); padding: 8px 14px; border-radius: var(--sf-radius-md); }
 .t-vote__part:not(.t-vote__part--lead) { border: 1px solid var(--sf-border-subtle); }
 .t-vote__phrase { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 600; }
-.t-vote__part--lead .t-vote__phrase { font-size: 26px; line-height: 1.3; font-weight: 800; }
+.t-vote__part--lead .t-vote__phrase { font: var(--text-sf-title); }
 .t-vote__phrase span { background-image: linear-gradient(var(--sf-bg-highlight-soft), var(--sf-bg-highlight-soft)); background-repeat: no-repeat; background-size: 0% 100%; }
 .t-vote__part.is-said .t-vote__phrase span { background-size: 100% 100%; }
 .t-vote--summary .t-vote__part:not(.is-on) { visibility: hidden; opacity: 0; }   /* a phrase not yet spoken keeps its place and is hidden from everyone */
