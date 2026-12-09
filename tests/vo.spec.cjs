@@ -125,9 +125,11 @@ test('Chapters 3 and 4 play from their recordings: C3-08 at its own length, then
   const errors = await openCourse(page, '');
   await page.click('#gate-go'); await goTo(page, 'c3-key');
   await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-08' && v.ok), null, { timeout: 10000 });
-  const t1 = Date.now(), one = await page.evaluate(() => window.__el.duration);
+  const sub = () => page.evaluate(() => ((document.querySelector('.sf-subtitle:not([hidden])') || {}).textContent || '').trim());
+  const t1 = Date.now(), one = await page.evaluate(() => window.__el.duration), s1 = await sub();
   await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-09' && v.ok), null, { timeout: 15000 });
-  const gap = (Date.now() - t1) / 1000;
+  const gap = (Date.now() - t1) / 1000; await page.waitForTimeout(300); const s2 = await sub();
+  expect(s1).toContain('An approval means'); expect(s2).toContain('Now, meet someone');   // each line's own subtitle
   expect(Math.abs(one - 5.49)).toBeLessThan(0.15);   // the element holds C3-08's own file (tools/vo.cjs: 5.49 s)
   expect(gap).toBeGreaterThan(4.9); expect(gap).toBeLessThan(7);   // C3-09 starts as C3-08 ends
   await goTo(page, 'c4-meet');
