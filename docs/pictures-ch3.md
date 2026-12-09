@@ -1,6 +1,6 @@
 # Chapter 3 pictures: your desk on a busy morning
 
-Chapter 3 (`src/data/ch3.js`, rules DK-01 to DK-14) has two new pictures, made by DxT with Grok on 5 Dec 2026 for the board "Chapter 3 redesign" (approved 6 Dec 2026). They replace `bg-your-desk.webp` and `bg-your-desk-wide.webp` (board D10): the chapter opening, the inbox and the key screen now show the same desk.
+Chapter 3 (`src/data/ch3.js`, rules DK-01 to DK-15) has two new pictures, made by DxT with Grok on 5 Dec 2026 for the board "Chapter 3 redesign" (approved 6 Dec 2026). They replace `bg-your-desk.webp` and `bg-your-desk-wide.webp` (board D10): the chapter opening, the inbox and the key screen now show the same desk.
 
 | Id | Screens | Master (in `../Backgrounds/`) | Segments | Tool | In the course |
 |---|---|---|---|---|---|

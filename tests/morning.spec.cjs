@@ -1,4 +1,4 @@
-// Chapter 3, Review and Approval Carry Responsibility: one busy morning (chain.js, desk.js, routine.js; spec DK-01 to DK-14, IB-01 to IB-11;
+// Chapter 3, Review and Approval Carry Responsibility: one busy morning (chain.js, desk.js, routine.js; spec DK-01 to DK-15, IB-01 to IB-11;
 // board "Chapter 3 redesign", approved 6 Dec 2026). Replaces tests/inbox.spec.cjs (the T04 mail client and the T03 scenes of the older chapter).
 // Cues are reached by the screen's own hooks with the narration held, as the narration would call them; the walk-through uses the course's own
 // narration in the fast mode.
@@ -323,6 +323,26 @@ test.describe('with motion off', () => {
     await hold(page); await goTo(page, 'c3-inbox'); expect(await page.evaluate(() => [document.getElementById('main').classList.contains('is-in'), document.getElementById('main').classList.contains('is-pops')])).toEqual([true, false]);
     expect(n).toBe(3); expect(errors).toEqual([]);
   });
+  test('a window held wide, from 500 px high: the drawing and the column side by side; every part of the column is in view as it arrives and the page never scrolls @DK-15 @LY-01', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop); let n = 0;
+    for (const vp of [[1023, 768], [1023, 700], [960, 540], [900, 600], [800, 600], [900, 500], [768, 500]]) {
+      const w = vp.join(' × ');
+      await page.setViewportSize({ width: vp[0], height: vp[1] }); await hold(page); await goTo(page, 'c3-bridge');
+      const sc = await page.evaluate(() => COURSE.screens.find(s => s.id === 'c3-bridge'));
+      const parts = [['.t-chain__lesson', sc.lesson]].concat(sc.duties.map((d, k) => ['[data-duty="' + k + '"]', d.text]), [['[data-duty="ind"]', sc.independent.text], ['.t-chain__review', sc.review.label]],
+        sc.review.items.map((d, k) => ['[data-check="' + k + '"]', d.text]), [['.t-chain__arrive', sc.inbox.at]]);
+      expect(await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return r('.t-chain__col').left >= r('.t-chain__stage').right; }), w + ': the column beside the drawing').toBe(true);
+      for (const [sel, phrase] of parts) {
+        await line(page, 0, just(await at(page, 'c3-bridge', 0, phrase))); await frames(page);
+        const r = await page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { on: document.querySelector(sel).classList.contains('is-on'), top: r.top, bottom: r.bottom,
+          hdr: document.getElementById('hdr').getBoundingClientRect().bottom, ftr: document.getElementById('ftr').getBoundingClientRect().top }; }, sel);
+        expect(r.on, w + ' ' + sel + ' arrived').toBe(true);
+        expect(r.top >= r.hdr - 1 && r.bottom <= r.ftr + 1, w + ' ' + sel + ' in view (' + Math.round(r.top) + '–' + Math.round(r.bottom) + ' between ' + Math.round(r.hdr) + ' and ' + Math.round(r.ftr) + ')').toBe(true);
+        expect(await scroll(page), w + ' ' + sel + ': no page scroll').toBe(0); n++;
+      }
+    }
+    expect(n).toBe(7 * 11); expect(errors).toEqual([]);
+  });
 });
 
 test.describe('with motion', () => {
@@ -388,6 +408,44 @@ test.describe('with motion', () => {
       await page.click('[data-choice="p"]'); await page.waitForFunction(() => !!document.querySelector('.t-pad__verdict'), null, { timeout: 4000 }); await end(page); n++;
     }
     expect(n).toBe(5); expect(errors).toEqual([]);
+  });
+
+  test('a window held wide at real timing: the subtitle stays under the drawing, never docks, never covers what the drawing shows (the checkpoints, the request’s rows, the laptop) and ends above the footer @DK-15 @AU-01', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, ''); let n = 0;
+    for (const vp of [{ width: 900, height: 600 }, { width: 768, height: 500 }]) {
+      const w = vp.width + ' × ' + vp.height;
+      await page.setViewportSize(vp); await unhold(page); await first(page, 'c3-bridge');
+      /* every frame while the line plays: the bar, the footer and, until the sheet turns the drawing over, the checkpoints' circles */
+      await page.evaluate(() => { window.__bad = []; window.__seen = 0; const ftr = document.getElementById('ftr');
+        (function look() { const b = document.querySelector('.sf-subtitle:not([hidden])'), root = document.querySelector('.t-chain');
+          if (!root || !root.isConnected) return;
+          if (b && b.textContent.trim()) { const r = b.getBoundingClientRect(); window.__seen++;
+            if (b.classList.contains('is-docked')) __bad.push('docked');
+            if (r.bottom > ftr.getBoundingClientRect().top + 1) __bad.push('under the footer ' + Math.round(r.bottom));
+            /* what the drawing shows in front: the checkpoints, then the request's rows, then the laptop */
+            const front = root.classList.contains('is-tray') ? '.t-ch__tray.is-on .t-ch__tray-in' : root.classList.contains('is-doc') ? '.t-ch__row.is-on' : '.t-ch__gates.is-on .t-ch__disc';
+            document.querySelectorAll(front).forEach(d => { const c = d.getBoundingClientRect();
+              if (c.bottom > r.top && c.top < r.bottom && c.right > r.left && c.left < r.right) __bad.push('over ' + front); }); }
+          if (!root.classList.contains('is-tray') || SF.audio.playing) requestAnimationFrame(look); })(); });
+      await page.waitForFunction(() => document.querySelector('.t-chain').classList.contains('is-tray') && !SF.audio.playing, null, { timeout: 90000 });
+      const r = await page.evaluate(() => ({ bad: [...new Set(__bad)], seen: __seen, scroll: scrollY }));
+      expect(r.seen, w + ' frames with the subtitle').toBeGreaterThan(100);
+      expect(r.bad, w).toEqual([]); expect(r.scroll, w + ' the page never moved').toBe(0); n++;
+    }
+    expect(n).toBe(2); expect(errors).toEqual([]);
+  });
+
+  test('below the side-by-side floor (a phone, a low window held wide): the lesson, each duty and the independent check are brought into view above the docked subtitle as they arrive @DK-15 @LY-12', async ({ page }) => {
+    const errors = await open(page, SIZES.phone, ''); let n = 0;
+    for (const vp of [SIZES.phone, { width: 360, height: 640 }, { width: 800, height: 431 }]) {
+      const w = vp.width + ' × ' + vp.height;
+      await page.setViewportSize(vp); await unhold(page); await first(page, 'c3-bridge');
+      for (const sel of ['.t-chain__lesson', '[data-duty="0"]', '[data-duty="1"]', '[data-duty="2"]', '[data-duty="3"]', '[data-duty="ind"]']) {
+        await page.waitForSelector(sel + '.is-on', { state: 'attached', timeout: 60000 });
+        expect(await inView(page, sel), w + ' ' + sel).toBe(true); n++;
+      }
+    }
+    expect(n).toBe(18); expect(errors).toEqual([]);
   });
 
   test('the window bar: the count keeps the width of its longest words and the clock its even digits, so the morning line beside them never moves as the requests are answered (it moved 9 px at the last answer, its end 4 px in WebKit) @DK-06', async ({ page }) => {

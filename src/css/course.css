@@ -2440,13 +2440,14 @@ html:not(.sf-motion) video.t-patch { display: none; }
 }
 
 /* ===== T13 Chapter 3: Review and Approval Carry Responsibility (board "Chapter 3 redesign", approved 6 Dec 2026; Style guide: ControlChain,
-   DeskInbox, StampMark, NotePad, ApprovalClick; spec DK-01 to DK-14, IB-01 to IB-11). One busy morning: c3-bridge (chain), c3-inbox (desk),
+   DeskInbox, StampMark, NotePad, ApprovalClick; spec DK-01 to DK-15, IB-01 to IB-11). One busy morning: c3-bridge (chain), c3-inbox (desk),
    c3-key (routine). Every motion is under .sf-motion and reduced motion's no-preference, and is still within 5 s of its cue (MO-15). A screen
    seen before (.t-chain--seen, .t-rt--seen) shows its end state at once; the desk on a later visit opens with its window in place. ===== */
 
 /* ================= ControlChain (c3-bridge) ================= */
 .t-main--chain { display: flex; padding: var(--sf-space-5) var(--sf-space-10) var(--sf-space-6); }
-.t-chain { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: var(--sf-space-8); min-height: 0; }
+.t-chain { --t-chain-col: 440px; --t-chain-gap: var(--sf-space-8);   /* the column's width and its gap from the drawing: a window held wide narrows them (below) */
+  position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--t-chain-col)); gap: var(--t-chain-gap); min-height: 0; }
 .t-chain__stage { position: relative; min-height: 0; border-radius: var(--sf-radius-xl); overflow: hidden;
   background: radial-gradient(90% 70% at 20% 10%, var(--sf-bg-surface) 0%, transparent 70%), var(--sf-bg-soft); }
 .t-ch__svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--font-sans); }
@@ -2470,7 +2471,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
   background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); font-size: 15px; font-weight: 800; }
 .t-chain__lesson:not(.is-on), .t-chain__duty:not(.is-on), .t-chain__review:not(.is-on), .t-chain__arrive:not(.is-on) { visibility: hidden; }
 
-@media (min-width: 1024px) { .t-chain > .sf-subtitle:not(.is-docked) { position: absolute; left: calc((100% - 440px - var(--sf-space-8)) / 2); bottom: var(--sf-space-4); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - 440px - var(--sf-space-8) - 48px)); margin: 0; } }
 /* the drawing */
 /* the triangle as Chapter 2 draws it (TriangleDiagram): navy sides, a pale fill, the word, numbered sides, corner dots */
 .t-ch__fill { fill: var(--sf-bg-soft); }
@@ -2847,17 +2847,41 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-desk > .t-win { align-self: stretch; width: auto; margin-inline: 0; }   /* the full width, as on a phone (an auto margin would centre it) */
   .t-desk > .sf-subtitle:not(.is-docked) { position: static; transform: none; width: auto; max-width: none; margin: 0; }
 }
-/* the bridge keeps to the free height on a desktop; in a short window its column tightens */
-@media (min-width: 1024px) {
+/* the bridge keeps to the free height on a desktop, the drawing and its column side by side, the subtitle under the drawing; in a short window
+   its column tightens. A window 768 to 1023 px wide held wide, from 500 px high, has the same (DK-15): stacked as on an upright tablet, the drawing
+   alone was taller than the free height (473 px of 452 at 900 x 600), and the lesson and the duties arrived under the footer, unseen until the
+   checks moved the page (9 Dec 2026). There the column is narrower and always tightened; 500 px is the height where all of it fits (7 px to spare
+   at 900 x 500). Lower, and on a phone, the column stays under the drawing and each part is brought into view as it arrives (chain.js). */
+@media (min-width: 1024px), (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 500px) {
   .t-main--chain .t-chain { flex: none; width: 100%; height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - var(--sf-space-5) - var(--sf-space-6)); }
+  .t-chain > .sf-subtitle:not(.is-docked) { position: absolute; left: calc((100% - var(--t-chain-col) - var(--t-chain-gap)) / 2); bottom: var(--sf-space-4); transform: translateX(-50%); z-index: 2; width: max-content; max-width: min(var(--sf-subtitle-max), calc(100% - var(--t-chain-col) - var(--t-chain-gap) - 48px)); margin: 0; }
 }
-@media (min-width: 1024px) and (max-height: 700px) {
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 500px) {
+  .t-main--chain { padding-inline: var(--sf-space-6); }
+  .t-chain { --t-chain-col: 340px; --t-chain-gap: var(--sf-space-6); grid-template-columns: minmax(0, 1fr) minmax(0, var(--t-chain-col)); grid-template-rows: minmax(0, 1fr); }
+  .t-chain__stage { aspect-ratio: auto; }
+  /* the drawing at the top of its box (narrower than it is tall here), so the subtitle has the room under it: at 768 x 500 a three-line bar,
+     centred over the drawing, covered the checkpoints */
+  .t-ch__svg { bottom: auto; height: auto; aspect-ratio: 720 / 460; }
+  /* the column from its top, and the checks and the inbox line take no room until they arrive: kept for them, the room under the five duties
+     ran past the footer (the page scrolled 14 px at 960 x 540, 54 at 900 x 500). Nothing above them moves when they come (the duties' room eases
+     to the chips as the checks arrive, DK-03) */
+  .t-chain__col { justify-content: flex-start; min-height: 0; }
+  .t-chain__review:not(.is-on), .t-chain__arrive:not(.is-on) { display: none; }
+}
+@media (min-width: 1024px) and (max-height: 700px), (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 500px) {
   .t-main--chain { padding-block: var(--sf-space-3); }
   .t-main--chain .t-chain { height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 2 * var(--sf-space-3)); }
   .t-chain__col { gap: var(--sf-space-3); }
   .t-chain__lesson { font-size: 22px; }
   .t-chain__duty { padding: 6px 10px; font-size: 14px; }
   .t-chain__duty > .sf-icon { width: 30px; height: 30px; padding: 6px; }
+}
+/* under 560 px high in that band the column tightens a step more, so at its fullest (the checks and the inbox line) it keeps the footer at a
+   distance: at 768 x 500 the inbox line ended 4 px above it (UI review of #135) */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 500px) and (max-height: 559px) {
+  .t-chain__col { gap: var(--sf-space-2); }
+  .t-chain:is(.is-doc, .is-tray) .t-chain__review { padding: var(--sf-space-3); }
 }
 /* phone: the side names are too small on the drawing; the numbers stay, as on Chapter 2's phone triangle */
 @media (max-width: 599px) { .t-ch__name--p, .t-ch__name--r { display: none; } }

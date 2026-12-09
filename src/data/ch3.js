@@ -1,4 +1,4 @@
-/* Chapter 3 · Review and Approval Carry Responsibility (board "Chapter 3 redesign", approved 6 Dec 2026; rules DK-01 to DK-14, IB-01 to IB-11).
+/* Chapter 3 · Review and Approval Carry Responsibility (board "Chapter 3 redesign", approved 6 Dec 2026; rules DK-01 to DK-15, IB-01 to IB-11).
    Lines: VO script v1.2 (C3-01 to C3-09), word for word (v1.2 = Suntory's review of 24 Nov; DxT's draft, not signed off yet).
    The chapter is one busy morning at your desk, in three screens (the same ids as before, so saved answers carry over):
    c3-bridge  'chain'   C3-01: the Fraud Triangle's Opportunity side straightens into a line of checkpoints; a request travels it and one
