@@ -15,6 +15,7 @@
   'use strict';
   var h = SF.h;
   SF.templates.reflect = {
+    texts: function (sc, add) { add('lesson', sc.lesson); },   // for the course data check's limits (engine.js LIMITS, LY-21; SC-13)
     layout: 'story', mainClass: 'sf-main--scene',
     check: function (sc, stop, warn) {
       if (!sc.bg) stop('no background picture (bg)');
@@ -38,7 +39,7 @@
           '<div class="t-reflect__lesson"><section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(sc.lesson) + '</p></section></div>' +
         '</div></div>';
       SF.surface.fit(ctx.main);
-      SF.chrome.subRoom(sc.vo);   // as T03's scene (LY-23)
+      ctx.subRoom(sc.vo);   // as T03's scene (LY-23)
       var area = ctx.main.querySelector('.t-reflect');
       return {
         onLine: function () { area.classList.remove('is-together'); },   // a replay ties them again

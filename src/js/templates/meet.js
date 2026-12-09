@@ -28,6 +28,10 @@
   var SIG = '<svg class="t-slip__sig" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 27c6-12 15-19 20-17 4 2-4 12-9 15-4 2 2-6 7-5 4 1 1 9 5 9 5 0 9-14 13-13 3 1-3 13 0 13 4 0 8-12 12-12 4 0 0 11 4 11 5 0 8-9 12-9 3 0 0 8 4 8 6 0 12-10 18-12 5-2 9 0 14 1"/></svg>';
 
   SF.templates.meet = {
+    texts: function (sc, add, arr) {   // for the course data check's limits (engine.js LIMITS, LY-21)
+      if (sc.badge) { add('name tag', sc.badge.name); add('name tag role', sc.badge.role); add('name tag role', sc.badge.dept); add('badge years', sc.badge.years); }
+      arr(sc.slip && sc.slip.rows).forEach(function (r) { if (r) add('slip row', r.text); }); arr(sc.watch && sc.watch.items).forEach(function (t) { add('watch point', t && typeof t === 'object' ? t.text : t); }); if (sc.watch) add('watch label', sc.watch.label);
+    },
     layout: 'story', mainClass: 'sf-main--scene t-main--meet',
     check: function (sc, stop, warn) {
       var lines = sc.vo || [];
@@ -120,8 +124,7 @@
       function past(el, i, f) { var n = +(el.getAttribute('data-line') || el.closest('[data-line]').getAttribute('data-line')); return i > n || (i === n && f >= +el.getAttribute('data-at')); }
       /* a phone: what arrives under the picture is brought into view once, after its room has opened (as a story scene, SC-04); not in a very
          short window, where the header and the footer scroll with the page (LY-17) and moving it would take the picture and the controls away */
-      var PHONE = window.matchMedia('(max-width: 767px)');
-      function arrive(el) { if (!PHONE.matches || !ctx.stickyHeader() || !SF.audio.playing || !el.closest('.t-meet__over')) return; setTimeout(function () { if (el.isConnected && el.getClientRects().length) SF.chrome.show(el); }, 220); }
+      function arrive(el) { if (!ctx.phone() || !ctx.stickyHeader() || !ctx.audio.playing || !el.closest('.t-meet__over')) return; setTimeout(function () { if (el.isConnected && el.getClientRects().length) ctx.show(el); }, 220); }
       function slot(k) { return root.querySelector('.t-meet__slot--' + k); }
       /* one state for (line, share): what has been said is shown; what is new arrives (its CSS motion plays when its class is added) */
       function apply(i, f) {
@@ -153,7 +156,7 @@
       function bubbleFor(i) {   // a speaker change: the bubble that leaves fades where it was while the next pops in (ME-05)
         says.forEach(function (s) {
           var n = +s.getAttribute('data-line'), on = n === i;
-          if (!on && s.classList.contains('is-on') && SF.motion.on() && !document.documentElement.classList.contains('sf-held') && s.getClientRects().length)
+          if (!on && s.classList.contains('is-on') && SF.motion.on() && !ctx.held() && s.getClientRects().length)
             SF.motion.leave(s, { cls: 't-meet__say--leaving', tidy: function (g) { g.classList.remove('is-on'); g.removeAttribute('data-line'); } });
           s.classList.toggle('is-on', on);
         });

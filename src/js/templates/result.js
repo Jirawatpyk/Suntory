@@ -80,7 +80,7 @@
         return strip + rows;
       }
       function showResult(from) {
-        ctx.header('story', { eyebrow: 'Final Assessment', title: 'Your result' }); ctx.pager(null); SF.chrome.announce('');   // nothing of the review is left to be read out
+        ctx.header('story', { eyebrow: 'Final Assessment', title: 'Your result' }); ctx.pager(null); ctx.announce('');   // nothing of the review is left to be read out
         main.className = 'sf-main t-main--result t-main--rs';
         main.innerHTML = '<section class="t-rs' + (passed ? ' is-pass' : ' is-again') + (fresh && !from ? '' : ' t-rs--seen') + '"><div class="t-rs__top">' + dial(from) +
           '<div class="t-rs__text">' + (passed ? '<span class="t-seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' : '') +
@@ -116,7 +116,7 @@
         var q = Q[at], ok = A.isRight(q), last = at === Q.length - 1, staged = !ok && !seenCase[at] && window.innerWidth >= 768;
         seenCase[at] = true;
         ctx.header('story', { eyebrow: 'Review your answers · ' + right + ' of ' + Q.length + ' correct', title: 'Question ' + (at + 1) + ' of ' + Q.length, right: rail(at) });
-        if (!by) { var nv = document.querySelector('.t-rail--rv'); if (nv) nv.classList.add('t-rail--first'); }   // the ticks and crosses stamp in on opening only
+        if (!by) { var nv = ctx.control('.t-rail--rv'); if (nv) nv.classList.add('t-rail--first'); }   // the ticks and crosses stamp in on opening only
         main.className = 'sf-main t-main--sc t-main--rvw';
         main.innerHTML = (last ? '' : '<button type="button" class="sf-btn sf-btn--text t-rvw__top" data-do="result">' + SF.icon('arrow-left', 'sf-icon sf-icon--btn') + ' Back to your result</button>') +   // a phone's way back (the footer has no room for it there)
           '<div class="t-sc t-sc--review is-checked' + (staged ? '' : ' t-sc--drawn') + (q.scenario ? '' : ' t-sc--noscene') + (dir > 0 ? ' t-sc--fwd' : dir < 0 ? ' t-sc--bwd' : '') + (ok ? ' is-right' : ' is-again') + '">' +
@@ -131,9 +131,9 @@
         });
         window.scrollTo(0, 0);
         /* Focus stays on the control the learner pressed (it is drawn again); opened from the result, it goes to the case's question. */
-        var keep = by === 'to' ? document.querySelector('[data-act="to"][data-to="' + at + '"]') : by === 'back' ? document.querySelector('[data-act="back"]') || document.querySelector('[data-act="next"]') : by === 'next' ? document.querySelector('[data-act="next"]') : null;
+        var keep = by === 'to' ? ctx.control('[data-act="to"][data-to="' + at + '"]') : by === 'back' ? ctx.control('[data-act="back"]') || ctx.control('[data-act="next"]') : by === 'next' ? ctx.control('[data-act="next"]') : null;   // the rail's stops in the header, Back and Next in the footer
         (keep || main.querySelector('h1')).focus({ preventScroll: true });
-        SF.chrome.announce(by === 'next' || by === 'back' ? 'Question ' + (at + 1) + ' of ' + Q.length + ', ' + q.area + ': ' + (ok ? 'Correct' : 'Not quite') : '');   // a stop keeps focus and its own name says the same, so it is not said twice (and no older case is left in the live region)
+        ctx.announce(by === 'next' || by === 'back' ? 'Question ' + (at + 1) + ' of ' + Q.length + ', ' + q.area + ': ' + (ok ? 'Correct' : 'Not quite') : '');   // a stop keeps focus and its own name says the same, so it is not said twice (and no older case is left in the live region)
       }
       function showReview(at) {
         if (at === undefined) { at = 0; for (var k = 0; k < Q.length; k++) if (!A.isRight(Q[k])) { at = k; break; } }   // the first missed case; none missed: question 1

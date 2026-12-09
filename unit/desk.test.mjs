@@ -1,4 +1,4 @@
-// Chapter 3's desk inbox (src/js/templates/desk.js, SF.desk): the parts that need no screen. Spec IB-02, IB-07, DK-06, DK-07, DK-09.
+// Chapter 3's desk inbox (src/js/desk-shared.js, SF.desk): the parts that need no screen. Spec IB-02, IB-07, DK-06, DK-07, DK-09.
 import { test, expect } from 'vitest';
 import { load } from './course.mjs';
 

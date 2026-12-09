@@ -90,7 +90,7 @@
           '</div>';
       SF.surface.fit(ctx.main);
       var side = ctx.main.querySelector('.t-hunt__side'), line = ctx.main.querySelector('.t-hintline');
-      var UNDER = window.matchMedia('(max-width: 1023px)'), PHONE = window.matchMedia('(max-width: 767px)');   // the panel under the picture; the hint line above the desk
+      var UNDER = window.matchMedia('(max-width: 1023px)');   // the panel under the picture (ctx.phone(): the hint line above the desk)
       var ready = false, room = null;   // ready: drawn once (a reload opens at rest); room: the panel's height easing, under the picture
       var hintBtn = function (cls) { return '<button type="button" class="sf-btn sf-btn--hint sf-btn--sm t-hintbtn ' + cls + '" data-hint>' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' <span class="t-hintbtn__label">' + h(W.hint) + '</span></button>'; };
       var dots = ''; for (var k = 0; k < N; k++) dots += '<span></span>';
@@ -127,7 +127,6 @@
         if (from === null) return;
         room = SF.motion.room(side, from, { gap: from ? 0 : parseFloat(getComputedStyle(side.parentNode).rowGap) || 0 });   // a panel that was not there had no gap above it either
       }
-      function held() { return document.documentElement.classList.contains('sf-held'); }   // Pause holds the screen (motion.js hold())
       function end(a) { try { a.finish(); } catch (e) { /* already over */ } }
       /* then, once the panel's room has opened (at once where it does not ease) */
       function opened(then) {
@@ -139,20 +138,20 @@
       function hintLine(text) {
         var had = line.textContent, ease = ready && SF.motion.on(), gap = -(parseFloat(getComputedStyle(line.parentNode).rowGap) || 0) + 'px';   // shut, it takes back the gap it brings
         var closing = ctx.main.querySelector('.t-hintline--leaving'), at = null;
-        if (closing && text && !had && PHONE.matches) { var cc = getComputedStyle(closing); at = { height: cc.height, paddingTop: cc.paddingTop, paddingBottom: cc.paddingBottom, marginBottom: cc.marginBottom }; }   // the room it has now
+        if (closing && text && !had && ctx.phone()) { var cc = getComputedStyle(closing); at = { height: cc.height, paddingTop: cc.paddingTop, paddingBottom: cc.paddingBottom, marginBottom: cc.marginBottom }; }   // the room it has now
         [].forEach.call(ctx.main.querySelectorAll('.t-hintline--leaving'), function (g) { g.remove(); });
         if (ease && had && !text) {
           var hg = line.offsetHeight, cs = getComputedStyle(line), shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap, opacity: 0 };   // the line as it is, before its words go
-          var k = PHONE.matches ? [{ height: hg + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom, opacity: 1 }, { height: hg + 'px', opacity: 0, offset: 0.4 }, shut] : [{ opacity: 1 }, { opacity: 0 }];
-          SF.motion.leave(line, { cls: 't-hintline--leaving', keyframes: k, ms: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-fast') });
+          var k = ctx.phone() ? [{ height: hg + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom, opacity: 1 }, { height: hg + 'px', opacity: 0, offset: 0.4 }, shut] : [{ opacity: 1 }, { opacity: 0 }];
+          SF.motion.leave(line, { cls: 't-hintline--leaving', keyframes: k, ms: SF.motion.ms(ctx.phone() ? '--sf-dur-arrive' : '--sf-dur-fast') });
         }
         line.textContent = text;
         if (ease && text && !had) {
           var h1 = line.offsetHeight, c1 = getComputedStyle(line), open1 = { height: h1 + 'px', paddingTop: c1.paddingTop, paddingBottom: c1.paddingBottom, marginBottom: c1.marginBottom };
-          var k1 = PHONE.matches ? [Object.assign({ opacity: 0, overflow: 'hidden' }, at || { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap }), Object.assign({ opacity: 0, offset: 0.5, overflow: 'hidden' }, open1), Object.assign({ opacity: 1, overflow: 'hidden' }, open1)] : [{ opacity: 0 }, { opacity: 1 }];
-          line.animate(k1, { duration: SF.motion.ms(PHONE.matches ? '--sf-dur-arrive' : '--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
+          var k1 = ctx.phone() ? [Object.assign({ opacity: 0, overflow: 'hidden' }, at || { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: gap }), Object.assign({ opacity: 0, offset: 0.5, overflow: 'hidden' }, open1), Object.assign({ opacity: 1, overflow: 'hidden' }, open1)] : [{ opacity: 0 }, { opacity: 1 }];
+          line.animate(k1, { duration: SF.motion.ms(ctx.phone() ? '--sf-dur-arrive' : '--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
         }
-        if (held()) [].forEach.call(ctx.main.querySelectorAll('.t-hintline, .t-hintline--leaving'), function (el) { el.getAnimations().forEach(end); });
+        if (ctx.held()) [].forEach.call(ctx.main.querySelectorAll('.t-hintline, .t-hintline--leaving'), function (el) { el.getAnimations().forEach(end); });
       }
       /* Everything that changes is changed in place: a marker keeps focus, the counter its live node (CL-04, CL-05). */
       var asked = '';   // the question as last drawn
@@ -181,7 +180,7 @@
         if (card) side.insertAdjacentHTML('beforeend', card);
         var hunt = ctx.main.querySelector('.t-hunt'); hunt.classList.toggle('has-side', !!side.innerHTML); hunt.classList.toggle('has-ask', !!ask);
         if (ease) settle(was, top, from, newAsk && side.querySelector('.t-ask'));
-        if (held()) side.getAnimations({ subtree: true }).forEach(end);   // pressed while Pause holds the screen: shown at once, never held unseen (a11y review, 6 Dec 2026)
+        if (ctx.held()) side.getAnimations({ subtree: true }).forEach(end);   // pressed while Pause holds the screen: shown at once, never held unseen (a11y review, 6 Dec 2026)
         return cover();
       }
       /* Where the card or the question lies over the picture (a desktop), a marker under it cannot be seen or pressed: it is taken out of the
@@ -207,8 +206,8 @@
         var words = isClue(c) ? [fill(W.badge, { n: sc.clues.indexOf(c) + 1 }), c.label, c.text, W.principle + ' ' + c.principle] : [W.decoy, c.text];
         if (all6) { words.push(W.all); if (!moved) words.push(sc.question); ctx.status(W.then); }   // the question is said as it appears (or read on focus), and the footer says what is left (a11y review)
         if (moved && !all6) return;   // the pressed marker went under the panel: focus is on the card, which is read there, once
-        SF.chrome.announce(words.join('. ').replace(/\.\./g, '.').replace(/\?\./g, '?'));   // the card's words, through the course's one live region; focus stays on the marker
-        if (UNDER.matches) opened(function () { SF.chrome.show(side); });   // under the picture: brought into view as far as needed, once its room has opened
+        ctx.announce(words.join('. ').replace(/\.\./g, '.').replace(/\?\./g, '?'));   // the card's words, through the course's one live region; focus stays on the marker
+        if (UNDER.matches) opened(function () { ctx.show(side); });   // under the picture: brought into view as far as needed, once its room has opened
       }
       function hint() {
         var next = sc.clues.filter(function (c) { return !found[c.key]; }).sort(reading)[0]; if (!next) return;
@@ -234,7 +233,7 @@
           answer = a.getAttribute('data-a'); open = null; save(); draw();
           SF.sound.verdict(sc.answers.some(function (x) { return x.key === answer && x.right; }));   // Correct or Incorrect, as the answer is marked (AU-31)
           var fb = side.querySelector('.sf-feedback');   // read on focus, once
-          if (fb && room) { fb.focus({ preventScroll: true }); opened(function () { SF.chrome.show(side, fb); }); }   // the room is still opening: not scrolled inside it, but brought into view once open, with the question
+          if (fb && room) { fb.focus({ preventScroll: true }); opened(function () { ctx.show(side, fb); }); }   // the room is still opening: not scrolled inside it, but brought into view once open, with the question
           else if (fb) fb.focus({ preventScroll: false });
           ctx.done();   // then "You can continue." through the live region
         }

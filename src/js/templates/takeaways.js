@@ -27,7 +27,7 @@
     layout: 'story', mainClass: 't-main--tk sf-main--worded', check: check,
     render: function (sc, ctx) {
       var cards = sc.cards.map(function (c) { var t = sc.vo[c[0]].text, s = sentences(t); return { line: c[0], text: c[1] < 0 ? t : s[c[1]], at: c[1] < 0 ? 0 : st(s[c[1]], t) }; });
-      var key = sc.approve ? COURSE.screens.filter(function (s) { return s.id === sc.approve.from; })[0] : null, last = sc.vo.length - 1, p = sc.pic;
+      var key = sc.approve ? ctx.screenOf(sc.approve.from) : null, last = sc.vo.length - 1, p = sc.pic;
       if (key && (!Array.isArray(key.checks) || !key.button)) key = null;   // reported by check(); the card is left out rather than the screen failing
       var mini = key ? '<div class="t-rt t-tk__rt" aria-hidden="true"><div class="t-rt__card"><div class="t-rt__req"><span class="t-rt__lines"><i></i><i></i><i></i></span>' +
         '<ul class="t-rt__checks">' + key.checks.map(function (c, k) { return '<li style="--k:' + k + '"><span class="t-rt__cb">' + SF.icon('check') + '</span>' + h(c) + '</li>'; }).join('') + '</ul>' +
@@ -50,9 +50,9 @@
          line's (TK-04). Not while keyboard focus is on a control in a header or footer that scrolls with the page (a short window, LY-14): moving
          the page would take the focused control out of view (WCAG 2.4.7; a11y review, 7 Dec 2026) */
       function bring(el) {
-        if ((ctx.seen && !replayed) || SF.chrome.clear(el)) return;
-        if (SF.chrome.barFocus()) return;
-        SF.chrome.show(el, el);
+        if ((ctx.seen && !replayed) || ctx.clear(el)) return;
+        if (ctx.barFocus()) return;
+        ctx.show(el, el);
       }
       function at(i, f) {
         cards.forEach(function (c, k) {

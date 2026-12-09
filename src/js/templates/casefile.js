@@ -84,16 +84,16 @@
           (sc.reflect ? '<p class="t-pq__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
         var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= SF.words.from(g.at, t)) pin(k); }); };
         if (seen) { follow(1); root.classList.add('is-reflect'); }
-        else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
+        else ctx.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
         /* Replay: the feedback again takes its pins off, so they come with their words again, as the findings' stamps do (AU-04) */
         var went = false, unpin = function () { [].forEach.call(root.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting), .t-checks li.is-on'), function (el) { if (el.tagName === 'LI') el.classList.remove('is-on'); else el.classList.add('is-waiting'); }); void root.offsetWidth; };   // seen as waiting before a pin at the line's first word is shown again in the same task, so it stamps again
         ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onLine: function () { if (went) unpin(); went = true; }, onProgress: function (_, i, f) { follow(f); } });
-        SF.chrome.show(fb, fb);   // brought into view where the page scrolls (LY-12), with Next in a very short window
+        ctx.show(fb, fb);   // brought into view where the page scrolls (LY-12), with Next in a very short window
       }
       group.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
         var y0 = group.getBoundingClientRect().top;
-        vote = b.getAttribute('data-v'); ctx.answer = vote; SF.audio.stop(); draw(); SF.sound.tick();   // neutral: a tick (AU-31)
+        vote = b.getAttribute('data-v'); ctx.answer = vote; ctx.audio.stop(); draw(); SF.sound.tick();   // neutral: a tick (AU-31)
         /* the hint has gone: the answers ease up into its room rather than jump (a jump found by a layout-shift walk, 6 Dec 2026);
            measured before focusNext, which may scroll the page in a very short window */
         var dy = y0 - group.getBoundingClientRect().top;
@@ -106,7 +106,7 @@
       if (vote) { rewound(true); draw(); feedback(!!ctx.seen); still(ctx.seen ? '.t-pq__btns, .t-pq__fb, .t-tl__pins .t-pin:not(.is-waiting)' : '.t-pq__btns'); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words (the answers, given before, are there)
       if (heard || ctx.seen) { rewound(true); draw(); still('.t-pq__btns'); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
       var heardOnce = false;   // Replay of the question before an answer: the line runs forward from Today again (AU-04)
-      ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); SF.chrome.announce(sc.ask); }, {
+      ctx.listen(sc.vo, 'Listen, then answer.', function () { rewound(false); ctx.answer = 'i'; draw(); ctx.status('Choose Yes or No.'); ctx.announce(sc.ask); }, {
         before: draw, onLine: function () { if (heardOnce && !vote) root.classList.remove('is-rewound'); heardOnce = true; }, onProgress: function (_, i, f) { if (f >= rw) rewound(false); } });
     }
   };

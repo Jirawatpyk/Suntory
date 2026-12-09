@@ -17,6 +17,7 @@
     sc.rules.forEach(function (r, k) { if (!r || !r.icon || !r.text) stop('rule ' + (k + 1) + ' needs an icon and a text'); });
   }
   SF.templates.assessintro = {
+    texts: function (sc, add, arr) { add('pass sentence', sc.pass); arr(sc.rules).forEach(function (r) { if (r) add('opening rule', r.text); }); },   // for the course data check's limits (engine.js LIMITS, LY-21)
     layout: 'page', mainClass: 't-main--ai', check: check,
     render: function (sc, ctx) {
       var Q = SF.assessment.questions(), sec = (COURSE.sections || []).filter(function (s) { return s.key === 'assessment'; })[0] || {};

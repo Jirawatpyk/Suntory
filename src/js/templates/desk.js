@@ -38,38 +38,7 @@
   var BEAT = /[?&]fast=1/.test(location.search) ? 0 : 1300;
   function ico(name, cls) { return SF.icon(name, cls || 'sf-icon'); }
 
-  /* The pure parts, also used by c3-key (routine.js) and the unit tests (unit/desk.test.mjs). */
-  SF.desk = {
-    /* a saved answer as one letter per request; anything unexpected counts as not decided (IB-07) */
-    answers: function (raw, n) {
-      var a = (typeof raw === 'string' ? raw : '').split('').slice(0, n).map(function (c) { return c === 'a' || c === 'p' ? c : '-'; });
-      while (a.length < n) a.push('-');
-      return a;
-    },
-    /* the result of a decided request ('p' or 'a'), as its stamp and the list show it: "You paused · Good call" */
-    result: function (sc, i, answer) {
-      var ok = (answer === 'p' ? 'pause' : 'approve') === sc.requests[i].correct;
-      return { ok: ok, cls: 'sf-badge--' + (ok ? 'correct' : 'incorrect'), text: 'You ' + (answer === 'p' ? 'paused' : 'approved') + ' · ' + sc.prefix[ok ? 'right' : 'wrong'].text.replace(/\.$/, '') };
-    },
-    /* where a time ('hh:mm') falls on the morning from..to (minutes), as a share 0..1; NaN for a time that is not hh:mm */
-    at: function (t, from, to) {
-      var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m || !(to > from)) return NaN;
-      return Math.min(1, Math.max(0, (+m[1] * 60 + +m[2] - from) / (to - from)));
-    },
-    mins: function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : NaN; },
-    /* a text as HTML with each of its marks' words in a span, so the marker can sweep them one after another across a line break; escaped
-       first, so only the marks are markup. A mark not found in the text is left out (the data check warns). */
-    marked: function (text, marks) {
-      var out = h(text), i = 0;
-      (marks || []).forEach(function (m) {
-        var e = h(m), at = out.indexOf(e); if (!e || at < 0) return;
-        var words = e.split(' ').map(function (w) { return '<span class="t-mk__w" style="--w:' + (i++) + '">' + w + '</span>'; }).join(' ');
-        out = out.slice(0, at) + '<mark class="t-mk">' + words + '</mark>' + out.slice(at + e.length);
-      });
-      return out;
-    }
-  };
-  SF.inboxResult = SF.desk.result;
+  /* The pure parts (what a decision shows, the morning's times, the marked words) are SF.desk, in src/js/desk-shared.js, shared with c3-key (routine.js). */
 
   SF.templates.desk = {
     layout: 'story', ownAudio: true, mainClass: 't-main--desk',
@@ -256,7 +225,7 @@
         var nx = next();
         if (nx > -1) {     // the feedback has been heard: the next request can be opened
           ctx.status(OPEN);
-          if (was) { SF.chrome.announce(OPEN); if (win.querySelector('.t-win__pane').contains(document.activeElement) || pad.contains(document.activeElement) || document.activeElement === document.body) { var q = rows[nx].getBoundingClientRect(), rr = SF.chrome.room(); if (q.top >= rr.top - 12 && q.bottom <= rr.bottom + 12) rows[nx].focus({ preventScroll: true }); } }   // only when in view: focus is never put below the fold (LY-12)
+          if (was) { ctx.announce(OPEN); if (win.querySelector('.t-win__pane').contains(document.activeElement) || pad.contains(document.activeElement) || document.activeElement === document.body) { var q = rows[nx].getBoundingClientRect(), rr = ctx.room(); if (q.top >= rr.top - 12 && q.bottom <= rr.bottom + 12) rows[nx].focus({ preventScroll: true }); } }   // only when in view: focus is never put below the fold (LY-12)
         } else ctx.status(waiting());
       }
       function speak(lines, wait, o) { ctx.listen(lines, wait, settle, Object.assign({ before: function () { drawRows(); buttons(); } }, o || {})); }
@@ -267,21 +236,21 @@
       }
       function announce(i) {     // read out through the course's one live region; steps the line does not say are on-screen only, so they come after it
         var r = R[i], ok = right(i);
-        SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && !spoken(r) ? ' ' + steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '') + ' Principles: ' + r.principles.join(', ') + '.');
+        ctx.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && !spoken(r) ? ' ' + steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '') + ' Principles: ' + r.principles.join(', ') + '.');
       }
       function decide(choice) {
         var i = pane; if (ctx.listening || decided(i)) return;
         ans[i] = choice; ctx.answer = ans.join(''); ready = false; ctx.listening = true;   // nothing else can be pressed during the beat
-        SF.audio.stop();
+        ctx.audio.stop();
         eased([mail].concat(rows), function () { drawMail(true); drawRows(); }, null, { visible: true }); drawClock(i);   // visible: the stamp, which takes focus, is never cut while the email's room eases
-        ctx.status('Listen to the feedback, then continue.'); SF.chrome.syncPause();
+        ctx.status('Listen to the feedback, then continue.'); ctx.syncPause();
         var res = mail.querySelector('.t-stamp'); if (res) res.focus({ preventScroll: true });
-        SF.chrome.show(res || mail, mail);   // at once: the stamp is seen as it lands
+        ctx.show(res || mail, mail);   // at once: the stamp is seen as it lands
         /* the verdict sound as the stamp lands (AU-31): at 55% of its arrival (course.css t-stamp), read from the stamp once it is drawn so it
            follows the CSS (no animation with motion off: at once), placed early by the sound's own lead. Leaving first means no sound; Help
            opened in the beat is handled in ring() below (Pause is not available in the beat, AU-07). */
         var ok = right(i), an = res && res.getAnimations ? res.getAnimations()[0] : null, land = an ? Math.round(an.effect.getComputedTiming().duration * 0.55) : 0;
-        var waited = false, ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (SF.motion.held) { waited = true; setTimeout(ring, 50); return; }
+        var waited = false, ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (ctx.held()) { waited = true; setTimeout(ring, 50); return; }
           /* after a hold (Help opened in the beat; Pause is not available then): a stamp that landed behind the dialog has had its moment,
              so no sound comes later on its own (AU-32); one still arriving is waited for, so the sound still lands with it */
           if (waited && an && an.playState === 'finished') return;
@@ -290,15 +259,15 @@
         if (land) setTimeout(ring, Math.max(0, land - SF.sound.lead)); else ring();
         function after() {
           if (!ctx.isCurrent() || !win.isConnected) return;
-          if (SF.motion.held) { setTimeout(after, 200); return; }   // Pause holds the beat too
-          eased([pad], function () { drawNote(true); }, function () { SF.chrome.show(res || pad, pad); }); announce(i); playFeedback(i);
+          if (ctx.held()) { setTimeout(after, 200); return; }   // Pause holds the beat too
+          eased([pad], function () { drawNote(true); }, function () { ctx.show(res || pad, pad); }); announce(i); playFeedback(i);
         }
         if (BEAT) setTimeout(after, BEAT); else after();
       }
       function open(i) {     // the learner opens a request from the list
         if (ctx.listening || i === pane || !(decided(i) || i === next())) return;
-        SF.audio.stop(); SF.chrome.subtitle(null);
-        pane = i; eased([mail, pad].concat(rows), function () { drawMail(false); drawNote(false); drawRows(); }, function () { SF.chrome.show(mail, mail); }); drawClock(i, true);
+        ctx.audio.stop(); ctx.subtitle(null);
+        pane = i; eased([mail, pad].concat(rows), function () { drawMail(false); drawNote(false); drawRows(); }, function () { ctx.show(mail, mail); }); drawClock(i, true);
         if (decided(i)) { announce(i); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
         else ctx.status(waiting());
         var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: true });

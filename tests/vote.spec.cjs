@@ -1,4 +1,4 @@
-// T11 Vote and the chapter summary, with the Chapter 7 screens (vote.js; spec VT-01 to VT-12; board "Chapter 7", approved 5 Dec 2026).
+// T11 Vote and the chapter summary, with the Chapter 7 screens (vote.js, summary.js; spec VT-01 to VT-12; board "Chapter 7", approved 5 Dec 2026).
 // Moved from test/vote.cjs with the rebuild (.claude/rules/tests.md, step 2): its checks and rule IDs are kept, and the board's changes added.
 'use strict';
 const { test, expect } = require('@playwright/test');

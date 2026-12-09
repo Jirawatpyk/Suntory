@@ -104,7 +104,7 @@
       }
       /* the tracks: equal, or the one in focus wider (columns on a desktop and a tablet, rows on a phone); never wider than its share, so a
          badge can never push a panel off the screen */
-      var PHONE = matchMedia('(max-width: 767px)'), last = [null];
+      var PHONE = matchMedia('(max-width: 767px)'), last = [null];   // its own query, not ctx.phone(): it listens for the window crossing the phone width (ST-01)
       function tracks(k, wide, narrow) {
         last = [k, wide, narrow];
         if (!wide && PHONE.matches && !root.classList.contains('is-chosen')) wide = '2fr';
@@ -193,13 +193,13 @@
         swap(function () { if (quiet) return; root.classList.add('is-revealing'); wait(3200, function () { root.classList.remove('is-revealing'); }); });
       }
       /* a new line (and the figure) is brought into view once the panel's room has opened: on a phone the panel grows below the fold, with no subtitle bar */
-      function view() { wait(Math.max(500, SF.motion.ms('--sf-dur-arrive') + 50), function () { var box = fb.firstChild; if (box && box.isConnected) SF.chrome.show(box, box.lastElementChild || box); }); }   // after the line's fade-in; held by Pause
+      function view() { wait(Math.max(500, SF.motion.ms('--sf-dur-arrive') + 50), function () { var box = fb.firstChild; if (box && box.isConnected) ctx.show(box, box.lastElementChild || box); }); }   // after the line's fade-in; held by Pause
       function cue(cls) { root.classList.remove(cls); void root.offsetWidth; root.classList.add(cls); }
       function ask() { roles(function () { root.classList.remove('is-first'); root.classList.add('is-met-all'); mark(); }); if (!ctx.seen) ctx.status(PROMPT); }
       function open() {
         if (pick === null) { heard = true; ctx.answer = 'i'; }
         var bar = SF.motion.on() && ctx.main.querySelector('.t-wd__sub > .sf-subtitle:not([hidden])'); if (bar && bar.textContent) fadeCopy(bar, SF.motion.ms('--sf-dur-base'));   // the last line fades as the question comes
-        roles(function () { current(-1); SF.chrome.subtitle(null); ask(); }); SF.chrome.announce(PROMPT);
+        roles(function () { current(-1); ctx.subtitle(null); ask(); }); ctx.announce(PROMPT);
       }
       /* The four step aside for the feedback: a quick fade out where they are, then in at their new place. Squeezing them across changed
          their height and width together, so the pictures seemed to zoom and the question re-wrapped half way (user, 5 Dec 2026). */
@@ -214,12 +214,12 @@
         current(-1); arrange(!!announce);
         ctx.main.classList.add('sf-main--worded');
         upTo(0);
-        if (announce && !SF.audio.heard(sc.vo[0])) SF.chrome.announce(sc.vo[0].text);   // read out only when it will not be heard (AU-30)
+        if (announce && !ctx.audio.heard(sc.vo[0])) ctx.announce(sc.vo[0].text);   // read out only when it will not be heard (AU-30)
         var swept = false, any = false;
         ctx.listen(sc.vo, WAIT, function () { sc.vo.forEach(function (l, j) { upTo(j); }); reveal(); mark(); fact(); ctx.done(arguments[0]); },
           { before: mark,
             onLine: function (l, j) {
-              if (j > 0 && announce !== null && !SF.audio.heard(sc.vo[j])) SF.chrome.announce(sc.vo[j].text);
+              if (j > 0 && announce !== null && !ctx.audio.heard(sc.vo[j])) ctx.announce(sc.vo[j].text);
               upTo(j);
               if (j === 0 && !swept && announce !== null) { swept = true; wait(520, function () { cue('is-sweep'); }); }   // the lens once the four are in their new place
             },

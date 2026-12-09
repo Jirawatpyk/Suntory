@@ -28,6 +28,10 @@
   var GX = [120, 240, 360, 480, 600], GAP = 2, DUTY_GATE = [0, 1, 3, 4], PY = 252;
 
   SF.templates.chain = {
+    texts: function (sc, add, arr) {   // for the course data check's limits (engine.js LIMITS, LY-21)
+      add('lesson', sc.lesson); arr(sc.duties).forEach(function (d) { add('duty', d && d.text); }); if (sc.independent) add('independent check', sc.independent.text);
+      if (sc.review) { add('review heading', sc.review.label); arr(sc.review.items).forEach(function (d) { add('review check', d && d.text); }); } if (sc.inbox) add('inbox heading', sc.inbox.head);
+    },
     layout: 'story', mainClass: 't-main--chain',
     check: function (sc, stop, warn, line) {
       if (!sc.vo || sc.vo.length !== 1) { stop('one line (C3-01)'); return; }
@@ -110,7 +114,7 @@
            view above the docked subtitle as they arrive, once each has risen into place; where they are in view already (a desktop, an upright
            tablet) the page stays (DK-15, LY-12) */
         if (come && !turn) {
-          var el = come, look = function () { if (el.isConnected && el.classList.contains('is-on') && !SF.chrome.clear(el)) SF.chrome.show(el, el, { bar: true }); };
+          var el = come, look = function () { if (el.isConnected && el.classList.contains('is-on') && !ctx.clear(el)) ctx.show(el, el, { bar: true }); };
           Promise.all(el.getAnimations().map(function (x) { return x.finished; })).then(look, function () {});
         }
         acts.forEach(function (a) { root.classList.toggle(a[0], a[0] === act || (a[0] === 'is-line' && !!act)); });   // the line stays under the sheet and the inbox (the duties' chips)
@@ -122,7 +126,7 @@
            measured once the duties' room has its new height (Safari has no scroll anchoring to correct a move made while it shrinks) */
         /* the checks' top goes to the top of the room (the screen below as `last`), so they and the line under them are clear of the subtitle
            docked over the page */
-        var a = act; function bring() { if (root.isConnected && (a === 'is-doc' || a === 'is-tray') && !SF.chrome.clear(q(a === 'is-doc' ? '.t-chain__review' : '.t-chain__arrive'))) SF.chrome.show(q('.t-chain__review'), ctx.main); }   // already in view (a tablet): the page stays
+        var a = act; function bring() { if (root.isConnected && (a === 'is-doc' || a === 'is-tray') && !ctx.clear(q(a === 'is-doc' ? '.t-chain__review' : '.t-chain__arrive'))) ctx.show(q('.t-chain__review'), ctx.main); }   // already in view (a tablet): the page stays
         if (run) run.finished.then(bring, function () {}); else bring();
       }
       /* a later visit: the end at once (the narration still plays, and Replay plays it again) */

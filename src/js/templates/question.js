@@ -84,7 +84,7 @@
         fb.innerHTML = verdict(right); root.classList.add('is-checked');
         var gap = from !== null && from < 1 ? parseFloat(getComputedStyle(fb.parentNode).rowGap) || 0 : 0;   // a box that had no room brings its gap above it too: it opens with it (one column, recheck 7 Dec 2026: a 16 px step in the first frame)
         var r = from !== null ? SF.motion.room(fb, from, { ms: SF.motion.ms('--sf-dur-arrive'), gap: gap }) : null;
-        if (announce) SF.chrome.announce(A.verdict(right) + ' ' + A.feedbackText(sc, right) + ' ' + A.principleWords(sc) + (right ? '' : ' The correct answer is ' + sc.correct + ': ' + sc.options[good]));
+        if (announce) ctx.announce(A.verdict(right) + ' ' + A.feedbackText(sc, right) + ' ' + A.principleWords(sc) + (right ? '' : ' The correct answer is ' + sc.correct + ': ' + sc.options[good]));
         return r;
       }
       function submit() {
@@ -95,7 +95,7 @@
         head(true);
         ctx.primary(null); ctx.done(true); ctx.next(true, status());
         /* where the verdict ends below the fold (one column, a zoomed window), it is brought into view once its room has opened (Nothing jumps) */
-        var bring = function () { if (ctx.isCurrent() && fb.isConnected) SF.chrome.show(fb, fb); };
+        var bring = function () { if (ctx.isCurrent() && fb.isConnected) ctx.show(fb, fb); };
         if (r) r.finished.then(bring, bring); else bring();
       }
       group.addEventListener('click', function (e) { var o = e.target.closest('.t-opt'); if (o && !o.disabled) pick(+o.getAttribute('data-i'), false); });
