@@ -3,7 +3,7 @@
 // off in the fast mode), reading the animations' own clocks, never fixed sleeps alone.
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle } = require('./helpers.cjs');
 const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 test.use({ reducedMotion: 'no-preference' });
@@ -113,12 +113,15 @@ test('the start gate has nothing a dialog would need to hold: no motion that las
   await page.setViewportSize(SIZES.desktop);
   const errors = await openCourse(page, '');
   await page.locator('#gate-go').waitFor();
-  await page.waitForTimeout(1500);   // the card at rest
+  /* "no motion that lasts": each motion running now ends within 5 s (WCAG 2.2.2), waited for rather than slept for. The fixed sleeps found
+     one still running once in CI's WebKit (PR #136; not seen again in 30 runs in the CI image): a loaded WebKit can draw no frame for over
+     a second, longer than a sleep sized for a fast machine */
+  expect(await settle(page, 'body', 5000), 'the card comes to rest within 5 s').toBe(true);
   await page.click('#hdr [data-act="help"]');
   await page.locator('#dlg-help[open]').waitFor();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.documentElement.classList.contains('sf-held'));
-  await page.waitForTimeout(600);   // Help's own button eases back from its pressed look
+  expect(await settle(page, 'body', 5000), 'Help\'s own button eases back from its pressed look within 5 s').toBe(true);
   expect(await page.evaluate(() => ({ running: document.getAnimations().filter(a => a.playState === 'running').length, endless: document.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity).length, pause: !!document.getElementById('gate-motion'),
     playing: __course.audio.playing, focus: document.activeElement.getAttribute('data-act') }))).toEqual({ running: 0, endless: 0, pause: false, playing: false, focus: 'help' });
   expect(errors).toEqual([]);

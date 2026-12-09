@@ -105,18 +105,29 @@ test('in real time, from the files: on a Chapter 5 scene the office room tone pl
   /* the loops' <audio> elements, made by music.js with new Audio(), are kept so the test can read them (a file:// page uses their volume) */
   await p.addInitScript(() => { const A = window.Audio; window.__els = []; window.Audio = function (src) { const a = new A(src); window.__els.push(a); return a; }; window.Audio.prototype = A.prototype; });
   await p.goto(courseUrl('')); await p.click('#gate-go');
-  await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-scene-1'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); });
-  await p.waitForFunction(() => { const a = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)); return a && !a.paused && a.currentTime > 0.5; }, null, { timeout: 15000 });
-  /* read while the Narrator is still speaking, once the music has reached its lowered level (C5-01 is short: no fixed wait) */
-  await p.waitForFunction(() => { const m = window.__els.find(e => /music-tension\.mp3$/.test(e.src)); return SF.audio.playing && m && Math.abs(m.volume - 0.316) < 0.002; }, null, { timeout: 15000 });
+  /* opened and read in one step, while the Narrator is still speaking (C5-01 is short: no fixed wait, and no round trip a loaded runner can
+     make longer than the line), once the room tone has played 0.5 s from its file and both loops have stopped moving. Each fades in from 0 in
+     40 ms steps (music.js ramp()), so a level read on the way passes a value near the target (0.314 on its way to 0.316, WebKit in CI): the
+     levels are read in the same step that finds them still, three steps (120 ms) apart. If the voice ends first, the check reports it */
   const s = await p.evaluate(async () => {
-    const amb = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)), mus = window.__els.find(e => /music-tension\.mp3$/.test(e.src));
-    return { ambPlaying: !amb.paused, ambError: amb.error && amb.error.code, ambVol: +amb.volume.toFixed(2), musVol: mus && +mus.volume.toFixed(3), voice: SF.audio.playing };
+    const i = COURSE.screens.findIndex(s => s.id === 'c5-scene-1'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
+    const find = re => window.__els.find(e => re.test(e.src)), vols = () => [find(/ambient-office\.mp3$/), find(/music-tension\.mp3$/)].map(e => e && e.volume);
+    const t0 = performance.now();
+    for (let a = vols(); performance.now() - t0 < 15000;) {
+      await new Promise(r => setTimeout(r, 120)); const b = vols(), amb = find(/ambient-office\.mp3$/);
+      if (!SF.audio.playing && performance.now() - t0 > 1000) break;   // the voice has ended (the screen's first second: it may not have started)
+      if (amb && !amb.paused && amb.currentTime > 0.5 && b[1] > 0 && b[1] < 1 && b[0] === a[0] && b[1] === a[1]) break;   // played from its file; lowered and still
+      a = b;
+    }
+    const amb = window.__amb = find(/ambient-office\.mp3$/), mus = find(/music-tension\.mp3$/);   // kept: once faded out, the loop's element is emptied (music.js drop())
+    return { ambPlaying: !!amb && !amb.paused && amb.currentTime > 0.5, ambError: amb && amb.error && amb.error.code, ambVol: amb && +amb.volume.toFixed(2), musVol: mus && +mus.volume.toFixed(3), voice: SF.audio.playing };
   });
   assert.deepEqual(s, { ambPlaying: true, ambError: null, ambVol: 1, musVol: 0.316, voice: true });   // the Narrator is speaking on c5-scene-1
   check('[AU-22 AU-20] the room tone plays from ambient-office.mp3 at its own level, not lowered; the music under the voice is at 0.316');
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-debrief'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i); });
-  await p.waitForFunction(() => { const a = window.__els.find(e => /ambient-office\.mp3$/.test(e.src)); return a.paused || a.volume === 0; }, null, { timeout: 5000 });
+  /* the same element, not found again by its file: 0.66 s after the fade-out starts it is emptied (src removed), which a loaded runner's
+     first look can come after */
+  await p.waitForFunction(() => { const a = window.__amb; return a.paused || a.volume === 0; }, null, { timeout: 5000 });
   assert.equal(await p.evaluate(() => SF.music.state.ambient), null);
   check('[AU-22] on c5-debrief, which has none, the room tone fades out');
   assert.deepEqual(errors, []);

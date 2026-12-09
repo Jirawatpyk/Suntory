@@ -161,25 +161,29 @@ test('Chapter 3 with motion: the sound is heard as the stamp lands; Help opened 
     const n = SF.sound.state.played.length, k = SF.sound.state.skipped.length, t0 = performance.now();
     document.querySelector('[data-choice="p"]').click();
     const st = document.querySelector('.t-stamp'), an = st && st.getAnimations()[0], land = an ? an.effect.getComputedTiming().duration * 0.55 : 0;
-    let behind = null, landed = null;
+    let behind = null, landed = null, drawn = null;
     if (help) { await new Promise(r => setTimeout(r, 50)); document.querySelector('[data-act="help"]').click(); await new Promise(r => setTimeout(r, 1200));
       behind = !!an && an.currentTime !== null && an.currentTime >= land;   // did the stamp land behind the dialog, or did the dialog hold it?
       document.querySelector('#dlg-help').close(); }
-    const tEnd = performance.now() + 800;   // when the stamp reaches its 55%, read every frame
-    while (performance.now() < tEnd) { await new Promise(r => requestAnimationFrame(r)); if (landed === null && an && an.currentTime !== null && an.currentTime >= land) landed = performance.now() - t0; }
+    /* when the stamp reaches its 55%, read every frame, two ways: `landed` on its own clock (its start time plus 55% of its length), `drawn`
+       the first frame that shows it there. Never early is held against its own clock: a loaded WebKit can draw no frame for 0.1 s or more,
+       and a sound placed on time then seemed early against the late frame (1,524 against a frame at 1,627 ms, CI). Not too late is held
+       against the frame, as before (a busy runner's late frame and late timer go together) */
+    const tEnd = performance.now() + 800;
+    while (performance.now() < tEnd) { await new Promise(r => requestAnimationFrame(r)); if (landed === null && an && an.currentTime !== null && an.currentTime >= land) { drawn = performance.now() - t0; landed = an.startTime !== null ? an.startTime + land / an.playbackRate - t0 : drawn; } }
     const s = SF.sound.state;
-    return { land, behind, landed, played: s.played.slice(n).map(x => ({ name: x.name, heard: x.t - t0 + SF.sound.lead })), skipped: s.skipped.slice(k).map(x => x.why) };
+    return { land, behind, landed, drawn, played: s.played.slice(n).map(x => ({ name: x.name, heard: x.t - t0 + SF.sound.lead })), skipped: s.skipped.slice(k).map(x => x.why) };
   }, help);
   await open('p--'); let r = await decide(false);
   assert.ok(r.land > 0, 'the stamp arrives with motion on ' + JSON.stringify(r));
-  if (web) { assert.deepEqual(r.played.map(x => x.name), ['right']); const at = r.landed === null ? r.land : r.landed; assert.ok(r.played[0].heard > at - 60 && r.played[0].heard < at + 150, 'heard as the stamp lands (when it really reaches its 55%; a busy runner fires timers late, never early): ' + JSON.stringify(r)); }
+  if (web) { assert.deepEqual(r.played.map(x => x.name), ['right']); const [at, seen] = r.landed === null ? [r.land, r.land] : [r.landed, r.drawn]; assert.ok(r.played[0].heard > at - 60 && r.played[0].heard < seen + 150, 'heard as the stamp lands (when it really reaches its 55%; a busy runner fires timers late, never early): ' + JSON.stringify(r)); }
   else assert.deepEqual(r.skipped, ['no-web-audio']);
   check('[AU-31] Chapter 3: Correct is heard as the stamp lands (its arrival’s 55%, placed 80 ms ahead): never before it, at most 0.15 s after on a busy machine');
   await open('pp-'); r = await decide(true);
   /* engines differ: where the dialog holds the stamp, it lands after Help closes and the sound comes with it; where it lands behind the
      dialog, no sound comes on its own afterwards */
   if (r.behind) assert.deepEqual(r.played, [], 'the stamp landed behind Help: no sound afterwards ' + JSON.stringify(r));
-  else if (web) { assert.deepEqual(r.played.map(x => x.name), ['right'], JSON.stringify(r)); assert.ok(r.landed !== null && r.played[0].heard > r.landed - 60 && r.played[0].heard < r.landed + 150, 'with the stamp, after Help: ' + JSON.stringify(r)); }
+  else if (web) { assert.deepEqual(r.played.map(x => x.name), ['right'], JSON.stringify(r)); assert.ok(r.landed !== null && r.played[0].heard > r.landed - 60 && r.played[0].heard < r.drawn + 150, 'with the stamp, after Help: ' + JSON.stringify(r)); }
   check('[AU-32 AU-31] Help opened in Chapter 3’s beat: a stamp that lands behind it brings no sound when Help closes; one that Help holds lands after it, with its sound');
   assert.deepEqual(errors, []);
   await p.close();

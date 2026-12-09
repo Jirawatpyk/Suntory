@@ -268,8 +268,10 @@ test.describe('with motion on', () => {
 
   test('a case screen arrives in order, in place by about 1.3 s, and the teller’s face comes nearer while they speak @CA-10', async ({ page }) => {
     await open(page, SIZES.desktop, ''); await hold(page);
-    await goTo(page, 'c6-case-1');
-    const r = await page.evaluate(() => ['.t-case__title', '.t-case__where', '.t-case__face', '.t-case__told', '.t-case__ask'].map(q => { const a = document.querySelector(q).getAnimations()[0]; return a ? a.effect.getTiming().delay + a.effect.getTiming().duration : -1; }));
+    /* opened and read in one step: a loaded WebKit can take longer than the first arrivals between two steps, and an ended one is no longer
+       listed (CA-10 failed so in the CI image at 2 CPUs) */
+    const r = await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c6-case-1'); __course.state.data.m = Math.max(__course.state.data.m, i); __course.engine.go(i);
+      return ['.t-case__title', '.t-case__where', '.t-case__face', '.t-case__told', '.t-case__ask'].map(q => { const a = document.querySelector(q).getAnimations()[0]; return a ? a.effect.getTiming().delay + a.effect.getTiming().duration : -1; }); });
     expect(r.every(t => t > 0)).toBe(true);
     for (let k = 1; k < r.length; k++) expect(r[k]).toBeGreaterThanOrEqual(r[k - 1]);   // in order
     expect(Math.max(...r)).toBeLessThanOrEqual(1300);
@@ -282,7 +284,12 @@ test.describe('with motion on', () => {
 
   test('a case picture in depths settles to the picture within 5 s @CA-02', async ({ page }) => {
     await open(page, SIZES.desktop, '');
-    await goTo(page, 'c6-case-2'); await page.waitForTimeout(5200);
+    await goTo(page, 'c6-case-2');
+    /* within 5 s on the motions' own clock, then their end waited for rather than slept for (a loaded WebKit can draw no frame for a second) */
+    const ends = await page.evaluate(() => [...document.querySelectorAll('.t-case .t-plate, .t-case .t-layer')].flatMap(e => e.getAnimations()).map(a => a.effect.getComputedTiming().endTime));
+    expect(ends.length, 'the picture moves').toBeGreaterThan(0);
+    expect(Math.max(...ends), 'its motions end within 5 s').toBeLessThanOrEqual(5000);
+    expect(await settle(page, '.t-case', 15000)).toBe(true);
     const r = await page.evaluate(() => [...document.querySelectorAll('.t-case .t-plate, .t-case .t-layer')].map(e => getComputedStyle(e).translate + ' ' + getComputedStyle(e).scale));
     expect(r.length).toBe(4);
     for (const t of r.slice(1)) expect(t.split(' ')[0]).toMatch(/^(none|0px|0%)$/);
