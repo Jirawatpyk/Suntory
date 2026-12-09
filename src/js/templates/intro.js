@@ -2,8 +2,9 @@
    intro, the picture (img: the chapter's place) and the character (who, optional) come from COURSE.chapters. The card fills the screen.
    With a picture, the picture fills the card and the text sits on the left on the card's own colour, which fades out to the right; the
    character is on the right, close to the camera and cut at the hips. Without one, the card is plain with the wave. On a phone the picture is a band above the text.
-   Motion (MO-08; course.css "Motion"): the title arrives word by word (SF.motion.words); with motion on the heading carries its title as
-   aria-label, as words split into inline blocks can lose their spaces in a screen reader's name where a line wraps. */
+   Motion (MO-08; course.css "Motion"): the title arrives word by word (SF.motion.words); with motion on the heading holds the title once,
+   visually hidden, for screen readers, and the words are hidden from them, as words split into inline blocks can lose their spaces where a
+   line wraps (MO-03). */
 SF.templates.intro = {
   layout: 'story', mainClass: 't-main--intro',
   check: function (sc, stop) {
