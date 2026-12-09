@@ -449,7 +449,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    right one (1.1 s), then the verdict rises (1.45 s). The selectors outrank the question's first-visit rules (.t-sc:not(.t-sc--seen)). */
 @keyframes t-rv-tint { from { background-color: transparent; border-color: var(--sf-border-subtle); box-shadow: none; } }
 @keyframes t-rv-key { from { background-color: var(--sf-bg-soft); } }
-@keyframes t-rv-out { to { opacity: 0; } }
 @keyframes t-rv-in-f { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
 @keyframes t-rv-in-b { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
 .t-sc--review { --rv-v: 1450ms; }
@@ -458,7 +457,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(220ms + var(--k) * 60ms) both, t-rv-tint var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key { animation: t-rv-key var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key path { animation-delay: calc(var(--rv-at) + 60ms); }
-.sf-motion .t-sc.t-sc--review:not(.t-sc--drawn):not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-rv-out 1ms linear var(--rv-at) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--drawn):not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-leave 1ms linear var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt__badge { animation-delay: calc(var(--rv-at) + 140ms); }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) var(--rv-v) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict__ic { animation-delay: calc(var(--rv-v) + 160ms); }
@@ -853,7 +852,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 @keyframes t-spot-glow  { 0% { opacity: 0; } 35% { opacity: .95; } 100% { opacity: 0; } }
 @keyframes t-spot-take  { 0% { opacity: 1; scale: 1.05; translate: 0 -.9%; } 100% { opacity: 0; scale: 1.1; translate: 0 -11%; } }
 @keyframes t-tri-home   { from { transform: translate(var(--hx), var(--hy)) scale(var(--hs)); } to { transform: none; } }
-@keyframes t-tri-in     { from { opacity: 0; translate: 0 6%; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-spot.is-play .t-spot__push  { animation: t-push var(--sf-dur-drift) var(--sf-ease-out) forwards; }
   .sf-motion .t-spot.is-play .t-spot__lift  { animation: t-spot-pop 2.4s cubic-bezier(.2, .75, .25, 1) .25s both; }
@@ -883,7 +881,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   @media (max-width: 767px) { .sf-motion .t-tri--form:not(.is-hero) .t-tri__ghost { transition: background-color var(--sf-dur-base) var(--sf-ease-out) .5s, box-shadow var(--sf-dur-base) var(--sf-ease-out) .5s; } }   /* a phone: the small triangle's backing comes as it lands, not as an empty box before it (recheck, 6 Dec 2026) */
   .sf-motion .t-tri--form .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s linear var(--sf-dur-story); }   /* the faint three of C2-01 fade as the first picture comes in, no empty stage between (recheck, 6 Dec 2026) */
   .sf-motion .t-tri--form.is-hero .t-tri__trip, .sf-motion .t-tri--form.is-all .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s; }
-  .sf-motion .t-tri--form.is-all .t-tri__panel { animation: t-tri-in var(--sf-dur-story) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri--form.is-all .t-tri__panel { animation: t-rise var(--sf-dur-story) var(--sf-ease-out) backwards; }
   .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(2) { animation-delay: .12s; } .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(3) { animation-delay: .24s; }
   .sf-motion .t-tri__panel { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
 }
@@ -1225,7 +1223,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 }
 
 /* Motion (medium; MO-01: each still within 5 s of its cue; nothing with reduced motion; Pause holds it, Replay plays it again). */
-@keyframes t-wd-leave { to { opacity: 0; } }
 @keyframes t-wd-arrive { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-wd-shut-up { from { translate: 0 0; } to { translate: 0 -101%; } }   /* the shutters' two covers part, up and down (transform only) */
 @keyframes t-wd-shut-down { from { translate: 0 0; } to { translate: 0 101%; } }
@@ -1273,7 +1270,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
-  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-wd-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
+  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
   .sf-motion .t-wd.is-arriving .t-wd__stage { animation: t-wd-arrive 380ms var(--sf-ease-out) both; }
   .sf-motion .t-wd__lead { transition: opacity var(--sf-dur-instant) var(--sf-ease-out), visibility 0s linear var(--sf-dur-instant); }   /* the strip fades as the question comes, quickly: it shares the question's place, so it is gone before the first word shows (ui review, 6 Dec 2026) */
   .sf-motion .t-wd__panel-fb { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) 300ms backwards; }
@@ -1623,10 +1620,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-strip__tie { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; }
 .t-reflect__lesson { position: absolute; z-index: var(--sf-z-overlay); inset-inline: 0; bottom: 24%; margin-inline: auto; width: max-content; max-width: 70%; }   /* centred by its margins, not a translate: its rise (t-up) moves translate */
 .t-reflect:not(.is-together) .t-strip__tie, .t-reflect:not(.is-together) .t-reflect__lesson { visibility: hidden; }
-@keyframes t-tie { from { scale: 0 1; } to { scale: 1 1; } }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-strip > li:not(.t-strip__tie) { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r) * 4 * var(--sf-step-item) + 3 * var(--sf-step-item)) backwards; }
-  .sf-motion .t-reflect.is-together .t-strip__tie { animation: t-tie var(--sf-dur-light) var(--sf-ease-in-out) both; }
+  .sf-motion .t-reflect.is-together .t-strip__tie { animation: t-mark var(--sf-dur-light) var(--sf-ease-in-out) both; }
   .sf-motion .t-reflect.is-together .t-reflect__lesson { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) var(--sf-dur-base) backwards; }
 }
 @media (max-width: 767px) {
