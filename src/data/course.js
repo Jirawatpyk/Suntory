@@ -40,6 +40,7 @@ window.COURSE = {
   title: 'Fraud Prevention',
   org: 'Suntory Beverage & Food Asia',
   subtitle: 'Ethics & Compliance · Suntory Beverage & Food Asia',
+  lms: 'MySU',                            // the learning platform's name, said on the goodbye card ("Open the course again from MySU") only when the course found it (SH-39)
   helpContact: 'MySU helpdesk',            // placeholder until Suntory names the contact
   minutes: 35,
   clues: 6,

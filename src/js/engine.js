@@ -502,6 +502,39 @@ SF.engine = (function () {
     return bad;
   }
   function chaptersDone() { return COURSE.chapters.filter(function (c) { return chapterState(c.n) === 'done'; }).length; }
+  /* The goodbye pair (SH-39; CompleteCard, "Light: the goodbye pair", Style guide 2.26.0; board "Goodbye screens", B, decided 9 Dec 2026):
+     the light card after Leave course and after Finish in a review visit, on the quiet stage and its still wave. A pause, not a completion:
+     a mark on the card's edge (saved, not recorded, review), the course's title, the heading, after a saved Leave where the learner stopped
+     and how far, and how to come back. The learning platform's name (COURSE.lms) is said only when the course found one: the Preview, a
+     local file and a course opened outside the LMS have none. Inside the platform's frame the window can't close, so the last line sends the
+     learner back to it. No buttons (a Close does nothing in a frame, and the platform reopens the course) and no motion.
+     kind: 'saved', 'unsaved' (the last save failed: the place may be a little earlier), 'unrecorded' (LMS-19, LMS-21), 'review-left',
+     'review-finished' (LMS-23, FN-04). */
+  function goodbye(kind) {
+    var lms = !SF.scorm.isMock && COURSE.lms, frame = true, n = COURSE.chapters.length, row = '', body;
+    try { frame = window.top !== window; } catch (e) {}
+    var T = {
+      saved: ['ok', 'check', 'Your progress is saved.'], unsaved: ['info', 'info', 'You’ve left the course.'], unrecorded: ['info', 'info', 'You’ve left the course.'],
+      'review-left': ['info', 'eye', 'You’ve left the review.'], 'review-finished': ['info', 'eye', 'You’ve finished the review.']
+    }[kind];
+    if (kind === 'saved') {
+      /* the place as the start gate will name it on the way back in (gate()): the screen kept, never past the furthest reached */
+      var at = S().c, ch = at > -1 ? chapterOf(Math.min(at, S().m, screens().length - 1)) : null, sec = typeof ch === 'number' ? null : section(ch);
+      if (typeof ch === 'number') row = '<span class="t-bye__n" aria-hidden="true">' + ch + '</span><span class="t-bye__at"><small>Where you stopped</small><span><span class="sf-visually-hidden">Chapter ' + ch + ': </span>' + h(COURSE.chapters[ch - 1].title) + '</span></span>';
+      else if (sec && sec.name) row = '<span class="t-bye__n" aria-hidden="true">' + ic('list-checks', 'sf-icon') + '</span><span class="t-bye__at"><small>Where you stopped</small><span>' + h(sec.name) + '</span></span>';
+      var done = chaptersDone(), complete = S().m >= screens().length && S().s[2] === 1;
+      body = complete ? (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', S().s[0] || 0)
+        : (done === n ? 'All ' + n + ' chapters done.' : done + ' of ' + n + ' chapters done.') + ' Open the course again' + (lms ? ' from ' + lms : '') + ' to carry on.';
+    } else body = kind === 'unsaved' ? 'Your last steps couldn’t be saved, so the course may open a little before where you stopped.'
+      : kind === 'unrecorded' ? 'Nothing from this visit was recorded.' : 'Nothing from this visit is recorded, so your record stays as it was.';
+    theme(false);
+    setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="t-bye" aria-labelledby="bye-t"><span class="t-bye__mark t-bye__mark--' + T[0] + '" aria-hidden="true">' + ic(T[1], 'sf-icon') + '</span>' +
+      '<p class="t-bye__eyebrow">' + h(COURSE.title) + '</p><h1 id="bye-t" class="t-bye__title">' + T[2] + '</h1>' + (row ? '<p class="t-bye__row">' + row + '</p>' : '') +
+      '<p class="t-bye__body">' + h(body) + '</p><p class="t-bye__close">' + (frame && lms ? 'You can go back to ' + h(lms) + ' now.' : 'You can close this window.') + '</p></section>');
+    document.title = T[2].replace(/\.$/, '') + ' · ' + COURSE.title;
+    focusMain();
+    try { if (window.top === window) window.close(); } catch (e) {}
+  }
 
   return {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
@@ -537,10 +570,8 @@ SF.engine = (function () {
       if (!SF.state.save() && live) { S().f = was.f; S().c = was.c; finishing = false; return; }   // the save warning is up (app.js retries every 10 s); nothing is ended
       SF.audio.stop(); SF.music.screen(null); SF.scorm.finish(true, true);
       SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound'); SF.chrome.announce('');   // nothing left in the live region to be read after the card ("You can continue." was the closing screen's)
-      if (SF.scorm.viewOnly) {
-        theme(false);
-        setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">Nothing from this visit is recorded. You can close this window.</p></section>');
-      } else {
+      if (SF.scorm.viewOnly) return goodbye('review-finished');
+      else {
         theme(true);
         var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
         var best = S().s[0] || 0, done = (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', best);
@@ -553,12 +584,16 @@ SF.engine = (function () {
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}
     },
+    /* Leave course (SH-15): the place is saved and the session suspended, then the goodbye card says which of the cases this was. A save that
+       failed in a live session says so rather than "saved" (the last good save is what the LMS keeps); a session already ended (a page
+       restored from the back-forward cache) was saved as it ended. */
     leave: function () {
-      SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
-      SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
-      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">' + (SF.scorm.viewOnly ? 'Nothing from this visit is recorded. ' : '') + 'You can close this window.</p></section>')   // review: the notice has gone by now (LMS-23), so the screen says it;
-      focusMain();
-      try { if (window.top === window) window.close(); } catch (e) {}
+      var was = SF.scorm.ended; SF.audio.stop(); SF.music.screen(null); var ok = SF.state.save() || was; SF.scorm.finish(true);
+      var kind = SF.scorm.viewOnly ? 'review-left' : SF.scorm.unrecorded ? 'unrecorded' : ok ? 'saved' : 'unsaved';
+      /* a notice about the screen just left has no place on the goodbye screen; nor has the save warning once the card says it ("We'll try
+         again" is no longer true: the session is over). The LMS warning (LMS-19, LMS-21) stays. */
+      SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound'); if (kind === 'unsaved') SF.chrome.clearNotice('save');
+      goodbye(kind);
     }
   };
 })();
