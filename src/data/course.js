@@ -84,7 +84,7 @@ window.COURSE = {
   goalLead: 'You’ll be able to',   // DxT draft, before each chapter's goal on its opening
   chapters: [
     { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.',
-      goal: 'explain why fraud is hard to spot just by looking.', img: 'media/img/bg-team-work.webp', spot: [76, 60, 18] },   // BG-10: the four at their desks (the user's picture, 10 Dec 2026, board D5)
+      goal: 'explain why fraud is hard to spot just by looking.', img: 'media/img/bg-team-work.webp', crop: '80% 50%', spot: [76, 60, 18] },   // BG-10: the four at their desks (the user's picture, 10 Dec 2026, board D5)
     { n: 2, music: 'calm', title: 'Why Good People Commit Fraud', min: 3, intro: 'See the three things that usually come together when fraud happens, and the one that strong controls address most directly.',
       goal: 'explain how pressure, opportunity and rationalisation can lead to fraud.', img: 'media/img/bg-meeting-room.webp', spot: [73, 58, 15] },   // the four from Chapter 1 in a meeting: the good people the chapter is about (board "Chapter 2", 2 Dec 2026)
     { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.',

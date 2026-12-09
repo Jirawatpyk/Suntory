@@ -278,13 +278,13 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Under the number: one mark per chapter, this one dark and longer, the minutes beside them (SH-40; board "Chapter openings", D2, decided
    10 Dec 2026). The marks are sf-border-control (3.3:1 on the card); they show where the chapter sits, not what is done. Then the goal,
    after the sentence (D1). */
-.t-intro__row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.t-intro__track { display: flex; gap: 4px; align-items: center; }
+.t-intro__row { display: flex; align-items: center; gap: var(--sf-space-3); flex-wrap: wrap; }
+.t-intro__track { display: flex; gap: var(--sf-space-1); align-items: center; }
 .t-intro__track i { width: 14px; height: 6px; border-radius: var(--sf-radius-pill); background: var(--sf-border-control); }
 .t-intro__track i.is-on { width: 30px; background: var(--sf-progress-current); }
 .t-intro__row .sf-badge--tag { box-shadow: inset 0 0 0 1px var(--sf-border-subtle); }
-.t-intro__goal { margin: 0; max-width: 30em; font-size: 17px; line-height: 1.45; color: var(--sf-fg-default); }
-.t-intro__goal b { font-weight: 800; color: var(--sf-fg-accent); }
+.t-intro__goal { margin: 0; max-width: 32em; font-size: 16px; line-height: 1.45; color: var(--sf-fg-default); }   /* a step under the sentence, which it follows (UI review) */
+.t-intro__goal b { font-weight: 700; color: var(--sf-fg-accent); }
 .t-intro--pic { position: relative; border-radius: var(--sf-radius-xl); overflow: hidden; background: var(--sf-bg-soft); }
 /* Picture version: the chapter's place fills the whole card at its own wide ratio; the text sits on the left on the card's soft colour,
    which fades out to the right, so the words are on a plain ground. A character, when the chapter has one, is on the right. */
@@ -294,8 +294,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* The spot (MO-08; board D3): the picture's edges darken around what the sentence names, so that stays bright; never under the words (the
    mask, from 768 px), and under the fade and the character, which are painted after it. Its place is set by intro.js (--sx, --sy, --sr, in px). One soft white light
    (::after, soft-light, so it lightens without a colour of its own) passes over it with motion on. */
-.t-intro__spot { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 50%), transparent 0, transparent calc(var(--sr, 10%) * 0.9), color-mix(in srgb, var(--sf-ink-900) 36%, transparent) calc(var(--sr, 10%) * 1.7)); }
-.t-intro__spot::after { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 50%), rgb(255 255 255 / .75) 0, rgb(255 255 255 / .35) calc(var(--sr, 10%) * 0.6), transparent var(--sr, 10%)); mix-blend-mode: soft-light; }
+.t-intro__spot { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 50%), transparent 0, transparent calc(var(--sr, 10%) * 0.9), color-mix(in srgb, var(--sf-ink-900) 30%, transparent) calc(var(--sr, 10%) * 2.2)); }   /* a long soft ramp: the edges darken, no ring of light on a plain wall (UI review) */
+.t-intro__spot::after { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 50%), color-mix(in srgb, var(--sf-bg-surface) 75%, transparent) 0, color-mix(in srgb, var(--sf-bg-surface) 35%, transparent) calc(var(--sr, 10%) * 0.6), transparent var(--sr, 10%)); mix-blend-mode: soft-light; }
 .t-intro__spot:not([data-placed]) { visibility: hidden; }
 @media (min-width: 768px) { .t-intro__spot { -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 66%); mask-image: linear-gradient(90deg, transparent 40%, #000 66%); } }
 /* The character is close to the camera and cut by the card at the hips: no feet, so nothing has to stand on the picture's floor
@@ -329,10 +329,11 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
   .t-intro--pic .t-intro__text { position: relative; z-index: 1; margin-top: calc(-1 * (64px * 0.9 + var(--sf-space-3) + 24px + var(--sf-space-2)));   /* the number, a gap, the strip's row, and the row's distance from the picture's edge */ padding: 0 var(--sf-space-4) var(--sf-space-5); background: transparent; align-content: start; }
   .t-intro--pic .sf-chapter-intro__num { font-size: 64px; }
   .t-intro--pic .t-intro__row { margin-bottom: var(--sf-space-2); }
-  .t-intro__row .sf-badge--tag { padding: 3px 10px; font-size: 12px; }
+  .t-intro__row .sf-badge--tag { padding: 3px var(--sf-space-2); font-size: 12px; }
   .t-intro__track { gap: 3px; } .t-intro__track i { width: 12px; background: var(--sf-fg-muted); } .t-intro__track i.is-on { width: 26px; background: var(--sf-progress-current); }   /* the marks stay in the corner's fade (under 45% of the width) from 360 px; one step darker there, as the picture can show through the fade's edge on a narrow phone (3:1 against the darkest pixel behind them, measured 10 Dec 2026) */
   .t-intro--pic .t-intro__lead, .t-intro__goal { font-size: 15px; }
 }
+@media (max-width: 359px) { .t-intro__track i { width: 9px; } .t-intro__track i.is-on { width: 20px; } }   /* under the 360 px floor the marks still stay in the corner's fade (a11y review: 3:1 at 320 px) */
 @media (max-width: 389px) { .t-intro--pic { grid-template-rows: minmax(100px, 1fr) auto; } .t-intro--pic .t-intro__text > h1 { font-size: 26px; text-wrap: balance; } }   /* a narrower phone: a long title still fits from 360 px */
 
 /* ---------- AssessmentIntro (a-intro): the brief and the ten cases (Style guide 2.19.0) ---------- */
