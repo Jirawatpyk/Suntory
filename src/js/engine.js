@@ -7,7 +7,7 @@ SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0, drawn = -Infinity,   // ms; see primary()
-      CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
+      CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false, opened = false;   // opened: the start gate's press has opened its screen; finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   var PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // ctx.phone(); as audio.js's
   function S() { return SF.state.data; }
   /* The result screen (T06), a failed attempt, and the retake: shared by the result, course home after a fail (HomeResult) and the Chapters list. */
@@ -147,10 +147,11 @@ SF.engine = (function () {
       if (SF.sound) try { SF.sound.unlock(); } catch (e) { /* never stops the course opening */ }   // the feedback sounds' context (AU-32)
       var to = Math.min(at, S().m, screens().length - 1), moving = SF.motion.on();
       if (resume) {   // the card lifts away, then the screen transition into the place, as on any screen
-        if (!moving) { unveil(false); return go(to); }
+        if (!moving) { unveil(false); go(to); opened = true; return; }
         main.classList.add('t-veiled--leaving');
-        return setTimeout(function () { unveil(false); go(to); }, SF.motion.ms('--sf-dur-fast'));
+        return setTimeout(function () { unveil(false); go(to); opened = true; }, SF.motion.ms('--sf-dur-fast'));
       }
+      opened = true;   // course home, drawn under the veil, is the screen the press opens
       if (!moving) return unveil(true);
       main.classList.add('t-veiled--open');   // the card goes, then the veil and the blur clear (course.css); course home wakes when they have
       setTimeout(function () { if (main.classList.contains('t-veiled--open')) unveil(true); }, SF.motion.ms('--sf-dur-base') + SF.motion.ms('--sf-dur-slow'));
@@ -170,6 +171,7 @@ SF.engine = (function () {
      returns its wake() for the start gate, which shows it under its veil and wakes it with the press (SH-37). */
   function home(o) {
     var veil = !!(o && o.veil);
+    if (opened && cur !== -1) SF.chrome.infoGone();   // the learner goes on from the screen the start gate opened (LMS-23)
     cur = -1; S().c = -1; override = null; pager = null; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
@@ -249,6 +251,7 @@ SF.engine = (function () {
     moved = Date.now() + (HOLD ? 400 : 0);   // a double click on Next or Back moves one screen only
     if (i < 0) return home();
     if (i > S().m || i >= screens().length) return;
+    if (opened && i !== cur) SF.chrome.infoGone();   // the learner goes on from the screen the start gate opened (LMS-23)
     var from = screens()[cur], kept = Math.abs(i - cur) === 1 && samePlace(from, screens()[i]) ? SF.motion.keep(main) : null;   // MO-19
     SF.audio.stop();
     cur = i; S().c = i; override = null; pager = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
@@ -530,10 +533,10 @@ SF.engine = (function () {
       S().f = 1; S().c = -1;   // finished (progress 1); its place is course home, so a reopened course opens there, complete (FN-05)
       if (!SF.state.save() && live) { S().f = was.f; S().c = was.c; finishing = false; return; }   // the save warning is up (app.js retries every 10 s); nothing is ended
       SF.audio.stop(); SF.music.screen(null); SF.scorm.finish(true, true);
-      SF.chrome.hideChrome(); SF.chrome.clearNotice('sound'); SF.chrome.announce('');   // nothing left in the live region to be read after the card ("You can continue." was the closing screen's)
+      SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound'); SF.chrome.announce('');   // nothing left in the live region to be read after the card ("You can continue." was the closing screen's)
       if (SF.scorm.viewOnly) {
         theme(false);
-        setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">You can close this window.</p></section>');
+        setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">Nothing from this visit is recorded. You can close this window.</p></section>');
       } else {
         theme(true);
         var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
@@ -549,8 +552,8 @@ SF.engine = (function () {
     },
     leave: function () {
       SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
-      SF.chrome.hideChrome(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
-      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
+      SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
+      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">' + (SF.scorm.viewOnly ? 'Nothing from this visit is recorded. ' : '') + 'You can close this window.</p></section>')   // review: the notice has gone by now (LMS-23), so the screen says it;
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}
     }
