@@ -234,9 +234,13 @@
         speak([sc.prefix[right(i) ? 'right' : 'wrong'], R[i].vo], 'Listen to the feedback, then continue.', { onProgress: function (l, k, f) { if (k === 1) follow(f); } });
         if (!ctx.listening) follow(1);
       }
-      function announce(i) {     // read out through the course's one live region; steps the line does not say are on-screen only, so they come after it
-        var r = R[i], ok = right(i);
-        ctx.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && !spoken(r) ? ' ' + steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '') + ' Principles: ' + r.principles.join(', ') + '.');
+      /* read out through the course's one live region; steps the line does not say are on-screen only, so they come after it. playing: the lines
+         about to play (the prefix and the feedback line after a decision, the feedback line alone on a return); one of them that will be heard
+         in its recorded voice is not read out as well, so a screen reader is not read over (AU-30) */
+      function announce(i, playing) {
+        var r = R[i], pre = sc.prefix[right(i) ? 'right' : 'wrong'];
+        ctx.announce([pre, r.vo].filter(function (l) { return !(playing.indexOf(l) > -1 && ctx.audio.heard(l)); }).map(function (l) { return l.text; })
+          .concat([r.check && !spoken(r) ? steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '', 'Principles: ' + r.principles.join(', ') + '.']).filter(Boolean).join(' '));
       }
       function decide(choice) {
         var i = pane; if (ctx.listening || decided(i)) return;
@@ -260,7 +264,7 @@
         function after() {
           if (!ctx.isCurrent() || !win.isConnected) return;
           if (ctx.held()) { setTimeout(after, 200); return; }   // Pause holds the beat too
-          eased([pad], function () { drawNote(true); }, function () { ctx.show(res || pad, pad); }); announce(i); playFeedback(i);
+          eased([pad], function () { drawNote(true); }, function () { ctx.show(res || pad, pad); }); announce(i, [sc.prefix[right(i) ? 'right' : 'wrong'], R[i].vo]); playFeedback(i);
         }
         if (BEAT) setTimeout(after, BEAT); else after();
       }
@@ -268,7 +272,7 @@
         if (ctx.listening || i === pane || !(decided(i) || i === next())) return;
         ctx.audio.stop(); ctx.subtitle(null);
         pane = i; eased([mail, pad].concat(rows), function () { drawMail(false); drawNote(false); drawRows(); }, function () { ctx.show(mail, mail); }); drawClock(i, true);
-        if (decided(i)) { announce(i); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
+        if (decided(i)) { announce(i, [R[i].vo]); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
         else ctx.status(waiting());
         var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: true });
       }

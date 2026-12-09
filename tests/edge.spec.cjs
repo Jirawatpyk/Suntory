@@ -81,7 +81,9 @@ test('locks at real speed, Back, double clicks, dialogs and the narration, Start
   check('[SH-09] subtitles switched off stay off on the next visit'); await p.close();
 
   // a recording that will not load (the file does not exist): the learner is told, subtitles come on and stay on, the line still ends
-  p = await open('', () => { Object.defineProperty(window, 'COURSE_AUDIO', { get: () => ['C4-01'], set: () => {} }); });   // real timing: fast mode times every line by its words and never asks for the file (AU-16)
+  p = await open('', () => { Object.defineProperty(window, 'COURSE_AUDIO', { get: () => ['C4-01'], set: () => {} });   // real timing: fast mode times every line by its words and never asks for the file (AU-16)
+    const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');   // C4-01 is recorded: its file is asked for under a name that does not exist
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, get: d.get, set(v) { d.set.call(this, String(v).replace(/C4-01\.mp3$/, 'missing-C4-01.mp3')); } }); });
   assert.equal(await p.evaluate(() => __course.state.subtitles), false);
   await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = i; __course.engine.go(i); });
   await p.waitForFunction(() => /Sound didn’t load/.test(document.querySelector('#notice').textContent));

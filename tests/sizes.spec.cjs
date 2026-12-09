@@ -4,7 +4,7 @@
 'use strict';
 const { test } = require('@playwright/test');
 const assert = require('assert');
-const { courseUrl, newPage, watch } = require('./helpers.cjs');
+const { courseUrl, newPage, watch, settle } = require('./helpers.cjs');
 const { inject } = require('./fixtures/scene-c4.cjs');   // Chapter 4 as it was built with T03: the scene these tests check (T17 since 7 Dec 2026)
 
 const MATRIX = [[1280, 720, 'desktop'], [1280, 620, 'desktop'], [1366, 640, 'desktop'], [1024, 700, 'desktop'], [1024, 768, 'desktop'], [768, 1024, 'tablet'], [820, 1180, 'tablet'], [1000, 700, 'tablet'],
@@ -204,6 +204,9 @@ test('a very short window (844×390, 640×360), at the Narrator’s pace: a foot
       while (await p.evaluate(() => __course.audio.playing)) { const out = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(); return b.top < -1 || b.bottom > innerHeight + 1; });   /* a control on the window edge at the end of the page is in view */ run = out ? run + 1 : 0; worst = Math.max(worst, run); k++; await p.waitForTimeout(250); }
       assert.ok(k > 10, id + ': the lines did not play'); assert.ok(worst <= 4, w + '×' + h + ' ' + id + ': the focused control was out of view for ' + worst + ' samples in a row (250 ms each)');
       await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await go(); await p.waitForTimeout(1500);
+      /* a card arriving under the picture makes the page taller, as it should (LY-17): c4-trust's lesson card arrives at 2.19 s into C4-04 since
+         it is recorded (9 Dec 2026), so the page is measured once it has eased into place, well before the slip's row at 8.29 s */
+      if (id === 'c4-trust') { await p.waitForFunction(() => !!document.querySelector('.t-meet__slot.is-on'), null, { timeout: 8000 }); await settle(p, '.t-meet', 2500); }
       await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); const hs = [];
       for (let j = 0; j < 8; j++) { hs.push(await p.evaluate(() => document.documentElement.scrollHeight)); await p.waitForTimeout(100); }
       assert.equal(new Set(hs).size, 1, w + '×' + h + ' ' + id + ': the page changed height under the scroll: ' + hs.join(' '));

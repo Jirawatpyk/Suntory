@@ -13,7 +13,17 @@ const { chromium } = require('playwright'); const path = require('path');
       if (sc.template === 'meet') { const L = sc.vo || [];   // Chapter 4 (T17): the badge, the slip's rows, the watch points
         if (sc.badge && L[sc.badge.line]) add(sc, L[sc.badge.line], sc.badge.at, 'badge');
         (sc.slip && Array.isArray(sc.slip.rows) ? sc.slip.rows : []).forEach(r => r && L[r.line] && add(sc, L[r.line], r.at, 'slip: ' + r.text));
-        if (sc.watch && L[sc.watch.line]) (sc.watch.items || []).forEach(t => t && add(sc, L[sc.watch.line], typeof t === 'string' ? t : t.at, 'watch point')); } });
+        if (sc.watch && L[sc.watch.line]) (sc.watch.items || []).forEach(t => t && add(sc, L[sc.watch.line], typeof t === 'string' ? t : t.at, 'watch point')); }
+      if (sc.template === 'chain' && sc.vo && sc.vo[0]) { const l = sc.vo[0], R = sc.review || {};   // Chapter 3's bridge: the drawing and the column, each at its phrase
+        add(sc, l, sc.path, 'path'); add(sc, l, sc.lesson, 'lesson'); (sc.duties || []).forEach(d => d && add(sc, l, d.text, 'duty'));
+        if (sc.independent) add(sc, l, sc.independent.text, 'independent'); add(sc, l, R.label, 'review');
+        (R.items || []).forEach(d => d && add(sc, l, d.text, 'review check')); if (sc.inbox) add(sc, l, sc.inbox.at, 'inbox'); }
+      if (sc.template === 'desk') {   // Chapter 3's inbox: the dolly, and the steps of a feedback line that says all three (desk.js stepFollow)
+        if (sc.dolly && sc.intro && sc.intro[0]) add(sc, sc.intro[0], sc.dolly, 'dolly');
+        (sc.requests || []).forEach(r => { if (!r || !r.vo) return; const S = [r.pause || 'Pause', r.check || 'Check', r.ask || 'Ask'];   // as desk.js steps()
+          if (S.every(p => SF.words.has(p, r.vo.text))) S.forEach((p, k) => add(sc, r.vo, p, ['step: Pause', 'step: Check', 'step: Ask'][k])); }); }
+      if (sc.template === 'routine' && sc.vo) {   // Chapter 3's key point: the pointer stops, then Erica rises
+        if (sc.vo[0]) add(sc, sc.vo[0], sc.stop, 'pointer stops'); if (sc.vo[1] && sc.next) add(sc, sc.vo[1], sc.next.at, 'next'); } });
     return out; });
   if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' cue(s). Lines not listed need no time.'); }
   await b.close(); })().catch(e => { console.error('FAILED', e.message); process.exit(1); });
