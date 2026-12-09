@@ -20,8 +20,8 @@
 (function () {
   'use strict';
   var h = SF.h;
-  function lineAt(sc, cue) { return sc.vo[cue.line] && cue.at ? SF.words.startOf(cue.at, sc.vo[cue.line].text) : 0; }
-  function past(sc, cue, i, f) { if (!cue) return false; return i > cue.line || (i === cue.line && f >= Math.max(0, lineAt(sc, cue))); }
+  function lineAt(sc, cue) { return sc.vo[cue.line] && cue.at ? SF.words.from(cue.at, sc.vo[cue.line].text) : 0; }
+  function past(sc, cue, i, f) { if (!cue) return false; return i > cue.line || (i === cue.line && f >= lineAt(sc, cue)); }
   SF.templates.pov = {
     layout: 'story', mainClass: 't-main--pov',
     check: function (sc, stop, warn) {
@@ -64,11 +64,10 @@
       function place() { if (!pix || !pix.isConnected) return; var W = pim.clientWidth, H = pim.clientHeight, pw = sc.size[0], ph2 = sc.size[1], k = Math.max(W / pw, H / ph2), c = (sc.crop || '50% 50%').split(' ').map(parseFloat);
         pix.style.width = pw + 'px'; pix.style.height = ph2 + 'px'; pix.style.transform = 'translate(' + (W - pw * k) * c[0] / 100 + 'px,' + (H - ph2 * k) * c[1] / 100 + 'px) scale(' + k + ')'; }
       if (pix) { place(); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!root.isConnected) { ro.disconnect(); return; } place(); }); ro.observe(pim); } }   // let go with the screen
-      var went = false;
       function again() { root.classList.remove('is-key', 'is-here'); if (sc.focus) root.classList.add('is-' + sc.focus.start); [].forEach.call(root.querySelectorAll('.is-on'), function (el) { el.classList.remove('is-on'); }); }
       if (ctx.seen) { root.classList.add('t-pov--seen'); at(sc.vo.length, 1); }
       /* Replay starts the lines again: the first line again, after any line has started, puts the screen back to its start (AU-04) */
-      return { onLine: function (line, i) { if (i === 0 && went) again(); went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
+      return ctx.follow(at, again);
     }
   };
 })();

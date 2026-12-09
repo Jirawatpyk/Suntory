@@ -4,15 +4,17 @@
    a  = answers by screen id (short strings)
    Saved form: m and c are written as screen ids ("" = home, "$" = end), so progress survives a re-upload
    that adds or removes screens. An id that no longer exists falls back to the first screen of its chapter (after the intro), or to the start of the course.
-   k  = clues found (bitmask)
+   v  = 1, the form of the save
    s  = [best score %, attempts, passed 0/1]
-   p  = preferences bitmask: 1 subtitles on, 2 muted, 4 background music off
-   f  = 1 when Finish has been pressed */
+   p  = preferences bitmask: 1 subtitles on, 2 muted, 4 background music off, 8 feedback sounds off
+   f  = 1 when Finish has been pressed
+   w  = 1 when the welcome (C0-01) has been heard on course home
+   A save from before 9 Dec 2026 may carry k (clues found, never used: the clue hunt keeps its clues in a); it is dropped on load. */
 window.SF = window.SF || {};
 SF.state = (function () {
   'use strict';
   var d = fresh();
-  function fresh() { return { v: 1, m: 0, c: -1, a: {}, k: 0, s: [0, 0, 0], p: 1, f: 0, w: 0 }; }   // w: the welcome (C0-01) has been heard on course home (AU-26); a save from before has none and counts as not heard
+  function fresh() { return { v: 1, m: 0, c: -1, a: {}, s: [0, 0, 0], p: 1, f: 0, w: 0 }; }   // w: the welcome (C0-01) has been heard on course home (AU-26); a save from before has none and counts as not heard
   function ids() { return (window.COURSE ? COURSE.screens : []).map(function (x) { return x.id; }); }
   function serialize() {
     var l = ids(), o = Object.assign({}, d);
@@ -47,6 +49,7 @@ SF.state = (function () {
           n.m = index(x.m, l); n.c = x.c === '' || x.c == null ? -1 : Math.min(index(x.c, l), n.m, l.length - 1);
           if (n.s.length !== 3 || n.s.some(function (v) { return typeof v !== 'number' || !isFinite(v); })) n.s = f.s;
           if (n.p & 2) n.p |= 1;      // muted always means subtitles on
+          delete n.k;
           d = n;
           return d.m > 0 || d.c > -1;
         }

@@ -171,7 +171,7 @@
             return '<li class="t-vote__part' + (k === 0 ? ' t-vote__part--lead' : '') + '"><p class="t-vote__phrase"><span>' + h(p.text) + '</span></p>' +
               (p.links.length ? '<ul class="t-vote__chips">' + p.links.map(chip).join('') + '</ul>' : '') + '</li>';
           }).join('') + '</ol>' }) + '</div></div>';
-      var parts = [].slice.call(ctx.main.querySelectorAll('.t-vote__part')), starts = sc.parts.map(function (p) { return Math.max(0, SF.words.startOf(p.text, line)); });
+      var parts = [].slice.call(ctx.main.querySelectorAll('.t-vote__part')), starts = sc.parts.map(function (p) { return SF.words.from(p.text, line); });
       /* f: how far through the line (0..1); now: everything at once, nothing lit */
       function at(f, now) {
         parts.forEach(function (el, k) {

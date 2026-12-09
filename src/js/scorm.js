@@ -84,6 +84,9 @@ SF.scorm = (function () {
     get learner() { return learner; },   // the learner's name as the LMS gives it, "Last, First" turned round ('' when there is none)
     /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
     get orphan() { var inside = false; try { inside = window.parent !== window || !!window.opener; } catch (e) { inside = true; } return mock && inside && !window.COURSE_PREVIEW; }, get log() { return logLines; },
+    /* Nothing of this visit reaches the learning platform, and the notice says so (LMS-19, LMS-21): the LMS refused the session, or there is
+       none to be found though something else opened the course. No screen then says progress is saved. Review mode has words of its own (LMS-23). */
+    get unrecorded() { return refused || this.orphan; },
     /* Start the session. Returns { ok, name, entry, suspend }. The course is "incomplete" from the first launch. */
     init: function (opts) {
       onError = opts && opts.onSaveError;
@@ -104,14 +107,16 @@ SF.scorm = (function () {
       return out;
     },
     /* Save progress. suspend: compact string (max 4,096 characters on SCORM 1.2). progress: 0..1. */
-    commit: function () { return finished ? false : commit(); },
     save: function (suspend, location, progress) {
       if (finished) return false;
       if (viewOnly) return true;      // a review visit keeps its place in this window only
       var kept = set(E.suspend, suspend); set(E.location, location);
       if (!IS12) set(E.progress, (isDone() ? 1 : Math.max(0, Math.min(1, progress))).toFixed(2));
       var ok = commit() && kept;      // the LMS refusing the progress itself (too long, or an error) is a failed save even when the commit succeeds
-      if (onError) onError(!ok);      // only a save raises or clears the warning: a later good commit of something else must not hide it
+      /* only a save raises or clears the warning: a later good commit of something else must not hide it. A session the LMS refused (LMS-21)
+         still sends, as an LMS may take it all the same, but a failed save there raises no warning of its own and does not retry: the
+         "won't be recorded" notice already says so, and a retry every 10 s would go on for as long as the window is open. */
+      if (onError && !refused) onError(!ok);
       return ok;
     },
     /* Assessment result. The score is always recorded. A pass is the course's completion and is sent at once (decided 11 Nov): a learner
@@ -119,7 +124,8 @@ SF.scorm = (function () {
     setResult: function (percent, passed) {
       if (viewOnly) return true;      // shown to the learner, never recorded
       var done = isDone();
-      if (done && !passed) return false;
+      /* the LMS holds a completion: a fail, or a pass no higher than the score it holds, sends nothing and is not a failed save (LMS-10) */
+      if (done && (!passed || Number(get(E.raw)) >= Math.round(percent))) return 'kept';
       var a = set(E.min, 0), b = set(E.max, 100), c = set(E.raw, Math.round(percent)), d = IS12 || set(E.scaled, (percent / 100).toFixed(2));
       var sent = passed ? this.complete() : ((IS12 ? set(E.status, 'failed') : set(E.success, 'failed')) && commit());
       return a && b && c && d && sent;      // false = the LMS did not take the whole result: the caller keeps it as not sent

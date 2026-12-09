@@ -461,3 +461,28 @@ test('Course home from the Chapters menu at 1280 and 390 px: it stops the sound,
   assert.equal(checks(), 2, 'not every named check ran');
   assert.deepEqual(errors, []);
 });
+
+/* SH-25 when the next screen is slow to draw (a busy phone, a loaded runner): the second click of a double click waits in the queue while the
+   screen draws, and runs after it. A press is judged by when it was made (its timeStamp), so it still moves one screen only; a deliberate
+   press after the hold moves on, whatever count the browser gave it (a slow double-click setting, a dwell or switch clicker). */
+test('a double click on Next moves one screen also when the next screen takes long to draw; a later press moves on @SH-25 @SH-18', async ({ browser }) => {
+  const errors = [], p = await newPage(browser, { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+  p.on('pageerror', e => errors.push(String(e)));
+  await p.goto(courseUrl('')); await p.click('#gate-go'); await p.locator('#home-t').waitFor();   // real timing: the double-click hold is on
+  await p.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-intro'); __course.state.data.m = i + 4; __course.engine.go(i);
+    const t = SF.templates[COURSE.screens[i + 1].template], draw = t.render;
+    t.render = function () { const end = Date.now() + 700; while (Date.now() < end); t.render = draw; return draw.apply(this, arguments); }; });   // 0.7 s to draw
+  await p.waitForTimeout(600);
+  const b = await p.locator('#ftr [data-act="next"]').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await Promise.all([p.mouse.click(x, y), new Promise(r => setTimeout(r, 120)).then(() => p.mouse.click(x, y))]);   // the second while the next screen draws
+  await p.waitForTimeout(300);
+  const at = () => p.evaluate(() => COURSE.screens[__course.engine.current].id);
+  assert.equal(await at(), 'c1-who', 'a double click during a slow draw moved more than one screen');
+  check('[SH-25] a double click on Next while the next screen takes 0.7 s to draw moves one screen only');
+  await p.waitForTimeout(500);
+  await p.locator('#ftr [data-act="next"]').dispatchEvent('click', { detail: 3 });   // a deliberate press, counted high by the browser
+  await p.waitForTimeout(300);
+  assert.equal(await at(), 'c2-intro', 'a press after the hold did not move on');
+  check('[SH-25] a press after the hold moves on, whatever count the browser gave it');
+  assert.deepEqual(errors, []); await p.close();
+});

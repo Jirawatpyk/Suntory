@@ -44,15 +44,14 @@
       aim(); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!root.isConnected) { ro.disconnect(); return; } aim(); }); ro.observe(root); }   // let go with the screen
       var PHONE = window.matchMedia('(max-width: 767px)');
       function at(i, f) {
-        sc.routes.forEach(function (r, k) { if (i > 0 || f >= Math.max(0, SF.words.startOf(r.at, a))) { cards[k].classList.add('is-on'); lines[k].classList.add('is-on'); } });
-        if (i > 1 || (i === 1 && f >= Math.max(0, SF.words.startOf(F.at, b)))) { if (!root.classList.contains('is-fact')) { root.classList.add('is-fact'); var c = root.querySelector('.t-countup'); if (c && !counted) { counted = true; SF.motion.countUp.count(c, 0); } if (PHONE.matches && !ctx.seen) root.querySelector('.t-routes__fact').scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' }); } }
-        if (i > 1 || (i === 1 && f >= Math.max(0, SF.words.startOf(sc.everyone.at, b)))) root.classList.add('is-all');
+        sc.routes.forEach(function (r, k) { if (i > 0 || f >= SF.words.from(r.at, a)) { cards[k].classList.add('is-on'); lines[k].classList.add('is-on'); } });
+        if (i > 1 || (i === 1 && f >= SF.words.from(F.at, b))) { if (!root.classList.contains('is-fact')) { root.classList.add('is-fact'); var c = root.querySelector('.t-countup'); if (c && !counted) { counted = true; SF.motion.countUp.count(c, 0); } if (PHONE.matches && !ctx.seen) root.querySelector('.t-routes__fact').scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' }); } }
+        if (i > 1 || (i === 1 && f >= SF.words.from(sc.everyone.at, b))) root.classList.add('is-all');
       }
       if (ctx.seen) { root.classList.add('t-c8--seen'); counted = true; var c = root.querySelector('.t-countup'); if (c) c.textContent = c.getAttribute('data-pre') + c.getAttribute('data-n') + c.getAttribute('data-post'); at(2, 1); }
       /* Replay: the first line again puts the routes and the fact back to their start, so they arrive with their words again (AU-04) */
-      var went = false;
       function reset() { [].forEach.call(cards, function (c) { c.classList.remove('is-on'); }); [].forEach.call(lines, function (l) { l.classList.remove('is-on'); }); root.classList.remove('is-fact', 'is-all'); counted = false; }
-      return { onLine: function (l, i) { if (i === 0 && went) reset(); went = true; at(i, 0); }, onProgress: function (_, i, f) { at(i, f); } };
+      return ctx.follow(at, reset);
     }
   };
 })();

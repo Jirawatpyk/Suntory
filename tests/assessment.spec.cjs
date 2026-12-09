@@ -370,7 +370,7 @@ test.describe('with motion on', () => {
       expect(await longest(page), id).toBeLessThanOrEqual(4500);
     }
     ok('[QU-13] on arrival the picture pushes in, its key thing comes forward and glows once; questions 2, 9 and 10 add their own motion (one marked line, a see-through receipt, nine days); every motion at rest within 4.5 s');
-    await goTo(page, 'a-q1'); await page.waitForTimeout(4600);
+    await goTo(page, 'a-q1'); expect(await settle(page, 'body', 15000), 'at rest (waited for, not slept for: a loaded WebKit can draw no frame for a second)').toBe(true);
     await check(page, 1); await page.waitForTimeout(50);
     expect(await page.evaluate(() => document.querySelector('.t-sc').classList.contains('is-checked'))).toBe(true);
     expect(await longest(page)).toBeLessThanOrEqual(1500);
@@ -387,7 +387,8 @@ test.describe('with motion on', () => {
     await withAnswers(page, 'A' + KEY.slice(1)); await page.waitForTimeout(100);
     expect(await page.evaluate(() => ({ arc: document.querySelector('.t-dial__arc').getAnimations().length, seal: document.querySelector('.t-seal').getAnimations().length, seen: document.querySelector('.t-rs').classList.contains('t-rs--seen') }))).toEqual({ arc: 1, seal: 1, seen: false });
     expect(await longest(page)).toBeLessThanOrEqual(3400);
-    await page.waitForTimeout(3500); expect((await page.textContent('.t-dial__n')).startsWith('90%')).toBe(true);
+    expect(await settle(page, 'body', 15000), 'the first look has played').toBe(true);
+    await expect(page.locator('.t-dial__n')).toHaveText(/^90%/, { timeout: 2000 });   // the count shows its figure a frame after its clock ends
     await page.click('.sf-result__actions [data-do="review"]'); await page.click('#ftr [data-act="lead"]'); await page.waitForTimeout(50);
     expect(await page.evaluate(() => ({ seen: document.querySelector('.t-rs').classList.contains('t-rs--seen'), running: [...document.querySelectorAll('.t-rs *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
     ok('[RS-10] the first look plays (the ring draws, the number counts to 90%, the seal stamps; at rest by 3.4 s); back from the review it is drawn');
@@ -409,7 +410,7 @@ test.describe('with motion on', () => {
     const key = await page.evaluate(() => SF.assessment.questions().map(q => q.correct));
     const wrong = l => 'ABCD'[('ABCD'.indexOf(l) + 1) % 4];
     await withAnswers(page, key.map((l, i) => i < 7 ? wrong(l) : l).join(''));   // 3 of 10: seven missed, the compact grid
-    await page.waitForTimeout(4800);   // the first look plays out
+    expect(await settle(page, 'body', 15000), 'the first look plays out').toBe(true);
     await page.click('.t-rs__actions [data-do="review"]'); await page.locator('.t-sc--review').waitFor();
     const back = await page.evaluate(() => { document.querySelector('[data-act="lead"]').click(); return { countup: !!document.querySelector('.t-countup'), n: document.querySelector('.t-dial__n').textContent }; });
     expect(back).toEqual({ countup: false, n: '30%' });
@@ -425,7 +426,7 @@ test.describe('with motion on', () => {
     const key = await page.evaluate(() => SF.assessment.questions().map(q => q.correct));
     const wrong = l => 'ABCD'[('ABCD'.indexOf(l) + 1) % 4];
     await withAnswers(page, key.map((l, i) => i < 3 ? wrong(l) : l).join(''));
-    await page.waitForTimeout(4800);
+    expect(await settle(page, 'body', 15000), 'the first look plays out').toBe(true);
     /* opened: question 1, missed, its first visit: the learner's answer, then the right one, then the verdict */
     const t0 = await page.evaluate(() => { document.querySelector('.sf-result__actions [data-do="review"]').click(); return performance.now(); });
     const at = ms => page.waitForFunction(([t0, ms]) => performance.now() - t0 >= ms, [t0, ms]).then(() => page.evaluate(() => {
@@ -437,7 +438,8 @@ test.describe('with motion on', () => {
     const early = await at(500);
     expect(early.drawn).toBe(false); expect(early.mine).toBeLessThan(0.5); expect(early.good).toBeLessThan(0.5); expect(early.verdict).toBeLessThan(0.5);
     expect(await longest(page)).toBeLessThanOrEqual(4600 - 500 + 200);
-    await page.waitForTimeout(3500); expect(await at(4700)).toEqual({ drawn: false, mine: 1, good: 1, verdict: 1 });
+    /* at rest by 4.6 s is the plan's end above (its own clock); its end state is waited for, not read at 4.7 s on the wall clock */
+    expect(await settle(page, 'body', 15000)).toBe(true); expect(await at(0)).toEqual({ drawn: false, mine: 1, good: 1, verdict: 1 });
     ok('[RS-13] a missed case’s first visit: the learner’s answer is marked before the right one, the verdict after both; the review at rest by 4.6 s');
     /* a case seen again, and a right one: drawn at once */
     await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450); await page.click('#ftr [data-act="back"]'); await page.waitForTimeout(450);   // a step holds 0.4 s against a double click
@@ -460,7 +462,7 @@ test.describe('with motion on', () => {
   });
 
   test('one column (768 × 1024): as the verdict opens, nothing above it steps in the first frame; its room and its gap ease together @QU-03', async ({ page }) => {
-    const errors = await open(page, SIZES.tablet, ''); await goTo(page, 'a-q7'); await page.waitForTimeout(4700);
+    const errors = await open(page, SIZES.tablet, ''); await goTo(page, 'a-q7'); expect(await settle(page, 'body', 15000), 'the arrival at rest').toBe(true);
     await page.locator('.t-opt').nth(1).click(); await page.waitForTimeout(300);
     const r = await page.evaluate(() => { const pic = document.querySelector('.t-sc__pic'), q = document.querySelector('.t-sc__q'), a = [pic.getBoundingClientRect().height, q.getBoundingClientRect().top];
       document.querySelector('#ftr [data-act="next"]').click(); document.getAnimations();
@@ -470,7 +472,7 @@ test.describe('with motion on', () => {
   });
 
   test('a phone: when the status line goes, the footer’s room eases and its buttons stay where they are @LY-16', async ({ page }) => {
-    const errors = await open(page, SIZES.phone, ''); await goTo(page, 'a-q7'); await page.waitForTimeout(4700);
+    const errors = await open(page, SIZES.phone, ''); await goTo(page, 'a-q7'); expect(await settle(page, 'body', 15000), 'the arrival at rest').toBe(true);
     const r = await page.evaluate(() => new Promise(res => { const f = document.getElementById('ftr'), nx = () => document.querySelector('[data-act="next"]'), out = [];
       const read = () => [f.getBoundingClientRect().top, nx().getBoundingClientRect().top, f.getBoundingClientRect().height];
       out.push(read()); document.querySelectorAll('.t-opt')[1].click(); out.push(read()); let n = 0, eased = 0;
