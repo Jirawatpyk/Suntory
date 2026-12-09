@@ -589,7 +589,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    screen belongs to the same family as course home without a picture competing with the card. */
 .t-main--quiet { position: relative; overflow: hidden; }
 .t-main--quiet > .sf-wave { left: 0; bottom: 0; width: 100%; height: clamp(110px, 26%, 190px); z-index: 0; }
-.t-main--quiet > .sf-panel { position: relative; z-index: 1; }
 .sf-start { max-width: min(560px, 100%); min-width: 0; } .sf-start > #gate-go { max-width: 100%; white-space: normal; text-align: left; }   /* a long Resume ("Resume Final Assessment") wraps inside the card on a narrow phone instead of widening it */
 
 
@@ -3043,6 +3042,13 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-bye__body { font: var(--text-sf-body); color: var(--sf-fg-default); text-wrap: balance; }
 .t-bye__close { align-self: stretch; padding-top: var(--sf-space-3); border-top: 1px solid var(--sf-border-subtle); font: var(--text-sf-body); font-weight: 600; color: var(--sf-fg-default); }
 @media (max-width: 767px) { .t-bye { padding: 40px 22px 22px; } .t-main--quiet > .t-bye { margin-bottom: min(26vh, 190px); } }
+/* a short window (a phone held sideways, 844 × 390 to 640 × 360): a lower wave and a tighter card, so the card stays clear of the wave without a scroll */
+@media (max-height: 480px) {
+  .sf-main.t-main--quiet { padding-top: 8px; padding-bottom: 8px; } .t-main--quiet > .sf-wave { height: 46px; }
+  .t-main--quiet > .t-bye { width: min(640px, 100%); margin: 20px 0 46px; padding: 30px 28px 12px; gap: var(--sf-space-2); }
+  .t-bye__mark { top: -22px; width: 44px; height: 44px; border-width: 4px; } .t-bye__mark .sf-icon { width: 18px; height: 18px; }
+  .t-bye__title { font-size: 22px; } .t-bye__row { padding: 8px 12px; } .t-bye__close { padding-top: var(--sf-space-2); }
+}
 
 /* ---------- Course complete (CompleteCard): after Finish, where the window stays (engine.js finish(); FN-04) ---------- */
 .sf-main.t-main--byeb { display: flex; padding: 0; position: relative; overflow: hidden; min-height: 100dvh; }

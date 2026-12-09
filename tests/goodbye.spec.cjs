@@ -4,7 +4,6 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 const path = require('path');
-const { pathToFileURL } = require('url');
 const { SIZES, courseUrl, newPage, watch } = require('./helpers.cjs');
 
 test.describe.configure({ timeout: 120000 });
@@ -23,8 +22,9 @@ async function leaveFrom(browser, errors, o, size = SIZES.desktop) {
   const p = watch(await newPage(browser, { viewport: size }), errors, o.at + ' ' + size.width + ': ');
   if (o.lms) await p.addInitScript(lms, o.lms);
   await p.goto(courseUrl()); await p.click('#gate-go'); await p.locator('#home-t').waitFor();
-  const at = o.at === 'home' ? -1 : await idx(p, o.at), m = o.m ? await idx(p, o.m) : at;
+  const at = o.at === 'home' ? -1 : await idx(p, o.at), m = Math.max(at, o.m ? await idx(p, o.m) : at);   // never less than the place: a screen past the furthest reached is locked
   await p.evaluate(([at, m, s]) => { const d = __course.state.data; d.m = Math.max(d.m, m); if (s) d.s = s; if (at < 0) __course.engine.home(); else __course.engine.go(at); }, [at, m, o.s || null]);
+  if (o.before) await p.evaluate(o.before);
   await p.evaluate(() => __course.engine.leave()); await p.locator('#bye-t').waitFor();
   return [p, await card(p)];
 }
@@ -76,6 +76,9 @@ test('a save that failed, nothing recorded, and a review: their own words, never
   expect(r).toMatchObject({ mark: 't-bye__mark--info', h1: 'You’ve left the course.', row: null, notice: '',
     body: 'Your last steps couldn’t be saved, so the course may open a little before where you stopped.', title: 'You’ve left the course · Fraud Prevention' });
   await p.close();
+  /* a page restored from the back-forward cache: its session ended at pagehide, which sends no place, so nothing since then was kept */
+  [p, r] = await leaveFrom(browser, errors, { lms: {}, at: 'c3-inbox', before: () => SF.scorm.finish(false) });
+  expect([r.h1, r.row, r.body]).toEqual(['You’ve left the course.', null, 'Your last steps couldn’t be saved, so the course may open a little before where you stopped.']); await p.close();
   [p, r] = await leaveFrom(browser, errors, { lms: { init: 'false' }, at: 'c3-inbox' });
   expect(r).toMatchObject({ mark: 't-bye__mark--info', h1: 'You’ve left the course.', row: null, body: 'Nothing from this visit was recorded.' });
   expect(r.notice).toContain('isn’t connected to the learning platform'); await p.close();   // the connection warning stays (SH-15)
@@ -85,22 +88,35 @@ test('a save that failed, nothing recorded, and a review: their own words, never
   expect(errors).toEqual([]);
 });
 
-test('inside the learning platform\'s frame the window can\'t close: back to MySU; with no LMS, the usual line @SH-39 @LMS-19', async ({ browser }) => {
-  const errors = [], frameUrl = pathToFileURL(path.resolve(__dirname, '../test/fixtures/frame.html')).href;
+/* The platform's page and the course from one origin (served from disk through page.route: file:// frames can't reach each other), so the
+   course finds the LMS up the frames, on the platform's page, as in MySU */
+async function framed(browser, withLms) {
+  const p = await newPage(browser, { viewport: { width: 1300, height: 760 } }), root = path.resolve(__dirname, '..');
+  await p.route('http://platform.test/**', async route => {
+    const u = new URL(route.request().url());
+    if (u.pathname === '/launch.html') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><title>Platform</title><iframe src="/src/index.html?fast=1" style="width:1280px;height:720px;border:0"></iframe>' });
+    return route.fulfill({ path: path.join(root, decodeURIComponent(u.pathname)) });
+  });
+  if (withLms) await p.addInitScript({ content: 'if (window === window.top) (' + lms + ')({}); else window.COURSE_CFG = { version: "1.2", passMark: 0.8 };' });   // the API on the platform's page only; the package's version in the course
+  await p.goto('http://platform.test/launch.html'); const f = p.frames()[1]; await f.waitForSelector('#gate-go');
+  return [p, f];
+}
+
+test('inside the learning platform’s frame the window can’t close: back to MySU; with no LMS, the usual line @SH-39 @LMS-19', async ({ browser }) => {
+  const errors = [];
   for (const withLms of [true, false]) {
-    const p = await newPage(browser, { viewport: { width: 1300, height: 760 } }); p.on('pageerror', e => errors.push(String(e)));
-    if (withLms) await p.addInitScript(lms, {});   // in every frame: the course finds the LMS in its own window, still inside the frame
-    await p.goto(frameUrl); const f = p.frames()[1]; await f.waitForSelector('#gate-go'); await f.click('#gate-go'); await f.locator('#home-t').waitFor();
+    const [p, f] = await framed(browser, withLms); p.on('pageerror', e => errors.push(String(e)));
+    await f.click('#gate-go'); await f.locator('#home-t').waitFor();
     await f.evaluate(() => __course.engine.leave()); await f.locator('#bye-t').waitFor();
-    expect(await f.evaluate(() => [__course.scorm.isMock, document.querySelector('.t-bye__close').textContent])).toEqual(withLms ? [false, 'You can go back to MySU now.'] : [true, 'You can close this window.']);
+    expect(await f.evaluate(() => [__course.scorm.isMock, !!window.API, document.querySelector('.t-bye__close').textContent])).toEqual(withLms ? [false, false, 'You can go back to MySU now.'] : [true, false, 'You can close this window.']);
     await p.close();
   }
   expect(errors).toEqual([]);
 });
 
-test('the card fits: clear of the wave, no page scroll, at the reference sizes and the smaller ones @SH-39 @LY-01', async ({ browser }) => {
+test('the card fits: clear of the wave, no page scroll, at the reference sizes, the smaller ones and a phone held sideways @SH-39 @LY-01 @LY-17', async ({ browser }) => {
   const errors = [];
-  for (const size of [SIZES.desktop, { width: 1024, height: 700 }, SIZES.tablet, SIZES.phone, { width: 360, height: 640 }]) {
+  for (const size of [SIZES.desktop, { width: 1024, height: 700 }, SIZES.tablet, SIZES.phone, { width: 360, height: 640 }, { width: 844, height: 390 }, { width: 640, height: 360 }]) {
     for (const o of [{ lms: {}, at: 'c3-inbox' }, { lms: { init: 'false' }, at: 'c3-inbox' }]) {
       const [p, r] = await leaveFrom(browser, errors, o, size);
       expect([size.width + 'x' + size.height, r.scroll, r.sideways, r.clear]).toEqual([size.width + 'x' + size.height, 0, false, true]); await p.close();
