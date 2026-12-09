@@ -174,11 +174,16 @@ for (const ver of ['1.2', '2004']) {
       // the LMS is there but will not start the session (already open in another tab): the learner is told
       const p = await opener(browser)({ __init: 'false' }); assert.ok((await p.textContent('#notice')).includes('isn’t connected to the learning platform')); await p.click('#gate-go'); assert.ok((await p.textContent('#notice')).includes('won’t be recorded'));
       ok('[LMS-21] Initialize refused: the course runs and the warning that nothing will be recorded stays');
-      await p.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'), d = __course.state.data; COURSE.screens.filter(s => s.template === 'question').forEach(q => { d.a[q.id] = q.correct; }); d.m = r; __course.engine.go(1); __course.engine.go(r); });
-      assert.equal(await p.locator('#main h1').textContent(), 'You passed.');
-      assert.deepEqual(await p.evaluate(() => __calls.filter(c => c.startsWith('set ') || c === 'commit' || c === 'terminate')), []);
-      assert.ok((await p.textContent('#notice')).includes('won’t be recorded'));
-      ok('[LMS-21] a refused session sends nothing: moving on and passing make no SetValue, Commit or Terminate, so no failed save retries'); await p.close();
+      await p.close();
+      // refused, and every commit fails too: the saves still go out, but no save warning is raised, so nothing retries every 10 s
+      const q = await opener(browser)({ __init: 'false' }, 1e6); await q.click('#gate-go');
+      await q.evaluate(() => { const r = COURSE.screens.findIndex(s => s.id === 'a-result'), d = __course.state.data; COURSE.screens.filter(s => s.template === 'question').forEach(x => { d.a[x.id] = x.correct; }); d.m = r; __course.engine.go(1); __course.engine.go(r); });
+      assert.equal(await q.locator('#main h1').textContent(), 'You passed.');
+      const commits = () => q.evaluate(() => __calls.filter(c => c === 'commit').length), n = await commits();
+      assert.ok(n > 0, 'the saves still go out');
+      await q.waitForTimeout(10600); assert.equal(await commits(), n, 'a save was retried');
+      assert.ok((await q.textContent('#notice')).includes('won’t be recorded'));
+      ok('[LMS-21] a refused session still sends, but a failed save raises no warning and is not retried every 10 s'); await q.close();
     });
 
     test('a completion the LMS holds when the saved progress is lost: a fail counts no attempt and is not a failed save', { tag: ['@LMS-10', '@SH-18'] }, async ({ browser }) => {
