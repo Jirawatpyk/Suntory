@@ -106,7 +106,7 @@ Every item the survey of 1 Dec 2026 left open, with its state on 0efc77b. "Done"
 | §3, per-question pictures | Done: one per question (`qp01` to `qp10`) |
 | §3, the Suntory logo; hotline details and QR code | Open: §2 item 2 |
 | §3, ambient office, UI sounds | Done 8 Dec (#125, #127, #130) |
-| §3, the Asset list out of date | Not rechecked; open question 9 (§8) |
+| §3, the Asset list out of date | Done 9 Dec 2026: `docs/assets.md`, and the claude.ai Sheet brought up to date the same day |
 | §4, T09, T10, T12 to build | Done: the clue hunt, the case and the Chapter 8 templates. No `todo` rule is left in `spec/` |
 | §4, the stub template | Unused, still loaded: §4 item 7 |
 | §5, the concept CB-12 flake | Dropped: `concept.spec` was replaced with the Chapter 2 rebuild (`triangle.spec.cjs`) |
@@ -128,7 +128,7 @@ Every item the survey of 1 Dec 2026 left open, with its state on 0efc77b. "Done"
 | §6 q10, voice-over | Open: §2 item 1 |
 | §6 q11, MySU | Open: §2 item 4 |
 | §6 q12, assessment pictures | Done: all ten |
-| §6 q13, the Asset list | Open: §8 |
+| §6 q13, the Asset list | Done 9 Dec 2026: `docs/assets.md` and the Sheet |
 | §6 q14, c3-bridge on a small picture | Done 3 Dec |
 | §6 q15, c3-bridge requests panel | Gone (rechecked 8 Dec). Its later point, the lesson line turning on behind the footer at 900 × 600, measured 9 Dec on 0efc77b in Chromium and WebKit: **gone**. The line turns on at about 8 s with its top at 87–93 px, in view (footer at 524 px), likely since #135 |
 | §6 q16, c4-trust with text spacing | Gone (rechecked 8 Dec) |
@@ -210,7 +210,7 @@ Not proposed: a bundler or module loader (CLAUDE.md), or splitting the `SF.*` gl
 | Jamie's picture in Chapter 1 (C1-J) | Her blank lanyard card reads as a second badge beside the course's ID badge at 768 and 1280 px (`docs/pictures-ch1.md:56`) | The user decides: remake (card turned in or hidden) or keep |
 | Clips (`br01-talk`, `bg08-wake`, `erica-home`) | In the course; MO-07's check against the Character Bible not done | DxT |
 | Masters of `erica-home`, `erica-hero`, `erica-phone` | No named master in `../Characters` (perhaps among its 14 unlabelled `grok-image-*` files). `docs/pictures-ch3.md:34` calls `erica-home` the E-01 cut-out | DxT: name the masters, or record where they are |
-| Asset list (claude.ai artifact) | Out of date on 1 Dec; not rechecked | DxT: update it, or let this survey be the record |
+| Asset list | Up to date on 9 Dec 2026: `docs/assets.md`, and the claude.ai Sheet "Suntory Asset List" (https://claude.ai/artifact/WX38kBhQSvrVCfBtWeW1ET) | Keep the two in step as assets arrive |
 
 Every picture in `src/media/img` (156) is used. The preload list holds 155 of them; the 156th, `erica-hero.webp`, is course home's still, which the gate loads (`course.js:36`). There is no broken media reference.
 
@@ -325,7 +325,7 @@ For Suntory (in the review rounds, `docs/scope.md`):
 For the team:
 
 8. **Voice-over.** When are C3 to C9 recorded, and is VO script v1.2 signed off?
-9. **The Asset list.** Update it, or let this survey be the record of assets.
+9. **The Asset list** was updated on 9 Dec 2026 (`docs/assets.md` and the Sheet). Keep both in step as recordings and Suntory's assets arrive.
 10. **MySU.** When does the test account arrive? Then: the SCORM version, `interactions` (§2 item 4), and frame or pop-up (E13).
 11. **Jamie's Chapter 1 picture:** remake it or keep it (§5).
 12. **Shell sizes below the designed ones:**
