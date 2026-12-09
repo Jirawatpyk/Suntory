@@ -67,6 +67,7 @@ test('a recording that fails warns; the warning goes when a recording plays agai
   await page.waitForFunction(() => window.__vo.some(v => v.file === 'C1-01' && v.ok), null, { timeout: 10000 });
   await expect.poll(notice, { timeout: 2000 }).toBe('');   // a recording plays: the cause is gone
   expect(await page.evaluate(() => __course.state.subtitles)).toBe(true);   // the subtitles it turned on stay on (the choice is kept)
+  expect(await page.evaluate(() => SF.audio.heard(COURSE.screens.find(s => s.id === 'c1-who').vo[0]))).toBe(true);   // and its lines count as heard again (AU-30)
   expect(errors.filter(e => !/ERR_FILE_NOT_FOUND|C4-01/.test(e))).toEqual([]);   // the missing file's own load error is expected
 });
 

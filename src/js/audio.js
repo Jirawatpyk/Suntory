@@ -58,7 +58,7 @@ SF.audio = (function () {
   function sound(my, fresh) {
     function fallback(notify) { if (my !== gen || mode === 'timer') return; if (notify) { failed = true; SF.chrome.notice('sound'); } toTimer(); }
     if (fresh) { el.onended = function () { if (my === gen) nextLine(); }; el.onerror = function () { fallback(true); }; }
-    var p = el.play(); if (p && p.then) p.then(function () { if (my === gen) SF.chrome.clearNotice('sound'); }, function (e) { if (!e || e.name !== 'AbortError') fallback(true); });   // a recording that plays means sound is back: an earlier "Sound didn't load" goes (SH-27, AU-12)
+    var p = el.play(); if (p && p.then) p.then(function () { if (my === gen && failed) { failed = false; SF.chrome.clearNotice('sound'); } }, function (e) { if (!e || e.name !== 'AbortError') fallback(true); });   // a recording that plays means sound is back: an earlier "Sound didn't load" goes, and lines count as heard again (SH-27, AU-12, AU-30)
   }
   /* Progress through a line is counted in words, because everything on the screen is tied to words (a subtitle cue ends at a word, a
      trait appears at its word). Without a recording the clock is spread evenly over the words. A voice is not even: so once a line is
