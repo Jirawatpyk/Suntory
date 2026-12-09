@@ -505,7 +505,12 @@ SF.chrome = (function () {
     noticeBox.innerHTML = '<div class="sf-notice' + (map[1] === 'status' ? '' : ' sf-notice--warning') + '"' + (quiet ? '' : ' role="' + map[1] + '"') + '>' + ic(map[0]) + '<span class="sf-notice__text">' + map[2] + '</span></div>';
     noticeBox.hidden = false;
   }
-  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { setTimeout(function () { if (SF.scorm.viewOnly && noticeBox.hidden) notice('review', true); }, 0);   /* review mode stays on view, quietly */
+  /* The review notice is information: it leaves when the learner goes on from the screen the start gate opened, and does not come back
+     (LMS-23; the Style guide's Notice: information goes after the next screen change, warnings stay until solved). engine.js calls this when
+     the screen changes; a warning holding the row then stays. */
+  var reviewGone = false;
+  function infoGone() { reviewGone = true; if (noticeBox.getAttribute('data-kind') === 'review') clearNotice('review'); }
+  function clearNotice(kind) { if (!kind || noticeBox.getAttribute('data-kind') === kind) { setTimeout(function () { if (SF.scorm.viewOnly && !reviewGone && noticeBox.hidden) notice('review', true); }, 0);   /* review mode stays on view until the screen changes, quietly */
     noticeBox.hidden = true; noticeBox.innerHTML = ''; noticeBox.removeAttribute('data-kind'); } }
 
   return {
@@ -558,7 +563,7 @@ SF.chrome = (function () {
     chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); }, subRoom: subRoom,
-    notice: notice, clearNotice: clearNotice, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openStartOver: openStartOver,
+    notice: notice, clearNotice: clearNotice, infoGone: infoGone, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openStartOver: openStartOver,
     announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
   };
 })();
