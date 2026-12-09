@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796825966-5ef1) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796833684-47be) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # CompleteCard
 
@@ -31,7 +31,9 @@ The same shape, made light, for the screens a learner sees on stopping: after Le
   - one body line: how far (“N of 8 chapters done.”, “All 8 chapters done.”) and how to come back (“Open the course again from MySU to carry on.”, or, with no learning platform, “Open the course again to carry on.”); a completed course says course home's done line instead; nothing recorded: “Nothing from this visit was recorded.”; a review: “Nothing from this visit is recorded, so your record stays as it was.”;
   - under a rule, in body text (not small), “You can close this window.”, or inside the learning platform's frame, where the window can't close, “You can go back to MySU now.”.
 - **No buttons:** a Close button does nothing in a frame, and the platform reopens the course.
-- The page's title becomes the heading. Focus goes to the `h1`, as on the dark card. No motion: it is still.
+- **Its corners** are the dark card's (`sf-radius-lg`), and its spacing is on the `sf-space-*` steps; the body line breaks between its two sentences, not inside one.
+- **A short window** (under 480 px tall: a phone held sideways, 844 × 390 to 640 × 360): the wave drops to 44 px, the mark to 44 px with a 4 px ring, the heading to 22 px; the card may widen to 640 px and its padding tightens (`space-7`, `space-3` at the foot), so it stays clear of the wave with no scroll, also under the connection warning (v2.26.1).
+- The page's title becomes the heading. Focus goes to the `h1`, as on the dark card, and the `h1` is described by the body line, so a screen reader says what happened with it. No motion: it is still.
 - The course draws it in its own CSS (`course.css`, `.t-bye`). Rules: SH-15, SH-39, LMS-19, LMS-21, LMS-23, FN-04.
 
 ## Looks and motion
