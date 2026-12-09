@@ -42,8 +42,8 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - The VO script v1.2 is not signed off (`docs/sources.md:10`).
 2. **Visible placeholders.** *Waits on: Suntory.*
    - The Suntory logo: `[Suntory logo]` in a dashed 128 × 36 box on course home (`src/js/chrome.js:154`).
-   - The Speak Up hotline number: "Hotline number · from Suntory" (`src/data/ch8.js:51`, `src/js/templates/routes.js:29`).
-   - The QR code: a dashed box with a QR icon (`routes.js:30`).
+   - The Speak Up hotline number: "Hotline number · from Suntory" (`src/data/ch8.js:51`, `src/js/templates/routes.js:31`).
+   - The QR code: a dashed box with a QR icon (`routes.js:32`).
    - The help contact: "MySU helpdesk" (`src/data/course.js:29`, marked as a placeholder).
 3. **DxT drafts not yet reviewed by Suntory.** Each data file's header comment names them. *Waits on: Suntory, in the review rounds (`docs/scope.md`).*
    - **Course:** the chapter opening sentences, the course-complete words, the closing section's label (`course.js:3, 48, 68`).
@@ -175,7 +175,7 @@ Proposals only, ranked by how much each would cut the cost of the next changes: 
    - Raw values:
      - About 280 literal `font-size: Npx`; the type tokens are used nowhere in `course.css`.
      - About 60 raw `z-index` values against 15 token uses.
-     - `max-width: 767px` is written 32 times.
+     - `max-width: 767px` is written 43 times.
      - There are no raw colours and only six `!important`.
    - Change, in steps:
      1. Merge the duplicate selectors.
@@ -251,7 +251,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
 - **Fonts.** Plus Jakarta Sans has no Thai glyphs, and its Vietnamese coverage was not checked. The fallback is `system-ui`.
 - **Layouts at risk:**
   - `text-transform: uppercase` on content (7 places in `course.css`, 1 in `components.css`);
-  - `white-space: nowrap` on content (5 in each CSS file);
+  - `white-space: nowrap` on shown text, about 8 places in `course.css` (for example `.t-cal__pen`, `.t-ask .sf-vote__btn`, the mail subject), besides its visually-hidden helpers; `components.css` not counted;
   - the ellipsis on the mail subject (`course.css:1573`);
   - the fixed logo slot (128 px) and QR box.
 - **No words in pictures:** every picture prompt forbids readable text, and the calendar's letters are drawn in data (`ch5.js:20-24`). Keep it so.
