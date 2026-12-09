@@ -33,7 +33,7 @@ const card = p => p.evaluate(() => {
   const t = s => { const e = c.querySelector(s); return e ? e.textContent.trim() : null; };   // trimmed: the icon's svg brings white space
   return { mark: c.querySelector('.t-bye__mark').className.replace('t-bye__mark ', ''), markHidden: c.querySelector('.t-bye__mark').getAttribute('aria-hidden'),
     eyebrow: t('.t-bye__eyebrow'), h1: t('h1'), row: t('.t-bye__row'), rowNumHidden: c.querySelector('.t-bye__n') ? c.querySelector('.t-bye__n').getAttribute('aria-hidden') : null,
-    body: t('.t-bye__body'), close: t('.t-bye__close'), title: document.title, focus: document.activeElement.id, controls: document.querySelectorAll('#main button, #main a, #main [tabindex="0"]').length,
+    body: t('.t-bye__body'), described: (document.getElementById(c.querySelector('h1').getAttribute('aria-describedby')) || {}).className || null, close: t('.t-bye__close'), title: document.title, focus: document.activeElement.id, controls: document.querySelectorAll('#main button, #main a, #main [tabindex="0"]').length,
     chrome: [document.getElementById('hdr').hidden, document.getElementById('ftr').hidden].join(), notice: document.getElementById('notice').hidden ? '' : document.getElementById('notice').textContent,
     scroll: document.documentElement.scrollHeight - innerHeight, sideways: document.documentElement.scrollWidth > innerWidth, clear: r.bottom <= w.top + 1 && r.top >= 0 };
 });
@@ -43,7 +43,7 @@ test('saved: the place, how far and how to come back, as the board shows; MySU o
   let [p, r] = await leaveFrom(browser, errors, { lms: {}, at: 'c3-inbox' });
   expect(r).toMatchObject({ mark: 't-bye__mark--ok', markHidden: 'true', eyebrow: 'Fraud Prevention', h1: 'Your progress is saved.', rowNumHidden: 'true',
     row: '3Where you stoppedChapter 3: Review and Approval Carry Responsibility', body: '2 of 8 chapters done. Open the course again from MySU to carry on.',
-    close: 'You can close this window.', title: 'Your progress is saved · Fraud Prevention', focus: 'bye-t', controls: 0, chrome: 'true,true', notice: '' });
+    close: 'You can close this window.', title: 'Your progress is saved · Fraud Prevention', focus: 'bye-t', described: 't-bye__body', controls: 0, chrome: 'true,true', notice: '' });
   expect(await p.evaluate(() => window.__closeAsked)).toBe(true); await p.close();
   [p, r] = await leaveFrom(browser, errors, { lms: {}, at: 'home', m: 'c3-inbox' });
   expect([r.row, r.body]).toEqual([null, '2 of 8 chapters done. Open the course again from MySU to carry on.']); await p.close();

@@ -526,12 +526,12 @@ SF.engine = (function () {
       else if (sec && sec.name) row = '<span class="t-bye__n" aria-hidden="true">' + ic('list-checks', 'sf-icon') + '</span><span class="t-bye__at"><small>' + h(W.where) + '</small><span>' + h(sec.name) + '</span></span>';
       var done = chaptersDone(), complete = S().m >= screens().length && S().s[2] === 1;
       body = complete ? (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', S().s[0] || 0)
-        : say(done === n ? W.all : W.count, { done: done, n: n }) + ' ' + (lms ? say(W.back, { lms: lms }) : W.backHere);
+        : [say(done === n ? W.all : W.count, { done: done, n: n }), lms ? say(W.back, { lms: lms }) : W.backHere];
     } else body = kind === 'unsaved' ? W.unsaved : kind === 'unrecorded' ? W.unrecorded : W.review;
     theme(false);
     setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="t-bye" aria-labelledby="bye-t"><span class="t-bye__mark t-bye__mark--' + T[0] + '" aria-hidden="true">' + ic(T[1], 'sf-icon') + '</span>' +
-      '<p class="t-bye__eyebrow">' + h(COURSE.title) + '</p><h1 id="bye-t" class="t-bye__title">' + h(T[2]) + '</h1>' + (row ? '<p class="t-bye__row">' + row + '</p>' : '') +
-      '<p class="t-bye__body">' + h(body) + '</p><p class="t-bye__close">' + h(frame && lms ? say(W.frame, { lms: lms }) : W.close) + '</p></section>');
+      '<p class="t-bye__eyebrow">' + h(COURSE.title) + '</p><h1 id="bye-t" class="t-bye__title" aria-describedby="bye-d">' + h(T[2]) + '</h1>' + (row ? '<p class="t-bye__row">' + row + '</p>' : '') +
+      '<p class="t-bye__body" id="bye-d">' + (typeof body === 'string' ? h(body) : h(body[0]) + ' <span class="t-bye__then">' + h(body[1]) + '</span>') + '</p><p class="t-bye__close">' + h(frame && lms ? say(W.frame, { lms: lms }) : W.close) + '</p></section>');
     document.title = T[2].replace(/\.$/, '') + ' · ' + COURSE.title;
     focusMain();
     try { if (window.top === window) window.close(); } catch (e) {}
