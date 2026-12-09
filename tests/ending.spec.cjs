@@ -3,7 +3,7 @@
 // screen's own hooks with the narration held, as the narration would call them. What Finish tells the LMS is in lms.spec.cjs.
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle } = require('./helpers.cjs');
 
 test.describe.configure({ timeout: 120000 });
 
@@ -235,7 +235,7 @@ test.describe('with motion', () => {
   test('Replay on the takeaways, first and later visit: the cards fade out and come back with their sentences; the picture stays at rest, its key thing forward @TK-04 @TK-02', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, ''); await passed(page, 't-takeaways'); await hold(page); await goTo(page, 't-takeaways');
     await page.evaluate(() => __n.lines.forEach((l, i) => { __n.o.onLine(l, i); __n.o.onProgress(l, i, 1); }));
-    await page.waitForTimeout(5000);   // at rest
+    expect(await settle(page, '.t-tk', 15000), 'at rest').toBe(true);   // waited for, not slept for (a loaded WebKit can draw no frame for a second)
     const replay = () => page.evaluate(() => {
       const key = document.querySelector('.t-tk__key'), card = document.querySelectorAll('.t-tk__card')[1], before = getComputedStyle(key).transform;
       __n.o.onLine(__n.lines[0], 0); __n.o.onProgress(__n.lines[0], 0, 0);   // Replay: the first line again
