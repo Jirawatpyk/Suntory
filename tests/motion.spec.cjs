@@ -550,8 +550,11 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
   await page.waitForTimeout(1100);
   await askNow(page); await settle(page);
   // class changes logged on the wall clock and on the animations' own clock (document.timeline): under load a frame's time lags the wall
-  // clock and the waits run on it, so the steps between two changes are read on the frame clock; the time since Play, on the wall clock
-  await page.evaluate(() => { window.__cls = []; const r = document.querySelector('.t-wd'); new MutationObserver(() => __cls.push([performance.now(), r.className, document.timeline.currentTime])).observe(r, { attributes: true, attributeFilter: ['class'] }); });
+  // clock and the waits run on it, so the steps between two changes are read on the frame clock
+  await page.evaluate(() => { window.__cls = []; const r = document.querySelector('.t-wd'); new MutationObserver(() => __cls.push([performance.now(), r.className, document.timeline.currentTime])).observe(r, { attributes: true, attributeFilter: ['class'] });
+    /* every wait of the screen (character.js wait(): an animation on the lens's layer), with the screen's state when it was made, kept so its
+       own clock can be read */
+    const clock = document.querySelector('.t-wd__sweep'), make = clock.animate; window.__waits = []; clock.animate = function (k, o) { const a = make.call(this, k, o); a.made = r.className; __waits.push(a); return a; }; });
   // the press, and Pause at once: a wait held in its first moments must not end (motion.hold() ends a just-started motion on a control)
   await page.evaluate(() => { document.querySelector('.t-wd__panel[data-k="2"]').click(); SF.motion.hold(true); });
   const all = await wd(page);
@@ -561,15 +564,27 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
   expect(beat).toEqual({ picked: true, chosen: false, status: 'Listen, then continue.', waits: [900], tag: ['t-pop'], dimmed: '0,0,0,0' });
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => [...document.querySelector('.t-wd').classList].filter(c => /is-(picked|leaving|chosen)/.test(c)).join()), 'held').toBe('is-picked');
-  await page.evaluate(() => { window.__t0 = performance.now(); SF.motion.hold(false); });
-  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-chosen') && !document.querySelector('.t-wd').classList.contains('is-arriving'), null, { timeout: 5000 });
-  const steps = await page.evaluate(() => { const at = (re, from = 0) => { const x = __cls.find(([t, c]) => t >= from && re.test(c)); return x ? x[0] : NaN; };
-    const leave = at(/is-leaving/, __t0), chosen = at(/is-chosen/, __t0), arrived = __cls.find(([t, c]) => t > chosen && !/is-arriving/.test(c));
-    const frame = t => __cls.find(x => x[0] === t)[2];
-    return { beatLeft: leave - __t0, leave: frame(chosen) - frame(leave), arrive: arrived[2] - frame(chosen) }; });
-  expect(steps.beatLeft, 'the rest of the beat after Play').toBeLessThan(1100);
-  expect(steps.leave, 'the fade out').toBeGreaterThanOrEqual(150); expect(steps.leave).toBeLessThan(1000);
-  expect(steps.arrive, 'the arrival').toBeGreaterThanOrEqual(580); expect(steps.arrive).toBeLessThan(1400);
+  /* Play, and the steps after it, each read on its own wait's clock (an animation: character.js wait()), with every frame's time after Play.
+     Not on the wall clock or between frames: a loaded WebKit drew no frame for 0.45 s and Play's first frame came 0.17 s late, so the four
+     left 1,174 ms after Play with the beat itself on time (CI, and the CI image at 2 CPUs, 5 in 30 runs); later the fade out measured 1.2 to
+     1.7 s between frames for its 170 ms wait (4 in 30). Each step must change the screen in the first frame that reaches its wait's end, and
+     each wait keeps its length: a course that waited more, by a timer or a poll, changes frames later (tried: 120 ms more fails) */
+  await page.evaluate(() => { window.__t0 = performance.now(); window.__W = __waits[0]; window.__held = __W.currentTime; SF.motion.hold(false);
+    window.__fr = []; requestAnimationFrame(function f(t) { __fr.push(t - __t0); if (performance.now() - __t0 < 10000) requestAnimationFrame(f); }); });
+  await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-chosen') && !document.querySelector('.t-wd').classList.contains('is-arriving'), null, { timeout: 10000 });
+  const steps = await page.evaluate(() => { const at = (re, from = 0) => __cls.find(([t, c]) => t >= from && re.test(c));
+    const leave = at(/is-leaving/, __t0), chosen = at(/is-chosen/, __t0), arrived = __cls.find(([t, c]) => t > chosen[0] && !/is-arriving/.test(c));
+    /* a wait and the class change it leads to: its length, and whether the change came in the first frame that reached its end */
+    const step = (w, change) => { const dur = w.effect.getComputedTiming().endTime, end = w.startTime + dur - __t0, left = change[2] - __t0;
+      return { dur, atItsEnd: left >= end - 1, framesBetween: __fr.filter(f => f > end + 1 && f < left - 1).length }; };
+    const resumed = __W.startTime + __held - __t0, made = re => __waits.find(w => re.test(w.made));   // the wait the course starts with that change
+    return { held: __held,
+      beat: { ...step(__W, leave), resumed: resumed <= (__fr.find(f => f > 1) || Infinity) + 1 }, leave: step(made(/is-leaving/), chosen), arrive: step(made(/is-arriving/), arrived),
+      seen: JSON.stringify({ wall: Math.round(leave[0] - __t0), resumed, starts: __waits.map(w => Math.round(w.startTime - __t0)), changes: [leave, chosen, arrived].map(x => Math.round(x[2] - __t0)), frames: __fr.filter(f => f < arrived[2] - __t0 + 50).map(Math.round) }) }; });
+  expect(steps.held, 'the beat held in its first moments ' + steps.seen).toBeLessThan(100);
+  expect(steps.beat, 'the rest of the beat after Play: on from where it was held, in the first frame after Play ' + steps.seen).toEqual({ dur: 900, atItsEnd: true, framesBetween: 0, resumed: true });
+  expect(steps.leave, 'the fade out ' + steps.seen).toEqual({ dur: 170, atItsEnd: true, framesBetween: 0 });
+  expect(steps.arrive, 'the arrival ' + steps.seen).toEqual({ dur: 600, atItsEnd: true, framesBetween: 0 });
   // the feedback's cues; each one's motions end within 5 s
   await line(page, 0);   // C1-07: the lens, once the four are in their new place
   await page.waitForFunction(() => document.querySelector('.t-wd').classList.contains('is-sweep'), null, { timeout: 3000 });
@@ -599,8 +614,13 @@ test('Chapter 1: the press, a beat that Pause holds, the four fade out and come 
   await settle(page);
   await askNow(page);   // C1-09 spoken: the figure's numbers count up
   await page.waitForFunction(() => document.querySelectorAll('.t-wd__fig').length === 2, null, { timeout: 3000 });
-  await page.waitForTimeout(4900);
+  /* within 5 s on the motions' own clock (as the cues above), then their end is waited for rather than slept for: a loaded WebKit can draw
+     no frame for over a second, and the count shows its figure a frame after its clock ends */
+  expect(Math.max(0, ...(await wd(page)).map(a => a.end)), 'everything still within 5 s').toBeLessThanOrEqual(5000);
+  await page.waitForFunction(() => [...document.querySelectorAll('.t-wd__fig .t-countup')].map(e => e.textContent).join() === '12 months,US$104,000', null, { timeout: 15000 })
+    .catch(() => {});   // the check below says what was there
   expect(await page.evaluate(() => [...document.querySelectorAll('.t-wd__fig .t-countup')].map(e => e.textContent).join()), 'the numbers counted up to the figure').toBe('12 months,US$104,000');
+  await page.waitForFunction(`(${wdAnims})().length === 0`, null, { timeout: 15000 }).catch(() => {});
   expect((await wd(page)).length, 'everything still within 5 s').toBe(0);
   expect(errors).toEqual([]);
 });
