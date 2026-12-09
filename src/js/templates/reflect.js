@@ -26,7 +26,7 @@
       else if (typeof sc.lesson !== 'string' || SF.words.startOf(sc.lesson, sc.vo[0].text) < 0) warn('the lesson is not words from line ' + sc.vo[0].id);
     },
     render: function (sc, ctx) {
-      var line = sc.vo[0], at = Math.max(0, SF.words.startOf(sc.lesson, line.text));
+      var line = sc.vo[0], at = SF.words.from(sc.lesson, line.text);
       ctx.main.innerHTML = '<h1 class="sf-visually-hidden">' + h(sc.title) + '</h1>' +
         '<div class="sf-visually-hidden">' + (sc.alt ? '<p>' + h(sc.alt) + '</p>' : '') +
           SF.surface.said(sc).map(function (t) { return '<p>On screen: ' + h(t) + '</p>'; }).join('') + '<p>' + h(line.speaker) + ': ' + h(line.text) + '</p></div>' +

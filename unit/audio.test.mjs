@@ -48,3 +48,12 @@ test('[AU-08] on a phone (90 characters) the same line gives shorter cues, still
   expect(texts(cues(two, 90))[0]).toBe('Four colleagues. Four ordinary working days.');   // the sentence end comes before a cut between words
   expect(cues(long).length).toBe(1);   // 140 on a desktop: one cue
 });
+
+test('[AU-04] a part arrives at its phrase: SF.words.from gives the share of the line where the phrase begins, 0 when it is not there', () => {
+  const W = load({ scripts: ['js/audio.js'] }).SF.words, line = 'Setting up suppliers, processing invoices and releasing payments are now done by different people.';
+  expect(W.from('Setting up', line)).toBe(0);
+  expect(W.from('processing invoices', line)).toBeCloseTo(3 / 14, 5);
+  expect(W.from('different people', line)).toBeCloseTo(12 / 14, 5);
+  expect(W.startOf('not in the line', line)).toBe(-1);
+  expect(W.from('not in the line', line)).toBe(0);   // drawn with the line rather than never (the data check warns about the phrase)
+});

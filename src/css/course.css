@@ -7,7 +7,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (min-width: 1281px) and (min-height: 760px) { .sf-stage { border-radius: var(--sf-radius-lg); overflow: clip; } }
 .sf-stage > [hidden] { display: none; }
 .sf-main--center { display: grid; place-items: center; }
-.sf-home-list { display: flex; flex-direction: column; gap: var(--sf-space-5); }
+.sf-home-list { display: flex; flex-direction: column; gap: var(--sf-space-3); min-height: 0; }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
 /* Focus is moved to the screen heading so screen readers start there; a heading is not a control, so it shows no ring. */
 .sf-root .sf-main:focus, .sf-root .sf-main [tabindex="-1"]:not(button):not(a):focus, .sf-root .sf-main [tabindex="-1"]:not(button):not(a):focus-visible { outline: none; box-shadow: none; }   /* headings and result badges that only receive focus from the course; never a control (an answer option that is not the current tab stop keeps its ring) */
 /* Notices take their own row between the header and the screen: inside the stage (which is centred on large windows) and never on top of content. The row has no height while there is no notice. */
@@ -242,8 +242,8 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* a shorter window, or a narrower desktop (its answers wrap more): tighter rows, so the checked question with its verdict fits 640 high */
 @media (min-width: 900px) and (max-height: 760px), (min-width: 900px) and (max-width: 1199px) {
   .sf-main.t-main--sc { padding-block: var(--sf-space-3); }
-  .t-sc__q { font-size: 21px; } .t-sc--noscene .t-sc__q { font-size: 19px; } .t-sc__ask { gap: 8px; } .t-opts { margin-top: 7px; }   /* room for the badge on the first card's edge under a long question */
-  .t-opts { gap: 6px; } .t-opt { min-height: 48px; padding-top: 10px; padding-bottom: 5px; font-size: 15px; } .t-opt__key { width: 32px; height: 32px; }
+  .t-sc__q { font-size: 21px; } .t-sc--noscene .t-sc__q { font-size: 19px; } .t-sc__ask { gap: 8px; } .t-opts { margin-top: 7px; gap: 6px; }   /* room for the badge on the first card's edge under a long question */
+  .t-opt { min-height: 48px; padding-top: 10px; padding-bottom: 5px; font-size: 15px; } .t-opt__key { width: 32px; height: 32px; }
   .t-sc__words { padding: var(--sf-space-3) var(--sf-space-4) var(--sf-space-4); min-height: calc(4 * 1.5 * 16px + var(--sf-space-3) + var(--sf-space-4)); } .t-sc__scenario { font-size: 16px; }
   .t-verdict { padding: 10px var(--sf-space-4) 14px; gap: 5px; } .t-verdict__body { font-size: 14px; line-height: 1.4; } .t-verdict__head { font-size: 17px; } .t-verdict__pr { margin-top: 0; }
 }
@@ -405,10 +405,9 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .t-miss__go { flex: none; width: 20px; height: 20px; color: var(--sf-fg-muted); }
 /* more than three missed: a compact grid of area and number, so the result still fits a desktop */
 .t-miss--compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
-.t-miss--compact .t-miss__row { gap: var(--sf-space-3); padding: 8px var(--sf-space-3) 8px 8px; }
+.t-miss--compact .t-miss__row { gap: var(--sf-space-3); padding: 8px var(--sf-space-3) 8px 8px; height: 100%; }   /* height: the cards of a row as tall as the tallest */
 .t-miss--compact .t-miss__words { width: auto; flex: 1; min-width: 0; }
 .t-miss--compact .t-miss__ic { width: 32px; height: 32px; }
-.t-miss--compact .t-miss__row { height: 100%; }   /* the cards of a row as tall as the tallest */
 .sf-motion .t-rs:not(.t-rs--seen) .t-arow { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) 900ms both; }
 .sf-motion .t-rs:not(.t-rs--seen) .t-arow__mk { animation: t-fa-stamp var(--sf-dur-base) var(--sf-ease-pop) calc(1700ms + var(--k) * 90ms) both; }
 .sf-motion .t-rs:not(.t-rs--seen) .t-miss li { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(2700ms + var(--k) * 120ms) both; }
@@ -450,7 +449,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
    right one (1.1 s), then the verdict rises (1.45 s). The selectors outrank the question's first-visit rules (.t-sc:not(.t-sc--seen)). */
 @keyframes t-rv-tint { from { background-color: transparent; border-color: var(--sf-border-subtle); box-shadow: none; } }
 @keyframes t-rv-key { from { background-color: var(--sf-bg-soft); } }
-@keyframes t-rv-out { to { opacity: 0; } }
 @keyframes t-rv-in-f { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
 @keyframes t-rv-in-b { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
 .t-sc--review { --rv-v: 1450ms; }
@@ -459,7 +457,7 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) calc(220ms + var(--k) * 60ms) both, t-rv-tint var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key { animation: t-rv-key var(--sf-dur-base) var(--sf-ease-out) var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt[data-state] .t-opt__key path { animation-delay: calc(var(--rv-at) + 60ms); }
-.sf-motion .t-sc.t-sc--review:not(.t-sc--drawn):not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-rv-out 1ms linear var(--rv-at) both; }
+.sf-motion .t-sc.t-sc--review:not(.t-sc--drawn):not(.t-sc--seen) .t-opt[data-state] .t-opt__l { display: grid; position: absolute; inset: 0; place-items: center; border-radius: 50%; background: var(--sf-bg-soft); color: var(--sf-fg-muted); font-weight: 800; animation: t-leave 1ms linear var(--rv-at) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-opt__badge { animation-delay: calc(var(--rv-at) + 140ms); }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict { animation: t-fa-in var(--sf-dur-arrive) var(--sf-ease-out) var(--rv-v) both; }
 .sf-motion .t-sc.t-sc--review:not(.t-sc--seen) .t-verdict__ic { animation-delay: calc(var(--rv-v) + 160ms); }
@@ -582,7 +580,6 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 /* Course home has no footer (a hub: its buttons are in the hero). Its two columns fill the height, so no empty band is left under them. */
 .sf-main:has(> .sf-split--hero) { display: grid; }
 .sf-split--hero { align-items: stretch; }
-.sf-home-list { min-height: 0; }
 .sf-home-list > .sf-chapters:not(.sf-chapters--after) { flex: 1; justify-content: space-between; }
 
 /* Start gate and "Your progress is saved.": one card on an otherwise empty stage. The hero's wave runs along the bottom edge, so the
@@ -675,11 +672,10 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri__word { position: absolute; left: 50%; top: 66%; translate: -50% -50%; font-size: clamp(12px, 7cqw, 30px); font-weight: 800; letter-spacing: -.01em; color: var(--sf-fg-muted); }
 .t-tri.is-all .t-tri__word { color: var(--sf-fg-default); }
 .t-tri.is-gone .t-tri__word, .t-tri.is-paid .t-tri__word { color: var(--sf-fg-muted); opacity: .6; }
-.t-tri__tag { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); border: 1px solid var(--sf-border-subtle);
+.t-tri__tag { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: var(--sf-radius-pill); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-sm); border: 1px solid var(--sf-border-subtle);
   font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; translate: -50% -50%; opacity: 0; scale: .85; }
 .t-tri__tag--p { left: 32%; top: 52%; } .t-tri__tag--o { left: 50%; top: 90%; } .t-tri__tag--r { left: 68%; top: 52%; }
 .t-tri__tag.is-on { opacity: 1; scale: 1; }
-.t-tri__tag { padding: 3px; }
 .t-tri__tagname { display: none; }
 .t-tri__tag.is-now, .t-tri[data-hot="p"] .t-tri__tag--p, .t-tri[data-hot="o"] .t-tri__tag--o, .t-tri[data-hot="r"] .t-tri__tag--r { padding-right: 12px; z-index: 1; }
 .t-tri__tag.is-now .t-tri__tagname, .t-tri[data-hot="p"] .t-tri__tag--p .t-tri__tagname, .t-tri[data-hot="o"] .t-tri__tag--o .t-tri__tagname, .t-tri[data-hot="r"] .t-tri__tag--r .t-tri__tagname { display: inline; }
@@ -722,7 +718,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 
 /* ---------- the question (ask) ---------- */
 .t-tri--ask { --col: 420px; }
-.t-tri--ask .t-tri__q { padding: var(--sf-space-5) var(--sf-space-6); gap: var(--sf-space-3); }
+.t-tri--ask .t-tri__q { order: 1; padding: var(--sf-space-5) var(--sf-space-6); gap: var(--sf-space-3); }
 .t-tri--ask .t-tri__q .sf-statement__icon { width: 40px; height: 40px; }
 .t-tri--ask .t-tri__q .sf-statement__text { font-size: 22px; line-height: 1.3; }
 .t-tri__mid { display: grid; grid-template-columns: minmax(0, 300px); justify-content: center; align-items: center; gap: var(--sf-space-4); }
@@ -732,7 +728,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri__fb .sf-feedback { box-shadow: var(--sf-shadow-lg); }
 .t-tri.is-answered .t-tri__q:not(.t-tri__leaving) { padding: var(--sf-space-3) var(--sf-space-5); }
 .t-tri.is-answered .t-tri__q:not(.t-tri__leaving) .sf-statement__text { font-size: 17px; }
-.t-tri--ask .t-tri__q { order: 1; } .t-tri--ask .t-tri__mid { order: 2; } .t-tri--ask .t-tri__fb { order: 3; }
+.t-tri--ask .t-tri__mid { order: 2; } .t-tri--ask .t-tri__fb { order: 3; }
 .t-tri.is-answered .t-tri__mid { grid-template-columns: 170px minmax(0, 1fr); justify-content: stretch; order: 3; }
 .t-tri.is-answered .t-tri__fb { order: 2; }
 .t-tri.is-answered .t-tri__q:not(.t-tri__leaving) .sf-statement__top { display: none; }
@@ -743,12 +739,12 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri.is-answered .t-tri__figcell .t-tri__src { display: none; }
 
 .t-tri__opt { cursor: pointer; }
-.t-tri--ask .t-tri__trip { gap: 10px; padding: 0; }
+.t-tri--ask .t-tri__trip { gap: 10px; padding: 0; opacity: 1; visibility: visible; }
 .t-tri--ask .t-tri__panel { border-radius: var(--sf-radius-lg); box-shadow: var(--sf-shadow-md); }
 .t-tri--ask .t-tri__opt::after { box-shadow: inset 0 0 0 2px var(--sf-border-control); }
 .t-tri__radio { flex: none; width: 18px; height: 18px; margin-left: 4px; border-radius: var(--sf-radius-pill); box-shadow: inset 0 0 0 2px var(--sf-border-control); background: var(--sf-bg-surface); }
 .t-tri.is-answered .t-tri__radio, .t-tri:not(.is-ready) .t-tri__radio { display: none; }
-.t-tri--ask .t-tri__stage { background: none; overflow: visible; }
+.t-tri--ask .t-tri__stage { grid-column: 1; background: none; overflow: visible; }
 .t-tri__opt[aria-disabled="true"] { cursor: default; }
 .t-tri__opt:disabled { cursor: default; }
 .t-tri.is-ready:not(.is-answered) .t-tri__opt:hover::after { box-shadow: inset 0 0 0 4px var(--sf-fg-accent); }
@@ -765,8 +761,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-tri:is([data-hot="p"], [data-hot="o"], [data-hot="r"]) .t-tri__fill { opacity: .35; }
 .t-tri:is([data-hot="p"], [data-hot="o"], [data-hot="r"]) .t-tri__word { color: var(--sf-fg-muted); }
 .t-tri[data-hot="p"] .t-tri__tag--p, .t-tri[data-hot="o"] .t-tri__tag--o, .t-tri[data-hot="r"] .t-tri__tag--r { background: var(--sf-bg-inverse); color: var(--sf-fg-on-inverse); }
-.t-tri--ask .t-tri__stage { grid-column: 1; }
-.t-tri--ask .t-tri__trip { opacity: 1; visibility: visible; }
 /* WebKit (Linux, as in CI) anchors the scroll to what lies under the feedback: when the why-not line arrives the page followed the
    triangle down and the feedback's top left the window (sizes, 844 × 390). These parts are no anchor, so the feedback stays put (LY-12). */
 .t-tri--ask .t-tri__mid, .t-tri--ask .t-tri__stage { overflow-anchor: none; }
@@ -803,8 +797,8 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-tri--form .t-tri__src { grid-column: 1; text-align: center; }
   .t-tri--form .t-tri__ghost { grid-row: 1; } .t-tri--form .t-tri__ideas { grid-column: 2; grid-row: 1 / span 2; }
   .t-tri > .sf-subtitle:not(.is-docked) { grid-row: 3; margin: 0 auto; }
-  .t-tri--ask .t-tri__stage { aspect-ratio: 16 / 9; }
-  .t-tri--ask .t-tri__col { grid-row: 1; } .t-tri--ask .t-tri__stage { grid-row: 2; }
+  .t-tri--ask .t-tri__stage { grid-row: 2; aspect-ratio: 16 / 9; }
+  .t-tri--ask .t-tri__col { grid-row: 1; }
 }
 /* a very short window from 768 px: the three answers are as tall as the window less its margins, so a focused answer, with its ring, is wholly in
    view (WCAG 2.4.7; at 16:9 they stood 430 px in a 390 px window: a11y review of #102, 7 Dec 2026) */
@@ -821,7 +815,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-tri--form .t-tri__ghost { position: relative; z-index: 3; width: 112px; margin: calc(-112px * 330 / 400 - var(--sf-space-4) - 10px) 0 0 10px; padding: 6px; border-radius: var(--sf-radius-md); background: color-mix(in srgb, var(--sf-bg-surface) 92%, transparent); box-shadow: var(--sf-shadow-sm); order: 1; }
   .t-tri--form.is-hero .t-tri__ghost { background-color: transparent; box-shadow: 0 0 0 transparent; }
   .t-tri--form .t-tri__word { font-size: 13px; }
-  .t-tri--form.is-all .t-tri__ghost { margin: 0 auto; width: 150px; order: 2; }
   .t-tri--form .t-tri__plabel { padding: 3px; font-size: 13px; } .t-tri--form .t-tri__plabel .t-tri__optname { display: none; }
   .t-tri--form .t-tri__ideas { order: 2; min-height: 0; }
   .t-tri--form:not(.is-all) .t-tri__recap { display: none; }   /* a phone's C2-05 has its own layout, so the hidden list keeps no room: the source line comes up under the side's words (the user, 5 Dec 2026) */
@@ -831,21 +824,21 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-tri__recap li { padding: 6px 10px; font-size: 14px; }
   /* ask: the question, the answers as rows, then the feedback, the triangle and the bridge */
   .t-tri--ask .t-tri__col { display: contents; }
-  .t-tri--ask .t-tri__q { order: 1; } .t-tri--ask .t-tri__stage { order: 2; } .t-tri--ask > .sf-subtitle:not(.is-docked) { order: 3; } .t-tri--ask .t-tri__fb { order: 4; } .t-tri--ask .t-tri__mid { order: 5; }
+  .t-tri--ask > .sf-subtitle:not(.is-docked) { order: 3; } .t-tri--ask .t-tri__fb { order: 4; } .t-tri--ask .t-tri__mid { order: 5; }
   .t-tri--ask:not(.is-answered) .t-tri__mid { display: none; }
   .t-tri--ask.is-answered .t-tri__fb { order: 2; } .t-tri--ask.is-answered .t-tri__mid { order: 3; } .t-tri--ask.is-answered .t-tri__stage { order: 4; }
-  .t-tri--ask .t-tri__stage { aspect-ratio: auto; height: auto; overflow: visible; background: none; container-type: normal; }
+  .t-tri--ask .t-tri__stage { order: 2; aspect-ratio: auto; height: auto; overflow: visible; background: none; container-type: normal; }
   .t-tri--ask .t-tri__trip { position: static; grid-template-columns: 1fr; grid-auto-rows: 100px; gap: 8px; }
   .t-tri--ask .t-tri__panel { border-radius: var(--sf-radius-option); }
   .t-tri--ask .t-tri__plabel { top: 50%; translate: 0 -50%; }
   .t-tri__you { left: auto; right: 10px; top: 50%; translate: 0 -50%; }
-  .t-tri--ask .t-tri__q { padding: var(--sf-space-4); } .t-tri--ask .t-tri__q .sf-statement__text { font-size: 19px; }
+  .t-tri--ask .t-tri__q { order: 1; padding: var(--sf-space-4); } .t-tri--ask .t-tri__q .sf-statement__text { font-size: 19px; }
   .t-tri.is-answered .t-tri__mid { grid-template-columns: 110px minmax(0, 1fr); }
   .t-tri__bridge { font-size: 15px; }
   /* C2-05 on a phone: a shorter band of the three pictures, then the triangle beside the three names, all above the subtitle */
   .t-tri--form.is-all { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--sf-space-3); align-items: center; }
   .t-tri--form.is-all .t-tri__stage { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 2 / 1; }
-  .t-tri--form.is-all .t-tri__ghost { grid-column: 1; grid-row: 2; width: 110px; margin: 0; }
+  .t-tri--form.is-all .t-tri__ghost { order: 2; grid-column: 1; grid-row: 2; width: 110px; margin: 0; }
   .t-tri--form.is-all .t-tri__ideas { grid-column: 2; grid-row: 2; } .t-tri--form.is-all .t-tri__idea { display: none; }
   .t-tri--form.is-all .t-tri__src { display: none; } .t-tri--form.is-all > .sf-subtitle { grid-column: 1 / -1; grid-row: 4; }
   .t-tri--form.is-all .t-tri__recap { gap: 4px; } .t-tri--form.is-all .t-tri__recap li { padding: 3px 8px 3px 3px; gap: 8px; font-size: 14px; }
@@ -859,7 +852,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 @keyframes t-spot-glow  { 0% { opacity: 0; } 35% { opacity: .95; } 100% { opacity: 0; } }
 @keyframes t-spot-take  { 0% { opacity: 1; scale: 1.05; translate: 0 -.9%; } 100% { opacity: 0; scale: 1.1; translate: 0 -11%; } }
 @keyframes t-tri-home   { from { transform: translate(var(--hx), var(--hy)) scale(var(--hs)); } to { transform: none; } }
-@keyframes t-tri-in     { from { opacity: 0; translate: 0 6%; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-spot.is-play .t-spot__push  { animation: t-push var(--sf-dur-drift) var(--sf-ease-out) forwards; }
   .sf-motion .t-spot.is-play .t-spot__lift  { animation: t-spot-pop 2.4s cubic-bezier(.2, .75, .25, 1) .25s both; }
@@ -889,7 +881,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   @media (max-width: 767px) { .sf-motion .t-tri--form:not(.is-hero) .t-tri__ghost { transition: background-color var(--sf-dur-base) var(--sf-ease-out) .5s, box-shadow var(--sf-dur-base) var(--sf-ease-out) .5s; } }   /* a phone: the small triangle's backing comes as it lands, not as an empty box before it (recheck, 6 Dec 2026) */
   .sf-motion .t-tri--form .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s linear var(--sf-dur-story); }   /* the faint three of C2-01 fade as the first picture comes in, no empty stage between (recheck, 6 Dec 2026) */
   .sf-motion .t-tri--form.is-hero .t-tri__trip, .sf-motion .t-tri--form.is-all .t-tri__trip { transition: opacity var(--sf-dur-story) var(--sf-ease-out), visibility 0s; }
-  .sf-motion .t-tri--form.is-all .t-tri__panel { animation: t-tri-in var(--sf-dur-story) var(--sf-ease-out) backwards; }
+  .sf-motion .t-tri--form.is-all .t-tri__panel { animation: t-rise var(--sf-dur-story) var(--sf-ease-out) backwards; }
   .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(2) { animation-delay: .12s; } .sf-motion .t-tri--form.is-all .t-tri__panel:nth-child(3) { animation-delay: .24s; }
   .sf-motion .t-tri__panel { transition: opacity var(--sf-dur-story) var(--sf-ease-out), translate var(--sf-dur-story) var(--sf-ease-out); }
 }
@@ -967,7 +959,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .t-vote__part { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sf-space-4); padding: 8px 14px; border-radius: var(--sf-radius-md); }
 .t-vote__part:not(.t-vote__part--lead) { border: 1px solid var(--sf-border-subtle); }
 .t-vote__phrase { margin: 0; font-size: 18px; line-height: 1.45; font-weight: 600; }
-.t-vote__part--lead .t-vote__phrase { font-size: 26px; line-height: 1.3; font-weight: 800; }
+.t-vote__part--lead .t-vote__phrase { font: var(--text-sf-title); }
 .t-vote__phrase span { background-image: linear-gradient(var(--sf-bg-highlight-soft), var(--sf-bg-highlight-soft)); background-repeat: no-repeat; background-size: 0% 100%; }
 .t-vote__part.is-said .t-vote__phrase span { background-size: 100% 100%; }
 .t-vote--summary .t-vote__part:not(.is-on) { visibility: hidden; opacity: 0; }   /* a phrase not yet spoken keeps its place and is hidden from everyone */
@@ -1191,7 +1183,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 /* a phone: four bands; after the choice a row of tiles pinned under the header, their tags as pills under them */
 @media (max-width: 767px) {
   .t-main--wd { padding: 10px var(--sf-space-4); --wd-chrome: 214px; }   /* the phone's two-row header and its player */
-  .t-wd { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "stage" "sub" "fb"; row-gap: var(--sf-space-2); min-height: 360px; height: calc(100dvh - var(--wd-chrome) - 20px); }   /* a short phone (or one on its side, 640 × 360) scrolls rather than squeezing the four to nothing */
+  .t-wd { --wd-gap: 6px; --wd-pad: 4px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "stage" "sub" "fb"; row-gap: var(--sf-space-2); min-height: 360px; height: calc(100dvh - var(--wd-chrome) - 20px); }   /* a short phone (or one on its side, 640 × 360) scrolls rather than squeezing the four to nothing */
   .t-wd__q { font-size: 18px; }
   .t-wd__sub { min-height: 70px; align-items: flex-start; }
   .t-wd__sub > .sf-subtitle { margin: 0; width: 100%; }
@@ -1199,7 +1191,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   /* a band is never shorter than its badge (character.js reads each badge's height): a short phone, or wider text spacing, makes the four
      taller and the page scrolls, never cuts a card (a11y review, 6 Dec 2026). The stage takes the room it is given, or the four floors if
      they need more (contained: the four's own sizes never set it, so no band grows with another's) */
-  .t-wd { --wd-gap: 6px; --wd-pad: 4px; }
   .t-wd:not(.is-chosen) { align-self: start; height: auto; min-height: max(360px, calc(100dvh - var(--wd-chrome) - 20px)); }
   .t-wd:not(.is-chosen) .t-wd__stage { contain: size; min-height: calc(var(--fits, 0px) + 4 * var(--wd-pad) + 3 * var(--wd-gap)); }
   .t-wd:not(.is-chosen) .t-wd__panel { min-height: calc(var(--fit, 0px) + var(--wd-pad)); }
@@ -1208,8 +1199,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-wd__badge { left: 12px; right: 12px; bottom: auto; top: 50%; translate: 0 -50%; width: auto; max-width: none; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px;
     transform-origin: 40px 50%; }   /* the card at the band's left, its tag at the band's right, on one row (the user, 5 Dec 2026); it swings about the card */
   .t-wd__tags { order: 1; }   /* after the card: alone, the card stays at the left */
-  .t-wd__card { max-width: 46vw; }
-  .t-wd__card { align-items: flex-start; text-align: left; padding: 6px 10px 5px; }
+  .t-wd__card { max-width: 46vw; align-items: flex-start; text-align: left; padding: 6px 10px 5px; }
   .t-wd__clip { display: none; }
   .t-wd__name { font-size: 15px; } .t-wd__role { font-size: 12px; }
   .t-wd.has-current .t-wd__panel:not(.is-current) .t-wd__card { padding: 6px 10px 5px; }
@@ -1226,15 +1216,13 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   .t-wd.is-chosen .t-wd__panels { position: relative; z-index: 1; grid-template-rows: none; grid-template-columns: var(--tracks, repeat(4, minmax(0, 1fr))); }
   .t-wd.is-chosen .t-wd__panel { overflow: visible; }
   .t-wd.is-chosen .t-wd__badge { left: 4px; right: 4px; top: auto; bottom: 4px; width: auto; max-width: none; translate: none; flex-direction: column; }
-  .t-wd.is-chosen .t-wd__card { max-width: none; }
-  .t-wd.is-chosen .t-wd__card { align-items: center; padding: 2px 4px; border-radius: 6px; }
+  .t-wd.is-chosen .t-wd__card { max-width: none; align-items: center; padding: 2px 4px; border-radius: 6px; }
   .t-wd.is-chosen .t-wd__name { font-size: 12px; }
   .t-wd.is-chosen .t-wd__tags { position: absolute; top: calc(100% + 8px); left: -3px; right: -3px; margin: 0; flex-direction: column; align-items: center; gap: 2px; }   /* pills as wide as their words, centred under the tile, wrapping inside its width */
   .t-wd.is-chosen .t-wd__tags .sf-badge { max-width: 100%; padding: 1px 7px; font-size: 12px; line-height: 1.25; text-align: center; white-space: normal; }
 }
 
 /* Motion (medium; MO-01: each still within 5 s of its cue; nothing with reduced motion; Pause holds it, Replay plays it again). */
-@keyframes t-wd-leave { to { opacity: 0; } }
 @keyframes t-wd-arrive { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-wd-shut-up { from { translate: 0 0; } to { translate: 0 -101%; } }   /* the shutters' two covers part, up and down (transform only) */
 @keyframes t-wd-shut-down { from { translate: 0 0; } to { translate: 0 101%; } }
@@ -1282,7 +1270,7 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
   /* the press: your choice lifts and its tag pops; then the four fade out and come back in their new place */
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] { transition: translate var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-wd.is-picked .t-wd__panel[aria-pressed="true"] .sf-badge--tag { animation: t-pop var(--sf-dur-slow) var(--sf-ease-pop) backwards; }
-  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-wd-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
+  .sf-motion .t-wd.is-leaving .t-wd__stage { animation: t-leave 200ms var(--sf-ease-in-out); }   /* longer than its 170 ms wait and not held at its end: held by Pause, the four are seen where they were */
   .sf-motion .t-wd.is-arriving .t-wd__stage { animation: t-wd-arrive 380ms var(--sf-ease-out) both; }
   .sf-motion .t-wd__lead { transition: opacity var(--sf-dur-instant) var(--sf-ease-out), visibility 0s linear var(--sf-dur-instant); }   /* the strip fades as the question comes, quickly: it shares the question's place, so it is gone before the first word shows (ui review, 6 Dec 2026) */
   .sf-motion .t-wd__panel-fb { animation: sf-fade-in var(--sf-dur-base) var(--sf-ease-out) 300ms backwards; }
@@ -1302,7 +1290,6 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
 .sf-hero__cast .sf-avatar--pic { position: relative; overflow: hidden; background: var(--sf-bg-surface); border-color: var(--sf-bg-surface); }
 .sf-hero__cast .sf-avatar--pic img { position: absolute; left: 50%; top: 5%; height: 520%; width: auto; max-width: none; transform: translateX(-50%); }
 .sf-root .sf-home-list > .sf-chapters--after { margin-top: 0; gap: 2px; }   /* course home: the list's own gap is the space above the rule; rows as close as the chapters */
-.sf-home-list { gap: var(--sf-space-3); }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
 
 /* ---------- Motion (board "Motion", approved 3 Dec 2026; spec MO-01 to MO-07; Style guide 2.6.0, Motion) ----------
    One medium level on every screen: a screen arrives in order, is in place within about 1.5 s, then rests; every motion has ended within
@@ -1516,8 +1503,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @keyframes t-slide   { from { opacity: 0; translate: -48px 0; } to { opacity: 1; translate: 0 0; } }
 @keyframes t-slide-r { from { opacity: 0; translate: 48px 0; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .sf-motion .t-scene .sf-scene__bg { animation: t-push var(--sf-dur-drift) var(--sf-ease-in-out) both; }
-  .sf-motion .t-scene .sf-scene__bg { transform-origin: 50% 50%; }
+  .sf-motion .t-scene .sf-scene__bg { animation: t-push var(--sf-dur-drift) var(--sf-ease-in-out) both; transform-origin: 50% 50%; }
   .sf-motion .t-scene .sf-scene::after { content: ""; position: absolute; inset: 0; z-index: var(--sf-z-scene); pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--sf-bg-surface) 35%, transparent) 50%, transparent 65%); translate: -120% 0; animation: t-band calc(var(--sf-dur-light) + var(--sf-dur-slow)) var(--sf-ease-in-out) calc(8 * var(--sf-step-row)) forwards; }   /* 1.8 s from 0.4 s, as the board */
   /* after the page fade (as the chapter opening's Erica), so the slide is seen; one breath after it: still by 4.8 s */
   .sf-motion .t-scene .t-cast { transform-origin: 50% var(--cfoot, 100%); animation: t-slide var(--sf-dur-rise) var(--sf-ease-out) calc(6 * var(--sf-step-row)) backwards, t-breath var(--sf-dur-breath) var(--sf-ease-in-out) calc(6 * var(--sf-step-row) + var(--sf-dur-rise)); }
@@ -1634,10 +1620,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-strip__tie { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--sf-signal); transform-origin: 0 50%; }
 .t-reflect__lesson { position: absolute; z-index: var(--sf-z-overlay); inset-inline: 0; bottom: 24%; margin-inline: auto; width: max-content; max-width: 70%; }   /* centred by its margins, not a translate: its rise (t-up) moves translate */
 .t-reflect:not(.is-together) .t-strip__tie, .t-reflect:not(.is-together) .t-reflect__lesson { visibility: hidden; }
-@keyframes t-tie { from { scale: 0 1; } to { scale: 1 1; } }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-strip > li:not(.t-strip__tie) { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) calc(var(--r) * 4 * var(--sf-step-item) + 3 * var(--sf-step-item)) backwards; }
-  .sf-motion .t-reflect.is-together .t-strip__tie { animation: t-tie var(--sf-dur-light) var(--sf-ease-in-out) both; }
+  .sf-motion .t-reflect.is-together .t-strip__tie { animation: t-mark var(--sf-dur-light) var(--sf-ease-in-out) both; }
   .sf-motion .t-reflect.is-together .t-reflect__lesson { animation: t-up var(--sf-dur-arrive) var(--sf-ease-out) var(--sf-dur-base) backwards; }
 }
 @media (max-width: 767px) {
@@ -1759,11 +1744,10 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .sf-main.t-main--debrief { padding-top: var(--sf-space-4); }
   /* the spacing and the pictures grow with the window's height, so a taller window has air rather than an empty band under the cards */
   .t-debrief .sf-debrief { gap: clamp(var(--sf-space-2), 1.9vh, var(--sf-space-6)); }
-  .t-debrief .sf-debrief__grid { gap: clamp(var(--sf-space-2), 1.4vh, var(--sf-space-4)) var(--sf-space-3); }
+  .t-debrief .sf-debrief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(var(--sf-space-2), 1.4vh, var(--sf-space-4)) var(--sf-space-3); }
   .t-clue--pic { grid-template-columns: clamp(64px, 10.5vh, 104px) minmax(0, 1fr); }
   .t-debrief__fact { flex: 0 1 640px; max-width: 640px; padding-block: var(--sf-space-1); }   /* its words on two lines down to 1024 px */
   .t-debrief__fact .sf-fact__figure { font-size: 36px; }
-  .t-debrief .sf-debrief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .t-debrief .sf-debrief__grid .sf-clue-card { padding-block: clamp(var(--sf-space-1), 0.9vh, var(--sf-space-3)); }
   .t-debrief .sf-clue-card__principle { padding-top: var(--sf-space-1); }
   .t-debrief .sf-debrief__more { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: var(--sf-space-6); padding-block: var(--sf-space-2); }   /* the three other signs beside their heading */
@@ -1785,9 +1769,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
    teller on the left, the CaseCard on the right; a band over the card on a tablet and a phone. Nothing scrolls the page on a desktop: the
    pair takes the window's height, less the room a two-line subtitle needs (measured at 1280 x 720 and 1280 x 620). ---------- */
 .t-main--case { display: flex; flex-direction: column; }
-.t-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--sf-space-5); width: 100%;
+.t-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); grid-template-rows: 1fr; gap: var(--sf-space-5); width: 100%;
   min-height: calc(min(100dvh, var(--sf-stage-h)) - var(--sf-header-h) - var(--sf-footer-h) - 36px - 117px); }   /* a minimum, so the card grows (the page then scrolls) with a reader's own text spacing (WCAG 1.4.12): the card never scrolls in itself */
-.t-case { grid-template-rows: 1fr; }   /* the row is at least the box's height and grows with the card */
 .t-case__pic { position: relative; min-height: 0; border-radius: var(--sf-radius-xl); overflow: hidden; background: var(--sf-bg-soft); }
 .t-case__plate { position: absolute; inset: 0; overflow: hidden; }
 .t-case__where { position: absolute; left: var(--sf-space-4); top: var(--sf-space-4); z-index: var(--sf-z-overlay); }
@@ -2498,7 +2481,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-ch__gate.is-gap:not(.is-on) .t-ch__who { opacity: .35; }
 .t-ch__gate.is-gap.is-on .t-ch__disc { fill: var(--sf-signal); }
 .t-ch__tick circle { fill: var(--sf-signal); stroke: var(--sf-signal-edge); stroke-width: 1.5; }
-.t-ch__tick { color: var(--sf-signal-edge); }
+.t-ch__tick { color: var(--sf-signal-edge); opacity: 1; }
 .t-ch__env-in rect { fill: var(--sf-bg-surface); stroke: var(--sf-signal-edge); stroke-width: 2; }
 .t-ch__env-in { color: var(--sf-fg-default); }
 .t-ch__env { opacity: 0; }   /* it shows only while it travels */
@@ -2528,7 +2511,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @keyframes t-tick { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
 @keyframes t-miss { 0%, 100% { stroke: var(--sf-border-control); } 30%, 70% { stroke: var(--sf-incorrect-fg); stroke-width: 4; } }
 @keyframes t-drop { from { opacity: 0; translate: 40px 0; } to { opacity: 1; translate: 0 0; } }
-.t-ch__tick { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__tri, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__name--o { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__base { transition: transform var(--sf-dur-story) var(--sf-ease-in-out) var(--sf-dur-base), opacity var(--sf-dur-story); }
@@ -2620,7 +2602,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-pad__in { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 100%; box-sizing: border-box; padding: 22px 18px 16px; border-radius: var(--sf-radius-lg); box-shadow: var(--sf-shadow-sm);
   background: var(--sf-bg-surface); }
 .t-pad__in::before { content: ""; position: absolute; top: -9px; left: 50%; width: 96px; height: 22px; margin-left: -48px; rotate: -3deg; border-radius: 3px; background: color-mix(in srgb, var(--sf-signal) 75%, transparent); }
-.t-pad.is-empty .t-pad__in { justify-content: flex-start; padding-top: var(--sf-space-10); }   /* the hint high in the note: its foot is where the subtitle sits (LY-04) */
+.t-pad.is-empty .t-pad__in { justify-content: flex-start; gap: var(--sf-space-5); padding-top: var(--sf-space-10); }   /* the hint high in the note: its foot is where the subtitle sits (LY-04) */
 .t-pad__hint { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sf-space-2); text-align: center; color: var(--sf-fg-muted); font-size: 15px; }
 .t-pad__hint .sf-icon { width: 28px; height: 28px; color: var(--sf-fg-accent); }
 .t-pad__verdict { margin: 0; display: flex; align-items: center; gap: var(--sf-space-2); font-size: 19px; font-weight: 800; }
@@ -2645,7 +2627,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-steps--rail .t-steps__step { grid-template-columns: auto; justify-items: center; row-gap: 4px; }
 .t-steps--rail .t-steps__dot { grid-row: auto; color: var(--sf-fg-muted); }
 .t-steps.t-steps--rail .t-steps__step .t-steps__word { line-height: 1.2; color: var(--sf-fg-muted); visibility: visible; }
-.t-pad.is-empty .t-pad__in { gap: var(--sf-space-5); }
 .t-pad__pr b { display: block; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 .t-pad__pr ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .t-pad__pr li { padding: 3px 9px; border-radius: var(--sf-radius-sm); background: var(--sf-bg-soft); font-size: 12.5px; font-weight: 700; }
@@ -2684,7 +2665,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 /* ================= ApprovalClick (c3-key) ================= */
 .t-main--routine > .t-desk__room .t-desk__veil { background: color-mix(in srgb, var(--sf-bg-inverse) 55%, transparent); }
 .t-rt { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--sf-space-3) var(--sf-space-8); align-items: center; max-width: 1120px; margin-inline: auto; }   /* row 2: the subtitle's own room, so it never lies over the words */
-.t-rt__words { display: flex; flex-direction: column; gap: var(--sf-space-5); padding: var(--sf-space-8); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
+.t-rt__words { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: var(--sf-space-5); padding: var(--sf-space-8); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-lg); }
 .t-rt__head { margin: 0; font-size: 38px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
 .t-rt__res ul { margin: var(--sf-space-2) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sf-space-2); }
 .t-res { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--sf-space-3); row-gap: 2px; align-items: center; padding: 8px 10px; border-radius: var(--sf-radius-md); background: var(--sf-bg-canvas); }
@@ -2692,7 +2673,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-res__sub { font-size: 14px; font-weight: 700; }
 .t-res__stamp { justify-self: start; padding: 1px 8px; border: 2px solid currentColor; border-radius: 6px; font-size: 12px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; rotate: -2deg; }   /* 12 px bold: the Style guide's smallest */
 .t-res__stamp.is-ok { color: var(--sf-correct-fg); } .t-res__stamp.is-off { color: var(--sf-incorrect-fg); }
-.t-rt__card { position: relative; justify-self: center; width: min(100%, 360px); rotate: -2.5deg; pointer-events: none; }
+.t-rt__card { grid-column: 2; grid-row: 1; position: relative; justify-self: center; width: min(100%, 360px); rotate: -2.5deg; pointer-events: none; }
 .t-rt__req { border: 1px solid var(--sf-border-subtle); display: flex; flex-direction: column; gap: var(--sf-space-4); padding: var(--sf-space-6); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: 0 24px 60px color-mix(in srgb, var(--sf-bg-inverse) 40%, transparent); }
 .t-rt__lines { display: flex; flex-direction: column; gap: 8px; } .t-rt__lines i { height: 10px; border-radius: 5px; background: var(--sf-border-subtle); } .t-rt__lines i:nth-child(1) { width: 60%; height: 14px; background: var(--sf-fg-muted); } .t-rt__lines i:nth-child(3) { width: 80%; }
 .t-rt__checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -2707,8 +2688,6 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-rt__ptr .sf-icon { width: 34px; height: 34px; fill: var(--sf-bg-surface); }
 .t-rt:not(.is-go) .t-rt__ptr { opacity: 0; }
 .t-rt__who { grid-column: 2; grid-row: 1 / 3; align-self: stretch; position: relative; pointer-events: none; }
-.t-rt__card { grid-column: 2; grid-row: 1; }
-.t-rt__words { grid-column: 1; grid-row: 1; }
 .t-rt__next { position: absolute; left: 50%; top: 2%; height: 150%; translate: -50% 0; opacity: 0; filter: drop-shadow(var(--sf-shadow-character)); }
 .t-rt.is-next .t-rt__next { opacity: 1; }
 .t-rt.is-next .t-rt__card { opacity: 0; translate: -30px 0; }
@@ -2745,10 +2724,9 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-desk { padding-top: 150px; }
   .t-win__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .t-win__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sf-space-2); border-right: 0; border-bottom: 1px solid var(--sf-border-subtle); }
-  .t-win__list .sf-mailrow { grid-template-columns: 32px minmax(0, 1fr); }
+  .t-win__list .sf-mailrow { position: relative; grid-template-columns: 32px minmax(0, 1fr); }
   .t-win__list .sf-mailrow .sf-avatar { width: 32px; height: 32px; }
   .t-win__list .sf-mailrow__subject, .t-win__list .sf-mailrow__from, .t-win__list .sf-mailrow .sf-badge { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read, not seen: the tab shows the avatar, the time and a result mark */
-  .t-win__list .sf-mailrow { position: relative; }
   .t-win__list .sf-mailrow__time { justify-self: start; }
   .t-win__day { display: none; }
   .t-win__bar { grid-template-columns: auto auto minmax(0, 1fr) auto; }
@@ -2786,10 +2764,10 @@ html:not(.sf-motion) video.t-patch { display: none; }
   .t-win__dots { display: none; }
   .t-win__bar { padding: 8px 12px; gap: var(--sf-space-2); }
   .t-win__pane { padding: var(--sf-space-4); }
-  .t-rt { padding-top: 90px; gap: var(--sf-space-4); }
+  .t-rt { padding-top: 0; gap: var(--sf-space-4); }
   .t-rt__words { padding: var(--sf-space-5); }
   .t-rt__head { font-size: 27px; }
-  .t-rt { padding-top: 0; } .t-main--routine { padding-top: 170px; }
+  .t-main--routine { padding-top: 170px; }
   .t-rt__who { position: absolute; grid-area: auto; top: -170px; right: -16px; width: 62%; height: 170px; min-height: 0; overflow: hidden; }
   .t-rt__next { height: 440px; top: 14px; }
 }

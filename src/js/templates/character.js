@@ -56,7 +56,7 @@
       var first = pick === null && !heard && !ctx.seen, revealed = false, bridge = false;
       var text = sc.vo[0].text, cut = text.indexOf('. ') + 1;
       var ANY = SF.words.startOf('Any of them', text);
-      var REV = Math.max(0, SF.words.startOf(sc.people[sc.reveal].name, sc.vo[sc.revealAt].text));   // the reveal lands on the name ("it's Erica")
+      var REV = SF.words.from(sc.people[sc.reveal].name, sc.vo[sc.revealAt].text);   // the reveal lands on the name ("it's Erica")
 
       /* the picture in depths: the room, the person (who steps forward), their glow (over them, as light: VT-12), what stands in front of them */
       function scene(p) {

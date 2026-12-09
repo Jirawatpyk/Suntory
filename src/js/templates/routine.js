@@ -49,7 +49,7 @@
         '<div class="t-rt__who" aria-hidden="true"><img class="t-rt__next" src="' + h(SF.asset(sc.next.img)) + '" alt=""></div></div>';
       SF.surface.fit(ctx.main.querySelector('.t-desk__room'));
       ctx.main.classList.add('is-in');
-      var root = ctx.main.querySelector('.t-rt'), stopAt = Math.max(0, st(sc.stop, l1)), nextAt = Math.max(0, st(sc.next.at, l2));
+      var root = ctx.main.querySelector('.t-rt'), stopAt = SF.words.from(sc.stop, l1), nextAt = SF.words.from(sc.next.at, l2);
       /* k: the line (0 C3-08, 1 C3-09), f: how far through it */
       var card = root.querySelector('.t-rt__card'), who = root.querySelector('.t-rt__who');
       var nearAt = Math.max(0.05, stopAt - 0.12);   // is-near: just before the stop (no style of its own; it marks when the card was brought into view)

@@ -312,7 +312,7 @@
       if (left() === n && sc.intro && sc.intro.length) {     // nothing decided yet: the instruction; on the first visit the notifications, then the dolly at "For each one"
         pane = 0; drawMail(false); drawNote(false); drawClock(0);
         if (SF.motion.on() && !ctx.seen) ctx.main.classList.add('is-pops'); else settleIn();
-        var dAt = Math.max(0, st(sc.dolly, sc.intro[0].text));
+        var dAt = SF.words.from(sc.dolly, sc.intro[0].text);
         speak(sc.intro, 'Listen, then choose.', { onProgress: function (_l, _i, f) { if (f >= dAt) dolly(); } });
       } else {
         settleIn();

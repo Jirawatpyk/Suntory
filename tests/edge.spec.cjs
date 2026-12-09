@@ -20,7 +20,12 @@ test('locks at real speed, Back, double clicks, dialogs and the narration, Start
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });   // as the older file: motion as the system has it
   await ctx.clock.install();
-  const open = async (q, init) => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); if (init) await p.addInitScript(init); await p.goto(courseUrl(q)); await p.click('#gate-go'); return p; };
+  /* the gate is gone before the test moves on: with motion on, a press that returns to a kept place goes there after the card has lifted
+     (sf-dur-fast, a timer), and a loaded runner can run that timer after the test has opened another screen: c4-meet was replaced by the
+     kept c1-who 1 ms after asking for C4-01, so the recording's failure came for a line already stopped and no notice was shown (the
+     "Sound didn't load" wait ran out: CI's WebKit, and Chromium and WebKit on Windows at 4 workers) */
+  const open = async (q, init) => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); if (init) await p.addInitScript(init); await p.goto(courseUrl(q)); await p.click('#gate-go');
+    await until(p, () => !document.querySelector('.t-veil, #main.t-veiled')); return p; };
   const idx = (p, id) => p.evaluate((id) => COURSE.screens.findIndex(s => s.id === id), id);
   const at = (p) => p.evaluate(() => COURSE.screens[__course.engine.current].id);
   const nextLocked = (p) => p.evaluate(() => document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
