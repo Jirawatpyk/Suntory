@@ -52,6 +52,25 @@ test('Chapter 1 plays from its recordings: C1-01 at its own length, then C1-02 a
   expect(errors).toEqual([]);
 });
 
+test('a recording that fails warns; the warning goes when a recording plays again, and stays while none does @AU-12 @SH-27', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  /* C4-01 is listed as recorded but has no file: its line fails (as a missing upload would); Chapter 1's files are real */
+  await page.addInitScript(() => { let list; Object.defineProperty(window, 'COURSE_AUDIO', { get: () => list, set: v => { list = v.concat('C4-01'); } }); });
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go'); await goTo(page, 'c4-meet');
+  const notice = () => page.evaluate(() => document.querySelector('#notice').textContent.trim());
+  await page.waitForFunction(() => /Sound didn’t load/.test(document.querySelector('#notice').textContent), null, { timeout: 15000 });
+  await goTo(page, 'c4-trust');   // no recording here: sound has not come back, so the warning stays
+  await page.waitForTimeout(1000); expect(await notice()).toMatch(/^Sound didn’t load/);
+  await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c1-who'); __course.state.data.m = i; __course.engine.go(i); });   // as a first visit: its recordings play
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C1-01' && v.ok), null, { timeout: 10000 });
+  await expect.poll(notice, { timeout: 2000 }).toBe('');   // a recording plays: the cause is gone
+  expect(await page.evaluate(() => __course.state.subtitles)).toBe(true);   // the subtitles it turned on stay on (the choice is kept)
+  expect(await page.evaluate(() => SF.audio.heard(COURSE.screens.find(s => s.id === 'c1-who').vo[0]))).toBe(true);   // and its lines count as heard again (AU-30)
+  expect(errors.filter(e => !/ERR_FILE_NOT_FOUND|C4-01/.test(e))).toEqual([]);   // the missing file's own load error is expected
+});
+
 test('Chapter 1\'s feedback is not read into the live region while its recording is heard, and is read out when muted @AU-30 @AU-11', async ({ browser }) => {
   test.setTimeout(60000);
   const run = async (mute) => {
