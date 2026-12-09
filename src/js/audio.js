@@ -9,7 +9,9 @@ window.SF = window.SF || {};
 SF.words = (function () {
   function norm(t) { return String(t).toLowerCase().replace(/[^a-z0-9$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function startOf(phrase, line) { var l = norm(line), i = (' ' + l + ' ').indexOf(' ' + norm(phrase) + ' '); return i < 0 ? -1 : (i ? l.slice(0, i).trim().split(' ').length : 0) / l.split(' ').length; }
-  return { norm: norm, startOf: startOf, has: function (phrase, line) { return startOf(phrase, line) >= 0; } };
+  /* from: where a cue's phrase begins, for drawing: a phrase that is not in the line counts from its start (0), so the part arrives with the line
+     rather than never (the data check warns about such a phrase). */
+  return { norm: norm, startOf: startOf, from: function (phrase, line) { return Math.max(0, startOf(phrase, line)); }, has: function (phrase, line) { return startOf(phrase, line) >= 0; } };
 })();
 SF.audio = (function () {
   'use strict';

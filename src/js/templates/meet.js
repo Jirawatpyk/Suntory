@@ -22,7 +22,7 @@
   var h = SF.h, startOf = SF.words.startOf;
   function txt(t) { return typeof t === 'string' ? t : t && t.text; }
   function cue(t) { return typeof t === 'string' ? t : t && t.at; }
-  function share(sc, line, phrase) { var l = sc.vo[line]; return l && phrase ? Math.max(0, startOf(phrase, l.text)) : 0; }
+  function share(sc, line, phrase) { var l = sc.vo[line]; return l && phrase ? SF.words.from(phrase, l.text) : 0; }
   function num(v) { return typeof v === 'number' && isFinite(v); }
   /* her initials as one pen stroke, drawn in (the slip's signature; decorative) */
   var SIG = '<svg class="t-slip__sig" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M6 27c6-12 15-19 20-17 4 2-4 12-9 15-4 2 2-6 7-5 4 1 1 9 5 9 5 0 9-14 13-13 3 1-3 13 0 13 4 0 8-12 12-12 4 0 0 11 4 11 5 0 8-9 12-9 3 0 0 8 4 8 6 0 12-10 18-12 5-2 9 0 14 1"/></svg>';

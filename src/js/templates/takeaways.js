@@ -43,7 +43,7 @@
           return '<li class="t-tk__card' + (end ? ' t-tk__card--last' : '') + '" style="--k:' + k + '"><span class="t-tk__n" aria-hidden="true">' + SF.icon((sc.icons || [])[k] || 'check', 'sf-icon') + '</span><p>' + words + '</p>' + (end ? mini : '') + '</li>';
         }).join('') + '</ol></div></div>';
       var root = ctx.main.querySelector('.t-tk'), els = root.querySelectorAll('.t-tk__card'), rt = root.querySelector('.t-tk__rt');
-      var stopAt = key ? Math.max(0, st(sc.approve.stop, sc.vo[last].text)) : 0;
+      var stopAt = key ? SF.words.from(sc.approve.stop, sc.vo[last].text) : 0;
       /* what has been said so far (line i, share f of it): only ever adds, so a screen seen before keeps its end while its lines play again;
          Replay (the first line again) resets it */
       /* a card arriving out of view (a phone, a short or zoomed window) is brought into view: the screen has no subtitle bar, so its words are the
@@ -69,8 +69,7 @@
       var replayed = false;   // the cards were taken off by Replay: they come back as on a first visit, brought into view too
       function again() { replayed = true; [].forEach.call(els, function (e) { e.classList.remove('is-on'); }); if (root.classList.contains('t-tk--seen')) { root.classList.remove('t-tk--seen'); root.classList.add('t-tk--again'); } if (rt) { var card = els[els.length - 1]; SF.motion.transitioned(card, 'opacity', function () { if (!card.classList.contains('is-on')) rt.classList.remove('is-go', 'is-stop', 't-rt--seen'); }); } }   // a later visit: the cards' first-visit transitions, the picture held at rest (course.css); the approval card resets once its card has faded (it snapped while the card was still showing; UI review, 7 Dec 2026)
       if (ctx.seen) { root.classList.add('t-tk--seen'); if (rt) rt.classList.add('t-rt--seen'); at(sc.vo.length, 1); }
-      var went = false;
-      return { onLine: function (_l, i) { if (i === 0 && went) again(); went = true; at(i, 0); }, onProgress: function (_l, i, f) { at(i, f); } };
+      return ctx.follow(at, again);
     }
   };
 })();

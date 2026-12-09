@@ -48,7 +48,7 @@
 
       if (findings) {
         var items = root.querySelectorAll('.t-file__item'), t = sc.vo[0].text;
-        var at = function (f) { sc.findings.forEach(function (x, k) { if (f >= Math.max(0, SF.words.startOf(x.at, t))) { items[k].classList.add('is-on'); x.points.forEach(function (p) { if (pts[p]) pts[p].classList.add('is-found'); }); } }); };
+        var at = function (f) { sc.findings.forEach(function (x, k) { if (f >= SF.words.from(x.at, t)) { items[k].classList.add('is-on'); x.points.forEach(function (p) { if (pts[p]) pts[p].classList.add('is-found'); }); } }); };
         if (ctx.seen) { root.classList.add('t-c8--seen', 'is-done'); at(1); }
         /* Replay: the line again unstamps the findings and the moments, so they come with their words again (AU-04) */
         var went = false, unstamp = function () { [].forEach.call(root.querySelectorAll('.is-on, .is-found'), function (el) { el.classList.remove('is-on', 'is-found'); }); root.classList.remove('is-done'); };
@@ -82,7 +82,7 @@
         fb.innerHTML = '<div class="sf-feedback sf-feedback--neutral t-pq__panel"><div class="sf-feedback__head">' + SF.icon('lightbulb') + ' ' + h(sc.heads[vote]) + '</div>' +
           '<ol class="t-checks">' + sc.gates.map(function (g) { return '<li><span class="t-pin">' + h(g.tag) + '</span><span>' + h(g.text) + '</span></li>'; }).join('') + '</ol>' +
           (sc.reflect ? '<p class="t-pq__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
-        var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= Math.max(0, SF.words.startOf(g.at, t))) pin(k); }); };
+        var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= SF.words.from(g.at, t)) pin(k); }); };
         if (seen) { follow(1); root.classList.add('is-reflect'); }
         else SF.chrome.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
         /* Replay: the feedback again takes its pins off, so they come with their words again, as the findings' stamps do (AU-04) */
@@ -102,7 +102,7 @@
         if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
         setTimeout(function () { if (!ctx.isCurrent() || !root.isConnected) return; feedback(false); }, BEAT);   // left and come back within the beat: the new screen has its own feedback
       });
-      var q = sc.vo[0].text, rw = Math.max(0, SF.words.startOf(sc.rewind.at, q));
+      var q = sc.vo[0].text, rw = SF.words.from(sc.rewind.at, q);
       if (vote) { rewound(true); draw(); feedback(!!ctx.seen); still(ctx.seen ? '.t-pq__btns, .t-pq__fb, .t-tl__pins .t-pin:not(.is-waiting)' : '.t-pq__btns'); return; }   // left during the beat or the feedback: it plays as the first time, its pins with its words (the answers, given before, are there)
       if (heard || ctx.seen) { rewound(true); draw(); still('.t-pq__btns'); if (!ctx.seen) ctx.status('Choose Yes or No.'); return; }
       var heardOnce = false;   // Replay of the question before an answer: the line runs forward from Today again (AU-04)
