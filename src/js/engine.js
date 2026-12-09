@@ -6,7 +6,7 @@ SF.templates = {};
 SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
-      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
+      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0, drawn = -Infinity,   // ms; see primary()
       CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   var PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // ctx.phone(); as audio.js's
   function S() { return SF.state.data; }
@@ -23,6 +23,10 @@ SF.engine = (function () {
     S().m = at; SF.state.save(); go(at);
   }
   /* A pager's step (ctx.pager) is a move too: a double click or a held Enter steps once, and the second press does not land on what the step drew (the review's last case returns to the result) */
+  /* A press made (its event's timeStamp, on the same clock as performance.now()) before the screen had drawn, or within 0.4 s after: a
+     click that waited in the queue while a slow screen drew is judged by when it was made, not by when it runs (SH-25). A screen's own action
+     on Next (Check answer) is not held, as before. No time (a call from code): not held. */
+  function tooSoon(t) { return HOLD > 0 && typeof t === 'number' && t < drawn + 400; }
   function held() { if (Date.now() < moved) return true; moved = Date.now() + (HOLD ? 400 : 0); return false; }
   function screens() { return COURSE.screens; }
   function first(ch) { for (var i = 0; i < screens().length; i++) if (String(screens()[i].chapter) === String(ch)) return i; return -1; }
@@ -90,7 +94,7 @@ SF.engine = (function () {
       '<h1 id="gate-t" class="sf-title t-gate__row">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place t-gate__row">We’ve kept your place in ' + label(place) + '.</p>' : '') +
       '<ul class="sf-start__list t-gate__list">' +
       row('volume-2', 'Turn your sound on, or use subtitles. Background music can be switched off in Help.') +
-      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.')) +
+      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : SF.scorm.unrecorded ? 'Nothing from this visit is recorded.' : 'Your progress is saved as you go.')) +
       row('check', 'Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.') + '</ul>' +
       '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg t-gate__row" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Open the course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section></div>';
     /* The backdrop: a return to a chapter over its opening picture (G4); otherwise course home, drawn under the veil and woken by the press. */
@@ -378,6 +382,7 @@ SF.engine = (function () {
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
+    moved = Math.max(moved, Date.now() + (HOLD ? 400 : 0)); drawn = performance.now();   // counted again from the drawn screen: a second click that waited in the queue while it drew still moves nothing (SH-25)
     SF.preload.from(i);   // the pictures still to fetch, in order from this screen, after this screen's own (LMS-24)
   }
   /* Two screens in the same place, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). Both of
@@ -496,8 +501,8 @@ SF.engine = (function () {
     boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
     problems: [], check: checkAll, limits: LIMITS, texts: texts, langTag: LANG,
     go: go, home: home,
-    next: function () { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
-    back: function () { if (pager && pager.back) { if (!held()) pager.back(); return; } if (Date.now() < moved) return; go(cur - 1); },
+    next: function (t) { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved || tooSoon(t)) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    back: function (t) { if (pager && pager.back) { if (!held()) pager.back(); return; } if (Date.now() < moved || tooSoon(t)) return; go(cur - 1); },
     lead: function () { if (pager && pager.lead && !held()) pager.lead.fn(); },   // the pager's text button (ctx.pager)
     to: function (n) { if (pager && pager.to && !held()) pager.to(n); },   // a header button data-act="to" (ctx.pager)
     openChapter: function (ch) { var f = first(ch); if (f > -1 && chapterState(ch) !== 'locked') go(chapterState(ch) === 'current' ? Math.max(f, Math.min(S().m, last(ch))) : f); },
@@ -545,7 +550,7 @@ SF.engine = (function () {
     leave: function () {
       SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
       SF.chrome.hideChrome(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
-      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
+      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}
     }

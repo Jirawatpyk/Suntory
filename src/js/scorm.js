@@ -84,6 +84,9 @@ SF.scorm = (function () {
     get learner() { return learner; },   // the learner's name as the LMS gives it, "Last, First" turned round ('' when there is none)
     /* True when the course was opened by something else (in a frame or a pop-up) and no LMS answered: nothing will be recorded. */
     get orphan() { var inside = false; try { inside = window.parent !== window || !!window.opener; } catch (e) { inside = true; } return mock && inside && !window.COURSE_PREVIEW; }, get log() { return logLines; },
+    /* Nothing of this visit reaches the learning platform, and the notice says so (LMS-19, LMS-21): the LMS refused the session, or there is
+       none to be found though something else opened the course. No screen then says progress is saved. Review mode has words of its own (LMS-23). */
+    get unrecorded() { return refused || this.orphan; },
     /* Start the session. Returns { ok, name, entry, suspend }. The course is "incomplete" from the first launch. */
     init: function (opts) {
       onError = opts && opts.onSaveError;

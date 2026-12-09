@@ -111,7 +111,7 @@ SF.chrome = (function () {
     var rows = [['arrow-right', 'Next and Back', 'Next becomes available when the screen is done.'], ['rotate-ccw', 'Replay', 'Play this screen again from the start. Your answers stay as they are.'],
       ['pause', 'Pause', 'Stops everything that is playing: the voice-over, music and motion.'], ['volume-2', 'Sound', 'Mute turns all sound off and subtitles on, and they stay on until you unmute.'],
       ['captions', 'Subtitles', 'On by default. Your choice is remembered.'], ['menu', 'Chapters', 'See your progress, go back to a chapter you’ve done, or return to course home.'],
-      ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : 'Saves your place. Next time you start where you left off.']];
+      ['log-out', 'Leave course', SF.scorm.viewOnly ? 'Ends this review visit.' : SF.scorm.unrecorded ? 'Ends this visit. Nothing from it is recorded.' : 'Saves your place. Next time you start where you left off.']];
     /* Style guide HelpDialog v2.4: the controls three to a row (two on a tablet, one on a phone), then Background music beside Using a keyboard
        (left out on a phone), with Feedback sounds under it (board "Feedback sounds", S7), then saving and support. It fits 1280 × 720 with no scroll (SH-32). */
     dialog('dlg-help', 'sf-dialog--wide',
@@ -120,7 +120,7 @@ SF.chrome = (function () {
       '<div class="sf-help__music"><span><b id="hs-l">Feedback sounds</b><span id="hs-d">Short sounds when you answer. Your choice is remembered.</span></span><button type="button" class="sf-toggle" data-sounds aria-labelledby="hs-l" aria-describedby="hs-d" aria-pressed="' + !SF.state.soundsOff + '">' + (SF.state.soundsOff ? 'Off' : 'On') + '</button></div></div>' +
       '<div class="sf-help__kb"><h3 class="sf-h3">Using a keyboard</h3><ul class="sf-help__keys"><li><span><span class="sf-kbd">Tab</span> moves to the next button or answer.</span></li><li><span><span class="sf-kbd">Enter</span><span class="sf-kbd">Space</span> chooses it.</span></li>' +
       '<li><span><span class="sf-kbd"><span aria-hidden="true">↑</span><span class="sf-visually-hidden">Up arrow</span></span><span class="sf-kbd"><span aria-hidden="true">↓</span><span class="sf-visually-hidden">Down arrow</span></span> moves between answers in a question.</span></li><li><span><span class="sf-kbd">Esc</span> closes this window.</span></li></ul></div></div>' +
-      '<p class="sf-small" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : 'Your progress is saved as you go.') + ' If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
+      '<p class="sf-small" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : SF.scorm.unrecorded ? 'Nothing from this visit is recorded.' : 'Your progress is saved as you go.') + ' If something doesn’t work, contact the ' + h(COURSE.helpContact) + '.</p>',
       '', 'How this course works');
     var mb = $('dlg-help').querySelector('[data-music]');   // Background music: on or off, kept with the other preferences (AU-25)
     mb.addEventListener('click', function () { var off = !SF.state.musicOff; SF.state.musicOff = off; SF.state.save(); SF.music.setOff(off); mb.setAttribute('aria-pressed', String(!off)); mb.textContent = off ? 'Off' : 'On'; });
@@ -131,7 +131,7 @@ SF.chrome = (function () {
   function openLeave() {
     var ch = SF.engine.currentChapterLabel();
     var d = dialog('dlg-leave', '',
-      '<h2 id="dlg-leave-t" class="sf-h2">Leave the course?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This review visit ends. Nothing from it is recorded.' : 'Your progress is saved. You’ll start from ' + h(ch) + ' next time.') + '</p>',
+      '<h2 id="dlg-leave-t" class="sf-h2">Leave the course?</h2><p class="sf-body" style="color:var(--sf-fg-muted)">' + (SF.scorm.viewOnly ? 'This review visit ends. Nothing from it is recorded.' : SF.scorm.unrecorded ? 'This visit ends. Nothing from it is recorded.' : 'Your progress is saved. You’ll start from ' + h(ch) + ' next time.') + '</p>',
       '<button class="sf-btn sf-btn--secondary" autofocus>Stay</button><button type="button" class="sf-btn sf-btn--primary" data-go>Leave course</button>');
     d.querySelector('[data-go]').addEventListener('click', function () { d.close(); SF.engine.leave(); });
   }
@@ -219,8 +219,8 @@ SF.chrome = (function () {
     if (act === 'chapters') openChapters();
     else if (act === 'help') openHelp();
     else if (act === 'leave') openLeave();
-    else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
-    else if (act === 'back') SF.engine.back();
+    else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(e.timeStamp); }   // when the press was made (SH-25)
+    else if (act === 'back') SF.engine.back(e.timeStamp);
     else if (act === 'lead') SF.engine.lead();
     else if (act === 'to') SF.engine.to(+b.getAttribute('data-to'));   // a header button of a screen's pager (ctx.pager): the review's ReviewRail
     else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce(SUBS_WHY + '.'); b.classList.remove('is-tip-off'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
