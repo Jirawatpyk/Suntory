@@ -219,7 +219,7 @@ SF.chrome = (function () {
     if (act === 'chapters') openChapters();
     else if (act === 'help') openHelp();
     else if (act === 'leave') openLeave();
-    else if ((act === 'next' || act === 'back') && e.detail > 1) return;   // the second click of a double click, however late it runs (a screen slow to draw): one screen only (SH-25)
+    else if ((act === 'next' || act === 'back') && SF.engine.tooSoon(e.timeStamp)) return;   // made while the screen was drawing, or within 0.4 s of it: one screen only (SH-25)
     else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
     else if (act === 'back') SF.engine.back();
     else if (act === 'lead') SF.engine.lead();

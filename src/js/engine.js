@@ -6,7 +6,7 @@ SF.templates = {};
 SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
-      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
+      HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0, drawn = -Infinity,   // ms; see primary()
       CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   function S() { return SF.state.data; }
   /* The result screen (T06), a failed attempt, and the retake: shared by the result, course home after a fail (HomeResult) and the Chapters list. */
@@ -345,7 +345,7 @@ SF.engine = (function () {
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
-    moved = Math.max(moved, Date.now() + (HOLD ? 400 : 0));   // counted again from the drawn screen: a second click that waited in the queue while it drew still moves nothing (SH-25)
+    moved = Math.max(moved, Date.now() + (HOLD ? 400 : 0)); drawn = performance.now();   // counted again from the drawn screen: a second click that waited in the queue while it drew still moves nothing (SH-25)
     SF.preload.from(i);   // the pictures still to fetch, in order from this screen, after this screen's own (LMS-24)
   }
   /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
@@ -470,6 +470,9 @@ SF.engine = (function () {
     problems: [], check: checkAll, limits: LIMITS, texts: texts, langTag: LANG,
     go: go, home: home,
     next: function () { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
+    /* A press made (its event's timeStamp, on the same clock as performance.now()) before the screen had drawn, or within 0.4 s after: a
+       click that waited in the queue while a slow screen drew is judged by when it was made, not by when it runs (SH-25). */
+    tooSoon: function (t) { return HOLD > 0 && t < drawn + 400; },
     back: function () { if (pager && pager.back) { if (!held()) pager.back(); return; } if (Date.now() < moved) return; go(cur - 1); },
     lead: function () { if (pager && pager.lead && !held()) pager.lead.fn(); },   // the pager's text button (ctx.pager)
     to: function (n) { if (pager && pager.to && !held()) pager.to(n); },   // a header button data-act="to" (ctx.pager)
