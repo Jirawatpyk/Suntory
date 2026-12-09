@@ -89,7 +89,7 @@ SF.engine = (function () {
       '<h1 id="gate-t" class="sf-title t-gate__row">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place t-gate__row">We’ve kept your place in ' + label(place) + '.</p>' : '') +
       '<ul class="sf-start__list t-gate__list">' +
       row('volume-2', 'Turn your sound on, or use subtitles. Background music can be switched off in Help.') +
-      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : SF.scorm.unrecorded ? 'This visit isn’t connected to the learning platform: nothing is recorded.' : 'Your progress is saved as you go.')) +
+      row('clock', time + (SF.scorm.viewOnly ? 'This is a review visit: nothing is recorded.' : SF.scorm.unrecorded ? 'Nothing from this visit is recorded.' : 'Your progress is saved as you go.')) +
       row('check', 'Pass mark for the final assessment: ' + Math.round(SF.scorm.passMark * 100) + '%.') + '</ul>' +
       '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg t-gate__row" id="gate-go">' + (place !== null ? 'Resume ' + resumeName(place) : restored ? 'Resume course' : 'Open the course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button></section></div>';
     /* The backdrop: a return to a chapter over its opening picture (G4); otherwise course home, drawn under the veil and woken by the press. */
