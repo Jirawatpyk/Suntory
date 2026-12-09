@@ -194,7 +194,7 @@ SF.engine = (function () {
       '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset(hm.still) + '" alt="Erica, Senior Accounts Officer">' +
       '<div class="sf-hero__content">' + (fail !== null ? '' : complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
-      '<h1 id="home-t" class="sf-h1"' + (SF.motion.on() && fail === null ? ' aria-label="' + h(hm.headline) + '"' : '') + '>' + (fail !== null ? h(hm.headline) : SF.motion.words(hm.headline, hm.mark)) + '</h1>' +
+      '<h1 id="home-t" class="sf-h1">' + (fail !== null ? h(hm.headline) : SF.motion.words(hm.headline, hm.mark)) + '</h1>' +
       (fail !== null ? hres() : '<p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>') +
       (complete || fail !== null ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
         '<button type="button" class="sf-icon-btn" aria-label="Replay" data-act="replay">' + ic('rotate-ccw') + '</button>' +
