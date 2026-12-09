@@ -536,7 +536,7 @@ SF.engine = (function () {
       SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound'); SF.chrome.announce('');   // nothing left in the live region to be read after the card ("You can continue." was the closing screen's)
       if (SF.scorm.viewOnly) {
         theme(false);
-        setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">You can close this window.</p></section>');
+        setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">You’ve left the review.</h1><p class="sf-body">Nothing from this visit is recorded. You can close this window.</p></section>');
       } else {
         theme(true);
         var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
@@ -553,7 +553,7 @@ SF.engine = (function () {
     leave: function () {
       SF.audio.stop(); SF.music.screen(null); SF.state.save(); SF.scorm.finish(true); theme(false);
       SF.chrome.hideChrome(); SF.chrome.infoGone(); SF.chrome.clearNotice('sound');   // a notice about the screen just left has no place on the goodbye screen (a failed save stays)
-      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">You can close this window.</p></section>');
+      setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="sf-panel sf-start" aria-labelledby="bye-t"><h1 id="bye-t" class="sf-title">' + (SF.scorm.viewOnly ? 'You’ve left the review.' : SF.scorm.unrecorded ? 'You’ve left the course.' : 'Your progress is saved.') + '</h1><p class="sf-body">' + (SF.scorm.viewOnly ? 'Nothing from this visit is recorded. ' : '') + 'You can close this window.</p></section>')   // review: the notice has gone by now (LMS-23), so the screen says it;
       focusMain();
       try { if (window.top === window) window.close(); } catch (e) {}
     }
