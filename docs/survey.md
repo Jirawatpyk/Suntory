@@ -31,8 +31,8 @@ The course has every screen the storyboard asks for. There are 57 screens and no
 | 0 Welcome | VO script only | Course home, shell (`course.js:46`) | 1 / 1 (C0-01) | 1 |
 | 1 Fraud isn't always obvious | Opening; four colleagues; who is it; reveal; bridge | `c1-intro` (intro), `c1-who` (character) | 9 / 9 | 9 |
 | 2 Why good people commit fraud | Opening; triangle; question; feedback and ACFE figure | `c2-intro`, `c2-triangle`, `c2-ask` (triangle) | 9 / 9 | 9 |
-| 3 Review and approval | Opening; principles; inbox; requests A–C; key message | `c3-intro`, `c3-bridge` (chain), `c3-inbox` (desk), `c3-key` (routine) | 9 / 9 | 0 |
-| 4 Meet Erica | Opening; Erica introduced | `c4-intro`, `c4-meet`, `c4-trust` (meet) | 5 / 5 | 0 |
+| 3 Review and approval | Opening; principles; inbox; requests A–C; key message | `c3-intro`, `c3-bridge` (chain), `c3-inbox` (desk), `c3-key` (routine) | 9 / 9 | 9 |
+| 4 Meet Erica | Opening; Erica introduced | `c4-intro`, `c4-meet`, `c4-trust` (meet) | 5 / 5 | 5 |
 | 5 Red flags | Opening; six moments; reflection; clue hunt and "Would you raise a concern?"; debrief | `c5-intro`, `c5-scene-1`…`6` (scene), `c5-reflect` (reflect), `c5-hunt` (hunt), `c5-debrief` (debrief) | 13 / 13 | 0 |
 | 6 Case studies | Opening; bridge; cases 1–3 | `c6-intro`, `c6-bridge` (scene), `c6-case-1`…`3` (case) | 9 / 9 | 0 |
 | 7 Everyday decisions | Opening; five votes; in short | `c7-intro`, `c7-vote-1`…`5` (vote), `c7-summary` (summary, in `vote.js`) | 7 / 7 | 0 |
@@ -40,7 +40,7 @@ The course has every screen the storyboard asks for. There are 57 screens and no
 | Final Assessment | 10 questions, result | `a-intro` (assessintro), `a-q1`…`a-q10` (question), `a-result` (result) | none (on-screen only) | – |
 | Final Takeaways | Five bullets | `t-takeaways` (takeaways) | 3 / 3 (C9-01 to C9-03) | 0 |
 | Closing | VO script only (C9-04) | `z-closing` (closing) | 1 / 1 | 0 |
-| **Total** | | **57 screens, 24 templates** | **78 / 78** | **19 / 78** |
+| **Total** | | **57 screens, 24 templates** | **78 / 78** | **33 / 78** |
 
 Notes:
 
@@ -53,9 +53,9 @@ Notes:
 
 What stands between today's course and a package for MySU and for Suntory's review. Each item names who it waits on.
 
-1. **Recordings: 59 of 78 lines** (C3-01 to C9-04). *Waits on: the project lead (recording schedule).*
+1. **Recordings: 45 of 78 lines** (C5-01 to C9-04). Chapters 3 and 4 were recorded on 9 Dec 2026 (`../Audio/2026-12-09_VO_R1_C01-04`). *Waits on: the project lead (recording schedule).*
    - Lines without a file run on a 140 wpm word clock (`src/js/audio.js:20-22`).
-   - Seven masters already delivered are kept in `../Audio/2026-12-08_ENUK_Voices/` until their chapters are recorded: C4-03, C5-02, C5-06, C5-08, C6-02, C6-07 and C8-06.
+   - Six masters already delivered are kept in `../Audio/2026-12-08_ENUK_Voices/` until their chapters are recorded: C5-02, C5-06, C5-08, C6-02, C6-07 and C8-06 (C4-03 is in, from the 9 Dec folder). `tools/vo.cjs` measures C5-06 at about 290 words a minute over its speech, above its limit of 260 for a short line: listen to it before its batch.
    - With each batch: `/vo-import`, then AU-11 by ear, and CA-09 (the case points, figure and lesson still arrive with their words).
    - The VO script v1.2 is not signed off (`docs/sources.md:10`).
 2. **Visible placeholders.** *Waits on: Suntory.*
@@ -104,6 +104,7 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - **Done, #142.** ~~A session the LMS refused, or an orphan launch, still says progress is saved.~~ The start gate's row ("Your progress is saved as you go.", `src/js/engine.js:92`), Help (`src/js/chrome.js:123`), the Leave dialog ("Saves your place", `chrome.js:114, 134`) and the goodbye screen (`engine.js:519`) check only review mode, while the notice above says nothing will be recorded (LMS-19, LMS-21). The fix needs new on-screen words, a DxT draft for Suntory. Found by scorm-tester on PR #139.
    - **In review mode the review notice is read out again whenever a warning clears.** `clearNotice` puts the review status back with a new `role="status"` (`chrome.js:506`), so a screen reader hears "You're viewing this course in review mode…" a second time: after a save recovers, and since #138 when sound comes back. Possible fix: restore it without re-announcing. Found by the a11y review of PR #138.
    - **Two stray `}` in `src/css/course.css` (after the phone header block, about line 573) drop the rule after them.** `.sf-header__slot { display: flex; align-items: center; gap }` never applies, so a screen's lent header slot lays its children out in block flow. Removing the braces brings the rule to life, which changes how the slot looks: check it against the Course shell board first. Found by the CSS tidy (branch `chore/course-css-tidy`).
+   - **The live region against a recorded voice (AU-30), in every chapter that reads feedback out (Chapters 1 to 3).** Found by the a11y review of the Chapter 3 and 4 voice-over (9 Dec). What is decided when a line starts is not revisited: a learner who mutes part-way through a recorded line, or whose recording fails then, hears neither the rest of it nor a reading of it (the subtitle still shows it). And the on-screen-only part (c3-inbox's principles and unspoken steps, c2-ask's fact) is read out as the voice starts, so a screen reader speaks over the voice for the line's length; it could come when the line ends, with "Open the next request.". One rule for all three templates, so decided for the course, not in the voice-over PR.
 
 ## 3. Carried over
 
@@ -121,7 +122,7 @@ Every item the survey of 1 Dec 2026 left open, with its state on 0efc77b. "Done"
 | Change 7, `config.js` names `build.cjs` | Done 5 Dec |
 | Change 7, the English " Pause. " join | Open, smaller: it is now in the data check that the parts of a request add up to its VO line (`src/js/templates/desk.js:90`), not in shown text. §6 |
 | Change 7, inbox `why` repeats the VO | Done: `why` is now optional and used once (`ch3.js:80`), only where it is the start of the line (`desk.js:23`) |
-| §3, all 78 VO lines | Open: §2 item 1 (19 recorded) |
+| §3, all 78 VO lines | Open: §2 item 1 (33 recorded) |
 | §3, BG-02, BG-03, BG-05, BG-07, BG-09 | Done: `bg02-*`, `bg03-*`, `bg-meeting-room`, `bg-warehouse`, `bg-corridor` in `src/media/img` |
 | §3, Erica E-04 to E-06 | Done: `erica-e04` to `erica-e06` (and E-07 for c3-key, PR #120) |
 | §3, Erica E-03 (sad) | Dropped: E-03 is not used. The Chapter 8 board (approved 6 Dec) ends on the empty desk (BG-03) |
@@ -227,7 +228,7 @@ Not proposed: a bundler or module loader (CLAUDE.md), or splitting the `SF.*` gl
 
 | Asset | State | Who supplies |
 | --- | --- | --- |
-| VO C3-01 to C9-04 (59 lines) | Not recorded; seven masters waiting in `../Audio` | Project lead (recording) |
+| VO C5-01 to C9-04 (45 lines) | Not recorded; six masters waiting in `../Audio` | Project lead (recording) |
 | Suntory logo (LG-01) | Placeholder | Suntory |
 | Speak Up hotline number and QR code | Placeholders | Suntory |
 | Help contact | Placeholder "MySU helpdesk" | Suntory |

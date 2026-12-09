@@ -1,0 +1,14 @@
+# Netlify: the course as a plain website, for a demo or a review outside MySU. No build step: the course is plain files in src/.
+# Outside an LMS the course uses its mock LMS (src/js/scorm.js), which keeps progress in the learner's browser and reports nothing.
+# Opened as a page of its own it shows no LMS notice; set inside another site's frame it would say progress is not recorded,
+# unless config.js sets window.COURSE_PREVIEW = true (as the public Preview does).
+# The packages for MySU are still the SCORM zips from `npm run build`.
+
+[build]
+  publish = "src"
+
+# Anyone with the link can open the site, so search engines are asked not to list it (the client's content, a VO script not yet signed off).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

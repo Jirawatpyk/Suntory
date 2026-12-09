@@ -10,7 +10,8 @@ The first batch (C0-01, Chapters 1 and 2; PR #121) worked this way. Spoken words
 
 ## 0. Before you start
 
-- **The masters stay outside the repo**, in `../Audio/<date>_ENUK_Voices` (one folder per talent). They are only read. `docs/sources.md` says where they are.
+- **The masters stay outside the repo**, in a dated folder in `../Audio`: one folder per talent (`2026-12-08_ENUK_Voices`) or one flat folder with the speaker as a suffix (`2026-12-09_VO_R1_C01-04`, `C4-02_Erica.mp3`); `vo.cjs` reads both. They are only read. `docs/sources.md` says where they are.
+- **A folder may repeat lines already in.** Compare each master with the last batch's (`cmp`) and convert only the new or changed ones.
 - **Ask the user which lines go in** when the folder holds more than one chapter. Import whole screens only: on a screen with some lines recorded and some not, some lines are spoken and the others pass in silence, timed by their words.
 - **List the lines per screen** from `src/data/chN.js` (`sc.vo`, `sc.ask`, the feedback lines). Check each ID is in the script fixture and that its talent matches the script's speaker.
 - Branch `feat/vo-<chapters>` from an up-to-date `main`. Needs `ffmpeg` and `ffprobe` on the PATH.

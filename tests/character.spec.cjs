@@ -31,8 +31,9 @@ test('the four are introduced under the strip; the panels wait; the person intro
   await hold(page); await goTo(page, ID);
   const opened = await page.evaluate(() => {
     const c = document.querySelector('.t-wd__panel'); c.click();
+    // the heading, with motion: its text once, hidden (what a screen reader reads), and the words; without: its text
     const h1 = document.querySelector('#main h1'), lead = document.querySelector('.t-wd__lead'), g = document.querySelector('.t-wd__panels');
-    return { saved: __course.state.data.a['c1-who'] || '', h1: h1.getAttribute('aria-label'), words: h1.textContent.replace(/\s+/g, ' ').trim(), h1Seen: getComputedStyle(h1).opacity !== '0', focus: document.activeElement === h1,
+    return { saved: __course.state.data.a['c1-who'] || '', h1: (h1.querySelector('.sf-visually-hidden') || h1).textContent, words: (h1.querySelector('.t-word') ? [...h1.querySelectorAll('.t-word')].map(w => w.textContent).join(' ') : h1.textContent).replace(/\s+/g, ' ').trim(), h1Seen: getComputedStyle(h1).opacity !== '0', focus: document.activeElement === h1,
       lead: lead.textContent, leadSeen: lead.getBoundingClientRect().width > 2, names: [...document.querySelectorAll('.t-wd__name')].map(e => e.textContent).join(),
       dis: c.getAttribute('aria-disabled'), why: c.getAttribute('aria-describedby'), status: document.getElementById('ftr-status').textContent, group: g.getAttribute('role') + ' ' + g.getAttribute('aria-labelledby'), kind: c.matches('button') };
   });

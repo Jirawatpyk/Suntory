@@ -55,8 +55,11 @@ test('Chapter 1 plays from its recordings: C1-01 at its own length, then C1-02 a
 test('a recording that fails warns; the warning goes when a recording plays again, and stays while none does @AU-12 @SH-27', async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize(SIZES.desktop); await watchPlays(page);
-  /* C4-01 is listed as recorded but has no file: its line fails (as a missing upload would); Chapter 1's files are real */
-  await page.addInitScript(() => { let list; Object.defineProperty(window, 'COURSE_AUDIO', { get: () => list, set: v => { list = v.concat('C4-01'); } }); });
+  /* C4-01 is recorded but its file is asked for under a name that does not exist: its line fails (as a missing upload would); c4-trust's
+     lines are taken off the list, so that screen has no recording; Chapter 1's files are real */
+  await page.addInitScript(() => { let list; Object.defineProperty(window, 'COURSE_AUDIO', { get: () => list, set: v => { list = v.filter(id => !/^C4-0[45]$/.test(id)); } });
+    const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, get: d.get, set(v) { d.set.call(this, String(v).replace(/C4-01\.mp3$/, 'missing-C4-01.mp3')); } }); });
   const errors = await openCourse(page, '');
   await page.click('#gate-go'); await goTo(page, 'c4-meet');
   const notice = () => page.evaluate(() => document.querySelector('#notice').textContent.trim());
@@ -114,4 +117,67 @@ test('Chapter 2\'s verdict is not read into the live region while its recording 
   expect(on.live).toContain('Source:');   // what is not spoken (the fact) is still read out
   expect(muted.live).toMatch(/That’s right\.|Not quite\./); expect(muted.live).toContain('Strong internal controls');
   expect([...on.errors, ...muted.errors]).toEqual([]);
+});
+
+test('Chapters 3 and 4 play from their recordings: C3-08 at its own length, then C3-09 as it ends; C4-01, then Erica and the colleague @AU-11 @AU-16', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go'); await goTo(page, 'c3-key');
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-08' && v.ok), null, { timeout: 10000 });
+  const sub = () => page.evaluate(() => ((document.querySelector('.sf-subtitle:not([hidden])') || {}).textContent || '').trim());
+  const t1 = Date.now(), one = await page.evaluate(() => window.__el.duration), s1 = await sub();
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-09' && v.ok), null, { timeout: 15000 });
+  const gap = (Date.now() - t1) / 1000; await page.waitForTimeout(300); const s2 = await sub();
+  expect(s1).toContain('An approval means'); expect(s2).toContain('Now, meet someone');   // each line's own subtitle
+  expect(Math.abs(one - 5.49)).toBeLessThan(0.15);   // the element holds C3-08's own file (tools/vo.cjs: 5.49 s)
+  expect(gap).toBeGreaterThan(4.9); expect(gap).toBeLessThan(7);   // C3-09 starts as C3-08 ends
+  await goTo(page, 'c4-meet');
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C4-01' && v.ok), null, { timeout: 10000 });
+  expect(Math.abs(await page.evaluate(() => window.__el.duration) - 9.30)).toBeLessThan(0.15);
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C4-03' && v.ok), null, { timeout: 25000 });
+  expect(await page.evaluate(() => window.__vo.map(v => v.file).filter(f => /^C4-/.test(f)))).toEqual(['C4-01', 'C4-02', 'C4-03']);
+  expect(await page.evaluate(() => ({ notice: document.querySelector('#notice').textContent.trim(), err: window.__vo.filter(v => v.err && !/AbortError/.test(v.err)).length }))).toEqual({ notice: '', err: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 3\'s inbox feedback is not read into the live region while its recordings are heard, and is read out when muted; the principles still are @AU-30 @AU-11', async ({ browser }) => {
+  test.setTimeout(90000);
+  /* the first request already decided (Approve, the wrong call): 'decide' approves the second, which plays C3-04 then C3-06; 'return'
+     opens the first again, which plays C3-05 alone, so its "Let’s look at that again." is read out */
+  const run = async (mute, mode) => {
+    const page = await browser.newPage({ viewport: SIZES.desktop }); await watchPlays(page);
+    const errors = await openCourse(page, '');
+    await page.click('#gate-go');
+    if (mute) await page.locator('#hdr [data-act="mute"], .sf-hero__player [data-act="mute"]').first().click();
+    await page.evaluate(() => { __course.state.data.a['c3-inbox'] = 'a--'; });
+    await goTo(page, 'c3-inbox');
+    if (mode === 'decide') { await page.locator('[data-choice="a"]:not([aria-disabled])').first().click({ timeout: 15000 }); await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-06'), null, { timeout: 15000 }); }
+    else { await page.locator('.sf-mailrow[data-row="0"]').click({ timeout: 15000 }); await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-05'), null, { timeout: 15000 }); }
+    await page.waitForTimeout(800);
+    const r = await page.evaluate(() => ({ live: document.getElementById('live').textContent, plays: window.__vo.map(v => v.file).filter(f => /^C3-/.test(f)) }));
+    await page.close(); return { ...r, errors };
+  };
+  const on = await run(false, 'decide'), muted = await run(true, 'decide'), back = await run(false, 'return'), backMuted = await run(true, 'return');
+  expect(on.plays).toEqual(['C3-04', 'C3-06']);   // the prefix and the feedback play from their recordings
+  expect(on.live).not.toContain('Let’s look at that again'); expect(on.live).not.toContain('A senior colleague’s endorsement');
+  expect(on.live).toContain('Principles: Keep incompatible duties separate');   // what is not spoken is still read out
+  expect(muted.live).toContain('Let’s look at that again.'); expect(muted.live).toContain('A senior colleague’s endorsement'); expect(muted.live).toContain('Principles:');
+  expect(back.plays).toEqual(['C3-05']);   // a return replays the feedback line only
+  expect(back.live).toContain('Let’s look at that again.'); expect(back.live).not.toContain('Confirming goods received');   // the prefix is not played, so it is read out
+  expect(back.live).toContain('Check the delivery.');   // C3-05 does not say its steps: they are read out after it
+  expect(backMuted.live).toContain('Confirming goods received');
+  expect([...on.errors, ...muted.errors, ...back.errors, ...backMuted.errors]).toEqual([]);
+});
+
+test('a Chapter 3 cue lands on its recorded second, not its even share: the independent check arrives at 19.53 s into C3-01 @AU-16 @AU-11', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go'); await goTo(page, 'c3-bridge');
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C3-01' && v.ok), null, { timeout: 10000 });
+  /* read the recording's own position the moment the part turns on: the even clock would put it at 0.52 of 36.28 s, about 18.9 s */
+  const at = await page.waitForFunction(() => document.querySelector('[data-duty="ind"]').classList.contains('is-on') && window.__el.currentTime, null, { polling: 'raf', timeout: 40000 }).then(h => h.jsonValue());
+  expect(at).toBeGreaterThan(19.35); expect(at).toBeLessThan(19.9);
+  expect(errors).toEqual([]);
 });

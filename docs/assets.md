@@ -10,14 +10,14 @@ Every picture, recording and sound the course uses, with its state and who suppl
 | Backgrounds | 8 | 8 | – |
 | Scene pictures (chapter scenes, the triangle, the votes, the questions, the takeaways) | 32 | 32 | – |
 | Other (logo, hotline and QR code, icons, font) | 4 | 2 | the logo and the hotline details, from Suntory |
-| Voice-over lines | 78 (1,480 words) | 19 in the course | 59: 7 delivered and waiting for their chapters, 52 not recorded |
+| Voice-over lines | 78 (1,480 words) | 33 in the course | 45: 6 delivered and waiting for their chapters, 39 not recorded |
 | Music and room tone | 4 | 4 | – |
 | UI sounds | 4 | 4 | – |
 
 **Still to come, and from whom:**
 
-- **The recording:** voice-over C3-01 to C9-04 (59 lines).
-  - Seven of them (C4-03, C5-02, C5-06, C5-08, C6-02, C6-07, C8-06) were delivered on 8 Dec and wait for their chapters.
+- **The recording:** voice-over C5-01 to C9-04 (45 lines).
+  - Six of them (C5-02, C5-06, C5-08, C6-02, C6-07, C8-06) were delivered on 8 Dec and wait for their chapters.
   - Each batch goes into the course with `/vo-import`, then AU-11 and CA-09 by ear.
 - **Suntory:** the logo (LG-01), the Speak Up hotline number and QR code (SU-01), and the help contact. Until then the course shows dashed placeholders.
 - **The user:** Jamie's Chapter 1 picture (C1-J), remade with her card turned in, or kept as it is.
@@ -92,8 +92,9 @@ All in `src/media/img/` as WebP, clips in `src/media/video/`. A picture "in dept
 | Lines | State |
 | --- | --- |
 | C0-01, C1-01 to C1-09, C2-01 to C2-09 (19) | In the course (8 Dec 2026) |
-| C4-03, C5-02, C5-06, C5-08 (colleague, manager), C6-02 (Ryan), C6-07 (Alex), C8-06 (investigator) (7) | Recorded; masters in `../Audio/2026-12-08_ENUK_Voices/OtherCharacters/`, imported with their chapters |
-| Every other line of C3 to C9 (52) | Not recorded |
+| C3-01 to C3-09, C4-01 to C4-05 (14) | In the course (9 Dec 2026; masters in `../Audio/2026-12-09_VO_R1_C01-04/`) |
+| C5-02, C5-06, C5-08 (colleague, manager), C6-02 (Ryan), C6-07 (Alex), C8-06 (investigator) (6) | Recorded; masters in `../Audio/2026-12-08_ENUK_Voices/OtherCharacters/`, imported with their chapters |
+| Every other line of C5 to C9 (39) | Not recorded |
 
 The Sheet's "Voice-over" tab lists every line with its speaker, talent and word count.
 

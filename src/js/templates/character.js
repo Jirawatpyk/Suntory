@@ -68,7 +68,7 @@
       function role(r) { return r.split(' · ').map(function (x, i) { return i ? '<span class="t-wd__dept"><span class="sf-visually-hidden">, </span>' + h(x) + '</span>' : h(x); }).join(''); }
       ctx.main.innerHTML = '<div class="t-wd' + (first ? ' is-first' : ' is-met-all') + '">' +
         '<div class="t-wd__top">' + (sc.lead ? '<span class="t-wd__lead sf-eyebrow sf-eyebrow--lg" aria-hidden="true">' + h(sc.lead) + '</span>' : '') +
-        '<h1 id="who-q" class="t-wd__q" aria-label="' + h(sc.question) + '">' + SF.motion.words(sc.question) + '</h1></div>' +
+        '<h1 id="who-q" class="t-wd__q">' + SF.motion.words(sc.question) + '</h1></div>' +
         '<div class="t-wd__stage"><div class="t-wd__panels" role="group" aria-labelledby="who-q">' + sc.people.map(function (p, k) {
           return '<button type="button" class="t-wd__panel" data-k="' + k + '" aria-pressed="false">' + scene(p) +
             '<span class="t-wd__badge"><span class="t-wd__tags" aria-hidden="true"></span>' +

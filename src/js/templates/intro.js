@@ -2,8 +2,9 @@
    intro, the picture (img: the chapter's place) and the character (who, optional) come from COURSE.chapters. The card fills the screen.
    With a picture, the picture fills the card and the text sits on the left on the card's own colour, which fades out to the right; the
    character is on the right, close to the camera and cut at the hips. Without one, the card is plain with the wave. On a phone the picture is a band above the text.
-   Motion (MO-08; course.css "Motion"): the title arrives word by word (SF.motion.words); with motion on the heading carries its title as
-   aria-label, as words split into inline blocks can lose their spaces in a screen reader's name where a line wraps. */
+   Motion (MO-08; course.css "Motion"): the title arrives word by word (SF.motion.words); with motion on the heading holds the title once,
+   visually hidden, for screen readers, and the words are hidden from them, as words split into inline blocks can lose their spaces where a
+   line wraps (MO-03). */
 SF.templates.intro = {
   layout: 'story', mainClass: 't-main--intro',
   check: function (sc, stop) {
@@ -16,7 +17,7 @@ SF.templates.intro = {
       (ch.img ? '<div class="t-intro__pic" aria-hidden="true">' + SF.img(ch.img, ch.crop) + (ch.who ? '<img class="t-intro__who" src="' + SF.asset(ch.who) + '" alt="">' : '') + '</div>' : '') +
       '<section class="sf-chapter-intro t-intro__text" aria-labelledby="ci-t">' + (ch.img ? '' : SF.WAVE) +
       '<span class="sf-chapter-intro__num" aria-hidden="true">' + ch.n + '</span><span class="sf-eyebrow">Chapter ' + ch.n + ' of ' + COURSE.chapters.length + '</span>' +
-      '<h1 id="ci-t" class="sf-h1"' + (SF.motion.on() ? ' aria-label="' + h(ch.title) + '"' : '') + '>' + SF.motion.words(ch.title) + '</h1>' + (ch.intro ? '<p class="sf-lead t-intro__lead">' + h(ch.intro) + '</p>' : '') +
+      '<h1 id="ci-t" class="sf-h1">' + SF.motion.words(ch.title) + '</h1>' + (ch.intro ? '<p class="sf-lead t-intro__lead">' + h(ch.intro) + '</p>' : '') +
       '<div class="sf-chapter-intro__meta"><span class="sf-badge sf-badge--tag">' + SF.icon('clock', 'sf-icon sf-icon--sm') + ' ' + ch.min + ' min</span></div></section></div>';
     /* clip: { src, w, h } (optional): a clip of the whole picture, laid on it once and held on its last frame, in place of the push (MO-13,
        MO-08; Chapter 7, the user's clip, 5 Dec 2026); w and h are the picture's size in pixels. patch() marks the picture has-clip, so it does

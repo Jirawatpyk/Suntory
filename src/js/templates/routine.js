@@ -41,7 +41,7 @@
       }
       var rm = sc.room, room = { size: rm.size, layers: rm.layers, bg: rm.bg, crop: rm.crop, zoom: rm.zoom };
       ctx.main.innerHTML = '<div class="t-desk__room" aria-hidden="true">' + SF.surface.plate(room) + '<div class="t-desk__veil"></div></div>' +
-        '<div class="t-rt" data-subtitles><div class="t-rt__words"><h1 class="t-rt__head"' + (SF.motion.on() ? ' aria-label="' + h(l1) + '"' : '') + '>' + SF.motion.words(l1, sc.mark) + '</h1>' +
+        '<div class="t-rt" data-subtitles><div class="t-rt__words"><h1 class="t-rt__head">' + SF.motion.words(l1, sc.mark) + '</h1>' +
         (results ? '<section class="t-rt__res" aria-labelledby="rt-r"><h2 id="rt-r" class="sf-eyebrow">' + h(inbox.title) + '</h2><ul>' + results + '</ul></section>' : '') + '</div>' +
         '<div class="t-rt__card" aria-hidden="true"><div class="t-rt__req"><span class="t-rt__lines"><i></i><i></i><i></i></span>' +
           '<ul class="t-rt__checks">' + sc.checks.map(function (c, k) { return '<li style="--k:' + k + '"><span class="t-rt__cb">' + ico('check') + '</span>' + h(c) + '</li>'; }).join('') + '</ul>' +
