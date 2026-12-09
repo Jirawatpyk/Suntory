@@ -37,7 +37,7 @@ describe.each(['1.2', '2004'])('SCORM %s', (version) => {
     scorm.init();
     expect(scorm.setResult(90, true)).toBe(true);
     const before = sets(lms).length;
-    expect(scorm.setResult(40, false)).toBe(false);
+    expect(scorm.setResult(40, false)).toBe('kept');   // kept by design, not a failed save
     expect(sets(lms).length).toBe(before);
     expect(lms.store[version === '1.2' ? 'cmi.core.score.raw' : 'cmi.score.raw']).toBe('90');
   });
@@ -48,6 +48,38 @@ describe.each(['1.2', '2004'])('SCORM %s', (version) => {
     expect(scorm.viewOnly).toBe(true);
     expect(sets(lms)).toEqual([]);
     expect(lms.calls).not.toContain('commit');
+  });
+
+  test('[LMS-21] a session the LMS refused raises no save warning when a save fails, so nothing retries', () => {
+    const lms = fakeLMS(version, {}), no = () => 'false';
+    const fns = version === '1.2' ? ['LMSInitialize', 'LMSSetValue', 'LMSCommit', 'LMSFinish'] : ['Initialize', 'SetValue', 'Commit', 'Terminate'];
+    fns.forEach(f => { const real = lms.api[f]; lms.api[f] = (...a) => { real(...a); return no(); }; });
+    lms.api[version === '1.2' ? 'LMSGetLastError' : 'GetLastError'] = () => '301';
+    const errors = [];
+    const w = load({ scripts: ['js/scorm.js'], before: w => { w.COURSE_CFG = { version, passMark: 0.8 }; w[lms.name] = lms.api; } });
+    const scorm = w.SF.scorm;
+    scorm.init({ onSaveError: failed => errors.push(failed) });
+    expect(scorm.refused).toBe(true);
+    expect(scorm.save('{}', 'c1-who', 0.5)).toBe(false);   // it still tries, and says it failed
+    expect(errors).toEqual([]);   // but raises no warning, so app.js schedules no retry
+  });
+
+  test('[LMS-21] a session the LMS refused still sends: an LMS that refuses Initialize may take the data all the same', () => {
+    const lms = fakeLMS(version, {});
+    lms.api[version === '1.2' ? 'LMSInitialize' : 'Initialize'] = () => 'false';
+    const w = load({ scripts: ['js/scorm.js'], before: w => { w.COURSE_CFG = { version, passMark: 0.8 }; w[lms.name] = lms.api; } });
+    const scorm = w.SF.scorm; scorm.init();
+    expect(scorm.refused).toBe(true);
+    expect(scorm.setResult(90, true)).toBe(true);
+    expect(lms.store[version === '1.2' ? 'cmi.core.lesson_status' : 'cmi.success_status']).toBe('passed');
+  });
+
+  test('[LMS-10] a held completion is not lowered by a lower pass either; a higher one raises the score', () => {
+    const { lms, scorm } = course(version, {});
+    scorm.init(); scorm.setResult(90, true);
+    const before = sets(lms).length, raw = version === '1.2' ? 'cmi.core.score.raw' : 'cmi.score.raw';
+    expect(scorm.setResult(80, true)).toBe('kept'); expect(sets(lms).length).toBe(before); expect(lms.store[raw]).toBe('90');
+    expect(scorm.setResult(100, true)).toBe(true); expect(lms.store[raw]).toBe('100');
   });
 });
 
