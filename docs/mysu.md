@@ -42,7 +42,7 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
 
 ## Test on MySU (a person, with the MySU admin and one test learner)
 
-1. Upload the zip as a new course: accepted, no manifest error. The package is about 14.3 MB with the welcome and Chapters 1 and 2 recorded and the office room tone (1.1 MB) in (8 Dec 2026), and grows by about 1.2 MB a chapter (about 23 MB with all 78 lines): note any size limit MySU states.
+1. Upload the zip as a new course: accepted, no manifest error. The package is about 17.8 MB (18,196 KB) with the welcome and Chapters 1 to 4 recorded (9 Dec 2026; 15.7 MB before Chapters 3 and 4, whose 14 lines add 2.1 MB), and grows by about 1 MB for each minute of voice (about 25 MB with all 78 lines, if the rest average 10 s a line as Chapters 3 and 4 do): note any size limit MySU states.
 2. Launch as a test learner: the course connects to the LMS and shows the learner's name where it uses it.
 3. Go part-way, close the window, relaunch: the course resumes where the learner left, with earlier answers kept.
 4. Fail the assessment: "not passed" and the score recorded as in the table above.

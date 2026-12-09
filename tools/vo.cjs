@@ -5,8 +5,9 @@
    Two passes of ffmpeg's loudnorm (the second with the first's measurements, linear where the peaks allow). Every output is then
    measured again with the EBU R128 meter, not taken from the normaliser's report, and checked: loudness within ±1 LU of −16, true peak at
    or under −1 dBTP, length within 50 ms of the master, and a speaking rate for the script's word count (test/fixtures/vo-script-v1.2.json)
-   that a person could speak (100 to 220 words a minute once the room tone is allowed for, up to 1 s and never more than 40% of a short line):
-   a file under the wrong ID fails that.
+   that a person could speak, over the time from the first word to the last (the room tone at each end measured, not guessed): 100 to 220
+   words a minute, or up to 260 for a line of eight words or fewer, which is said briskly ("Let’s look at that again." 245, Erica's
+   "Leave it with me. I’ll sort it out." 240, both measured 9 Dec 2026). A file under the wrong ID fails that.
    Needs ffmpeg and ffprobe on the PATH. Prints one row per line and exits 1 if any check fails (the failed file is still written, to listen to). */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
@@ -22,6 +23,15 @@ function meter(f) {   // integrated loudness and true peak, as the Style guide m
   const o = ffmpegErr(['-nostats', '-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-']);
   const i = o.match(/Integrated loudness:\s+I:\s+(-?[\d.]+) LUFS/), p = o.match(/True peak:\s+Peak:\s+(-?[\d.]+) dBFS/);
   return { I: i ? +i[1] : NaN, TP: p ? +p[1] : NaN };
+}
+function spoken(f, len) {   // seconds from the first word to the last: the room tone at each end (silence under −40 dB for 0.1 s or more) left out
+  const o = ffmpegErr(['-nostats', '-i', f, '-af', 'silencedetect=noise=-40dB:d=0.1', '-f', 'null', '-']);
+  const st = [...o.matchAll(/silence_start: (-?[\d.]+)/g)].map(m => +m[1]), en = [...o.matchAll(/silence_end: ([\d.]+)/g)].map(m => +m[1]);
+  if (!st.length) return len - 2 * Math.min(0.5, 0.2 * len);   // no silence at all: room tone above −40 dB, so about 0.5 s at each end is allowed, less on a very short line
+  let a = 0, b = len;
+  if (st[0] <= 0.01 && en.length) a = en[0];
+  if (en.length < st.length || en[en.length - 1] >= len - 0.02) b = st[st.length - 1];
+  return b - a;
 }
 function master(id) {
   const ok = n => new RegExp('^' + id.replace(/[-]/g, '\\-') + '(_.*)?\\.(mp3|wav)$', 'i').test(n);
@@ -57,12 +67,12 @@ for (const id of ids) {
     encode(`loudnorm=I=${TARGET}:TP=${TP}:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`);
     after = meter(out);
   }
-  const len1 = length(out), wpm = line.words / Math.max(0.5, len1 - Math.min(1, 0.4 * len1)) * 60;   // ~0.5 s of room tone at each end (VO script); less on a very short line
+  const len1 = length(out), wpm = line.words / Math.max(0.3, spoken(out, len1)) * 60, most = line.words <= 8 ? 260 : 220;
   const fails = [];
   if (!(Math.abs(after.I - TARGET) <= 1)) fails.push('loudness');
   if (!(after.TP <= CEIL)) fails.push('true peak');
   if (!(Math.abs(len1 - len0) <= 0.05)) fails.push('length');
-  if (!(wpm >= 100 && wpm <= 220)) fails.push('speaking rate');
+  if (!(wpm >= 100 && wpm <= most)) fails.push('speaking rate');
   if (fails.length) bad++;
   rows.push([id, path.basename(src), `${before.I.toFixed(1)} → ${after.I.toFixed(1)} LUFS`, `TP ${before.TP.toFixed(1)} → ${after.TP.toFixed(1)} dBTP`,
     `${len0.toFixed(2)} → ${len1.toFixed(2)} s`, `${line.words} words, ${Math.round(wpm)} wpm`, fails.length ? 'FAIL: ' + fails.join(', ') : 'ok']);
