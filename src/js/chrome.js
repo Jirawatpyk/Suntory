@@ -219,8 +219,8 @@ SF.chrome = (function () {
     if (act === 'chapters') openChapters();
     else if (act === 'help') openHelp();
     else if (act === 'leave') openLeave();
-    else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(); }
-    else if (act === 'back') SF.engine.back();
+    else if (act === 'next') { if (b.getAttribute('aria-disabled') !== 'true') SF.engine.next(e.timeStamp); }   // when the press was made (SH-25)
+    else if (act === 'back') SF.engine.back(e.timeStamp);
     else if (act === 'lead') SF.engine.lead();
     else if (act === 'to') SF.engine.to(+b.getAttribute('data-to'));   // a header button of a screen's pager (ctx.pager): the review's ReviewRail
     else if (b.getAttribute('aria-disabled') === 'true') { if (act === 'subs') { SF.chrome.announce(SUBS_WHY + '.'); b.classList.remove('is-tip-off'); b.classList.add('is-tip'); clearTimeout(b._tip); b._tip = setTimeout(function () { b.classList.remove('is-tip'); }, 3000); } return; }   // the tip also shows on a tap, where there is no hover
