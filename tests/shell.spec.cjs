@@ -461,3 +461,27 @@ test('Course home from the Chapters menu at 1280 and 390 px: it stops the sound,
   assert.equal(checks(), 2, 'not every named check ran');
   assert.deepEqual(errors, []);
 });
+
+/* SH-25 when the next screen is slow to draw (a busy phone, a loaded runner): the second click of a double click waits in the queue while the
+   screen draws, and runs after it. The 0.4 s are counted from the drawn screen, so it still moves one screen only. */
+test('a double click on Next moves one screen also when the next screen takes long to draw @SH-25 @SH-18', async ({ browser }) => {
+  const errors = [], p = await newPage(browser, { viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+  p.on('pageerror', e => errors.push(String(e)));
+  await p.goto(courseUrl('')); await p.click('#gate-go'); await p.locator('#home-t').waitFor();   // real timing: the double-click hold is on
+  const r = await p.evaluate(() => new Promise(done => {
+    const at = id => COURSE.screens.findIndex(s => s.id === id), i = at('c1-intro'); __course.state.data.m = i + 3; __course.engine.go(i);
+    setTimeout(() => {
+      const t = SF.templates[COURSE.screens[i + 1].template], draw = t.render;
+      t.render = function () { const end = Date.now() + 700; while (Date.now() < end); t.render = draw; return draw.apply(this, arguments); };   // 0.7 s to draw
+      const next = n => document.querySelector('#ftr [data-act="next"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: n }));
+      next(1); setTimeout(() => next(2), 0);   // a double click's second click (its detail is 2), queued behind the first one's drawing
+      setTimeout(() => done(COURSE.screens[__course.engine.current].id), 300);
+    }, 500);
+  }));
+  assert.ok(r.startsWith('c1-who'), 'moved past c1-who: ' + r);
+  check('[SH-25] a double click on Next while the next screen takes 0.7 s to draw moves one screen only');
+  const again = await p.evaluate(() => new Promise(done => { setTimeout(() => { document.querySelector('#ftr [data-act="next"]').click(); setTimeout(() => done(COURSE.screens[__course.engine.current].id), 300); }, 600); }));
+  assert.equal(again, 'c2-intro', 'a single press later still moves on');
+  check('[SH-25] a single press after the hold moves on as usual');
+  assert.deepEqual(errors, []); await p.close();
+});

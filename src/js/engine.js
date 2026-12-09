@@ -345,6 +345,7 @@ SF.engine = (function () {
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
+    moved = Math.max(moved, Date.now() + (HOLD ? 400 : 0));   // counted again from the drawn screen: a second click that waited in the queue while it drew still moves nothing (SH-25)
     SF.preload.from(i);   // the pictures still to fetch, in order from this screen, after this screen's own (LMS-24)
   }
   /* Two scenes in the same picture, one after the other (MO-19): the room stays and only what changed dissolves (SF.motion.keep). The same
