@@ -120,7 +120,7 @@
   /* Nothing jumps (the user, 6 Dec 2026, from side-by-side GIFs): what changes size or place on these screens eases there, only with motion on
      and nothing held, and never on a return (its end state is drawn at once). Every duration and easing is a token. An ease that must not be
      held half way (a room that would cut its words, a box sliding over another) is marked for Pause while it runs (motion.js hold() ends it). */
-  function easing() { return SF.motion.on() && !SF.motion.held; }
+  function easing(ctx) { return SF.motion.on() && !ctx.held(); }
   function boxOf(el) { return el && el.getClientRects().length ? el.getBoundingClientRect() : null; }
   function finishing(el, a) {   // marked while any of its eases runs (a fade and a room can end at different times)
     if (!a) return a; el.__holds = (el.__holds || 0) + 1; el.setAttribute('data-finish-on-hold', '');
@@ -177,7 +177,7 @@
        three the triangle slides to its new place where it has one (a phone). */
     function view(i, f, live) {
       var gone = i === ALL && f >= from, cur = i >= 1 && i < ALL ? i - 1 : -1;
-      var change = live && cur !== last && easing(), step = change && !P.root.classList.contains('is-hero'),   // the tags ease from the first side on; the rest once the triangle is home
+      var change = live && cur !== last && easing(ctx), step = change && !P.root.classList.contains('is-hero'),   // the tags ease from the first side on; the rest once the triangle is home
           was = change ? { idea: step && last >= 0 && ideas[last].classList.contains('is-on') ? ideas[last].getBoundingClientRect() : null, fig: step ? boxOf(P.fig) : null,
             tags: tags.map(function (t) { return { now: t.classList.contains('is-now'), w: t.offsetWidth }; }), all: P.root.classList.contains('is-all') } : null;
       hero(P, i === 0);
@@ -257,10 +257,10 @@
        Replay, stays); the bridge, the chapter's last word, is brought into view once the rooms are open, where the page scrolls */
     function settle(quiet) {
       reveal(); payoff(!quiet);
-      var go = !quiet && easing(), was = go ? { fb: fb.getBoundingClientRect().height, mid: boxOf(mid) && mid.getBoundingClientRect().height } : null;
+      var go = !quiet && easing(ctx), was = go ? { fb: fb.getBoundingClientRect().height, mid: boxOf(mid) && mid.getBoundingClientRect().height } : null;
       [fb.querySelector('.t-tri__whynot'), bridge].forEach(function (l) { if (l && l.hidden) { l.hidden = false; if (go) fadeIn(l); } });
       var rooms = go ? [finishing(fb, SF.motion.room(fb, was.fb)), was.mid ? finishing(mid, SF.motion.room(mid, was.mid)) : null] : [];
-      if (!quiet) opened(rooms, function () { SF.chrome.show(fb, bridge || fb); });
+      if (!quiet) opened(rooms, function () { ctx.show(fb, bridge || fb); });
     }
     /* The learner's own answer is marked at once; where it was not the answer, the answer is shown when the Narrator gives it (C2-09), so the
        verdict is heard before it is seen. */
@@ -274,7 +274,7 @@
     }
     function mark(fresh) {
       if (!answer || fb.getAttribute('data-for')) return [];
-      var go = fresh && easing(), was = go ? { q: Q.getBoundingClientRect(), mid: boxOf(mid), fig: boxOf(fig), stage: P.stage.getBoundingClientRect(), labels: labelsNow() } : null;
+      var go = fresh && easing(ctx), was = go ? { q: Q.getBoundingClientRect(), mid: boxOf(mid), fig: boxOf(fig), stage: P.stage.getBoundingClientRect(), labels: labelsNow() } : null;
       if (go) leave(Q, was.q, P.root);   // the card's old words (the label, the larger question) fade where they were
       fb.setAttribute('data-for', answer); hot('');
       var ok = answer === sc.answer;
@@ -314,7 +314,7 @@
     /* the question has been heard: the pictures are answers now */
     function open(arrive) {
       /* the marks: each fades in and the number and name slide over to make room (only as the question ends, never on a return) */
-      var go = arrive && easing(), was = go ? labelsNow() : null;
+      var go = arrive && easing(ctx), was = go ? labelsNow() : null;
       ready = true; P.root.classList.add('is-ready');
       if (go) labelsEase(was);
       btns.forEach(function (b) { if (!answer) { b.removeAttribute('aria-disabled'); b.removeAttribute('aria-describedby'); } });   // until now the footer said why ("Listen, then answer.")
@@ -322,16 +322,16 @@
       var hover = window.matchMedia && window.matchMedia('(hover: hover)').matches,   // a tap leaves :hover and focus behind; only a real pointer or the keyboard counts
           rest = opts.querySelector('.t-tri__opt:focus-visible') || (hover && opts.querySelector('.t-tri__opt:hover'));   // the focus ring wins: the preview is on the answer it marks
       if (rest) hot(rest.getAttribute('data-side'));   // a pointer or keyboard focus already resting on an answer shows its side taken away now, not only once it moves
-      if (arrive) SF.chrome.show(P.root.querySelector('.t-tri__q'), opts);
+      if (arrive) ctx.show(P.root.querySelector('.t-tri__q'), opts);
     }
     function feedback(announce) {
       var ok = answer === sc.answer, said = [ok ? sc.right : sc.wrong, sc.why], not = !ok && sc.whyNot ? sc.whyNot[answer] : '', f = sc.fact;
       open(false); var rooms = mark(announce);
-      if (announce) SF.chrome.announce([said[0], said[1]].filter(function (l) { return !SF.audio.heard(l); }).map(function (l) { return l.text; }).concat([not, f ? f.text + ' Source: ' + f.source + (f.cite ? ', ' + f.cite : '') + '.' : '', sc.bridge || '']).filter(Boolean).join(' '));   // the spoken lines only when they will not be heard (AU-30)
+      if (announce) ctx.announce([said[0], said[1]].filter(function (l) { return !ctx.audio.heard(l); }).map(function (l) { return l.text; }).concat([not, f ? f.text + ' Source: ' + f.source + (f.cite ? ', ' + f.cite : '') + '.' : '', sc.bridge || '']).filter(Boolean).join(' '));   // the spoken lines only when they will not be heard (AU-30)
       ctx.listen(said, 'Listen to the feedback, then continue.', function (quiet) { settle(quiet); ctx.done(quiet); },
         { onLine: function (l, i) { if (i === 1) reveal(); }, onProgress: function (l, i, at) { if (i === 1) reveal(); if (i === 1 && at >= payFrom) payoff(true); } });
       if (!announce) reveal();
-      if (announce) opened(rooms, function () { SF.chrome.show(fb, fb); });   // brought into view once the rooms are open
+      if (announce) opened(rooms, function () { ctx.show(fb, fb); });   // brought into view once the rooms are open
     }
     opts.addEventListener('click', function (e) {
       var b = e.target.closest('.t-tri__opt'); if (!b || !ready || answer || b.disabled) return;
@@ -339,6 +339,6 @@
     });
     if (answer) feedback(false);
     else if (heard || ctx.seen) open(false);
-    else ctx.listen([sc.ask], 'Listen, then answer.', function () { if (!answer) ctx.answer = 'i'; SF.chrome.subtitle(null); open(true); SF.chrome.announce(PROMPT); });
+    else ctx.listen([sc.ask], 'Listen, then answer.', function () { if (!answer) ctx.answer = 'i'; ctx.subtitle(null); open(true); ctx.announce(PROMPT); });
   }
 })();

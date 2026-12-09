@@ -42,10 +42,9 @@
       function aim() { var R = svg.getBoundingClientRect(); if (!svg.isConnected || !R.height) return; var top = R.top, H = R.height;   // an svg's clientHeight is 0 in Chromium
         [].forEach.call(cards, function (c, k) { var r = c.getBoundingClientRect(), y = Math.round(300 * (r.top + r.height / 2 - top) / H); lines[k].setAttribute('d', 'M0 150 C 55 150, 45 ' + y + ', 100 ' + y); }); }
       aim(); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (!root.isConnected) { ro.disconnect(); return; } aim(); }); ro.observe(root); }   // let go with the screen
-      var PHONE = window.matchMedia('(max-width: 767px)');
       function at(i, f) {
         sc.routes.forEach(function (r, k) { if (i > 0 || f >= SF.words.from(r.at, a)) { cards[k].classList.add('is-on'); lines[k].classList.add('is-on'); } });
-        if (i > 1 || (i === 1 && f >= SF.words.from(F.at, b))) { if (!root.classList.contains('is-fact')) { root.classList.add('is-fact'); var c = root.querySelector('.t-countup'); if (c && !counted) { counted = true; SF.motion.countUp.count(c, 0); } if (PHONE.matches && !ctx.seen) root.querySelector('.t-routes__fact').scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' }); } }
+        if (i > 1 || (i === 1 && f >= SF.words.from(F.at, b))) { if (!root.classList.contains('is-fact')) { root.classList.add('is-fact'); var c = root.querySelector('.t-countup'); if (c && !counted) { counted = true; SF.motion.countUp.count(c, 0); } if (ctx.phone() && !ctx.seen) root.querySelector('.t-routes__fact').scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' }); } }
         if (i > 1 || (i === 1 && f >= SF.words.from(sc.everyone.at, b))) root.classList.add('is-all');
       }
       if (ctx.seen) { root.classList.add('t-c8--seen'); counted = true; var c = root.querySelector('.t-countup'); if (c) c.textContent = c.getAttribute('data-pre') + c.getAttribute('data-n') + c.getAttribute('data-post'); at(2, 1); }

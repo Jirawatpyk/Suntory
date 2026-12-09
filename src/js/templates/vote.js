@@ -117,21 +117,21 @@
       function ask() { draw(); if (!ctx.seen) ctx.status(PROMPT); }
       /* The instruction has been heard to the end: remember it (a return before voting does not make the learner sit through it again),
          take its last words off the subtitle bar, and tell screen-reader users that the vote is open. */
-      function open() { if (!vote) { heard = true; ctx.answer = 'i'; } SF.chrome.subtitle(null); ask(); SF.chrome.announce(PROMPT); }
+      function open() { if (!vote) { heard = true; ctx.answer = 'i'; } ctx.subtitle(null); ask(); ctx.announce(PROMPT); }
       function finish(quiet) { draw(); ctx.done(quiet); }
       function feedback(announce) {
         told = true;
-        if (announce) SF.chrome.announce((right() ? 'That’s right. ' : 'Not quite. ') + sc.vo.text + ' Principle: ' + sc.principle + '.');
+        if (announce) ctx.announce((right() ? 'That’s right. ' : 'Not quite. ') + sc.vo.text + ' Principle: ' + sc.principle + '.');
         speak([sc.vo], 'Listen to the feedback, then continue.', finish);
-        opened(function () { SF.chrome.show(group, fb); });   // on a phone the feedback can be below the fold
+        opened(function () { ctx.show(group, fb); });   // on a phone the feedback can be below the fold
       }
       /* the beat: the panel and the line wait while the screen is held by Pause, and never start on a screen that has been left */
       function afterBeat() { if (!ctx.isCurrent() || !root.isConnected) return;   // left, or the same screen drawn again (a quick Back and Next): that render has its own feedback
-        if (SF.motion.held) { setTimeout(afterBeat, 200); return; } feedback(true); }
+        if (ctx.held()) { setTimeout(afterBeat, 200); return; } feedback(true); }
       group.addEventListener('click', function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || ctx.listening || vote || b.getAttribute('aria-disabled') === 'true') return;
         vote = b.getAttribute('data-v'); ctx.answer = vote;
-        SF.audio.stop(); SF.chrome.syncPause();   // nothing to replay during the beat (AU-07): Replay would bring back the instruction, which the feedback would cut
+        ctx.audio.stop(); ctx.syncPause();   // nothing to replay during the beat (AU-07): Replay would bring back the instruction, which the feedback would cut
         SF.sound.verdict(vote === sc.expected);   // as the Mark shows it (AU-31); after the voice is stopped, so never counted as over it
         draw(); if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
         ctx.focusNext();   // the pressed button is now disabled: keep keyboard focus on something
@@ -158,7 +158,7 @@
       if (typeof sc.statementLabel !== 'string' || sc.statementLabel.indexOf('{n}') < 0) stop('statementLabel must hold {n}');
     },
     render: function (sc, ctx) {
-      var set = votesOf(sc), line = sc.vo.map(function (l) { return l.text; }).join(' '), PHONE = window.matchMedia('(max-width: 767px)');
+      var set = votesOf(sc), line = sc.vo.map(function (l) { return l.text; }).join(' ');
       function chip(n) {
         var s = set[n - 1]; if (!s) return '';
         var v = voteOf(ctx, s), mark = !v ? '' : v === s.expected ? SF.mark('correct', ', your vote matched') : '<span class="t-vote__off" aria-hidden="true"></span><span class="sf-visually-hidden">, your vote did not match</span>';
@@ -178,7 +178,7 @@
           var from = starts[k], to = k + 1 < starts.length ? starts[k + 1] : 1.01, on = now || f >= from;
           if (on && !el.classList.contains('is-on')) {
             el.classList.add('is-on');
-            if (!now && PHONE.matches) el.scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' });   // on a phone the phrase being spoken is brought into view
+            if (!now && ctx.phone()) el.scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' });   // on a phone the phrase being spoken is brought into view
           }
           el.classList.toggle('is-said', !now && f >= from && f < to);
         });

@@ -8,6 +8,7 @@ SF.engine = (function () {
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0,   // ms; see primary()
       CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false;   // finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
+  var PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // ctx.phone(); as audio.js's
   function S() { return SF.state.data; }
   /* The result screen (T06), a failed attempt, and the retake: shared by the result, course home after a fail (HomeResult) and the Chapters list. */
   function resultScreen() { return screens().filter(function (s) { return s.template === 'result'; })[0] || null; }
@@ -313,6 +314,27 @@ SF.engine = (function () {
       /* the header's slot and the footer's tool, lent to this screen (chrome.js slot(), tool()): each returns its node, or null once the screen has gone */
       slot: function (html) { return i === cur ? SF.chrome.slot(html) : null; },
       tool: function (html) { return i === cur ? SF.chrome.tool(html) : null; },
+      /* The chrome a screen talks to while it runs (chrome.js). Each looks SF.chrome up at the moment of the call, as the templates did, and
+         none is tied to the screen being current: a template's own timers that run on after a move behave as before.
+         announce(t): the course's one live region. subtitle(line): the subtitle bar shows a line, or none (null). show(first, last, o) brings
+         what arrived into view; clear(el) says whether el is wholly in view already; room() is the room between the header and the footer;
+         subRoom(lines) keeps the subtitle's room under a picture (LY-23); barFocus() says whether keyboard focus is on a header or footer control
+         that scrolls with the page; syncPause() sets Replay and Pause for what plays now. control(sel): a control this screen lent itself in
+         the header or the footer (ctx.header's right, ctx.pager's buttons), found by one selector; null when there is none. */
+      announce: function (t) { SF.chrome.announce(t); },
+      subtitle: function (line) { SF.chrome.subtitle(line); },
+      show: function (first, last, o) { SF.chrome.show(first, last, o); },
+      clear: function (el) { return SF.chrome.clear(el); },
+      room: function () { return SF.chrome.room(); },
+      subRoom: function (lines) { SF.chrome.subRoom(lines); },
+      barFocus: function () { return SF.chrome.barFocus(); },
+      syncPause: function () { SF.chrome.syncPause(); },
+      control: function (sel) { return document.querySelector('#hdr ' + sel) || document.querySelector('#ftr ' + sel); },
+      /* The narration (audio.js): stop() ends it and its subtitle; heard(line) says whether a line will be heard (AU-30); playing: lines are playing now. */
+      audio: { stop: function () { SF.audio.stop(); }, heard: function (line) { return SF.audio.heard(line); }, get playing() { return SF.audio.playing; } },
+      phone: function () { return PHONE.matches; },   // the window is a phone's width now (max-width 767px, the stylesheet's phone)
+      held: function () { return SF.motion.held; },   // Pause holds the screen now (motion.js hold(); the class sf-held is set with it)
+      screenOf: function (id) { return screens().filter(function (s) { return s.id === id; })[0]; },   // read only: another screen's data, by its id (undefined: none)
       focusNext: function () {   // a pressed control is now disabled: keep keyboard focus on the way on
         var b = document.querySelector('#ftr [data-act="next"]'); if (!b) return;
         b.focus({ preventScroll: true });   // the footer stays on the window: the page does not move

@@ -28,7 +28,7 @@
       if (!COURSE.screens.some(function (s) { return s.id === sc.inbox && s.template === 'desk'; })) warn('no desk screen "' + sc.inbox + '": no results shown');
     },
     render: function (sc, ctx) {
-      var l1 = sc.vo[0].text, l2 = sc.vo[1].text, inbox = COURSE.screens.filter(function (s) { return s.id === sc.inbox && s.template === 'desk'; })[0];
+      var l1 = sc.vo[0].text, l2 = sc.vo[1].text, inbox = ctx.screenOf(sc.inbox); if (inbox && inbox.template !== 'desk') inbox = undefined;
       var results = '';
       if (inbox) {
         var ans = SF.desk.answers(ctx.answerOf(sc.inbox), inbox.requests.length);   // an undecided or unreadable answer shows no stamp
@@ -62,7 +62,7 @@
         /* where the page scrolls (a phone) the card is under the words: it is brought into view just before the pointer stops, once the
            heading (the line itself) has been heard, so the stop, the ticks and the click are seen (DK-13; a11y review, 6 Dec 2026); its top goes to the top of the room (the screen below it as `last`), so Approve at its foot is
            clear of the subtitle docked over the page. When it goes, Erica, risen in the band above the words, is brought back into view */
-        if (near) { if (!SF.chrome.clear(root.querySelector('.t-rt__checks')) || !SF.chrome.clear(root.querySelector('.t-rt__btn'))) SF.chrome.show(card, ctx.main); } else if (nx) SF.chrome.show(who);   // the checks and Approve already in view (a tablet, a desktop): the page stays
+        if (near) { if (!ctx.clear(root.querySelector('.t-rt__checks')) || !ctx.clear(root.querySelector('.t-rt__btn'))) ctx.show(card, ctx.main); } else if (nx) ctx.show(who);   // the checks and Approve already in view (a tablet, a desktop): the page stays
       }
       if (ctx.seen) { root.classList.add('is-go', 'is-near', 'is-stop', 'is-next', 't-rt--seen'); return {}; }   // the end at once, where it is: nothing arrives, so the page is not moved
       return { onProgress: function (_l, k, f) { show(k, f); }, onLine: function (_l, k) { if (k === 0) show(0, 0); } };

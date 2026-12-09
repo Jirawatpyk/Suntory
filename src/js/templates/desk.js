@@ -256,7 +256,7 @@
         var nx = next();
         if (nx > -1) {     // the feedback has been heard: the next request can be opened
           ctx.status(OPEN);
-          if (was) { SF.chrome.announce(OPEN); if (win.querySelector('.t-win__pane').contains(document.activeElement) || pad.contains(document.activeElement) || document.activeElement === document.body) { var q = rows[nx].getBoundingClientRect(), rr = SF.chrome.room(); if (q.top >= rr.top - 12 && q.bottom <= rr.bottom + 12) rows[nx].focus({ preventScroll: true }); } }   // only when in view: focus is never put below the fold (LY-12)
+          if (was) { ctx.announce(OPEN); if (win.querySelector('.t-win__pane').contains(document.activeElement) || pad.contains(document.activeElement) || document.activeElement === document.body) { var q = rows[nx].getBoundingClientRect(), rr = ctx.room(); if (q.top >= rr.top - 12 && q.bottom <= rr.bottom + 12) rows[nx].focus({ preventScroll: true }); } }   // only when in view: focus is never put below the fold (LY-12)
         } else ctx.status(waiting());
       }
       function speak(lines, wait, o) { ctx.listen(lines, wait, settle, Object.assign({ before: function () { drawRows(); buttons(); } }, o || {})); }
@@ -267,21 +267,21 @@
       }
       function announce(i) {     // read out through the course's one live region; steps the line does not say are on-screen only, so they come after it
         var r = R[i], ok = right(i);
-        SF.chrome.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && !spoken(r) ? ' ' + steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '') + ' Principles: ' + r.principles.join(', ') + '.');
+        ctx.announce(sc.prefix[ok ? 'right' : 'wrong'].text + ' ' + r.vo.text + (r.check && !spoken(r) ? ' ' + steps(r).map(function (s) { return s[1] || s[0] + '.'; }).join(' ') : '') + ' Principles: ' + r.principles.join(', ') + '.');
       }
       function decide(choice) {
         var i = pane; if (ctx.listening || decided(i)) return;
         ans[i] = choice; ctx.answer = ans.join(''); ready = false; ctx.listening = true;   // nothing else can be pressed during the beat
-        SF.audio.stop();
+        ctx.audio.stop();
         eased([mail].concat(rows), function () { drawMail(true); drawRows(); }, null, { visible: true }); drawClock(i);   // visible: the stamp, which takes focus, is never cut while the email's room eases
-        ctx.status('Listen to the feedback, then continue.'); SF.chrome.syncPause();
+        ctx.status('Listen to the feedback, then continue.'); ctx.syncPause();
         var res = mail.querySelector('.t-stamp'); if (res) res.focus({ preventScroll: true });
-        SF.chrome.show(res || mail, mail);   // at once: the stamp is seen as it lands
+        ctx.show(res || mail, mail);   // at once: the stamp is seen as it lands
         /* the verdict sound as the stamp lands (AU-31): at 55% of its arrival (course.css t-stamp), read from the stamp once it is drawn so it
            follows the CSS (no animation with motion off: at once), placed early by the sound's own lead. Leaving first means no sound; Help
            opened in the beat is handled in ring() below (Pause is not available in the beat, AU-07). */
         var ok = right(i), an = res && res.getAnimations ? res.getAnimations()[0] : null, land = an ? Math.round(an.effect.getComputedTiming().duration * 0.55) : 0;
-        var waited = false, ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (SF.motion.held) { waited = true; setTimeout(ring, 50); return; }
+        var waited = false, ring = function () { if (!ctx.isCurrent() || !win.isConnected) return; if (ctx.held()) { waited = true; setTimeout(ring, 50); return; }
           /* after a hold (Help opened in the beat; Pause is not available then): a stamp that landed behind the dialog has had its moment,
              so no sound comes later on its own (AU-32); one still arriving is waited for, so the sound still lands with it */
           if (waited && an && an.playState === 'finished') return;
@@ -290,15 +290,15 @@
         if (land) setTimeout(ring, Math.max(0, land - SF.sound.lead)); else ring();
         function after() {
           if (!ctx.isCurrent() || !win.isConnected) return;
-          if (SF.motion.held) { setTimeout(after, 200); return; }   // Pause holds the beat too
-          eased([pad], function () { drawNote(true); }, function () { SF.chrome.show(res || pad, pad); }); announce(i); playFeedback(i);
+          if (ctx.held()) { setTimeout(after, 200); return; }   // Pause holds the beat too
+          eased([pad], function () { drawNote(true); }, function () { ctx.show(res || pad, pad); }); announce(i); playFeedback(i);
         }
         if (BEAT) setTimeout(after, BEAT); else after();
       }
       function open(i) {     // the learner opens a request from the list
         if (ctx.listening || i === pane || !(decided(i) || i === next())) return;
-        SF.audio.stop(); SF.chrome.subtitle(null);
-        pane = i; eased([mail, pad].concat(rows), function () { drawMail(false); drawNote(false); drawRows(); }, function () { SF.chrome.show(mail, mail); }); drawClock(i, true);
+        ctx.audio.stop(); ctx.subtitle(null);
+        pane = i; eased([mail, pad].concat(rows), function () { drawMail(false); drawNote(false); drawRows(); }, function () { ctx.show(mail, mail); }); drawClock(i, true);
         if (decided(i)) { announce(i); ctx.say([R[i].vo], null); ctx.status(next() > -1 ? OPEN : left() ? waiting() : ''); }   // its feedback again, with its line
         else ctx.status(waiting());
         var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: true });

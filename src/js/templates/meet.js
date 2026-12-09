@@ -120,8 +120,7 @@
       function past(el, i, f) { var n = +(el.getAttribute('data-line') || el.closest('[data-line]').getAttribute('data-line')); return i > n || (i === n && f >= +el.getAttribute('data-at')); }
       /* a phone: what arrives under the picture is brought into view once, after its room has opened (as a story scene, SC-04); not in a very
          short window, where the header and the footer scroll with the page (LY-17) and moving it would take the picture and the controls away */
-      var PHONE = window.matchMedia('(max-width: 767px)');
-      function arrive(el) { if (!PHONE.matches || !ctx.stickyHeader() || !SF.audio.playing || !el.closest('.t-meet__over')) return; setTimeout(function () { if (el.isConnected && el.getClientRects().length) SF.chrome.show(el); }, 220); }
+      function arrive(el) { if (!ctx.phone() || !ctx.stickyHeader() || !ctx.audio.playing || !el.closest('.t-meet__over')) return; setTimeout(function () { if (el.isConnected && el.getClientRects().length) ctx.show(el); }, 220); }
       function slot(k) { return root.querySelector('.t-meet__slot--' + k); }
       /* one state for (line, share): what has been said is shown; what is new arrives (its CSS motion plays when its class is added) */
       function apply(i, f) {
@@ -153,7 +152,7 @@
       function bubbleFor(i) {   // a speaker change: the bubble that leaves fades where it was while the next pops in (ME-05)
         says.forEach(function (s) {
           var n = +s.getAttribute('data-line'), on = n === i;
-          if (!on && s.classList.contains('is-on') && SF.motion.on() && !document.documentElement.classList.contains('sf-held') && s.getClientRects().length)
+          if (!on && s.classList.contains('is-on') && SF.motion.on() && !ctx.held() && s.getClientRects().length)
             SF.motion.leave(s, { cls: 't-meet__say--leaving', tidy: function (g) { g.classList.remove('is-on'); g.removeAttribute('data-line'); } });
           s.classList.toggle('is-on', on);
         });

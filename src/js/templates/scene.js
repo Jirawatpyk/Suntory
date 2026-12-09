@@ -148,7 +148,7 @@
           (sc.cut ? at({ s: (sc.cut.phone ? '--cut-phone:' + sc.cut.phone + ';' : '') + (sc.cut.upright ? '--cut-up:' + sc.cut.upright : '') }) : '') + ' aria-hidden="true"><div class="sf-scene">' + (plated ? SF.surface.plate(sc) : SF.img(sc.bg, sc.crop, 'sf-scene__bg')) + inScene + '</div>' +
         (over ? '<div class="t-scene__over">' + over + '</div>' : '') + '</div>';
       if (plated) SF.surface.fit(ctx.main);
-      SF.chrome.subRoom(lines);   // the subtitle's room under the picture, held wide on a tablet: the bar fits from the first line (LY-23)
+      ctx.subRoom(lines);   // the subtitle's room under the picture, held wide on a tablet: the bar fits from the first line (LY-23)
       if (sc.detail) SF.motion.patch(ctx.main.querySelector('.sf-scene__bg'), sc.detail);   // MO-13: plays once as the screen opens and holds its last frame; nothing with motion off
       var beats = [].slice.call(ctx.main.querySelectorAll('.t-beat')), traits = [].slice.call(ctx.main.querySelectorAll('.t-trait'));
       function lineOf(el) { return +el.closest('.t-beat').getAttribute('data-line'); }
@@ -156,7 +156,7 @@
          Measured again when its words change size (the learner's own text spacing, WCAG 1.4.12, or a font arriving late), so the card widens with
          them instead of growing down onto what is under it (LY-07). */
       function hug(b, again) {
-        var t = b.querySelector('.sf-lesson__text'); if (!t || (b.hasAttribute('data-hug') && !again) || window.matchMedia('(max-width: 767px)').matches) return;
+        var t = b.querySelector('.sf-lesson__text'); if (!t || (b.hasAttribute('data-hug') && !again) || ctx.phone()) return;
         var card = t.closest('.sf-lesson'), was = card.style.getPropertyValue('--hug'); card.style.removeProperty('--hug');
         var r = document.createRange(); r.selectNodeContents(t); var w = r.getBoundingClientRect().width, cs = getComputedStyle(card);
         if (w > 0) { card.style.setProperty('--hug', Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 1) + 'px'); b.setAttribute('data-hug', ''); } else if (was) card.style.setProperty('--hug', was);
@@ -173,8 +173,8 @@
         if (e.type !== 'keydown' || keys.test(e.key)) moved = Date.now(); }
       ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, mine, { passive: true }); });
       function arrived(el) {
-        if (!SF.audio.playing || !ctx.stickyHeader() || getComputedStyle(el.closest('.t-stack') || el.closest('.t-beat')).position !== 'static') return;
-        setTimeout(function () { if (el.isConnected && SF.audio.playing && el.getClientRects().length && Date.now() - moved > 3000) SF.chrome.show(el); }, 180);
+        if (!ctx.audio.playing || !ctx.stickyHeader() || getComputedStyle(el.closest('.t-stack') || el.closest('.t-beat')).position !== 'static') return;
+        setTimeout(function () { if (el.isConnected && ctx.audio.playing && el.getClientRects().length && Date.now() - moved > 3000) ctx.show(el); }, 180);
       }
       function show() { beats.forEach(function (b) { if (b.classList.contains('is-on')) hug(b); }); }
       /* A speaker change (SC-01): the bubble that leaves fades where it was (sf-dur-base) while the next one pops in at its own place, so the
@@ -186,7 +186,7 @@
         var meet = beats.some(function (n) { if (!n.classList.contains('is-on') || !n.querySelector(':scope > .sf-bubble')) return false; var q = box(n);
           var w = Math.min(r.r, q.r) - Math.max(r.l, q.l), hh = Math.min(r.b, q.b) - Math.max(r.t, q.t);
           return w > 0 && hh > 0 && w * hh > 0.25 * Math.min((r.r - r.l) * (r.b - r.t), (q.r - q.l) * (q.b - q.t)); });   // a corner touching is fine: the GIF's two bubbles did
-        if (meet || document.documentElement.classList.contains('sf-held')) return;   // or the screen is held: it goes at once (AU-03)
+        if (meet || ctx.held()) return;   // or the screen is held: it goes at once (AU-03)
         SF.motion.leave(b, { cls: 't-beat--leaving', tidy: function (g) { g.classList.remove('is-on'); g.removeAttribute('data-line'); } });
       }
       return {

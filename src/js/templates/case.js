@@ -22,7 +22,7 @@
    box's two slots, the question's closing as the lesson's opens) before its words fade in, and an item that arrives below the fold is brought into view once its room has opened. */
 (function () {
   'use strict';
-  var h = SF.h, PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };
+  var h = SF.h;
   function str(v) { return typeof v === 'string' && v.trim() !== ''; }
   /* an item's room: on a phone it opens as the item arrives (course.css); its inside clips while it opens */
   function room(inner, cls) { return '<span class="t-case__room"><span' + (cls ? ' class="' + cls + '"' : '') + '>' + inner + '</span></span>'; }
@@ -72,10 +72,11 @@
            up to date while the card is still being drawn, and what is drawn after it would then fade in */
         var room = el.querySelector('.t-case__room') || el.closest('.t-case__slot');
         function opened() { el.classList.add('is-open'); if (room.classList.contains('t-case__slot')) room.classList.add('is-open'); }   // the lesson's slot is its room
-        if (now || !PHONE.matches) { opened(); return; }
+        if (now || !ctx.phone()) { opened(); return; }
         SF.motion.transitioned(room, 'grid-template-rows', function () {
           if (!root.isConnected || !el.classList.contains('is-on')) return;
           opened();
+          /* the subtitle bar docked over the page, measured here (ST-01): ctx.room() would end above the footer and move the page where it stays today */
           var r = el.getBoundingClientRect(), bar = document.querySelector('.sf-subtitle.is-docked'), bottom = bar ? bar.getBoundingClientRect().top : innerHeight;
           if (r.bottom > bottom - 8) el.scrollIntoView({ block: 'nearest', behavior: SF.motion.on() ? 'smooth' : 'auto' }); });
       }
@@ -93,7 +94,7 @@
       if (ctx.seen) { at(sc.vo.length, 1, true); root.classList.remove('is-speaking'); }
       /* a line with no voice is read out once where no subtitle carries it (a desktop, or Subtitles off): focus starts at the card's heading,
          after the teller in reading order (a11y review, 4 Dec 2026) */
-      function voiceless(line) { var q = root.querySelector('.t-case__quote'); if (line.silent && q && q.offsetWidth > 1) SF.chrome.announce(line.speaker + ': ' + line.text); }   // its bubble is shown: no subtitle carries it (on a phone with Subtitles on the bubble is 1 px, kept for screen readers, and the subtitle carries it)
+      function voiceless(line) { var q = root.querySelector('.t-case__quote'); if (line.silent && q && q.offsetWidth > 1) ctx.announce(line.speaker + ': ' + line.text); }   // its bubble is shown: no subtitle carries it (on a phone with Subtitles on the bubble is 1 px, kept for screen readers, and the subtitle carries it)
       return { onLine: function (line, i) { if (i === 0 && went) again(); if (i > 0) went = true; at(i, 0); voiceless(line); }, onProgress: function (_, i, f) { at(i, f); } };
     }
   };
