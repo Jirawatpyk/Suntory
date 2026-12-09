@@ -80,6 +80,10 @@ What stands between today's course and a package for MySU and for Suntory's revi
      - a11y M3: the "Sound didn't load" notice stays after leaving the screen whose recording failed (PR #121).
      - The footer status text jumps; a Style guide change (PR #91).
    - *For a course-wide short-window rule:* c2-ask's Next falls below a window under 560 px high (PRs #103, #105).
+7. **Found by the reviews of 9 Dec 2026, on `main` before, not changed there** (each needs a decision first).
+   - **A session the LMS refused, or an orphan launch, still says progress is saved.** The start gate's row ("Your progress is saved as you go.", `src/js/engine.js:92`), Help (`src/js/chrome.js:123`), the Leave dialog ("Saves your place", `chrome.js:114, 134`) and the goodbye screen (`engine.js:519`) check only review mode, while the notice above says nothing will be recorded (LMS-19, LMS-21). The fix needs new on-screen words, a DxT draft for Suntory. Found by scorm-tester on PR #139.
+   - **In review mode the review notice is read out again whenever a warning clears.** `clearNotice` puts the review status back with a new `role="status"` (`chrome.js:506`), so a screen reader hears "You're viewing this course in review mode…" a second time: after a save recovers, and since #138 when sound comes back. Possible fix: restore it without re-announcing. Found by the a11y review of PR #138.
+   - **Two stray `}` in `src/css/course.css` (after the phone header block, about line 573) drop the rule after them.** `.sf-header__slot { display: flex; align-items: center; gap }` never applies, so a screen's lent header slot lays its children out in block flow. Removing the braces brings the rule to life, which changes how the slot looks: check it against the Course shell board first. Found by the CSS tidy (branch `chore/course-css-tidy`).
 
 ## 3. Carried over
 
