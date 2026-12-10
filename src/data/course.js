@@ -90,7 +90,7 @@ window.COURSE = {
     { n: 3, music: 'calm', title: 'Review and Approval Carry Responsibility', min: 4, intro: 'Three requests are waiting in your inbox. Decide which to approve and which to pause.',
       goal: 'check a request’s purpose and evidence before you approve it.', img: 'media/img/c3desk.webp', crop: '84% 50%', spot: [76, 42, 10] },   // P1 (board "Chapter 3 redesign", D10): framed on the laptop and the mug where the picture is cut (an upright tablet)
     { n: 4, music: 'calm', title: 'Meet Erica', min: 2, intro: 'Get to know the colleague everyone trusts.',
-      goal: 'describe how trust and checks work together in a team.', img: 'media/img/p401.webp', who: 'media/img/erica-home.webp' },
+      goal: 'explain why trust never replaces your own checks.', img: 'media/img/p401.webp', who: 'media/img/erica-home.webp' },
     { n: 5, music: 'tension', title: 'Red Flags', min: 6, intro: 'Watch six everyday moments at Erica’s desk, then find the clues.',
       goal: 'recognise warning signs in everyday work and decide when to speak up.', img: 'media/img/bg-clue-desk.webp', spot: [72, 64, 11] },
     { n: 6, music: 'calm', title: 'Case Studies', min: 4, intro: 'Three short cases from other companies, and the check that would have stopped each one.',
