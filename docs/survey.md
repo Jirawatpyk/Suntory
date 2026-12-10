@@ -25,6 +25,7 @@ Everything below "Claude can do now" in this survey was taken up the same day. M
 | #151 | `course.css`: two stray `}` removed; the header slot's rule applies again (the clue counter no longer runs into Show a hint at 861–1023 px) | §2 item 7 |
 | #152 | Review mode: the notice leaves after the first screen change and does not come back (the user's choice C, 9 Dec); the review goodbye screen says nothing is recorded | §2 item 7 |
 | #154 | Review mode: course home says the visit is not recorded in its hero's top line, not in the notice row, so it fits the window (the user's choice B, 9 Dec) | §2 item 7 |
+| #160 | Screen readers: the seven findings of the NVDA pass (9 Dec, NVDA in Chrome on Windows, the whole course at real timing) fixed: no "clickable" on whole screens, no heading read twice, the live region and the subtitle bar not read again, hidden words kept apart, a press that moves focus to Next says what it did (SH-41 to SH-45) | §2 item 5 (SH-21, in part) |
 | #155, #156 | The goodbye pair: CompleteCard's light card (Style guide 2.26.0) after Leave course and after Finish in a review visit: the place, how far, how to come back; a failed save says so (SH-39) | §4 item 9 |
 
 The Asset list is up to date as `docs/assets.md` and the claude.ai Sheet (§5).
@@ -93,11 +94,13 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - Phones (`:51-57`): the voice primed by the gate press on an iPhone (AU-14); `.mp3` served as `audio/mpeg` with range requests and no CSP blocking media; a finger on a real phone.
 5. **Manual checks not yet done by hand** (`spec/`, marked `manual`).
    - SH-21: keyboard alone and a real screen reader (NVDA, VoiceOver) in Chrome, Edge and Safari. This also covers the reading order the Chapter 6 and 7 reviews could not check: in the cases, the voted buttons and the summary's chips (old survey items 20 and 21).
+     - ~~NVDA in Chrome on Windows, by keyboard, the whole course at real timing.~~ Done 9 Dec 2026: seven minor findings, all fixed in #160 (SH-41 to SH-45). A second NVDA run on the fixed course would confirm them by ear.
+     - Still to do: VoiceOver with Safari on a Mac and an iPhone, and Edge.
    - MO-06 and MO-18: real Safari on a Mac and an iPhone.
    - AU-24 and AU-34: the music and the feedback sounds by ear, an iPhone included.
    - MO-07: DxT checks each AI-made clip against the Character Bible.
    - CA-09 (after the recordings), LMS-16 (cache stamps).
-   - LMS-15: the last SCORM Cloud upload was on 11 Nov 2026, before most of the course was built. Run it again on today's packages.
+   - ~~LMS-15: the last SCORM Cloud upload was on 11 Nov 2026, before most of the course was built. Run it again on today's packages.~~ Done 9 Dec 2026: both packages (build 20261209035101) on SCORM Cloud, every step passed with no API errors, and a full 2004 run at real timing. Run it again on the package that goes to MySU.
    - LMS-17: see item 4.
    - *Waits on:* DxT and QA devices; LMS-17 waits on MySU.
 6. **Open points recorded in earlier PRs, not rechecked here.**
@@ -390,8 +393,8 @@ Steps 1 and 2 were done on 9 Dec 2026 (see "Done since this survey"); step 7 in 
 2. **Before the next recording batch:** §4 item 1 (one cue helper), then item 2 (`ctx`). Chapters 3 to 9 will be retimed with their recordings, and the timing should then live in one place. Item 3 can follow.
 3. **With each recording batch:** `/vo-import`, AU-11 and CA-09 by ear, the Preview, and the seat-time figure in §6.
 4. **Before Suntory's review round:**
-   - a hand pass of the `manual` rules on the QA devices (§2 item 5), with a real screen reader;
-   - LMS-15 again on SCORM Cloud with today's packages;
+   - a hand pass of the `manual` rules on the QA devices (§2 item 5): NVDA is done (#160); VoiceOver and Edge are left;
+   - ~~LMS-15 again on SCORM Cloud with today's packages;~~ Done 9 Dec 2026;
    - ~~send §8 questions 1–7 with the course.~~ Sent with draft 1 on 9 Dec 2026.
 5. **When the MySU account arrives:** the steps in `docs/mysu.md`. Then fix the SCORM version, decide `interactions`, and write E13's line if the course runs in a frame.
 6. **As files are touched:** words into data (§4 item 5), the `course.css` steps (§4 item 6), splitting the long render functions (§4 item 8). A sweep of words into data only if a translation is ordered.
