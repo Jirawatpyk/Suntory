@@ -1,6 +1,7 @@
-// T02 Chapter opening on a phone (rule SH-34, board "Chapter intro on a phone", approved 2 Dec 2026): one card, the number and
-// "Chapter N of 8" on the picture's corner, no scroll from 360 x 640 up. The eyebrow's contrast over each picture (4.5:1 or more) was
-// measured pixel by pixel when the board was made; a browser test cannot read the picture's pixels from a file:// page.
+// T02 Chapter opening on a phone (rule SH-34, board "Chapter intro on a phone", approved 2 Dec 2026; board "Chapter openings", decided
+// 10 Dec 2026): one card, the number and the chapter marks with the minutes on the picture's corner, the picture taking the height the
+// words leave, no scroll from 360 x 640 up. The marks' contrast over each picture (3:1 or more) is measured pixel by pixel when a picture
+// changes; a browser test cannot read the picture's pixels from a file:// page.
 'use strict';
 const { test, expect } = require('@playwright/test');
 const { openCourse, goTo } = require('./helpers.cjs');
@@ -9,7 +10,7 @@ const PHONES = [[390, 664], [375, 667], [360, 640]];
 if (PHONES.length !== 3) throw new Error('expected three phones');
 
 for (const [w, h] of PHONES) {
-  test(`${w} × ${h}: every chapter opening with a picture is one card and does not scroll @SH-34 @SH-06 @SH-18`, async ({ page }) => {
+  test(`${w} × ${h}: every chapter opening with a picture is one card, has no empty end and does not scroll @SH-34 @SH-06 @SH-18`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     const errors = await openCourse(page);
     await page.locator('#gate-go').click();
@@ -19,19 +20,20 @@ for (const [w, h] of PHONES) {
       await goTo(page, id); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(150);
       const r = await page.evaluate(() => {
         const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(), pic = R(q('.t-intro__pic')), card = R(q('.t-intro--pic'));
-        const num = R(q('.sf-chapter-intro__num')), eye = R(q('.t-intro__text > .sf-eyebrow')), h1 = q('.t-intro__text > h1'), meta = R(q('.sf-chapter-intro__meta')), foot = R(document.getElementById('ftr'));
-        const text = s => { const rg = document.createRange(); rg.selectNodeContents(q(s)); return rg.getBoundingClientRect(); }, eyeText = text('.t-intro__text > .sf-eyebrow'), numText = text('.sf-chapter-intro__num');   // the words' own extent: the boxes span the row
+        const num = R(q('.sf-chapter-intro__num')), row = R(q('.t-intro__row')), h1 = q('.t-intro__text > h1'), goal = R(q('.t-intro__goal')), foot = R(document.getElementById('ftr'));
+        const text = s => { const rg = document.createRange(); rg.selectNodeContents(q(s)); return rg.getBoundingClientRect(); }, marks = R(q('.t-intro__track')), numText = text('.sf-chapter-intro__num');   // the number's own extent: its box spans the row
         const order = [...q('.t-intro__text').children].map(e => e.className.split(' ')[0] || e.tagName).join(',');
         return {
           scroll: document.documentElement.scrollHeight - innerHeight,
-          onPicture: [num, eye].every(b => b.top >= pic.top - 1 && b.bottom <= pic.bottom + 1 && b.left >= pic.left),
-          inCorner: eyeText.right <= pic.left + pic.width * 0.45 && numText.right <= pic.left + pic.width * 0.45,
+          onPicture: [num, row].every(b => b.top >= pic.top - 1 && b.bottom <= pic.bottom + 1 && b.left >= pic.left),
+          inCorner: marks.right <= pic.left + pic.width * 0.45 && numText.right <= pic.left + pic.width * 0.45,   // the marks too: inside the corner's fade
+          noEmptyEnd: card.bottom - goal.bottom <= 24,   // the picture takes the height the words leave: only the card's padding is under the last line
           titleUnder: R(h1).top >= pic.bottom, oneCard: Math.abs(card.top - pic.top) < 1 && Math.abs(card.width - pic.width) < 1 && getComputedStyle(q('.t-intro--pic')).backgroundColor !== 'rgba(0, 0, 0, 0)',
-          metaShown: meta.bottom <= foot.top + 1, title: parseFloat(getComputedStyle(h1).fontSize), order,
+          goalShown: goal.bottom <= foot.top + 1, title: parseFloat(getComputedStyle(h1).fontSize), order,
           hidden: q('.t-intro__pic').getAttribute('aria-hidden') };
       });
-      expect(r, id).toEqual({ scroll: 0, onPicture: true, inCorner: true, titleUnder: true, oneCard: true, metaShown: true, title: w < 390 ? 26 : 32,
-        order: 'sf-chapter-intro__num,sf-eyebrow,sf-h1,sf-lead,sf-chapter-intro__meta', hidden: 'true' });
+      expect(r, id).toEqual({ scroll: 0, onPicture: true, inCorner: true, noEmptyEnd: true, titleUnder: true, oneCard: true, goalShown: true, title: w < 390 ? 26 : 32,
+        order: 'sf-chapter-intro__num,sf-visually-hidden,t-intro__row,sf-h1,sf-lead,t-intro__goal', hidden: 'true' });
     }
     expect(errors).toEqual([]);
   });
@@ -52,6 +54,33 @@ test('a chapter opening without a picture keeps its plain card with the wave on 
   await page.setViewportSize({ width: 1280, height: 720 });
   await goTo(page, 'c2-intro'); await page.waitForTimeout(150);
   expect(await page.evaluate(() => { const t = document.querySelector('.t-intro__text'), n = document.querySelector('.sf-chapter-intro__num'); return [getComputedStyle(t).display, Math.round(parseFloat(getComputedStyle(n).fontSize)), getComputedStyle(document.querySelector('.t-intro__pic')).position]; })).toEqual(['grid', 120, 'absolute']);
+  expect(errors).toEqual([]);
+});
+
+/* The chapter marks (SH-40, board "Chapter openings", D2, decided 10 Dec 2026): one mark per chapter, this one dark and longer, hidden from
+   screen readers, who hear "Chapter N of M" before the title instead; the words are not shown in the card a second time. Also after a later
+   chapter: the marks show position, not what is done. */
+test('every chapter opening shows its place in the marks, says "Chapter N of 8" to screen readers only, and ends on its goal @SH-40 @SH-06', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const errors = await openCourse(page);
+  await page.locator('#gate-go').click();
+  const n = await page.evaluate(() => COURSE.chapters.length);
+  expect(n).toBe(8);
+  for (const ch of [1, 2, 3, 4, 5, 6, 7, 8, 2]) {
+    await goTo(page, 'c' + ch + '-intro'); await page.waitForTimeout(100);
+    const r = await page.evaluate(() => {
+      const t = document.querySelector('.t-intro__text'), marks = [...document.querySelectorAll('.t-intro__track i')], hid = t.querySelector('.sf-visually-hidden');
+      const shown = [...t.querySelectorAll('*')].filter(e => !e.closest('.sf-visually-hidden') && e.children.length === 0 && e.offsetParent).map(e => e.textContent).join(' ');
+      const w = marks.map(m => Math.round(m.getBoundingClientRect().width));
+      return { marks: marks.length, on: marks.findIndex(m => m.classList.contains('is-on')), onCount: marks.filter(m => m.classList.contains('is-on')).length,
+        longer: w.every((x, i) => marks[i].classList.contains('is-on') ? x > 2 * Math.max(...w.filter((_, j) => j !== i)) - 4 : true),
+        hiddenFromReaders: document.querySelector('.t-intro__track').getAttribute('aria-hidden'), heard: hid && hid.textContent,
+        beforeTitle: !!hid && !!(hid.compareDocumentPosition(document.getElementById('ci-t')) & Node.DOCUMENT_POSITION_FOLLOWING),
+        shownTwice: /Chapter \d+ of \d+/.test(shown), goal: (t.querySelector('.t-intro__goal') || {}).textContent || '' };
+    });
+    expect(r, 'c' + ch).toEqual({ marks: 8, on: ch - 1, onCount: 1, longer: true, hiddenFromReaders: 'true', heard: 'Chapter ' + ch + ' of 8', beforeTitle: true, shownTwice: false,
+      goal: await page.evaluate(c => COURSE.goalLead + ' ' + COURSE.chapters[c - 1].goal, ch) });
+  }
   expect(errors).toEqual([]);
 });
 

@@ -58,11 +58,12 @@ All in `src/media/img/` as WebP, clips in `src/media/video/`. A picture "in dept
 | BG-01 | Office: the accounts desk | Done | Ch5 scenes 1, 2, 3, 5 (in depths), c5-reflect, Ch8 timeline | `bg-ap-desk.webp`, `office-*.webp` |
 | BG-02 | Erica's desk, close | Done | Ch5 opening, scenes 4 and 6, c5-reflect, the clue hunt, Ch8 timeline | `bg-clue-desk.webp`, `bg02-*.webp` |
 | BG-03 | The same desk, empty | Done | c8-after | `bg03-*.webp` |
-| BG-04 | Team area by the window | Done | Ch1 opening, z-closing | `bg-team-area.webp` |
+| BG-04 | Team area by the window | Done | z-closing (the Ch1 opening until 10 Dec 2026) | `bg-team-area.webp` |
 | BG-05 | Small meeting room | Done | Ch2 opening | `bg-meeting-room.webp` |
 | BG-07 | Warehouse, goods receiving | Done | Ch6 opening | `bg-warehouse.webp` |
 | BG-08 | Your desk on an ordinary morning | Done | Ch7 opening, with its clip | `bg-desk-morning.webp`, clip `bg08-wake` |
 | BG-09 | Corridor outside a meeting room | Done | Ch8 opening | `bg-corridor.webp` |
+| BG-10 | The four colleagues at their desks, the left half empty wall | Done | Ch1 opening (board "Chapter openings", D5, 10 Dec 2026) | `bg-team-work.webp` (the user's picture, `BG-01.jpg` in `Backgrounds/`) |
 | C1-E | Erica at her finance desk | Done | c1-who | `c1e-*.webp` |
 | C1-A | Alex in a customer's shop | Done | c1-who | `c1a-*.webp` |
 | C1-J | Jamie at the procurement table | Done; open point | c1-who | `c1j-*.webp`. Her blank lanyard card reads as a second badge at 768 and 1280 px (`docs/pictures-ch1.md`): the user decides |

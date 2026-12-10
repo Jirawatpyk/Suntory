@@ -413,7 +413,7 @@ SF.engine = (function () {
   /* The longest on-screen text each kind of item may have, in characters (spec LY-21). Every built template is checked by tests/limits.spec.cjs with its
      texts made this long, at the designed sizes and the smallest desktop: nothing sticks out, nothing is cut, no sideways scroll, no page scroll on a
      desktop. A longer text still shows, but the course data check warns, so it is caught before it reaches a screen nobody has checked. */
-  var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
+  var LIMITS = { 'chapter title': 45, 'chapter sentence': 130, 'chapter goal': 80, lesson: 75, trait: 40, 'name tag': 20, 'name tag role': 40, fact: 73, 'speech bubble': 80,
     'request subject': 50, 'request sender': 40, 'request paragraph': 220, 'check step': 80, 'ask step': 60, 'pause step': 30, 'request mark': 70, 'forward line': 40, 'attachment label': 20, statement: 142,
     scenario: 215, question: 60, 'question alone': 130, option: 86, feedback: 201, 'review title': 40, 'side name': 15, 'lead line': 43, 'key words': 28, 'bubble quote': 20, 'why-not line': 80, bridge: 70, 'person name': 15, 'person role': 40,
     'moment label': 20, 'record title': 24, 'record name': 22, 'record label': 14, 'record value': 14, 'calendar month': 16, 'calendar note': 20,
@@ -493,7 +493,7 @@ SF.engine = (function () {
       try { msg = !l ? 'no line with this id' : !Array.isArray(t) || t.some(function (p, k) { return !Array.isArray(p) || !(p[0] > 0) || SF.words.startOf(p[1], l.text) <= 0 || (k && p[0] <= t[k - 1][0]) || (k && SF.words.startOf(p[1], l.text) <= SF.words.startOf(t[k - 1][1], l.text)); }) ? shape : ''; } catch (e) { msg = shape; }
       if (msg) { bad.push({ id: id, stop: false, text: 'timing: ' + msg }); if (!told['t' + id]) { told['t' + id] = 1; console.error('Timing ' + id + ': ' + msg); } } });
     COURSE.chapters.forEach(function (c) { crops(c, function (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); });
-      [['chapter title', c.title], ['chapter sentence', c.intro]].forEach(function (x) { var m = typeof x[1] === 'string' && tooLong(x[0], x[1]);
+      [['chapter title', c.title], ['chapter sentence', c.intro], ['chapter goal', c.goal]].forEach(function (x) { var m = typeof x[1] === 'string' && tooLong(x[0], x[1]);
       if (m) { bad.push({ id: 'chapter ' + c.n, stop: false, text: m }); if (!told['c' + c.n + x[0]]) { told['c' + c.n + x[0]] = 1; console.error('Chapter ' + c.n + ': ' + m); } } }); });
     if (!LANG.test(typeof COURSE.lang === 'string' ? COURSE.lang : '')) {   // ST-02
       var lm = 'lang ' + JSON.stringify(COURSE.lang) + ' is not a language tag such as "en-GB" (ST-02)';

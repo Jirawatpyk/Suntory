@@ -104,12 +104,13 @@ test('[LY-21 LY-22] the course data check warns for a text over its limit (scree
   const c = course(), L = c.w.SF.engine.limits;
   const v = c.by('c7-vote-1'); v.statement = 'x'.repeat(L.statement + 1); v.crop = 'centre';
   const q = c.by('a-q4'); q.picture = { src: q.pic.far, at: '50% 50%' };   // a picture written the old way (the questions' pictures are `pic` since 7 Dec 2026)
-  c.w.COURSE.chapters[0].intro = 'y'.repeat(L['chapter sentence'] + 5);
+  c.w.COURSE.chapters[0].intro = 'y'.repeat(L['chapter sentence'] + 5); c.w.COURSE.chapters[1].goal = 'z'.repeat(L['chapter goal'] + 1);
   const list = c.check(), w = list.map(x => x.id + ': ' + x.text);
   expect(w.some(x => x.startsWith('c7-vote-1: statement is ' + (L.statement + 1)))).toBe(true);
   expect(w.some(x => /c7-vote-1: screen\.crop must be/.test(x))).toBe(true);
   expect(w.some(x => /a-q4: screen\.picture: "at" is now called "crop"/.test(x))).toBe(true);
   expect(w.some(x => x.startsWith('chapter 1: chapter sentence is'))).toBe(true);
+  expect(w.some(x => x.startsWith('chapter 2: chapter goal is'))).toBe(true);
   expect(list.every(x => !x.stop)).toBe(true);
 });
 
@@ -273,4 +274,16 @@ test('[AU-22] the office room tone plays on the screens where you are in the off
   expect(withIt).toEqual(['c3-inbox', 'c3-key', 'c4-meet', 'c4-trust', 'c5-scene-1', 'c5-scene-2', 'c5-scene-3', 'c5-scene-4', 'c5-scene-5',
     'c5-scene-6', 'c5-reflect', 'c5-hunt', 'z-closing'].map(id => id + ':office'));
   expect(w.COURSE_AUDIO).toContain('ambient-office');   // the course run from src lists its file (the package lists media/audio itself)
+});
+
+test('[SH-31 SH-06 MO-08] a chapter opening\'s goal and spot are checked: empty words, a missing lead, a spot of the wrong shape, out of range or without a picture each stop the opening', () => {
+  const cases = [[w => { w.COURSE.chapters[0].goal = '  '; }, 'c1-intro', /goal must be words/],
+    [w => { w.COURSE.goalLead = ''; }, 'c2-intro', /goal must be words/],
+    [w => { w.COURSE.chapters[1].spot = [70, 50]; }, 'c2-intro', /spot must be \[x, y, size\]/],
+    [w => { w.COURSE.chapters[2].spot = [70, 150, 10]; }, 'c3-intro', /spot must be \[x, y, size\]/],
+    [w => { w.COURSE.chapters[4].spot = [70, 50, 0]; }, 'c5-intro', /spot must be \[x, y, size\]/],
+    [w => { const c = w.COURSE.chapters[6]; delete c.img; delete c.crop; delete c.clip; }, 'c7-intro', /spot must be \[x, y, size\].*picture/]];
+  let n = 0;
+  for (const [spoil, id, re] of cases) { const c = course(); spoil(c.w); expect(has(c.check(), id, re, true), id + ' ' + re).toBe(true); n++; }
+  expect(n).toBe(6);
 });
