@@ -119,13 +119,13 @@
       /* the beat: the panel and the line wait while the screen is held by Pause, and never start on a screen that has been left */
       function afterBeat() { if (!ctx.isCurrent() || !root.isConnected) return;   // left, or the same screen drawn again (a quick Back and Next): that render has its own feedback
         if (ctx.held()) { setTimeout(afterBeat, 200); return; } feedback(true); }
-      group.addEventListener('click', function (e) {
+      ctx.click(group, function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || ctx.listening || vote || b.getAttribute('aria-disabled') === 'true') return;
         vote = b.getAttribute('data-v'); ctx.answer = vote;
         ctx.audio.stop(); ctx.syncPause();   // nothing to replay during the beat (AU-07): Replay would bring back the instruction, which the feedback would cut
         SF.sound.verdict(vote === sc.expected);   // as the Mark shows it (AU-31); after the voice is stopped, so never counted as over it
         draw(); if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
-        ctx.focusNext();   // the pressed button is now disabled: keep keyboard focus on something
+        ctx.focusNext(b);   // the pressed button is now disabled: keep keyboard focus on something, and say what the vote now reads
         if (BEAT) setTimeout(afterBeat, BEAT); else feedback(true);
       });
 

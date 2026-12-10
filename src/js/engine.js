@@ -10,6 +10,15 @@ SF.engine = (function () {
       CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false, opened = false;   // opened: the start gate's press has opened its screen; finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   var PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // ctx.phone(); as audio.js's
   function S() { return SF.state.data; }
+  /* A screen's own presses (ctx.click): heard once on the document, never on #main or a group around the controls. A click listener on an
+     element that is not itself a control makes screen readers call it "clickable" ("main landmark, clickable" on every screen in NVDA,
+     9 Dec 2026), so only real controls carry one (SH-41). The list goes with the screen: go() and home() start it again. */
+  var taps = [];
+  /* as bubbling did: the innermost root first, by the press's path as it was when it began (a handler that redraws does not cut off another) */
+  function onTap(e) {
+    var path = e.composedPath ? e.composedPath() : [];
+    taps.filter(function (t) { return path.indexOf(t.root) > -1; }).sort(function (a, b) { return path.indexOf(a.root) - path.indexOf(b.root); }).forEach(function (t) { t.fn(e); });
+  }
   /* The result screen (T06), a failed attempt, and the retake: shared by the result, course home after a fail (HomeResult) and the Chapters list. */
   function resultScreen() { return screens().filter(function (s) { return s.template === 'result'; })[0] || null; }
   function failedAttempt() {   // the percentage of an attempt scored and not passed, with no retake under way (its answers still there); otherwise null
@@ -93,7 +102,7 @@ SF.engine = (function () {
     var back = restored && !SF.scorm.viewOnly, left = back ? Math.min(COURSE.minutes, minutesLeft(chapterOf(S().m))) : COURSE.minutes;
     var time = !left ? '' : 'About ' + left + (left === 1 ? ' minute' : ' minutes') + (back ? ' left. ' : '. ');
     var row = function (icon, text) { return '<li class="t-gate__row"><span class="t-gate__ic" aria-hidden="true">' + ic(icon) + '</span><span>' + text + '</span></li>'; };
-    var card = '<div class="t-veil"><section class="sf-panel sf-start t-gate__card" aria-labelledby="gate-t">' +
+    var card = '<div class="t-veil"><section class="sf-panel sf-start t-gate__card">' +
       '<h1 id="gate-t" class="sf-title t-gate__row">' + (restored ? 'Welcome back' : 'Before you start') + '</h1>' + (place !== null ? '<p class="sf-lead t-gate__place t-gate__row">We’ve kept your place in ' + label(place) + '.</p>' : '') +
       '<ul class="sf-start__list t-gate__list">' +
       row('volume-2', 'Turn your sound on, or use subtitles. Background music can be switched off in Help.') +
@@ -175,7 +184,7 @@ SF.engine = (function () {
   function home(o) {
     var veil = !!(o && o.veil);
     if (opened && cur !== -1) SF.chrome.infoGone();   // the learner goes on from the screen the start gate opened (LMS-23)
-    cur = -1; S().c = -1; override = null; pager = null; SF.audio.stop(); SF.music.screen(null); theme(false);
+    cur = -1; S().c = -1; override = null; pager = null; taps = []; SF.audio.stop(); SF.music.screen(null); theme(false);
     SF.chrome.setHeader('home'); SF.chrome.setFooter('none');
     var m = S().m, n = COURSE.chapters.length, done = chaptersDone(), started = m > 0, all = m >= screens().length, hm = COURSE.home;
     var complete = all && S().s[2] === 1;   // every screen seen and the assessment passed: the hero says so and offers the course again from Chapter 1
@@ -190,15 +199,15 @@ SF.engine = (function () {
         '<div class="t-hres__text"><p class="t-hres__eyebrow">Final Assessment</p><h2 class="t-hres__h">Not this time.<span class="sf-visually-hidden"> You have not passed yet.</span></h2>' +
         '<p class="t-hres__s">' + Math.round(fail * AQ.length / 100) + ' of ' + AQ.length + ' correct · pass mark ' + mark + '%</p><p class="t-hres__n">You can retake the assessment.</p></div></div>';
     }
-    var actions = fail !== null ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go"' + (SF.scorm.viewOnly ? ' aria-describedby="home-review"' : '') + '>Retake assessment ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
+    var actions = fail !== null ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go"' + (SF.scorm.viewOnly ? ' aria-describedby="home-review-note"' : '') + '>Retake assessment ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
         '<button type="button" class="sf-btn sf-btn--text" id="home-review">' + ic('list-checks', 'sf-icon sf-icon--btn') + ' Review answers</button>' +
-        '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : complete ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go"' + (SF.scorm.viewOnly ? ' aria-describedby="home-review"' : '') + '>' + h(hm.review) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' :
-      all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go"' + (SF.scorm.viewOnly ? ' aria-describedby="home-review"' : '') + '>' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
+        '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : complete ? '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go"' + (SF.scorm.viewOnly ? ' aria-describedby="home-review-note"' : '') + '>' + h(hm.review) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' :
+      all ? '' : '<button type="button" class="sf-btn sf-btn--primary sf-btn--lg" id="home-go"' + (SF.scorm.viewOnly ? ' aria-describedby="home-review-note"' : '') + '>' + (started ? 'Resume ' + resumeName(chapterOf(m)) : 'Start course') + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn') + '</button>' +
       (started && !S().s[2] ? '<button type="button" class="sf-btn sf-btn--text" id="home-reset">' + ic('rotate-ccw', 'sf-icon sf-icon--btn') + ' Start over</button>' : '');   // not after a pass: the recorded result must not be replaced
     setMain('',
-      '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero" aria-labelledby="home-t">' + SF.WAVE +
+      '<div class="sf-split sf-split--hero"><section class="sf-panel sf-panel--hero sf-hero">' + SF.WAVE +
       '<img class="sf-hero__character" src="' + SF.asset(hm.still) + '" alt="Erica, Senior Accounts Officer">' +
-      '<div class="sf-hero__content">' + (SF.scorm.viewOnly ? (complete ? '<div class="t-review-top">' : '') + '<span class="sf-eyebrow sf-eyebrow--lg t-review-line" id="home-review">' + ic('info', 'sf-icon sf-icon--sm') + '<span>Review visit · nothing is recorded</span></span>' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span></div>' : '') : '') + (fail !== null || SF.scorm.viewOnly ? '' : complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
+      '<div class="sf-hero__content">' + (SF.scorm.viewOnly ? (complete ? '<div class="t-review-top">' : '') + '<span class="sf-eyebrow sf-eyebrow--lg t-review-line" id="home-review-note">' + ic('info', 'sf-icon sf-icon--sm') + '<span>Review visit · nothing is recorded</span></span>' + (complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span></div>' : '') : '') + (fail !== null || SF.scorm.viewOnly ? '' : complete ? '<span class="sf-badge">' + h(hm.doneBadge) + '</span>' : '<span class="sf-eyebrow sf-eyebrow--lg">' + n + ' chapters · about ' + COURSE.minutes + ' minutes</span>') +
       '<h1 id="home-t" class="sf-h1">' + (fail !== null ? h(hm.headline) : SF.motion.words(hm.headline, hm.mark)) + '</h1>' +
       (fail !== null ? hres() : '<p class="sf-body">' + h(complete ? hm.done.replace('{score}', Math.round(S().s[0] || 0)) : hm.vo[0].text) + '</p>') +
       (complete || fail !== null ? '' : '<div class="sf-hero__player" role="group" aria-label="The welcome, read by the Narrator">' +   // the PlayerBar's own controls; no Subtitles: the words are on the screen
@@ -267,7 +276,7 @@ SF.engine = (function () {
     SF.chrome.setHeader(layout === 'page' ? 'page' : 'story', { eyebrow: eyebrow, title: title });
     if (tpl.footer === false) SF.chrome.setFooter('none');   // the screen carries its own buttons (result)
     else SF.chrome.setFooter(layout === 'page' ? 'page' : 'story', { nextLabel: sc.nextLabel, back: sc.back });
-    main.onclick = null;
+    taps = [];   // the last screen's presses (ctx.click)
     main.className = 'sf-main' + (tpl.mainClass ? ' ' + tpl.mainClass : '');
     var mode = sc.unlockNext || (sc.vo && sc.vo.length ? 'audio' : 'auto');
     var ctx = {
@@ -345,9 +354,15 @@ SF.engine = (function () {
       phone: function () { return PHONE.matches; },   // the window is a phone's width now (max-width 767px, the stylesheet's phone)
       held: function () { return SF.motion.held; },   // Pause holds the screen now (motion.js hold(); the class sf-held is set with it)
       screenOf: function (id) { return screens().filter(function (s) { return s.id === id; })[0]; },   // read only: another screen's data, by its id (undefined: none)
-      focusNext: function () {   // a pressed control is now disabled: keep keyboard focus on the way on
+      /* click(root, fn): fn(e) runs for a press inside root while this screen is on (SH-41). Use it for a group of controls, instead of a
+         listener on the group itself. */
+      click: function (root, fn) { if (i === cur && root) taps.push({ root: root, fn: fn }); },
+      /* focusNext(pressed): a pressed control is now disabled: keep keyboard focus on the way on. Focus leaves the control, so its new state
+         ("pressed, your vote, …") would never be heard: the words it now reads are announced after Next's own (SH-45; NVDA, 9 Dec 2026). */
+      focusNext: function (pressed) {
         var b = document.querySelector('#ftr [data-act="next"]'); if (!b) return;
         b.focus({ preventScroll: true });   // the footer stays on the window: the page does not move
+        var said = pressed ? SF.readable(pressed) : ''; if (said) SF.chrome.announce(/[.!?]$/.test(said) ? said : said + '.', true);
         /* marked for SF.chrome.keyedNext until focus leaves Next: in a very short window the feedback's show() then brings Next into view with
            it (LY-12), in one move, so the focus is seen (WCAG 2.4.7) */
         b._answered = true; b.addEventListener('blur', function off() { b._answered = false; b.removeEventListener('blur', off); });
@@ -529,7 +544,7 @@ SF.engine = (function () {
         : [say(done === n ? W.all : W.count, { done: done, n: n }), lms ? say(W.back, { lms: lms }) : W.backHere];
     } else body = kind === 'unsaved' ? W.unsaved : kind === 'unrecorded' ? W.unrecorded : W.review;
     theme(false);
-    setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="t-bye" aria-labelledby="bye-t"><span class="t-bye__mark t-bye__mark--' + T[0] + '" aria-hidden="true">' + ic(T[1], 'sf-icon') + '</span>' +
+    setMain('sf-main--center t-main--quiet', SF.WAVE + '<section class="t-bye"><span class="t-bye__mark t-bye__mark--' + T[0] + '" aria-hidden="true">' + ic(T[1], 'sf-icon') + '</span>' +
       '<p class="t-bye__eyebrow">' + h(COURSE.title) + '</p><h1 id="bye-t" class="t-bye__title" aria-describedby="bye-d">' + h(T[2]) + '</h1>' + (row ? '<p class="t-bye__row">' + row + '</p>' : '') +
       '<p class="t-bye__body" id="bye-d">' + (typeof body === 'string' ? h(body) : h(body[0]) + ' <span class="t-bye__then">' + h(body[1]) + '</span>') + '</p><p class="t-bye__close">' + h(frame && lms ? say(W.frame, { lms: lms }) : W.close) + '</p></section>');
     document.title = T[2].replace(/\.$/, '') + ' · ' + COURSE.title;
@@ -538,7 +553,7 @@ SF.engine = (function () {
   }
 
   return {
-    boot: function (wasRestored) { main = document.getElementById('main'); restored = wasRestored; this.problems = checkAll(); gate(); },
+    boot: function (wasRestored) { main = document.getElementById('main'); document.addEventListener('click', onTap); restored = wasRestored; this.problems = checkAll(); gate(); },
     problems: [], check: checkAll, limits: LIMITS, texts: texts, langTag: LANG,
     go: go, home: home,
     next: function (t) { if (pager && pager.next) { if (!held()) pager.next.fn(); return; } if (override) return override(); if (Date.now() < holdUntil || Date.now() < moved || tooSoon(t)) return; if (cur + 1 < screens().length) go(cur + 1); else home(); },
@@ -577,7 +592,7 @@ SF.engine = (function () {
         var name = Array.from(String(SF.scorm.learner || '').trim()); name = name.length > 80 ? name.slice(0, 79).join('').trim() + '…' : name.join('');   // escaped below; capped (by characters, never half of one) so a long name cannot break the card
         var best = S().s[0] || 0, done = (COURSE.home.done.match(/^.*?\.(\s|$)/) || [''])[0].trim().replace('{score}', best);
         var now = new Date(), day = now.toLocaleDateString(document.documentElement.lang || 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), iso = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
-        setMain('t-main--byeb', '<div class="t-byeb"><section class="t-byeb__card" data-theme="light" aria-labelledby="bye-t"><span class="t-byeb__seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' +
+        setMain('t-main--byeb', '<div class="t-byeb"><section class="t-byeb__card" data-theme="light"><span class="t-byeb__seal" aria-hidden="true">' + SF.icon('badge-check', 'sf-icon') + '</span>' +
           '<h1 id="bye-t" class="t-byeb__badge">' + h(COURSE.home.doneBadge) + '</h1><p class="t-byeb__name">' + h(name || COURSE.title) + '</p>' +
           '<p class="t-byeb__course">' + (name ? '<b>' + h(COURSE.title) + '</b>' : '') + '<span>' + h(COURSE.org) + '</span><time class="t-byeb__day" datetime="' + iso + '">' + h(day) + '</time></p>' +
           '<p class="t-byeb__done">' + h(done) + '</p><p class="t-byeb__close">You can close this window.</p></section></div>');

@@ -30,7 +30,7 @@
         vars = '--cx:' + cx.toFixed(3) + ';--cy:' + cy.toFixed(3) + ';--ox:' + pct(cx) + ';--oy:' + pct(cy),
         box = 'left:' + pct(b[0]) + ';top:' + pct(b[1]) + ';width:' + pct(b[2] - b[0]) + ';height:' + pct(b[3] - b[1]);
     var t = p.text || b, tbox = 'left:' + pct(t[0]) + ';top:' + pct(t[1]) + ';width:' + pct(t[2] - t[0]) + ';height:' + pct(t[3] - t[1]);
-    var say = s.inside ? '<span class="t-spot__say" style="' + tbox + '">' + s.words.split(' · ').map(function (w) { return '<span class="t-spot__quote">' + h(w) + '</span>'; }).join('') + '</span>' : '';
+    var say = s.inside ? '<span class="t-spot__say" style="' + tbox + '">' + s.words.split(' · ').map(function (w) { return '<span class="t-spot__quote">' + h(w) + '</span>'; }).join('<span class="sf-visually-hidden"> </span>') + '</span>' : '';   // read apart: “I’ll pay it back.” “Everyone does it.” (SH-44)
     var far, near, glow, shade;
     if (p.ph) {
       far = '<div class="t-spot__far t-spot__hatch"><span class="t-spot__hole" style="' + box + '"></span></div>';
@@ -333,9 +333,9 @@
       if (!announce) reveal();
       if (announce) opened(rooms, function () { ctx.show(fb, fb); });   // brought into view once the rooms are open
     }
-    opts.addEventListener('click', function (e) {
+    ctx.click(opts, function (e) {
       var b = e.target.closest('.t-tri__opt'); if (!b || !ready || answer || b.disabled) return;
-      answer = b.getAttribute('data-side'); ctx.answer = answer; feedback(true); ctx.focusNext();
+      answer = b.getAttribute('data-side'); ctx.answer = answer; feedback(true); ctx.focusNext(b);
     });
     if (answer) feedback(false);
     else if (heard || ctx.seen) open(false);

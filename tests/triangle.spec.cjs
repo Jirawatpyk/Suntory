@@ -112,7 +112,7 @@ test('the build (c2-triangle): the empty triangle, each side with its picture an
   check('[CB-03 CB-01] with C2-05 the three pictures stand side by side with their numbers and names and the column lists the three sides with their pictures, names and lead lines; from "Take one side away" Pressure\'s picture fades, greys and its name is struck through, its side is dotted, its line in the list is struck through, the fill fades and "Fraud" turns grey, and it stays so when the line ends; Next opens when C2-05 ends and it is announced');
 
   // ---------- screen readers ----------
-  assert.deepEqual(await p.evaluate(() => { const s = COURSE.screens.find(x => x.id === 'c2-triangle'), t = document.querySelector('.t-tri .sf-visually-hidden:not(h1)');
+  assert.deepEqual(await p.evaluate(() => { const s = COURSE.screens.find(x => x.id === 'c2-triangle'), t = document.querySelector('.t-tri div.sf-visually-hidden');
     return { lines: [...t.querySelectorAll('p')].map(x => x.textContent).join('|') === [s.open].concat(s.sides.map(x => x.vo), [s.all.vo]).map((l, i) => 'Narrator: ' + l.text + (i === 2 ? '|Opportunity: ' + s.sides[1].lead : '')).join('|'),
       hidden: ['.t-tri__stage', '.t-tri__fig', '.t-tri__ideas'].map(q => document.querySelector(q).getAttribute('aria-hidden')).join(), subs: document.querySelector('.t-tri').getAttribute('data-subtitles'),
       alt: [...document.querySelectorAll('#main img')].every(x => x.getAttribute('alt') === ''), h1: document.querySelectorAll('#main h1').length }; }),
@@ -190,7 +190,8 @@ test('the question (c2-ask): heard first, then open; pointing shows a side taken
     tags: [...document.querySelectorAll('.t-tri__tag')].map(t => (t.getAttribute('data-state') || '') + ':' + t.querySelectorAll('.sf-mark svg').length).join() }));
   assert.deepEqual(await marks(), { btns: ['1Pressure|true||0|', '2Opportunity|true||0|', 'Rationalisation, your answer, not correct|true|incorrect|1|Your answer'], tags: ':0,:0,incorrect:1' });
   assert.deepEqual(await p.evaluate(() => [__course.state.data.a['c2-ask'], document.querySelector('.t-tri__you').getAttribute('aria-hidden'), document.activeElement.getAttribute('data-act'), document.getElementById('ftr-status').textContent, __n.lines.map(l => l.id).join()]), ['r', 'true', 'next', 'Listen to the feedback, then continue.', 'C2-08,C2-09']);
-  const said = [script['C2-08'], script['C2-09'], WHY_NOT.r, FACT + ' Source: ACFE, Occupational Fraud 2026: A Report to the Nations.', BRIDGE].join(' ');
+  const said = [script['C2-08'], script['C2-09'], WHY_NOT.r, FACT + ' Source: ACFE, Occupational Fraud 2026: A Report to the Nations.', BRIDGE].join(' ') +
+    '|' + await p.evaluate(() => SF.readable(document.querySelector('.t-tri__opt[data-side="r"]'))) + '.';   // then what the press did (its chips and "Rationalisation, your answer, not correct"), which the live region says first (SH-45)
   const fb = await p.evaluate(() => { const f = document.querySelector('.sf-feedback'), sub = document.querySelector('.sf-subtitle'), w = document.querySelector('.t-tri__whynot'), b = document.querySelector('.t-tri__bridge');
     return { head: f.querySelector('.sf-feedback__head').textContent.trim(), body: f.querySelector('.sf-feedback__body').textContent, fact: f.querySelector('.sf-feedback__fact').textContent.replace(/ /g, ' '), cite: f.querySelector('cite').textContent, cls: f.className, said: __said.join('|'), sub: !sub || sub.hidden, early: [w.hidden, b.hidden] }; });
   assert.deepEqual(fb, { head: script['C2-08'], body: script['C2-09'], fact: FACT + ' Source: ACFE, Occupational Fraud 2026: A Report to the Nations', cite: 'Occupational Fraud 2026: A Report to the Nations', cls: 'sf-feedback sf-feedback--incorrect', said, sub: true, early: [true, true] });

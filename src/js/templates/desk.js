@@ -83,7 +83,7 @@
       var S = rm.screen, pops = '<div class="t-pix t-desk__pops"><div class="t-desk__screen" style="left:' + S[0] + 'px;top:' + S[1] + 'px;width:' + S[2] + 'px;height:' + S[3] + 'px">' +
         R.map(function (r, k) { return '<div class="t-desk__pop" style="--k:' + k + '"><b>' + h(r.avatar) + '</b><span>' + h(r.from.split(' · ')[0]) + '</span><i>' + h(r.time) + '</i></div>'; }).join('') + '</div></div>';
       ctx.main.innerHTML = '<div class="t-desk__room" aria-hidden="true">' + SF.surface.plate(room) + '<div class="t-desk__veil"></div></div>' +
-        '<div class="t-desk" data-subtitles><section class="t-win" aria-labelledby="ib-t"><div class="t-win__bar"><span class="t-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<div class="t-desk" data-subtitles><section class="t-win"><div class="t-win__bar"><span class="t-win__dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
         '<h1 id="ib-t" class="t-win__title">' + ico('mail') + h(sc.title) + '</h1><span class="sf-badge sf-badge--muted" id="ib-count"></span>' +
         '<div class="t-win__day" aria-hidden="true"><span class="t-win__track"><i class="t-win__fill"></i>' + R.map(function (r, k) { return '<b class="t-win__tick" data-tick="' + k + '" style="left:' + pos(r.time) + '"></b>'; }).join('') + '</span></div>' +
         '<span class="t-clock" aria-hidden="true">' + ico('clock') + '<span class="t-clock__now"></span></span></div>' +
@@ -163,7 +163,7 @@
           b.className = 'sf-mailrow' + (i === pane ? ' is-open' : '') + (!decided(i) && i !== pane ? ' is-unread' : '') + (i === nx ? ' is-next' : '');
           b.disabled = !can || i === pane;   // the open request's row does nothing: it is not offered as a control
           if (i === pane) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-          b.innerHTML = '<span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span><span class="sf-mailrow__from">' + h(r.from) + '</span><span class="sf-mailrow__time">' + (!decided(i) && i !== pane ? '<span class="sf-mailrow__dot" aria-hidden="true"></span>' : '') + h(r.time) + '</span>' +
+          b.innerHTML = '<span class="sf-avatar" aria-hidden="true">' + h(r.avatar) + '</span><span class="sf-mailrow__from">' + h(r.from) + '</span><span class="sf-mailrow__time">' + (!decided(i) && i !== pane ? '<span class="sf-mailrow__dot" aria-hidden="true"></span>' : '') + h(r.time) + '<span class="sf-visually-hidden">, </span></span>' +   // read as one line, the time and the subject apart (SH-44)
             '<span class="sf-mailrow__subject">' + h(r.subject) + '</span>' +
             (res ? '<span class="t-tabmark ' + (res.ok ? 'is-ok' : 'is-off') + '" aria-hidden="true">' + ico(res.ok ? 'check' : 'rotate-ccw') + '</span><span class="sf-badge ' + res.cls + '">' + ico(res.ok ? 'check' : 'rotate-ccw', 'sf-icon sf-icon--sm') + h(res.text) + '</span>' : '') +
             (i === nx ? '<span class="sf-visually-hidden">, ready to open</span>' : !decided(i) && i !== pane ? '<span class="sf-visually-hidden">, not opened yet</span>' : '');
@@ -276,7 +276,7 @@
         else ctx.status(waiting());
         var t = mail.querySelector('#ib-m'); if (t) t.focus({ preventScroll: true });
       }
-      win.addEventListener('click', function (e) {
+      ctx.click(win, function (e) {
         var b = e.target.closest('button'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
         if (b.hasAttribute('data-choice')) decide(b.getAttribute('data-choice'));
         else if (b.hasAttribute('data-row')) open(+b.getAttribute('data-row'));

@@ -90,7 +90,7 @@
         ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onLine: function () { if (went) unpin(); went = true; }, onProgress: function (_, i, f) { follow(f); } });
         ctx.show(fb, fb);   // brought into view where the page scrolls (LY-12), with Next in a very short window
       }
-      group.addEventListener('click', function (e) {
+      ctx.click(group, function (e) {
         var b = e.target.closest('.sf-vote__btn'); if (!b || vote || ctx.listening) return;
         var y0 = group.getBoundingClientRect().top;
         vote = b.getAttribute('data-v'); ctx.answer = vote; ctx.audio.stop(); draw(); SF.sound.tick();   // neutral: a tick (AU-31)
@@ -98,7 +98,7 @@
            measured before focusNext, which may scroll the page in a very short window */
         var dy = y0 - group.getBoundingClientRect().top;
         if (dy > 1 && SF.motion.on()) group.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: SF.motion.ms('--sf-dur-base'), easing: SF.motion.token('--sf-ease-out') });
-        ctx.focusNext();
+        ctx.focusNext(b);
         if (!ctx.seen) ctx.status('Listen to the feedback, then continue.');
         setTimeout(function () { if (!ctx.isCurrent() || !root.isConnected) return; feedback(false); }, BEAT);   // left and come back within the beat: the new screen has its own feedback
       });

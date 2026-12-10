@@ -27,10 +27,10 @@
         var s = set[n - 1]; if (!s) return '';
         var v = voteOf(ctx, s), mark = !v ? '' : v === s.expected ? SF.mark('correct', ', your vote matched') : '<span class="t-vote__off" aria-hidden="true"></span><span class="sf-visually-hidden">, your vote did not match</span>';
         return '<li class="t-vote__chip">' + pic(s.pic, 't-vote__chip-pic', s.crop) + '<span class="t-vote__chip-icon" aria-hidden="true">' + SF.icon(s.icon || 'info') + '</span>' +
-          '<span class="t-vote__chip-name">' + h(sc.statementLabel.replace('{n}', n)) + '<span class="sf-visually-hidden">: ' + h(s.statement) + '</span></span>' + mark + '</li>';   // the statement itself for screen readers: the picture that names it is decoration
+          '<span class="t-vote__chip-name">' + h(sc.statementLabel.replace('{n}', n)) + '<span class="sf-visually-hidden">: ' + h(v ? s.statement.replace(/\.\s*$/, '') : s.statement) + '</span></span>' + mark + '</li>';   // the statement itself for screen readers: the picture that names it is decoration
       }
       ctx.main.innerHTML = '<div class="t-vote t-vote--summary"><div class="t-vote__col">' +
-        card({ icon: 'list-checks', labelId: 'sm-t', label: '<h1 id="sm-t" class="sf-eyebrow">' + h(sc.eyebrow || 'Summary') + '</h1>',
+        card({ icon: 'list-checks', label: '<h1 id="sm-t" class="sf-eyebrow">' + h(sc.eyebrow || 'Summary') + '</h1>',
           body: '<ol class="t-vote__parts">' + sc.parts.map(function (p, k) {
             return '<li class="t-vote__part' + (k === 0 ? ' t-vote__part--lead' : '') + '"><p class="t-vote__phrase"><span>' + h(p.text) + '</span></p>' +
               (p.links.length ? '<ul class="t-vote__chips">' + p.links.map(chip).join('') + '</ul>' : '') + '</li>';

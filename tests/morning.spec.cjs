@@ -139,13 +139,13 @@ test.describe('with motion off', () => {
     expect(first).toEqual({ dis: 'true', vis: 'none', tab: -1, saved: '', rows: 3, open: '0', locked: 'true,true,true', pane: SUBJECTS[0], h1: 'Your inbox', count: '3 of 3 waiting', left: '3', status: 'Listen, then choose.',
       hint: 'Your feedback will appear here after each decision.', bar: 'truetrue', clock: '09:12', readable: true });
     await ready(page);
-    const dots = await page.evaluate(() => [...document.querySelectorAll('.sf-mailrow')].map(r => [r.classList.contains('is-unread'), !!r.querySelector('.sf-mailrow__dot'), (r.querySelector('.sf-visually-hidden') || {}).textContent || ''].join('|')));
+    const dots = await page.evaluate(() => [...document.querySelectorAll('.sf-mailrow')].map(r => [r.classList.contains('is-unread'), !!r.querySelector('.sf-mailrow__dot'), (r.querySelector(':scope > .sf-visually-hidden') || {}).textContent || ''].join('|')));
     expect(dots).toEqual(['false|false|', 'true|true|, not opened yet', 'true|true|, not opened yet']);
     await said(page);
     // request A: Approve (not the expected answer)
     const a1 = await page.evaluate(() => { document.querySelector('[data-choice="a"]').click(); document.querySelector('[data-row="1"]').click(); const m = document.querySelector('.t-win__mail'), row = document.querySelector('[data-row="0"]'), sub = document.querySelector('.sf-subtitle');
       return { stamp: m.querySelector('.t-stamp').textContent, cls: m.querySelector('.t-stamp').className, focus: document.activeElement === m.querySelector('.t-stamp'), rowBadge: row.querySelector('.sf-badge').textContent, choices: document.querySelectorAll('[data-choice]').length,
-        marked: [...m.querySelectorAll('mark.t-mk')].map(q => q.textContent), body: m.querySelector('.sf-mail__body p').textContent, verdict: document.querySelector('.t-pad__verdict').textContent, steps: [...document.querySelectorAll('.t-steps__step')].map(l => l.textContent),
+        marked: [...m.querySelectorAll('mark.t-mk')].map(q => SF.readable(q)), body: SF.readable(m.querySelector('.sf-mail__body p')), verdict: document.querySelector('.t-pad__verdict').textContent, steps: [...document.querySelectorAll('.t-steps__step')].map(l => l.textContent),
         principles: document.querySelectorAll('.t-pad__pr li').length, reason: document.querySelector('.t-pad__body').textContent, sub: !sub || sub.hidden, worded: document.getElementById('main').classList.contains('sf-main--worded'),
         locked: [...document.querySelectorAll('.sf-mailrow')].map(r => r.disabled).join(), tick: [...document.querySelector('[data-tick="0"]').classList].sort().join(' ') }; });
     expect(a1).toEqual({ stamp: 'You approved · Let’s look at that again', cls: 't-stamp is-off', focus: true, rowBadge: APPROVED, choices: 0, marked: ['I know you haven’t looked at the delivery yet'],
@@ -156,7 +156,7 @@ test.describe('with motion off', () => {
     expect(await page.evaluate(() => __said[0].startsWith('Let’s look at that again. Confirming goods received') && __said[0].includes('Record only what has actually been received. Pause. Check the delivery. Ask the warehouse if anything doesn’t match. Principles: ') && __said[0].endsWith('Maintain accurate records.'))).toBe(true);
     // the feedback heard: the next request is ready, focus on its row (in view), the note stays
     await page.waitForFunction(() => document.activeElement.getAttribute('data-row') === '1');
-    const n1 = await page.evaluate(() => { const r = document.querySelector('[data-row="1"]'); return { next: r.classList.contains('is-next'), words: r.querySelector('.sf-visually-hidden').textContent, status: document.getElementById('ftr-status').textContent,
+    const n1 = await page.evaluate(() => { const r = document.querySelector('[data-row="1"]'); return { next: r.classList.contains('is-next'), words: r.querySelector(':scope > .sf-visually-hidden').textContent, status: document.getElementById('ftr-status').textContent,
       pane: document.querySelector('.sf-mail__subject').textContent, note: !!document.querySelector('.t-pad__verdict'), third: document.querySelector('[data-row="2"]').disabled, still: document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.sf-mailrow') && a.effect.getComputedTiming().iterations === Infinity).length,
       lit: [...document.querySelectorAll('.t-steps__step')].every(s => s.classList.contains('is-on')) && document.querySelector('.t-pad__pr').classList.contains('is-on') }; });
     expect(n1).toEqual({ next: true, words: ', ready to open', status: 'Open the next request.', pane: SUBJECTS[0], note: true, third: true, still: 0, lit: true });
@@ -168,7 +168,7 @@ test.describe('with motion off', () => {
       marks: document.querySelectorAll('mark.t-mk').length, att: document.querySelector('.t-att figcaption').textContent, img: document.querySelector('.t-att img').getAttribute('src'), fwd: document.querySelector('.t-fwd p').textContent, clock: document.querySelector('.t-clock__now').textContent, status: document.getElementById('ftr-status').textContent, left: document.querySelector('#ib-count').getAttribute('data-left') }));
     expect(b1).toEqual({ pane: SUBJECTS[1], focus: 'ib-m', choices: 2, note: false, marks: 0, att: 'attached letter', img: 'media/img/c3-letter.webp', fwd: '“Looks fine. Please update.”', clock: '10:42', status: 'Answer all 3 requests to continue.', left: '2' });
     await page.click('[data-choice="p"]');
-    expect(await page.evaluate(() => [document.querySelector('.t-stamp').textContent, [...document.querySelectorAll('mark.t-mk')].map(q => q.textContent).join(' | '), document.querySelector('.t-pad__body').textContent, [...document.querySelectorAll('.t-steps__step')].map(l => l.textContent).join(' | ')]))
+    expect(await page.evaluate(() => [document.querySelector('.t-stamp').textContent, [...document.querySelectorAll('mark.t-mk')].map(q => SF.readable(q)).join(' | '), document.querySelector('.t-pad__body').textContent, [...document.querySelectorAll('.t-steps__step')].map(l => l.textContent).join(' | ')]))
       .toEqual(['You paused · Good call', 'or call the number below | Looks fine. Please update.', 'A senior colleague’s endorsement doesn’t replace your own check, and changes to bank details are a common way for money to go missing.', 'Pause | CheckCall the supplier on the number you already have – not the one in the email. | AskAsk Finance before any change goes through.']);
     expect(await nextOpen(page)).toBe(false);
     await page.waitForFunction(() => document.querySelector('[data-row="2"]').classList.contains('is-next'));
@@ -179,7 +179,7 @@ test.describe('with motion off', () => {
     await page.waitForFunction(() => !__course.audio.playing);
     await page.click('[data-row="2"]'); await page.click('[data-choice="p"]'); await page.waitForFunction(() => !document.querySelector('[data-act="next"]').hasAttribute('aria-disabled'));
     expect(await page.evaluate(() => { const r = COURSE.screens.find(s => s.id === 'c3-inbox').requests[2]; return [[...document.querySelectorAll('.t-steps__step')].map(l => l.textContent).join(' | '), document.querySelector('.t-pad__body').textContent === r.vo.text,
-      __said.find(x => x.startsWith('Good call. Your manager’s cousin')) === 'Good call. ' + r.vo.text + ' Principles: Declare conflicts of interest, Respond to pressure appropriately.', [...document.querySelectorAll('mark.t-mk')].map(q => q.textContent).join(' | ')]; }))
+      __said.find(x => x.startsWith('Good call. Your manager’s cousin')) === 'Good call. ' + r.vo.text + ' Principles: Declare conflicts of interest, Respond to pressure appropriately.', [...document.querySelectorAll('mark.t-mk')].map(q => SF.readable(q)).join(' | ')]; }))
       .toEqual(['PausePause the decision. | CheckFollow the policy. | AskSeek guidance from Procurement or Compliance.', true, true, 'My cousin owns it | No need to go back to the other bidders.']);
     expect(await saved(page)).toBe('app'); expect(await page.textContent('#ib-count')).toBe('All 3 answered'); expect(await page.locator('[data-choice]').count()).toBe(0); expect(await page.locator('.sf-mailrow.is-next, .sf-mailrow.is-unread').count()).toBe(0);
     expect(await page.evaluate(() => [...document.querySelectorAll('.t-win__tick')].map(t => t.classList.contains('is-off')))).toEqual([true, false, false]);

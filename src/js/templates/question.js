@@ -98,7 +98,7 @@
         var bring = function () { if (ctx.isCurrent() && fb.isConnected) ctx.show(fb, fb); };
         if (r) r.finished.then(bring, bring); else bring();
       }
-      group.addEventListener('click', function (e) { var o = e.target.closest('.t-opt'); if (o && !o.disabled) pick(+o.getAttribute('data-i'), false); });
+      ctx.click(group, function (e) { var o = e.target.closest('.t-opt'); if (o && !o.disabled) pick(+o.getAttribute('data-i'), false); });
       group.addEventListener('keydown', function (e) {
         var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!step || opts[0].disabled) return;
         e.preventDefault();
