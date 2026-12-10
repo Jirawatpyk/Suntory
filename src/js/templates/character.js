@@ -245,12 +245,12 @@
         var end = function () { if (r.__fold !== a) return; r.__fold = null; r.__dir = null; r.classList.remove('t-wd__role--fold'); a.cancel(); };
         a.finished.then(end, end);
       }
-      group.addEventListener('click', function (e) {
+      ctx.click(group, function (e) {
         var c = e.target.closest('.t-wd__panel'); if (!c || ctx.listening || pick !== null || c.getAttribute('aria-disabled') === 'true') return;
         pick = +c.getAttribute('data-k'); ctx.answer = String(pick); SF.sound.tick();   // neutral: every choice gets a tick (AU-31)
         /* a beat before the feedback: your choice lifts with its tag, so the guess registers (GUIDE 04 and 08; 0.9 s as Chapter 7). The others
            are not dimmed: the next line says any of them could be the one (GUIDE 08, second review). */
-        roles(function () { mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); }); ctx.focusNext(); ctx.status(WAIT);   // the footer's reason changes with the press, not after the beat (a11y review)
+        roles(function () { mark(); root.classList.remove('is-ask'); root.classList.add('is-picked'); }); ctx.focusNext(c); ctx.status(WAIT);   // the footer's reason changes with the press, not after the beat (a11y review)
         wait(900, function () { feedback(true); });
       });
 

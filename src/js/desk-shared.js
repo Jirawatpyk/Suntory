@@ -29,8 +29,10 @@ window.SF = window.SF || {};
       var out = h(text), i = 0;
       (marks || []).forEach(function (m) {
         var e = h(m), at = out.indexOf(e); if (!e || at < 0) return;
+        /* the phrase once, whole, for screen readers, and its words (each swept in turn) hidden from them: read from the words, NVDA gave one
+           word per line in browse mode ("highlighted, I" / "know" / "you"…; 9 Dec 2026; SH-44), as a headline's words would (motion.js words()) */
         var words = e.split(' ').map(function (w) { return '<span class="t-mk__w" style="--w:' + (i++) + '">' + w + '</span>'; }).join(' ');
-        out = out.slice(0, at) + '<mark class="t-mk">' + words + '</mark>' + out.slice(at + e.length);
+        out = out.slice(0, at) + '<mark class="t-mk"><span class="sf-visually-hidden">' + e + '</span><span aria-hidden="true">' + words + '</span></mark>' + out.slice(at + e.length);
       });
       return out;
     }

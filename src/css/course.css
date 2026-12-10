@@ -6,6 +6,10 @@ html { scroll-padding-block: calc(var(--sf-header-h) + var(--sf-space-3)) calc(v
 @media (min-width: 1281px) { .sf-stage { box-shadow: var(--sf-shadow-lg); } }
 @media (min-width: 1281px) and (min-height: 760px) { .sf-stage { border-radius: var(--sf-radius-lg); overflow: clip; } }
 .sf-stage > [hidden] { display: none; }
+/* Words for screen readers keep their spaces (SH-44). The Style guide's visually hidden box is a block of its own that does not wrap
+   (white-space: nowrap), so a browser drops a space at its start or end, and NVDA read "Question 1 of 10:What should you do?",
+   "Erica,Senior Accounts Officer" (9 Dec 2026). pre keeps them and still does not wrap. To take into the Style guide (sf-visually-hidden). */
+.sf-visually-hidden { white-space: pre; }
 .sf-main--center { display: grid; place-items: center; }
 .sf-home-list { display: flex; flex-direction: column; gap: var(--sf-space-3); min-height: 0; }   /* with the Final Takeaways row the list is one row longer: it still fits the 1280 × 720 stage with no scroll (LY-08) */
 /* Focus is moved to the screen heading so screen readers start there; a heading is not a control, so it shows no ring. */

@@ -62,7 +62,8 @@ test('a walk through the five statements and the summary: the instruction first,
   expect(s.btns).toEqual(['Acceptable, your vote, not the expected answerYour vote|true|true|incorrect|', 'Not acceptable, the expected answerExpected|true|false||']);
   expect(s.head).toBe('Not quite.'); expect(s.body).toBe(await p.evaluate(() => COURSE.built[7][0].vo.text)); expect(s.principle).toBe('Principle: Protect access and company assets');
   expect(await p.evaluate(() => __course.state.data.a['c7-vote-1'])).toBe('a');
-  expect(await p.evaluate(() => __said[0])).toBe('Not quite. ' + await p.evaluate(() => COURSE.built[7][0].vo.text) + ' Principle: Protect access and company assets.');
+  expect(await p.evaluate(() => __said[0])).toBe('Acceptable, your vote, not the expected answer.');   // what the press did, said first (SH-45)
+  expect(await p.evaluate(() => __said[1])).toBe('Not quite. ' + await p.evaluate(() => COURSE.built[7][0].vo.text) + ' Principle: Protect access and company assets.');
   expect(await p.evaluate(() => document.activeElement.getAttribute('data-act'))).toBe('next');
   expect(await steps(p)).toBe('is-current is-off,-,-,-,-');   // VT-11: an open ring, no cross
   /* CT-05: the sign on a vote button is the Mark, 24 px, hidden from screen readers, its meaning in hidden words */
@@ -127,7 +128,7 @@ test('the summary: C7-07 as its phrases, each arriving and lit while it is spoke
   /* the chips: the statements the data links to each phrase, with the learner's marks */
   const chips = await p.evaluate(() => [...document.querySelectorAll('.t-vote__part')].map(x => [...x.querySelectorAll('.t-vote__chip')].map(c => c.querySelector('.t-vote__chip-name').firstChild.textContent + ':' + (c.querySelector('.sf-mark--correct') ? 'tick' : c.querySelector('.t-vote__off') ? 'ring' : 'none') + ':' + (c.querySelector(':scope > .sf-visually-hidden') ? c.querySelector(':scope > .sf-visually-hidden').textContent : '') + ':' + (c.querySelector('.t-vote__chip-pic img').naturalWidth > 0)).join('|')));
   expect(chips).toEqual(['', 'Statement 1:ring:, your vote did not match:true|Statement 3:none::true', 'Statement 2:tick:, your vote matched:true', 'Statement 5:tick:, your vote matched:true', 'Statement 4:tick:, your vote matched:true']);
-  expect(await p.evaluate(() => [...document.querySelectorAll('.t-vote__chip-name')].every(x => { const n = +x.firstChild.textContent.replace(/\D/g, ''); return x.querySelector('.sf-visually-hidden').textContent === ': ' + COURSE.built[7][n - 1].statement; }))).toBe(true);   // each chip names its statement for screen readers
+  expect(await p.evaluate(() => [...document.querySelectorAll('.t-vote__chip-name')].every(x => { const n = +x.firstChild.textContent.replace(/\D/g, ''); const st = COURSE.built[7][n - 1].statement, voted = !!x.parentElement.querySelector('.sf-mark, .t-vote__off'); return x.querySelector('.sf-visually-hidden').textContent === ': ' + (voted ? st.replace(/\.$/, '') : st); }))).toBe(true);   // each chip names its statement for screen readers
   expect(await p.evaluate(() => /\d+ (of|out of) \d+|score|correct/i.test(document.querySelector('#main').textContent.replace(/your vote (did not match|matched)/g, '')))).toBe(false);   // nothing counted
   await p.evaluate(() => { __course.audio.play = __course.audio.__play; const cb = __n.o.onEnd; __n.o.onEnd = null; cb(); });   // the line ends
   expect(await seen(p)).toBe('on,on,on,on,on'); expect(await nextOpen(p)).toBe(true);
@@ -324,7 +325,7 @@ test.describe('with motion on, at real timing', () => {
   const arm = () => {
     const root = document.querySelector('.t-vote'), fb = root.querySelector('.t-vote__fb'), w = window.__vote = {};
     const top = () => Math.round(root.querySelector('.sf-statement').getBoundingClientRect().top);   // the card's top
-    root.querySelector('.sf-vote').addEventListener('click', () => {
+    document.addEventListener('click', () => {   // after the vote's own listener, which is on the document too (SH-41)
       w.voted = root.classList.contains('is-voted');
       w.eases = [...root.querySelectorAll('.t-vote__depth > img:not(.t-vote__glow)')].map(i => i.getAnimations().filter(a => a.transitionProperty === 'filter').length);
       setTimeout(() => { w.inBeat = !fb.querySelector('.sf-feedback'); w.before = top(); }, 600);

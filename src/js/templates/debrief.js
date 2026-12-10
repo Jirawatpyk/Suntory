@@ -25,7 +25,7 @@
     },
     render: function (sc, ctx) {
       var hunt = ctx.screenOf(sc.hunt), fs = sc.frames ? ctx.screenOf(sc.frames) : null, frames = fs && Array.isArray(fs.frames) ? fs.frames : null;
-      ctx.main.innerHTML = '<div class="t-debrief"><section class="sf-debrief" aria-labelledby="db-t"><div class="t-debrief__head"><h1 id="db-t" class="sf-h2">' + h(sc.title) + '</h1>' +
+      ctx.main.innerHTML = '<div class="t-debrief"><section class="sf-debrief"><div class="t-debrief__head"><h1 id="db-t" class="sf-h2">' + h(sc.title) + '</h1>' +
         '<figure class="sf-fact t-debrief__fact"><p class="sf-fact__figure">' + figure(sc.fact.figure) + '</p><figcaption><p class="sf-fact__text">' + h(sc.fact.text) + '</p>' +
           '<p class="sf-fact__source">Source: ACFE, <cite>' + h(sc.fact.source) + '</cite></p></figcaption></figure></div>' +
         '<ol class="sf-debrief__grid">' + hunt.clues.map(function (c, k) {

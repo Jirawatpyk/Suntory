@@ -225,9 +225,9 @@
         else if (x - pad < view.scrollLeft) view.scrollTo({ left: x - pad });
         else if (x + pad > view.scrollLeft + view.clientWidth) view.scrollTo({ left: x + pad - view.clientWidth });
       }
-      /* on the hunt's own root, drawn new with each visit: #main stays from screen to screen, so a listener there would pile up, and one press
-         ran find() once per visit (the card read out twice, two chimes) */
-      ctx.main.querySelector('.t-hunt').addEventListener('click', function (e) {
+      /* on the hunt's own root, drawn new with each visit (a listener on #main once piled up: one press ran find() once per visit, the card read
+         out twice, two chimes); heard through ctx.click, so the root is not called "clickable" by a screen reader (SH-41) */
+      ctx.click(ctx.main.querySelector('.t-hunt'), function (e) {
         var b = e.target.closest('.sf-hotspot[data-k]'); if (b) { find(byKey(b.getAttribute('data-k'))); return; }
         var a = e.target.closest('.sf-vote__btn'); if (a && !answer) {
           answer = a.getAttribute('data-a'); open = null; save(); draw();
@@ -238,7 +238,7 @@
           ctx.done();   // then "You can continue." through the live region
         }
       });
-      [slot, tool].forEach(function (el) { if (el) el.addEventListener('click', function (e) { if (e.target.closest('[data-hint]')) hint(); }); });
+      [slot, tool].forEach(function (el) { ctx.click(el, function (e) { if (e.target.closest('[data-hint]')) hint(); }); });
       view.addEventListener('focusin', function (e) { if (e.target.matches('.sf-hotspot')) pan(e.target, false); });   // a marker reached by Tab
       draw(); ready = true;
       if (answer) ctx.done(true);

@@ -9,6 +9,24 @@ SF.mark = function (state, words) {
   return '<span class="sf-mark sf-mark--' + (state === 'correct' ? 'correct' : 'incorrect') + '" aria-hidden="true">' + SF.icon(state === 'correct' ? 'check' : 'x') + '</span>' +
     (words ? '<span class="sf-visually-hidden">' + SF.h(words) + '</span>' : '');
 };
+/* The words a screen reader reads in el, near enough to compare and to announce: its text as it runs (an inline element joins its
+   neighbours: "<b>Erica</b>’s" is "Erica’s"), a space around anything laid out as a box of its own, an element's aria-label or a
+   picture's alt in place of its contents; leaving out what is hidden from it (aria-hidden, hidden) and anything for which skip(node) is
+   true. Spaces made plain and single. */
+SF.readable = function (el, skip) {
+  var out = '';
+  (function walk(n) {
+    for (var c = n.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) { out += c.nodeValue; continue; }
+      if (c.nodeType !== 1 || c.hidden || c.getAttribute('aria-hidden') === 'true' || (skip && skip(c))) continue;
+      var box = getComputedStyle(c).display !== 'inline' || c.classList.contains('sf-visually-hidden'), named = c.getAttribute('aria-label') || (c.tagName === 'IMG' ? c.getAttribute('alt') : null);
+      if (box) out += ' ';
+      if (named) out += named; else walk(c);
+      if (box) out += ' ';
+    }
+  })(el);
+  return out.replace(/\s+/g, ' ').replace(/ ([,.;:])/g, '$1').trim();
+};
 SF.icon = function (name, cls) {
   var w = (name === 'check' || name === 'x') ? '2.6' : name === 'search' ? '2.4' : '2.2';
   return '<svg class="' + (cls || 'sf-icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SF.ICONS[name] + '</svg>';
@@ -26,6 +44,7 @@ SF.chrome = (function () {
   var h = SF.h, ic = SF.icon;
   function $(id) { return document.getElementById(id); }
   var hdr, ftr, main, overlay, noticeBox, opener = null;
+  var LIVE_FOR = 8000;   // ms an announcement stays in the live region (announce)
 
   /* ---------- chapter list (course home and Chapters menu) ---------- */
   /* The chapters, then the rows after them (the Final Assessment and the Final Takeaways) in a list of their own under a hairline.
@@ -284,7 +303,7 @@ SF.chrome = (function () {
     if (!el) {
       el = document.createElement('div'); el.className = 'sf-subtitle'; el.setAttribute('aria-live', 'off'); el.setAttribute('data-finish-on-hold', '');
       var host = main.querySelector('.sf-scene-area') || main.querySelector('[data-subtitles]') || main;   // a template can give the subtitle a place with data-subtitles
-      if (host.getAttribute('data-subtitles') === 'mirror') el.setAttribute('aria-hidden', 'true');   // "mirror": the screen already lists every spoken line for screen readers, so the bar would only repeat them
+      if (host.getAttribute('data-subtitles') === 'mirror') { el.setAttribute('aria-hidden', 'true'); el._mirror = true; }   // "mirror": the screen already lists every spoken line for screen readers, so the bar would only repeat them
       host.appendChild(el);
       /* A bar that changes size where it lies (a learner's own text spacing, WCAG 1.4.12; a font arriving late) is placed again on the next frame,
          so it never grows under the footer unseen (8 Dec 2026). Not while it eases to a new line's height or rests: those place it themselves. */
@@ -307,9 +326,27 @@ SF.chrome = (function () {
     var el = subEl(), was = SF.motion.on() && !el.hidden && el.textContent ? flow(el) : null;   // its height now, where it lies in the page (AU-01)
     el.getAnimations().forEach(function (a) { if (a.id === 'sf-sub-room' || a.id === 'sf-sub-rest') a.cancel(); });   // a new line takes over from an ease or a fade under way
     el.innerHTML = (subLine.speaker ? '<b>' + h(subLine.speaker) + ':</b> ' : '') + h(subLine.text);
+    if (el._mirror || said(subLine.text, el)) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');   // a line a screen reader can already read on the screen is not read twice (SH-43)
     el.hidden = !SF.state.subtitles || main.classList.contains('sf-main--worded');   // a screen that shows the spoken words in full (vote feedback, chapter summary) needs no bar repeating them
     dock(el, fresh === true, was);   // only a new line may dock: switching subtitles off and on does not put finished words back over the screen
   }
+  /* Whether a screen reader can already read `text` on the screen, outside the subtitle bar: in what is shown (c6-case-1's lesson is its last
+     line word for word) or in a list for screen readers (the clue hunt's). NVDA read such a line twice in browse mode (9 Dec 2026). What is
+     hidden from screen readers (aria-hidden, hidden) does not count. Words are compared as SF.words does (case and punctuation aside). */
+  function said(text, bar) {
+    if (!SF.words.norm(text)) return false;   // nothing it can compare (a script it does not read): the bar stays
+    return SF.words.has(text, SF.readable(main, function (n) { return n === bar || unseen(n); }));
+  }
+  /* hidden by the stylesheet for now (c6-case-1's lesson strip until its line reaches it): not yet readable, so it does not count */
+  function unseen(el) {
+    if (el.checkVisibility) return !el.checkVisibility({ visibilityProperty: true });
+    var s = getComputedStyle(el); return s.display === 'none' || s.visibility === 'hidden';
+  }
+  /* The bar's line, looked at again once what arrives on the screen has arrived (a transition or an animation has ended): a copy of it that
+     was hidden by the stylesheet when the line began may be readable now (SH-43). Once a frame at most. */
+  var resay = 0;
+  function sayAgain() { if (!resay) resay = requestAnimationFrame(function () { resay = 0; var el = subLine && main.querySelector('.sf-subtitle');
+    if (!el || el._mirror) return; if (said(subLine.text, el)) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }); }
   /* The subtitle's own room, for a scene that keeps it under its picture (T03 in a window 768 to 1023 px wide held wide): the height of the
      tallest bar among the screen's cues, at the bar's width there, as --sf-sub-h on the scene area. The stylesheet keeps that room from the
      start, so the bar fits in its place from the first line and never docks there, and nothing jumps (8 Dec 2026). The bar's width follows the
@@ -516,7 +553,9 @@ SF.chrome = (function () {
   return {
     init: function () {
       hdr = $('hdr'); ftr = $('ftr'); main = $('main'); overlay = $('overlay'); noticeBox = $('notice');
-      ['click', 'animationstart', 'animationcancel', 'animationend'].forEach(function (t) { main.addEventListener(t, laterSync, true); });   // the button follows the screen (laterSync)
+      ['animationstart', 'animationcancel', 'animationend'].forEach(function (t) { main.addEventListener(t, laterSync, true); });   // the button follows the screen (laterSync)
+      ['animationend', 'transitionend'].forEach(function (t) { main.addEventListener(t, sayAgain, true); });   // the subtitle's line, once what arrives has arrived (sayAgain)
+      document.addEventListener('click', function (e) { if (main.contains(e.target)) laterSync(); }, true);   // a press on the screen too: heard on the document, as a click listener on #main makes screen readers call the whole screen "clickable" (SH-41)
       document.addEventListener('click', onAction);
       document.addEventListener('keydown', onTipKey); document.addEventListener('pointerdown', onTipPress, true);
       document.addEventListener('focusout', onTipLeave); document.addEventListener('focusin', onTipFocus); document.addEventListener('mouseout', onTipLeave);
@@ -564,6 +603,22 @@ SF.chrome = (function () {
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); }, subRoom: subRoom,
     notice: notice, clearNotice: clearNotice, infoGone: infoGone, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openStartOver: openStartOver,
-    announce: function (t) { var l = $('live'), n = (l._n = (l._n || 0) + 1); l.textContent = ''; if (t) setTimeout(function () { if (l._n === n) l.textContent = t; }, 50); }
+    /* The one live region (SH-28). What it said is taken away again after a while: left there, browse mode read it once more after the footer
+       ("You can continue." at the end of every screen, a question's verdict twice: NVDA, 9 Dec 2026; SH-43). Taking text away is not announced.
+       Of what is announced in the same moment (within 50 ms) the last one is said, as before. keep: this one is said too, first: the choice
+       a press made, before the feedback that the same press brings at once (SH-45); what was waiting from before the press is dropped, whichever of the two the press announced first. An empty announcement (a screen change) drops everything. */
+    announce: function (t, keep) {
+      var l = $('live'), n = (l._n = (l._n || 0) + 1);
+      if (!t) { l._keep = l._last = null; l.textContent = ''; return; }
+      if (!l._now) { l._now = {}; Promise.resolve().then(function () { l._now = null; }); }   // this moment: the task now running (a press and what it brings)
+      if (keep) { l._keep = (l._keep ? l._keep + ' ' : '') + t; if (l._lastAt !== l._now) l._last = null; }   // what was waiting from before the press has had its moment; the feedback the same press brought stays
+      else { l._last = t; l._lastAt = l._now; }
+      l.textContent = '';
+      setTimeout(function () {
+        if (l._n !== n) return;
+        var say = [l._keep, l._last].filter(Boolean).join(' '); l._keep = l._last = null; l.textContent = say;
+        setTimeout(function () { if (l._n === n) l.textContent = ''; }, LIVE_FOR);
+      }, 50);
+    }
   };
 })();

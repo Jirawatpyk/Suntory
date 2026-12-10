@@ -73,8 +73,8 @@
         var rows = missed.length ? '<ul class="t-miss' + (compact ? ' t-miss--compact' : '') + '" role="list" aria-label="Review answers">' + missed.map(function (q, k) {
           var n = Q.indexOf(q), names = A.principleNames(q);
           return '<li style="--k:' + k + '"><button type="button" class="t-miss__row" data-do="review" data-q="' + n + '"><span class="t-miss__ic" aria-hidden="true">' + icon(q.area) + '</span>' +
-            '<span class="t-miss__words"><b>' + h(q.area) + '</b><span>Question ' + (n + 1) + '</span></span>' + (compact ? '' : '<span class="sf-visually-hidden">. ' + (names.length > 1 ? 'Principles: ' : 'Principle: ') + '</span>' +
-            '<span class="t-miss__chips">' + names.map(function (nm, j, all) { return '<span class="t-chip">' + h(nm) + (j < all.length - 1 ? '<i class="sf-visually-hidden">;</i>' : '') + '</span>'; }).join('') + '</span>') +
+            '<span class="t-miss__words"><b>' + h(q.area) + '</b><span>Question ' + (n + 1) + '</span></span>' + (compact ? '' : '<span class="sf-visually-hidden">. ' + (names.length > 1 ? 'Principles: ' : 'Principle: ') + h(names.join('; ')) + '</span>' +   // the principles once, as words: chips read one by one left an empty stop between them (SH-44)
+            '<span class="t-miss__chips" aria-hidden="true">' + names.map(function (nm) { return '<span class="t-chip">' + h(nm) + '</span>'; }).join('') + '</span>') +
             SF.icon('chevron-right', 'sf-icon t-miss__go') + '</button></li>';
         }).join('') + '</ul>' : '';
         return strip + rows;
@@ -139,11 +139,11 @@
         if (at === undefined) { at = 0; for (var k = 0; k < Q.length; k++) if (!A.isRight(Q[k])) { at = k; break; } }   // the first missed case; none missed: question 1
         showCase(at, 0, null);
       }
-      main.onclick = function (e) {
+      ctx.click(main, function (e) {
         var b = e.target.closest('[data-do]'); if (!b || !ctx.isCurrent() || ctx.quiet()) return;   // not the second press of a double click that drew this view
         var act = b.getAttribute('data-do');
         if (act === 'review') showReview(b.hasAttribute('data-q') ? +b.getAttribute('data-q') : undefined); else if (act === 'result') showResult('review'); else if (act === 'retake') ctx.retake(); else if (act === 'continue') ctx.forward();
-      };
+      });
       showResult();
       if (ctx.view === 'review') showReview();   // course home's Review answers (HomeResult): straight to the review, on the first missed case
     }

@@ -24,7 +24,7 @@ SF.templates.intro = {
     for (var i = 1; i <= n; i++) track += '<i' + (i === ch.n ? ' class="is-on"' : '') + '></i>';
     ctx.main.innerHTML = '<div class="t-intro' + (ch.img ? ' t-intro--pic' : '') + (ch.img && ch.spot ? ' t-intro--spot' : '') + '">' +
       (ch.img ? '<div class="t-intro__pic" aria-hidden="true">' + SF.img(ch.img, ch.crop) + (ch.spot ? '<div class="t-intro__spot"></div>' : '') + (ch.who ? '<img class="t-intro__who" src="' + SF.asset(ch.who) + '" alt="">' : '') + '</div>' : '') +
-      '<section class="sf-chapter-intro t-intro__text" aria-labelledby="ci-t">' + (ch.img ? '' : SF.WAVE) +
+      '<section class="sf-chapter-intro t-intro__text">' + (ch.img ? '' : SF.WAVE) +
       '<span class="sf-chapter-intro__num" aria-hidden="true">' + ch.n + '</span><p class="sf-visually-hidden">Chapter ' + ch.n + ' of ' + n + '</p>' +
       '<div class="t-intro__row"><span class="t-intro__track" aria-hidden="true">' + track + '</span>' +
       '<span class="sf-badge sf-badge--tag">' + SF.icon('clock', 'sf-icon sf-icon--sm') + ' ' + ch.min + ' min</span></div>' +

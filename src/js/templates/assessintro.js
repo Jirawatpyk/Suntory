@@ -32,7 +32,7 @@
           '<span class="t-ai__area">' + SF.icon((COURSE.areaIcons || {})[q.area] || 'info', 'sf-icon') + '<span>' + h(q.area) + '</span></span></li>';
       }).join('');
       ctx.main.innerHTML = '<div class="t-ai' + (ctx.seen ? ' t-ai--seen' : '') + '">' +
-        '<section class="t-ai__brief" aria-labelledby="ai-t">' +
+        '<section class="t-ai__brief">' +
         '<h1 id="ai-t" class="t-ai__h"><span class="t-ai__n">' + h(m[1]) + '</span><span class="t-ai__w">' + h(m[2]) + '</span></h1>' +
         '<div class="t-ai__pass"><span class="t-ai__dots" aria-hidden="true">' + dots + '</span><p>' + h(sc.pass) + '</p></div>' +
         '<ul class="t-ai__rules" role="list">' + sc.rules.map(function (r, k) { return '<li style="--k:' + k + '"><span class="t-ai__ic" aria-hidden="true">' + SF.icon(r.icon, 'sf-icon') + '</span>' + h(r.text) + '</li>'; }).join('') + '</ul></section>' +

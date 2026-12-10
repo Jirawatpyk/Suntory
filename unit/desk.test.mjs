@@ -29,12 +29,15 @@ test('[DK-06] the morning line: a time as a share of the morning, kept on the li
   expect(D.mins('11:30')).toBe(690);
 });
 
-test('[DK-07 DK-09] the marker’s words: the text escaped first, each word of a mark in its own span in turn, spaces and punctuation kept; a mark not in the text is left out', () => {
+test('[DK-07 DK-09 SH-44] the marker’s words: the text escaped first, each word of a mark in its own span in turn, spaces and punctuation kept, hidden from screen readers, which read the mark once, whole; a mark not in the text is left out', () => {
   const html = D.marked('Go with <the> supplier I mentioned. My cousin owns it, so…', ['My cousin owns it', 'not here']);
-  expect(html).toBe('Go with &lt;the&gt; supplier I mentioned. <mark class="t-mk"><span class="t-mk__w" style="--w:0">My</span> <span class="t-mk__w" style="--w:1">cousin</span> <span class="t-mk__w" style="--w:2">owns</span> <span class="t-mk__w" style="--w:3">it</span></mark>, so…');
+  expect(html).toBe('Go with &lt;the&gt; supplier I mentioned. <mark class="t-mk"><span class="sf-visually-hidden">My cousin owns it</span><span aria-hidden="true"><span class="t-mk__w" style="--w:0">My</span> <span class="t-mk__w" style="--w:1">cousin</span> <span class="t-mk__w" style="--w:2">owns</span> <span class="t-mk__w" style="--w:3">it</span></span></mark>, so…');
   const two = D.marked('Please pay future invoices to the account in the attached letter, or call the number below.', ['or call the number below', 'Please pay']);
   expect((two.match(/class="t-mk__w"/g) || []).length).toBe(7);
-  expect(two.replace(/<[^>]+>/g, '')).toBe('Please pay future invoices to the account in the attached letter, or call the number below.');
+  const seen = s => s.replace(/<span class="sf-visually-hidden">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');   // what the eye reads
+  const heard = s => s.replace(/<span aria-hidden="true">(<span class="t-mk__w"[^>]*>[^<]*<\/span> ?)+<\/span>/g, '').replace(/<[^>]+>/g, '');   // what a screen reader reads
+  expect(seen(two)).toBe('Please pay future invoices to the account in the attached letter, or call the number below.');
+  expect(heard(two)).toBe('Please pay future invoices to the account in the attached letter, or call the number below.');
   expect(D.marked('a & b', null)).toBe('a &amp; b');
   for (const r of inbox.requests) for (const m of r.marks) expect(r.body.join(' ') + ' ' + (r.forward ? r.forward.text : ''), m).toContain(m);   // the shipped marks are all in their emails
 });
