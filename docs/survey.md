@@ -84,9 +84,12 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - **Assessment:** the a-intro rules (`assessment.js:153`).
    - **Final Takeaways:** cards 4 and 5 follow the VO script, not the storyboard's bullets (E11, PR #87). The takeaways and the closing add no words of their own (`final.js:1-13`).
    - **Result and review:** the course-home result card's words are DxT drafts (HomeResult, PR #101). Two notes go with them: rereading chapters between attempts (R4), and asking again before the answer is shown (R6), which would take the eighth interactive moment and is not built (PR #99).
-4. **MySU unknowns** (`docs/mysu.md`). *Waits on: the MySU test account (asked for by 27 Nov, and again with draft 1 on 9 Dec 2026).*
-   - Which SCORM version (`:7`) and MySU's own limits (`:8`). Nothing has run on MySU yet, only on SCORM Cloud (`:9`, `:46-49`).
-   - Package size: about 14.3 MB today, about 23 MB with every recording (`:45`). A size limit is unknown.
+4. **MySU unknowns** (`docs/mysu.md`). *Waits on: Suntory's Learning Dept uploading the package as a private course and assigning testers (Eric, 11 Dec 2026).*
+   - **What is known since 11 Dec 2026** (Eric, from Suntory's Learning Dept): MySU runs on **Cornerstone**; it takes SCORM 1.2, SCORM 2004, AICC and xAPI as a ZIP, one course per ZIP, at most 2 GB. There is **no test account**: the Learning Dept uploads the course, sets it private and assigns it to the testers. So one version goes up first: SCORM 2004 (it reports completion and pass separately), with 1.2 kept as the fallback.
+   - **To agree with Eric before the upload:** who tests (can someone from DxT be assigned, or do Suntory staff run the steps in `docs/mysu.md` and send back screenshots); whether a tester can fail, retake and pass, and relaunch, or an admin must reset the course; a tester on a phone (the MySU app or a mobile browser); a screenshot of the admin's learner report (status, score, time).
+   - **To send:** a fresh build from `main` (`npm run build`), the 2004 ZIP first, with a short English checklist for the testers taken from `docs/mysu.md`.
+   - Which SCORM version Cornerstone plays best, and MySU's own limits (`:8`). Nothing has run on MySU yet, only on SCORM Cloud (`:9`).
+   - Package size: about 17.8 MB today, about 25 MB with every recording (`docs/mysu.md`, test step 1); MySU's limit is 2 GB, so size is no longer a question.
    - Whether the report shows the location and accepts an empty one (LMS-05, `:50`).
    - Whether the course runs in a frame or a pop-up (LMS-17). If it stays in a frame after Finish, DxT drafts a line saying it can be reopened from MySU (E13, PR #88).
    - Whether a failed SCORM 1.2 attempt can be reopened, and whether reopening a completed course keeps its status (LMS-17).
@@ -102,7 +105,7 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - CA-09 (after the recordings), LMS-16 (cache stamps).
    - ~~LMS-15: the last SCORM Cloud upload was on 11 Nov 2026, before most of the course was built. Run it again on today's packages.~~ Done 9 Dec 2026: both packages (build 20261209035101) on SCORM Cloud, every step passed with no API errors, and a full 2004 run at real timing. Run it again on the package that goes to MySU.
    - LMS-17: see item 4.
-   - *Waits on:* DxT and QA devices; LMS-17 waits on MySU.
+   - *Waits on:* DxT and QA devices; LMS-17 waits on the private-course test on MySU (item 4).
 6. **Open points recorded in earlier PRs, not rechecked here.**
    - *For DxT:*
      - ~~a11y M3: the "Sound didn't load" notice stays after leaving the screen whose recording failed (PR #121).~~ Done, #138.
@@ -374,7 +377,7 @@ For the team:
 
 8. **Voice-over.** When are C3 to C9 recorded, and is VO script v1.2 signed off?
 9. **The Asset list** was updated on 9 Dec 2026 (`docs/assets.md` and the Sheet). Keep both in step as recordings and Suntory's assets arrive.
-10. **MySU.** When does the test account arrive? Then: the SCORM version, `interactions` (§2 item 4), and frame or pop-up (E13).
+10. **MySU.** No test account (Eric, 11 Dec 2026): MySU is Cornerstone, and the Learning Dept will upload the course as a private course and assign testers. Who tests, retakes and resets, a phone tester and the learner report are asked in §2 item 4. Then: the SCORM version, `interactions` (§2 item 4), and frame or pop-up (E13).
 11. **Jamie's Chapter 1 picture:** remake it or keep it (§5).
 12. **Shell sizes below the designed ones:**
     - the footer at 320 px (40 px controls), which needs the Course shell board;
@@ -396,6 +399,6 @@ Steps 1 and 2 were done on 9 Dec 2026 (see "Done since this survey"); step 7 in 
    - a hand pass of the `manual` rules on the QA devices (§2 item 5): NVDA is done (#160); VoiceOver and Edge are left;
    - ~~LMS-15 again on SCORM Cloud with today's packages;~~ Done 9 Dec 2026;
    - ~~send §8 questions 1–7 with the course.~~ Sent with draft 1 on 9 Dec 2026.
-5. **When the MySU account arrives:** the steps in `docs/mysu.md`. Then fix the SCORM version, decide `interactions`, and write E13's line if the course runs in a frame.
+5. **For the MySU test (a private course on Cornerstone, no test account):** agree the testers with Eric (§2 item 4), send a fresh SCORM 2004 build with a short checklist, and the testers run the steps in `docs/mysu.md`. Then fix the SCORM version, decide `interactions`, and write E13's line if the course runs in a frame.
 6. **As files are touched:** words into data (§4 item 5), the `course.css` steps (§4 item 6), splitting the long render functions (§4 item 8). A sweep of words into data only if a translation is ordered.
 7. **Flakes:** one at a time in the CI container (§7), each on its own branch, as they show up.
