@@ -221,7 +221,7 @@ Proposals only, ranked by how much each would cut the cost of the next changes: 
    - Change, in steps:
      1. Merge the duplicate selectors.
      2. One shared arrive keyframe.
-     3. Type tokens.
+     3. ~~Type tokens.~~ Done 11 Dec 2026: Style guide 2.30.0 gives one step per size (`sf-font-size-12` to `-112`), and every size in `course.css` is one of them (LY-24, tested in `unit/type.test.mjs`).
      4. Fixes that recur on Style guide components go upstream and come back through `/sync-style-guide`.
    - Risk: low per step, if each step reruns the size and scene geometry tests.
 7. **Small LMS and state points.** Read from the code, not run.
