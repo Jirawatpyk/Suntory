@@ -258,10 +258,14 @@ test('[ME-01] Chapter 4 (T17) as built has no problem; a missing part, picture p
   expect(n).toBe(17);
 });
 
-test('[ME-01] the text limits know Chapter 4’s badge, slip rows and watch points', () => {
+test('[ME-01] the text limits know Chapter 4’s badge, slip rows, the empty row’s state, and the watch points, label and count', () => {
+  expect(course().check().filter(p => /slip state|watch count/.test(p.text || p.msg || String(p))).length, 'today’s words are within the limits').toBe(0);
   const c = course(), meet = c.by('c4-meet'), trust = c.by('c4-trust');
   meet.badge.years = '14 years with the company'; trust.slip.rows[0].text = 'An earlier approval by a senior colleague'; trust.watch.items[1].text = 'Whether anything at all deserves a question or clarification here'; trust.watch.label = 'Watch for these';
+  trust.slip.rows[1].told = 'Not yet carried out by you'; trust.watch.told = 'Six moments to watch in Chapter 5';
   const list = c.check();
+  expect(has(list, 'c4-trust', /slip state/, false)).toBe(true);
+  expect(has(list, 'c4-trust', /watch count/, false)).toBe(true);
   expect(has(list, 'c4-meet', /badge years/, false)).toBe(true);
   expect(has(list, 'c4-trust', /slip row/, false)).toBe(true);
   expect(has(list, 'c4-trust', /watch point/, false)).toBe(true);

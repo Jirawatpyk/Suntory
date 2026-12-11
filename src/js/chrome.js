@@ -215,17 +215,25 @@ SF.chrome = (function () {
   var built = false;   // the footer was built in this frame (setFooter): its first status is not eased
   function setNext(enabled, status) {
     var b = ftr.querySelector('[data-act="next"]'); if (!b) return;
-    if (enabled) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+    if (enabled) b.removeAttribute('aria-disabled'); else { b.setAttribute('aria-disabled', 'true'); b.classList.remove('is-lit', 'is-ready'); }   // a locked Next is never lit (MO-22)
     if (status != null) { var s = $('ftr-status'); if (s && s.textContent !== status) {
       /* On a phone the status has its own line above the buttons, so the footer grows or shrinks by it: it eases from the height it had (the
          buttons stay where they are, course.css packs its lines to the bottom), instead of moving everything 23 px in one frame (recheck,
          7 Dec 2026). It is the chrome's, not the screen's motion (Pause does not hold it; it lasts sf-dur-fast). A subtitle docked over the
          footer meanwhile is placed again once it has eased, so it never ends up under the grown footer. */
       var from = window.innerWidth < 768 && !ftr.hidden && !built ? ftr.getBoundingClientRect().height : null;
-      s.textContent = status;
+      s.textContent = status; s.classList.toggle('is-ready-words', !!status && status === (window.COURSE && COURSE.ready));   // not drawn on a phone (course.css)
       var r = from !== null && SF.motion ? SF.motion.room(ftr, from, { ms: SF.motion.ms('--sf-dur-fast'), id: 'sf-ftr-room' }) : null;
       if (r) r.finished.then(function () { var d = main && main.querySelector('.sf-subtitle.is-docked'); if (d) place(d); }, function () { /* cancelled by a new screen */ });
     } }
+  }
+  /* Next lit (MO-22): its ring on (blinking in where motion is on, SF.motion.cue) or off. Only on an open Next; the footer is drawn again on
+     every screen, so it never comes along. */
+  function lightNext(on) {
+    var b = ftr.querySelector('[data-act="next"]'); if (!b) return;
+    if (!on) { b.classList.remove('is-lit', 'is-ready'); return; }
+    if (b.getAttribute('aria-disabled') === 'true' || b.classList.contains('is-lit')) return;
+    b.classList.add('is-lit'); if (SF.motion) SF.motion.cue(b, 'is-ready');
   }
   function setNextLabel(label) {
     var b = ftr.querySelector('[data-act="next"]'); if (b) b.innerHTML = h(label) + ' ' + ic('arrow-right', 'sf-icon sf-icon--btn');
@@ -599,7 +607,7 @@ SF.chrome = (function () {
         if (!d && tab) { var r = room(), low = r.bottom + 4, high = r.top - 4; if (b.bottom > low) d = Math.min(b.bottom - low, b.top - high); else if (b.top < high) d = b.top - high; }
         if (d) window.scrollBy(0, d > 0 ? Math.ceil(d) : Math.floor(d)); }); });
     },
-    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, syncPause: syncPause,
+    chapterList: chapterList, wireChapters: wireChapters, setHeader: setHeader, setFooter: setFooter, slot: slot, tool: tool, setNext: setNext, setNextLabel: setNextLabel, lightNext: lightNext, syncPause: syncPause,
     hideChrome: function () { hdr.hidden = true; ftr.hidden = true; },
     subtitle: function (line) { subLine = line; showSubs(true); }, subRoom: subRoom,
     notice: notice, clearNotice: clearNotice, infoGone: infoGone, show: show, clear: clear, barFocus: barFocus, keyedNext: keyedNext, room: room, rest: rest, place: replace, openStartOver: openStartOver,

@@ -7,7 +7,7 @@ SF.engine = (function () {
   'use strict';
   var h = SF.h, ic = SF.icon, main, cur = -2, restored = false, override = null, pager = null, holdUntil = 0,
       HOLD = /[?&]fast=1/.test(location.search) ? 0 : 600, moved = 0, drawn = -Infinity,   // ms; see primary()
-      CALM = /[?&]fast=1/.test(location.search), opening = null, part = null, entering = 0, finishing = false, opened = false;   // opened: the start gate's press has opened its screen; finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
+      CALM = /[?&]fast=1/.test(location.search), firstVisit = false, visit = 0, opening = null, part = null, entering = 0, finishing = false, opened = false;   // opened: the start gate's press has opened its screen; finishing: Finish was pressed (it runs once); the tests' fast mode has no page transition; part: the section on screen (SH-33)
   var PHONE = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };   // ctx.phone(); as audio.js's
   function S() { return SF.state.data; }
   /* A screen's own presses (ctx.click): heard once on the document, never on #main or a group around the controls. A click listener on an
@@ -268,6 +268,7 @@ SF.engine = (function () {
     SF.audio.stop();
     cur = i; S().c = i; override = null; pager = null; holdUntil = 0; SF.chrome.announce('');   // nothing from the last screen is left to be read out on this one
     var sc = screens()[i], tpl = SF.templates[sc.template] || { layout: 'story' }, seen = i < S().m; theme(sc.theme === 'dark'); SF.music.screen(sc);   // an unknown template: reported, and the screen is its title (below)
+    firstVisit = !seen; visit++;   // a first visit lights Next when it is the way on (MO-22); visit: a lighting that was waiting belongs to this visit only
     report(sc);
     var ch = typeof sc.chapter === 'number' ? COURSE.chapters[sc.chapter - 1] : null, sec = section(sc.chapter);
     var eyebrow = ch ? 'Chapter&nbsp;' + ch.n + '&nbsp;of&nbsp;' + COURSE.chapters.length : h((sec && sec.eyebrow) || COURSE.title);
@@ -288,6 +289,7 @@ SF.engine = (function () {
         /* The same button turns from the screen's action back into Next. A double click or a held Enter must not carry straight on to the next screen. */
         if (!label && override) holdUntil = Date.now() + HOLD;
         override = label ? fn : null; SF.chrome.setNextLabel(label || sc.nextLabel || 'Next');
+        if (label) SF.chrome.lightNext(false);   // the button lent to the screen's own action is not Next: not lit
         if (label) SF.chrome.setNext(!!enabled, null);
       },
       status: function (t) { SF.chrome.setNext(i < S().m, t); },
@@ -399,7 +401,8 @@ SF.engine = (function () {
     var hooks = tpl.render(sc, ctx);   // a template may return { onLine, onProgress } to follow the voice-over
     if (kept) kept.into(main);
     if (sc.vo && sc.vo.length && !tpl.ownAudio) ctx.say(sc.vo, function () { if (mode === 'audio') complete(i, seen); }, hooks);   // on a later visit Next was open all along: nothing to announce
-    if (mode === 'auto') { complete(i, true); if (sc.status) SF.chrome.setNext(true, sc.status); }
+    /* open from the start (a chapter's opening, the assessment's): Next is lit once the screen's own motion is still (the template's settle, ms) */
+    if (mode === 'auto') { complete(i, true, SF.motion && SF.motion.on() && !CALM ? tpl.settle || 0 : 0); if (sc.status) SF.chrome.setNext(true, sc.status); }
     SF.chrome.syncPause();   // a screen with no narration: Replay and Pause are unavailable
     var slow = String(sc.chapter) !== String(part); part = sc.chapter; enter(slow);
     SF.state.save(); focusMain();
@@ -412,12 +415,14 @@ SF.engine = (function () {
     var tpl = a && b && a.template === b.template && SF.templates[a.template];
     return !!(tpl && tpl.samePlace && tpl.samePlace(a, b));
   }
-  function complete(i, quiet) {
+  function complete(i, quiet, after) {
     if (i !== cur) return;
     if (S().m < i + 1) S().m = i + 1;
-    SF.chrome.setNext(true, '');
-    /* the first time Next opens here (not a later visit, not after Check answer): screen readers hear it, and Next glows once (MO-22) */
-    if (!quiet) { SF.chrome.announce('You can continue.'); SF.motion.cue(document.querySelector('#ftr [data-act="next"]'), 'is-ready'); }
+    /* the first time Next opens here (not a later visit, not after Check answer): screen readers hear it, and the footer says it (SH-04) */
+    SF.chrome.setNext(true, quiet ? '' : COURSE.ready || '');
+    if (!quiet) SF.chrome.announce('You can continue.');
+    /* on a first visit Next is lit, after Check answer too (its status is the question's); `after` ms later on a screen still moving (MO-22) */
+    if (firstVisit) { var v = visit; if (after) setTimeout(function () { if (v === visit && i === cur) SF.chrome.lightNext(true); }, after); else SF.chrome.lightNext(true); }
     SF.state.save();
   }
   /* ---------- the course data is checked when the course loads ----------
@@ -437,7 +442,7 @@ SF.engine = (function () {
     'vote tag': 14, 'statement chip': 14,   // the vote's tag on the expected answer, the summary's chip label (T11)
     duty: 40, 'independent check': 62, 'review heading': 40, 'review check': 40, 'inbox heading': 30, 'card check': 40,   // Chapter 3's bridge (T13) and key screen (T14)
     'pass sentence': 40, 'opening rule': 70,   // the Final Assessment's opening (T05a)
-    'badge years': 12, 'slip row': 30, 'watch point': 45, 'watch label': 12 };   // Chapter 4 (T17): the badge's years, the approval slip's rows, the watch note's points and label
+    'badge years': 12, 'slip row': 30, 'slip state': 18, 'watch point': 45, 'watch label': 12, 'watch count': 26 };   // Chapter 4 (T17): the badge's years, the approval slip's rows and the state on its empty row, the watch note's points, label and count
   /* [kind, text] for every on-screen text of a screen (a field the screen does not have is simply not there). The fields any template may
      have are read here; a template's own fields are read by its texts(sc, add, arr), where add(kind, text) takes a text (a value that is not
      a string is skipped) and arr(v) is v if it is a list, else an empty one. So a new or reworked template says its own texts and needs no

@@ -19,6 +19,7 @@
   SF.templates.assessintro = {
     texts: function (sc, add, arr) { add('pass sentence', sc.pass); arr(sc.rules).forEach(function (r) { if (r) add('opening rule', r.text); }); },   // for the course data check's limits (engine.js LIMITS, LY-21)
     layout: 'page', mainClass: 't-main--ai', check: check,
+    settle: 3000,   // ms until the brief, the pass dots and the cases have arrived: Next is lit then (MO-22)
     render: function (sc, ctx) {
       var Q = SF.assessment.questions(), sec = (COURSE.sections || []).filter(function (s) { return s.key === 'assessment'; })[0] || {};
       var m = /(\d+)\s+(\D+)$/.exec(sec.title || '') || [null, String(Q.length), 'questions'];
@@ -37,7 +38,7 @@
         '<div class="t-ai__pass"><span class="t-ai__dots" aria-hidden="true">' + dots + '</span><p>' + h(sc.pass) + '</p></div>' +
         '<ul class="t-ai__rules" role="list">' + sc.rules.map(function (r, k) { return '<li style="--k:' + k + '"><span class="t-ai__ic" aria-hidden="true">' + SF.icon(r.icon, 'sf-icon') + '</span>' + h(r.text) + '</li>'; }).join('') + '</ul></section>' +
         '<ol class="t-ai__cases" role="list" aria-label="' + h(m[1] + ' ' + m[2]) + '">' + cases + '</ol></div>';
-      ctx.done(true); ctx.next(true, '');
+      ctx.next(true, '');   // open from the start; the engine completes it (mode auto) and lights Next once it is still (settle, MO-22)
     }
   };
 })();

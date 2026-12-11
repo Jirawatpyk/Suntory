@@ -1005,48 +1005,79 @@ test('c6-bridge: Pause pressed before the clip\'s first frame keeps it, and Play
   expect(errors).toEqual([]);
 });
 
-/* Next glows once when it first opens (MO-22): with "You can continue.", Start's ring pulses twice and goes (2.8 s), outside #main so Pause does
-   not hold it. Not on a later visit, not after Check answer, not with reduced motion. The narration is held; its end is called as it would be. */
-test('Next glows once when it first opens on a screen, with "You can continue."; also when a screen’s task is done; not on a later visit, after Check answer or with reduced motion @MO-22 @SH-04 @MO-01', async ({ page, browser }) => {
+/* Next lit (MO-22): on a first visit, once Next is the way on, its ring blinks in (two pulses, 2.8 s, outside #main so Pause does not hold
+   them) and then stays, still, until the learner goes on; the footer says "Select Next to continue." with "You can continue." (SH-04). After
+   Check answer too (quietly: the question's own status), and on an opening once it is still (the template's settle). Not on a later visit.
+   With reduced motion the ring is there at once, still. The narration is held; its end is called as it would be. */
+test('Next is lit on a first visit when it is the way on: it blinks in and stays, with "Select Next to continue."; after Check answer and on an opening too; not on a later visit; still with reduced motion; on a phone the words are not drawn @MO-22 @SH-04 @MO-01 @LY-16', async ({ page, browser }) => {
   const held = p => p.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
   const ended = p => p.evaluate(() => { const cb = __n && __n.o.onEnd; if (__n) __n.o.onEnd = null; if (cb) cb(); });
-  const glow = p => p.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]');
-    const a = document.getAnimations().find(x => x.animationName === 't-glow-once' && x.effect.target === b);
-    return { ready: b.classList.contains('is-ready'), running: !!a && a.playState === 'running', ms: a ? Math.round(a.effect.getTiming().duration) : 0, open: b.getAttribute('aria-disabled') !== 'true' }; });
+  const lit = p => p.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]'), r = getComputedStyle(b, '::after');
+    const a = document.getAnimations().find(x => x.animationName === 't-glow-twice' && x.effect.target === b);
+    return { lit: b.classList.contains('is-lit'), ring: r.content !== 'none' && r.content !== 'normal' && r.borderTopStyle === 'solid', blinking: !!a && a.playState === 'running', ms: a ? Math.round(a.effect.getTiming().duration) : 0,
+      open: b.getAttribute('aria-disabled') !== 'true', status: (document.getElementById('ftr-status') || {}).textContent || '' }; });
   const said = p => p.waitForFunction(() => /You can continue\./.test((document.getElementById('live') || {}).textContent || ''), null, { timeout: 3000 }).then(() => true, () => false);
+  const READY = 'Select Next to continue.';
   let cases = 0;
   await page.setViewportSize(SIZES.desktop);
   const errors = await openCourse(page, ''); await page.locator('#gate-go').click();
-  /* the first visit: the narration ends, Next opens and glows; Pause does not hold it; it ends and the class goes */
-  await held(page); await goTo(page, 'c4-meet'); await ended(page);
-  expect(await glow(page), 'first visit').toEqual({ ready: true, running: true, ms: 2800, open: true });
+  /* the first visit: the narration ends, Next opens and blinks in; Pause does not hold it; the blink ends and the ring stays, at full strength */
+  await held(page); await goTo(page, 'c4-meet');
+  expect((await lit(page)).lit, 'not lit while it is locked').toBe(false);
+  await ended(page);
+  expect(await lit(page), 'first visit').toEqual({ lit: true, ring: true, blinking: true, ms: 2800, open: true, status: READY });
   expect(await said(page), 'announced with it').toBe(true);
+  expect(await page.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]'), a = document.getAnimations().find(x => x.animationName === 't-glow-twice' && x.effect.target === b);
+    return String(a.effect.getKeyframes().slice(-1)[0].opacity); }), 'the blink ends at full strength, where the still ring takes over').toBe('1');
   await page.evaluate(() => SF.motion.hold(true));
-  expect((await glow(page)).running, 'Pause does not hold it').toBe(true);
+  expect((await lit(page)).blinking, 'Pause does not hold it').toBe(true);
   await page.evaluate(() => SF.motion.hold(false));
-  expect(await motionEnds(page, '#ftr [data-act="next"]'), 'it ends').toBe(true);
-  expect((await glow(page)).ready, 'and the class goes').toBe(false); cases++;
-  /* a screen's own task done (c2-ask: the answer's feedback ends, ctx.done(false)): Next glows, though focus is already on it */
+  expect(await motionEnds(page, '#ftr [data-act="next"]'), 'the blink ends').toBe(true);
+  expect(await lit(page), 'and the ring stays').toMatchObject({ lit: true, ring: true, blinking: false, status: READY });
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#ftr [data-act="next"]'), '::after').opacity), 'at full strength').toBe('1'); cases++;
+  /* a screen's own task done (c2-ask: the answer's feedback ends, ctx.done(false)): Next is lit, though focus is already on it */
   await held(page); await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c2-ask'); __course.state.data.m = i; delete __course.state.data.a['c2-ask']; __course.engine.go(i); }); await ended(page);   // a first visit (c4-meet, later, was reached above): the question ends, the answers open
   await page.waitForFunction(() => document.querySelector('.t-tri__opt') && getComputedStyle(document.querySelector('.t-tri__opt')).visibility === 'visible', null, { timeout: 3000 });
   await page.waitForTimeout(500);   // the double-click guard after the screen opened (400 ms, engine.js `moved`) has passed
   await page.locator('.t-tri__opt').first().focus(); await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__n && __n.o.onEnd, null, { timeout: 3000 }); await ended(page);   // the feedback ends
-  expect(await glow(page), 'a task done').toEqual({ ready: true, running: true, ms: 2800, open: true }); cases++;
-  /* a later visit: Next is open from the start, nothing glows */
+  expect(await lit(page), 'a task done').toEqual({ lit: true, ring: true, blinking: true, ms: 2800, open: true, status: READY }); cases++;
+  /* a later visit: Next is open from the start and never lit */
   await held(page); await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c4-meet'); __course.state.data.m = Math.max(__course.state.data.m, i + 1); __course.engine.go(i); });
   await ended(page); await page.waitForTimeout(300);
-  expect(await glow(page), 'a later visit').toEqual({ ready: false, running: false, ms: 0, open: true }); cases++;
-  /* a quiz answer checked: Next opens quietly, nothing glows */
+  expect(await lit(page), 'a later visit').toEqual({ lit: false, ring: false, blinking: false, ms: 0, open: true, status: '' }); cases++;
+  /* a quiz answer checked (a first visit): Next is lit quietly, the status is the question's own */
   await goTo(page, 'a-q1'); await page.locator('.t-opt').first().click(); await page.locator('#ftr [data-act="next"]').click(); await page.waitForTimeout(300);
-  expect(await glow(page), 'after Check answer').toMatchObject({ ready: false, running: false }); cases++;
+  const q = await lit(page);
+  expect(q, 'after Check answer').toMatchObject({ lit: true, ring: true, blinking: true, open: true });
+  expect(q.status, 'the question\'s own status').not.toBe(READY); cases++;
+  /* an opening (open from the start): lit once it is still (intro's settle, 3.2 s), not before; a later visit to it: never */
+  await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-intro'); __course.state.data.m = i; __course.engine.go(i); }); await page.waitForTimeout(1500);   // a first visit (the quiz, later, was reached above)
+  expect((await lit(page)).lit, 'an opening, while it moves').toBe(false);
+  await page.waitForFunction(() => document.querySelector('#ftr [data-act="next"]').classList.contains('is-lit'), null, { timeout: 4000 });
+  expect(await lit(page), 'an opening, once still').toMatchObject({ lit: true, ring: true, open: true, status: 'Select Next to begin.' });
+  await page.evaluate(() => { const i = COURSE.screens.findIndex(s => s.id === 'c5-intro'); __course.state.data.m = Math.max(__course.state.data.m, i + 1); __course.engine.go(i); });
+  await page.waitForTimeout(4000);
+  expect((await lit(page)).lit, 'an opening on a later visit').toBe(false); cases++;
   expect(errors).toEqual([]);
-  /* reduced motion: announced, nothing glows */
+  /* reduced motion: announced, said in the footer, the ring at once and still */
   const ctx = await browser.newContext({ viewport: SIZES.desktop, reducedMotion: 'reduce' }), p2 = await ctx.newPage();
   const e2 = await openCourse(p2, ''); await p2.locator('#gate-go').click();
   await held(p2); await goTo(p2, 'c4-meet'); await ended(p2);
-  expect(await glow(p2), 'reduced motion').toEqual({ ready: false, running: false, ms: 0, open: true });
+  expect(await lit(p2), 'reduced motion').toEqual({ lit: true, ring: true, blinking: false, ms: 0, open: true, status: READY });
   expect(await said(p2), 'still announced').toBe(true); cases++;
+  await goTo(p2, 'c6-intro'); await p2.waitForTimeout(200);
+  expect((await lit(p2)).lit, 'an opening with reduced motion: at once').toBe(true); cases++;
   expect(e2).toEqual([]); await ctx.close();
-  expect(cases).toBe(5);
+  /* a phone: the words are Next's description but not drawn, so the footer goes back to its one row as the status line goes (LY-16) */
+  const ctx3 = await browser.newContext({ viewport: SIZES.phone, isMobile: true, hasTouch: true }), p3 = await ctx3.newPage();
+  const e3 = await openCourse(p3, ''); await p3.locator('#gate-go').click();
+  await held(p3); await goTo(p3, 'c4-meet');
+  const tall = await p3.evaluate(() => Math.round(document.getElementById('ftr').getBoundingClientRect().height));
+  await ended(p3); await p3.waitForTimeout(500);
+  const ph = await p3.evaluate(() => { const s = document.getElementById('ftr-status'); return { lit: document.querySelector('#ftr [data-act="next"]').classList.contains('is-lit'), words: s.textContent, drawn: getComputedStyle(s).display !== 'none', h: Math.round(document.getElementById('ftr').getBoundingClientRect().height) }; });
+  expect(ph, 'a phone').toMatchObject({ lit: true, words: READY, drawn: false });
+  expect(ph.h, 'the footer one row again').toBeLessThan(tall - 15); cases++;
+  expect(e3).toEqual([]); await ctx3.close();
+  expect(cases).toBe(8);
 });
