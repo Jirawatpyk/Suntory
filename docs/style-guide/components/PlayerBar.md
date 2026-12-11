@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796981871-bbf9) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796984289-d61a) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # PlayerBar
 
@@ -13,7 +13,7 @@ The 76px bottom bar on every story screen: media controls on the left, what to d
   - When: the narration has ended or the screen's task is done (the moment screen readers hear "You can continue."); after Check answer (quietly); and on a screen open from the start (a chapter opening, the assessment's) once its own motion is still (3.2s and 3s).
   - Not on a later visit; never on a locked Next or on the button lent to the screen's own action ("Check answer"). Under reduced motion the ring is there at once and does not blink. In forced colours it is not drawn (Next turning available says it).
   - The blink is the bar's own motion, so Pause does not hold it; the ring goes when Next is pressed or the screen changes.
-- When Next has opened on a first visit the status says so: "Select Next to continue." (after Check answer it is the question's own; an opening keeps "Select Next to begin."; a later visit says nothing).
+- When Next has opened on a first visit the status says so: "Select Next to continue." (after Check answer it is the question's own; an opening keeps "Select Next to begin."; a later visit says nothing). On a phone these words are not drawn (v2.28.2): their own line would hold the bar a row taller for the rest of the screen, where screens are laid out for the status line going; the lit Next says it there, and screen readers still hear the words as Next's description.
 - The primary button may be lent to the screen for its own action ("Check answer"); see AnswerOption.
 - Gutter: 28px on story screens; add `sf-footer--page` (40px) on course home and assessment.
 
