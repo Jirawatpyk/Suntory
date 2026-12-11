@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796989306-6177) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1797003646-7cbb) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # StatementCard
 
@@ -22,7 +22,7 @@ A white card that carries one statement: an icon, a label, optional progress ste
 - Label: `sf-eyebrow` in `sf-fg-accent`.
 - Steps: the ProgressBar's `sf-steps` in its small size (`sf-steps--sm`, 26 × 6px; 14px wide on a phone), pushed to the right. Done = `is-done`, current = `is-current`.
 - **On the Chapter 7 vote the steps are the learner's record (v2.13.0):** five round steps (22px; 18px on a phone). A statement already voted on shows a white tick on `sf-correct-fg` when the vote matched the expected answer, and an open ring (2px `sf-incorrect-fg`, no sign) when it did not: not a cross, so the record never reads as a tally of failures (GUIDE review, 5 Dec 2026). A statement not yet voted on is a plain `sf-progress-track` dot; the current one has an ink ring. The marks are not the Mark (that one says correct or not correct about an answer); they stay decoration (`aria-hidden`).
-- After the vote the words step down (19px; 17px in a short window; 16px on a phone), so the FeedbackPanel fits under the votes. They step at once, with the vote's Mark: eased, the words re-wrapped two or three times on the way (the user's choice, v2.16.1). On a desktop the card then moves up with the FeedbackPanel's room as it opens (VoteToggle), never in one jump.
+- After the vote the words step down (18px; 17px in a short window; 16px on a phone), so the FeedbackPanel fits under the votes. They step at once, with the vote's Mark: eased, the words re-wrapped two or three times on the way (the user's choice, v2.16.1). On a desktop the card then moves up with the FeedbackPanel's room as it opens (VoteToggle), never in one jump.
 - Words: `sf-statement__text` = the `sf-title` size (26px / 1.3 / 800); 22px in a short window; 18px on a phone. A second paragraph uses `sf-statement__rest` (= `sf-lead`, 17px / 1.5).
 - The icon, the label and the steps are decoration (`aria-hidden`). The heading carries "Statement 1 of 5: " as hidden words for screen readers.
 

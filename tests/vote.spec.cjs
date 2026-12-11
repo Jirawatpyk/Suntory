@@ -74,7 +74,7 @@ test('a walk through the five statements and the summary: the instruction first,
   expect(await p.evaluate(() => [...document.querySelectorAll('.sf-vote__btn')].map(x => { const y = x.querySelector('.sf-vote__you'); return y ? y.textContent + '|' + y.getAttribute('aria-hidden') : 'none'; }))).toEqual(['Your vote|true', 'Expected|true']);
   expect(await p.evaluate(() => { const v = document.querySelector('.sf-vote').getBoundingClientRect(), f = document.querySelector('.sf-feedback').getBoundingClientRect(), sub = document.querySelector('.sf-subtitle'); return [__after.playing, f.top >= v.bottom, Math.round(f.left) === Math.round(v.left), !sub || sub.hidden]; })).toEqual([true, true, true, true]);
   expect(await p.evaluate(() => [__after.playing && __after.at, __after.status])).toEqual([true, 'Listen to the feedback, then continue.']);
-  expect(await p.evaluate(() => [document.querySelector('.t-vote').classList.contains('is-voted'), getComputedStyle(document.getElementById('vt-t')).fontSize])).toEqual([true, '19px']);   // VT-04: the statement steps down
+  expect(await p.evaluate(() => [document.querySelector('.t-vote').classList.contains('is-voted'), getComputedStyle(document.getElementById('vt-t')).fontSize])).toEqual([true, '18px']);   // VT-04: the statement steps down
   await idle(p); expect(await nextOpen(p)).toBe(true);   // VT-05
   expect(await p.evaluate(() => [document.querySelector('.sf-feedback').__same === true, document.querySelector('.sf-vote__btn[data-state] svg').__same === true])).toEqual([true, true]);   // VT-04: not drawn again
   expect(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
