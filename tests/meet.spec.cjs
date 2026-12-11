@@ -301,6 +301,25 @@ test('both registers: the room darkens in the dark one, and the dots, their coun
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
+test('forced colours: the "Earlier approval" tick is seen on its box @ME-06', async ({ browser, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit has no forced colours mode');
+  const errors = [], page = pager(browser, errors);
+  const p = await page({ width: 1280, height: 720 }); await p.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  assert.equal(await p.evaluate(() => matchMedia('(forced-colors: active)').matches), true, 'forced colours not emulated');
+  await held(p, 'c4-trust'); await line(p, 0); await at(p, 0, 1);
+  const c = await p.evaluate(() => {
+    const lum = s => { const m = s.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+    const box = document.querySelector('.t-slip__row--done .t-slip__box'), tick = box.querySelector('.sf-icon');
+    const on = getComputedStyle(box).backgroundColor, ink = getComputedStyle(tick).stroke === 'none' ? getComputedStyle(tick).color : getComputedStyle(tick.querySelector('*') || tick).stroke;
+    const a = lum(on), b = lum(ink);
+    return { done: !!box.closest('.is-on'), opacity: getComputedStyle(tick).opacity, on, ink, ratio: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2) };
+  });
+  assert.deepEqual([c.done, c.opacity, c.ratio >= 3], [true, '1', true], JSON.stringify(c));
+  check('[ME-06] forced colours: once "Earlier approval" ticks, its tick is drawn 3 : 1 or more on its forced box (it was white on white in Chromium)');
+  await p.close();
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
 test('the longest allowed words at 1280 × 720, 1024 × 700, and 900 × 600, 768 × 700 and 768 × 560 held wide: the badge and traits, the slip, the lesson and the watch note stay on the picture, clear of the subtitle, nothing cut @ME-09 @LY-21', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   for (const [w, hh] of [[1280, 720], [1024, 700], [900, 600], [768, 700], [768, 560], [1023, 640], [900, 700]]) {
