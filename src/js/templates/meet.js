@@ -6,15 +6,17 @@
      the left desk as the room comes back sharp (C4-03), the first fading where it was.
    - 'trust' (c4-trust, C4-04, C4-05): the same office nearer and sharp, Erica behind an approval slip. Her earlier approval signs itself at
      "Trust is a good thing"; the lesson card lands at "But trust is never a control" and the room dims (the slip and the card stay bright);
-     the empty box of "Your own checks" glows once. At C4-05 the slip goes (a fading copy where it was), its room closes, the lesson card
-     becomes compact and the watch note's room opens, six moments numbered, its points arriving as spoken.
+     "Not yet checked" arrives on the line of "Your own checks" (its box printed, dashed: nothing on the slip is a control to press, nor lit
+     like Next; 11 Dec 2026). At C4-05 the slip goes (a fading copy where it was), its room closes, the lesson card becomes compact and the
+     watch note's room opens: Chapter 5's six moments as six dots joined by a line, drawn left to right, with their count in words; then its
+     points, arriving as spoken.
    Data: { id, template: 'meet', part, title, alt, bg, crop,
            who: { img, at: [centre, feet, height], front },                // at: her place in the picture's own units (%); front: nearer than her chair
            layers: { size: [w, h], cx, far, farSoft, mid, midSoft, near },  // part 'meet': the picture in depths and the soft copies of far and mid
            focus: { line, back },                                         // part 'meet': the room goes soft as line `line` starts, sharp again at line `back`
            badge: { name, role, dept, years, line, at },                  // part 'meet'
-           slip: { rows: [{ text, who, told, line, at }] },                 // part 'trust'; told: the row's state, read after the line
-           watch: { line, label, items: [{ text, at }], cards, told },      // part 'trust'; told: what the numbered cards are, read after the line
+           slip: { rows: [{ text, who, told, line, at }] },                 // part 'trust'; told: the row's state, read after the line; a row with no `who` also shows it on its line
+           watch: { line, label, items: [{ text, at }], cards, told },      // part 'trust'; cards: how many dots; told: their count in words, shown beside them and read after the line
            vo: [{ id, speaker, text, bubble: { side: 'erica' | 'colleague' }, traits: { items }, lesson: { text } }] }
    The state is worked out from (line, share of the line), so Replay and a revisit land right; motion off shows each beat as built. */
 (function () {
@@ -96,17 +98,17 @@
         var rows = sc.slip.rows.map(function (r) {
           return '<li class="t-slip__row t-slip__row--' + (r.who ? 'done' : 'you') + '" data-line="' + r.line + '" data-at="' + share(sc, r.line, r.at) + '">' +
             '<span class="t-slip__box">' + (r.who ? SF.icon('check') : '') + '</span><span class="t-slip__label">' + h(r.text) + '</span>' +
-            (r.who ? '<span class="t-slip__by">' + SIG + '<span class="t-slip__who">' + h(r.who) + '</span></span>' : '<span class="t-slip__line"></span>') + '</li>'; }).join('');
+            (r.who ? '<span class="t-slip__by">' + SIG + '<span class="t-slip__who">' + h(r.who) + '</span></span>' : '<span class="t-slip__note">' + h(r.told) + '</span>') + '</li>'; }).join('');
         sc.slip.rows.forEach(function (r) { say(r.line, r.text + ': ' + r.told); });
         var li = lines.findIndex(function (l) { return l.lesson; }), LL = lines[li];
-        var w = sc.watch, cards = ''; for (var k = 0; k < (w.cards || 0); k++) cards += '<li style="--k:' + k + '"><span>' + (k + 1) + '</span></li>';
+        var w = sc.watch, cards = ''; for (var k = 0; k < (w.cards || 0); k++) cards += '<i style="--k:' + k + '"></i>';
         if (w.cards) say(w.line, w.told);
         w.items.forEach(function (t) { say(w.line, txt(t)); });
         over += '<div class="t-meet__col">' +
           '<div class="t-meet__slot t-meet__slot--slip"><div class="t-slip"><span class="t-slip__doc"><i></i><i></i><i></i></span><ul class="t-slip__rows">' + rows + '</ul></div></div>' +
           '<div class="t-meet__slot t-meet__slot--lesson" data-line="' + li + '" data-at="' + share(sc, li, LL.lesson.text) + '"><section class="sf-lesson"><span class="sf-eyebrow">' + SF.icon('lightbulb', 'sf-icon sf-icon--sm') + ' Lesson</span><p class="sf-lesson__text">' + h(LL.lesson.text) + '</p></section></div>' +
           '<div class="t-meet__slot t-meet__slot--watch" data-line="' + w.line + '"><section class="t-watch"><span class="sf-eyebrow">' + SF.icon('eye', 'sf-icon sf-icon--sm') + ' ' + h(w.label) + '</span>' +
-            (cards ? '<ol class="t-watch__cards">' + cards + '</ol>' : '') +
+            (cards ? '<div class="t-watch__path" style="--n:' + w.cards + '"><span class="t-watch__dots">' + cards + '</span><span class="t-watch__count">' + h(w.told) + '</span></div>' : '') +
             '<ul class="t-watch__items">' + w.items.map(function (t, k) { return '<li data-at="' + share(sc, w.line, cue(t)) + '">' + SF.icon(k ? 'circle-help' : 'list-checks', 'sf-icon sf-icon--sm') + h(txt(t)) + '</li>'; }).join('') + '</ul>' +
             '</section></div></div>';
       }

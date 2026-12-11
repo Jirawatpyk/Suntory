@@ -2,10 +2,10 @@
    meet (T17, spec ME-01 to ME-12, MO-21). The VO script's direction: "Erica at her desk. Colleagues around her."
    On screen, from storyboard v5.2: "Erica – Senior Accounts Officer, Finance; 14 years with the company", the traits Reliable, Helpful and
    Never takes leave, the lesson "Trust is never a control". The slip's rows ("Earlier approval", "Your own checks") and the watch points are
-   words of C4-04 and C4-05, with her name; the six numbered cards are Chapter 5's six moments (no clue shown). DxT's, not yet reviewed by
-   Suntory: the label "Watch", the numbers 1 to 6 on the cards, the two pictures' descriptions (alt) and the words read for screen readers
-   ("Erica, Senior Accounts Officer, Finance, 14 years" from the badge's fields, "Erica, approved", "not yet checked", "6 moments to watch,
-   numbered").
+   words of C4-04 and C4-05, with her name; the six dots joined by a line are Chapter 5's six moments (no clue shown). DxT's, not yet reviewed by
+   Suntory: the label "Watch", "6 moments in Chapter 5" beside the six dots and "Not yet checked" on the slip (both also read for screen
+   readers; 11 Dec 2026, in place of the numbered cards and an empty line), the two pictures' descriptions (alt) and the words read for
+   screen readers ("Erica, Senior Accounts Officer, Finance, 14 years" from the badge's fields, "Erica, approved").
    Pictures: P4-01 (DxT, 7 Dec 2026: the Chapter 5 office by day, three colleagues at their desks from behind; docs/pictures-ch4.md) in
    depths (tools/layers/p401.json: far, the colleagues as mid, Erica's chair as near, soft copies of far and mid for the focus pull); c4-trust
    holds the flat picture nearer. Erica: E-01 (erica-home.webp), near the camera, cut at the thighs. The C4-03 colleague is the man at the
@@ -28,8 +28,8 @@
     { id: 'c4-trust', ambient: 'office', template: 'meet', part: 'trust', title: 'Trust is never a control', bg: P401, crop: '80% 50%',
       who: { img: ERICA },
       alt: 'Erica, nearer, behind an approval slip. Her earlier approval is signed; the box for your own checks is empty.',
-      slip: { rows: [{ text: 'Earlier approval', who: 'Erica', told: 'Erica, approved', line: 0, at: 'Trust is a good thing' }, { text: 'Your own checks', told: 'not yet checked', line: 0, at: 'your own checks' }] },
-      watch: { line: 1, label: 'Watch', told: '6 moments to watch, numbered', items: [{ text: 'Which checks are needed', at: 'which checks are needed' }, { text: 'Whether anything deserves clarification', at: 'whether anything deserves clarification' }], cards: 6 },
+      slip: { rows: [{ text: 'Earlier approval', who: 'Erica', told: 'Erica, approved', line: 0, at: 'Trust is a good thing' }, { text: 'Your own checks', told: 'Not yet checked', line: 0, at: 'your own checks' }] },
+      watch: { line: 1, label: 'Watch', told: '6 moments in Chapter 5', items: [{ text: 'Which checks are needed', at: 'which checks are needed' }, { text: 'Whether anything deserves clarification', at: 'whether anything deserves clarification' }], cards: 6 },
       vo: [
         { id: 'C4-04', speaker: 'Narrator', text: 'Trust is a good thing. But trust is never a control. An earlier approval – even Erica’s – never replaces your own checks.',
           lesson: { text: 'Trust is never a control.' } },
