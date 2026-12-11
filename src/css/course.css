@@ -1345,7 +1345,11 @@ img.t-spot__shade { filter: brightness(0) blur(1.1cqw); }
    again on every screen, so the ring never comes along; a later visit has none. */
 #ftr [data-act="next"].is-lit { position: relative; isolation: isolate; }
 #ftr [data-act="next"].is-lit::after { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; border: 3px solid var(--sf-signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-signal) 35%, transparent); pointer-events: none; }
-@media (forced-colors: active) { #ftr [data-act="next"].is-lit::after { content: none; } }   /* high contrast draws it as a second black ring beside the system focus outline (a11y review): Next turning available says it there */
+@media (forced-colors: active) { #ftr [data-act="next"].is-lit::after { content: none; } }
+/* On a phone "Select Next to continue." is not drawn: its own line above the buttons would hold the footer 30 px taller for the rest of the
+   screen, where screens were laid out for the line going (LY-16; c1-who's panel came 2 px under it, 11 Dec 2026). The lit Next says it there,
+   and screen readers still hear the words as Next's description (SH-04). */
+@media (max-width: 767px) { .sf-root .sf-footer__status.is-ready-words { display: none; } }   /* high contrast draws it as a second black ring beside the system focus outline (a11y review): Next turning available says it there */
 @keyframes t-glow-twice { 0% { opacity: 0; scale: 1; } 25%, 75% { opacity: 1; scale: 1.04; } 50% { opacity: .6; scale: 1; } 100% { opacity: 1; scale: 1; } }   /* two pulses, then still at full strength (Next, MO-22) */
 @keyframes t-glow  { 0% { opacity: 0; scale: 1; } 16.7%, 50%, 83.3% { opacity: 1; scale: 1.04; } 33.3%, 66.7% { opacity: .6; scale: 1; } 100% { opacity: 1; scale: 1; } }   /* three pulses, then still at full strength */
 @media (prefers-reduced-motion: no-preference) {

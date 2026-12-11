@@ -222,7 +222,7 @@ SF.chrome = (function () {
          7 Dec 2026). It is the chrome's, not the screen's motion (Pause does not hold it; it lasts sf-dur-fast). A subtitle docked over the
          footer meanwhile is placed again once it has eased, so it never ends up under the grown footer. */
       var from = window.innerWidth < 768 && !ftr.hidden && !built ? ftr.getBoundingClientRect().height : null;
-      s.textContent = status;
+      s.textContent = status; s.classList.toggle('is-ready-words', !!status && status === (window.COURSE && COURSE.ready));   // not drawn on a phone (course.css)
       var r = from !== null && SF.motion ? SF.motion.room(ftr, from, { ms: SF.motion.ms('--sf-dur-fast'), id: 'sf-ftr-room' }) : null;
       if (r) r.finished.then(function () { var d = main && main.querySelector('.sf-subtitle.is-docked'); if (d) place(d); }, function () { /* cancelled by a new screen */ });
     } }

@@ -1009,7 +1009,7 @@ test('c6-bridge: Pause pressed before the clip\'s first frame keeps it, and Play
    them) and then stays, still, until the learner goes on; the footer says "Select Next to continue." with "You can continue." (SH-04). After
    Check answer too (quietly: the question's own status), and on an opening once it is still (the template's settle). Not on a later visit.
    With reduced motion the ring is there at once, still. The narration is held; its end is called as it would be. */
-test('Next is lit on a first visit when it is the way on: it blinks in and stays, with "Select Next to continue."; after Check answer and on an opening too; not on a later visit; still with reduced motion @MO-22 @SH-04 @MO-01', async ({ page, browser }) => {
+test('Next is lit on a first visit when it is the way on: it blinks in and stays, with "Select Next to continue."; after Check answer and on an opening too; not on a later visit; still with reduced motion; on a phone the words are not drawn @MO-22 @SH-04 @MO-01 @LY-16', async ({ page, browser }) => {
   const held = p => p.evaluate(() => { const A = __course.audio; if (!A.__play) A.__play = A.play; A.play = function (lines, o) { window.__n = { lines, o }; }; });
   const ended = p => p.evaluate(() => { const cb = __n && __n.o.onEnd; if (__n) __n.o.onEnd = null; if (cb) cb(); });
   const lit = p => p.evaluate(() => { const b = document.querySelector('#ftr [data-act="next"]'), r = getComputedStyle(b, '::after');
@@ -1069,5 +1069,15 @@ test('Next is lit on a first visit when it is the way on: it blinks in and stays
   await goTo(p2, 'c6-intro'); await p2.waitForTimeout(200);
   expect((await lit(p2)).lit, 'an opening with reduced motion: at once').toBe(true); cases++;
   expect(e2).toEqual([]); await ctx.close();
-  expect(cases).toBe(7);
+  /* a phone: the words are Next's description but not drawn, so the footer goes back to its one row as the status line goes (LY-16) */
+  const ctx3 = await browser.newContext({ viewport: SIZES.phone, isMobile: true, hasTouch: true }), p3 = await ctx3.newPage();
+  const e3 = await openCourse(p3, ''); await p3.locator('#gate-go').click();
+  await held(p3); await goTo(p3, 'c4-meet');
+  const tall = await p3.evaluate(() => Math.round(document.getElementById('ftr').getBoundingClientRect().height));
+  await ended(p3); await p3.waitForTimeout(500);
+  const ph = await p3.evaluate(() => { const s = document.getElementById('ftr-status'); return { lit: document.querySelector('#ftr [data-act="next"]').classList.contains('is-lit'), words: s.textContent, drawn: getComputedStyle(s).display !== 'none', h: Math.round(document.getElementById('ftr').getBoundingClientRect().height) }; });
+  expect(ph, 'a phone').toMatchObject({ lit: true, words: READY, drawn: false });
+  expect(ph.h, 'the footer one row again').toBeLessThan(tall - 15); cases++;
+  expect(e3).toEqual([]); await ctx3.close();
+  expect(cases).toBe(8);
 });
