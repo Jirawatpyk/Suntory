@@ -147,6 +147,21 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
+  test('pressed again while the last swap\'s grade still dissolves: each part is copied as it is, so an older pose stays gone @MO-19', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-scene-4') + 1; });
+    await goTo(page, 'c5-scene-2'); await page.waitForTimeout(1500);
+    await page.click('#ftr [data-act="back"]'); await page.waitForTimeout(450);   // to moment 1: moment 2's copy stays for its grade (940 ms); past the double-click hold
+    expect(await page.evaluate(() => !!document.querySelector('#main .t-was')), 'moment 2\'s copy still there').toBe(true);
+    /* Next: the copy now holds moment 2's parts, faded, and moment 1's, as they are. Each person's fade starts from what was seen: moment 2's
+       Erica at 0 (gone 160 ms after the last press), moment 1's at 1. Before (11 Dec 2026), the copy kept moment 2's Erica at full strength. */
+    const starts = await page.evaluate(() => new Promise(r => { document.querySelector('#ftr [data-act="next"]').click();
+      requestAnimationFrame(() => { const w = document.querySelector('#main .t-was');
+        r(w ? w.getAnimations({ subtree: true }).filter(a => a.effect.target.matches('.t-cast')).map(a => String(Math.round(+a.effect.getKeyframes()[0].opacity * 100) / 100)).sort() : null); }); }));
+    expect(starts, JSON.stringify(starts)).toEqual(['0', '1']);
+    expect(errors).toEqual([]);
+  });
+
   test('a screen whose parallax is cut (no layers) is a flat picture with its band of light, and its words still land on their corners @MO-16 @SC-11 @MO-14', async ({ page }) => {
     test.skip(test.info().project.name === 'webkit' && process.platform === 'win32', 'WebKit for Windows flattens 3D transforms (see the corners test below); CI checks WebKit on Linux');
     const errors = await open(page, SIZES.desktop, '');
