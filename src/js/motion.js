@@ -303,16 +303,18 @@ SF.motion = (function () {
         next.appendChild(copy);
         var now = at === null ? null : at + performance.now() - since;
         settled(copy, now); settled(next, now);
-        /* The person and her shadow swap in sf-dur-fast, out and in at once and linear, so her two poses are never seen together beyond a few
-           frames (11 Dec 2026: over ~1 s the sheet in one hand lay over the hand hanging down, a double image). The grade keeps the slow
-           dissolve, in and out on the same curve, so the two inks add up to a steady change and the room never dips darker than where it ends
-           (ui review, 4 Dec 2026: 5 levels below its end on 2 to 3). */
+        /* The person and her shadow swap in sf-dur-fast (11 Dec 2026: over ~1 s the sheet in one hand lay over the hand hanging down, a double
+           image): the new pose is there at once, under the copy, and only the copy's fades, linear, so she is never see-through half way (ui
+           review: two fades at once let the room through her at 80 ms). The grade keeps the slow dissolve, in and out on the same curve, so
+           the two inks add up to a steady change and the room never dips darker than where it ends (ui review, 4 Dec 2026: 5 levels below its
+           end on 2 to 3). */
         var slow = ms('--sf-dur-story') + ms('--sf-dur-base'), quick = ms('--sf-dur-fast'), PERSON = '.t-cast, .sf-scene__contact';
         var timing = function (c) { return c.matches(PERSON) ? { duration: quick, easing: 'linear' } : { duration: slow, easing: token('--sf-ease-in-out') }; };
-        [].forEach.call(next.children, function (c) { if (c !== copy && c.matches(CHANGES)) c.animate([{ opacity: 0 }, { opacity: 1 }], timing(c)); });
+        [].forEach.call(next.children, function (c) { if (c !== copy && c.matches(CHANGES) && !c.matches(PERSON)) c.animate([{ opacity: 0 }, { opacity: 1 }], timing(c)); });
         var last = null;
         [].forEach.call(copy.children, function (k) {   // each part as it was copied (a press during a swap copied it part way), to nothing; kept at nothing until the copy goes
           var a = k.animate([{ opacity: k.style.opacity || 1 }, { opacity: 0 }], Object.assign({ fill: 'forwards' }, timing(k)));
+          if (k.matches(PERSON)) k.setAttribute('data-finish-on-hold', '');   // Pause ends her swap at once (hold()): a held screen never shows two poses; the grade is held
           if (!last || a.effect.getTiming().duration > last.effect.getTiming().duration) last = a;
         });
         if (last) last.onfinish = last.oncancel = function () { copy.remove(); };   // a new screen is never held (AU-15); Pause during the swap holds it with the rest (hold())

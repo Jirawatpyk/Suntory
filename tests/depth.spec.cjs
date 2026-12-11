@@ -119,14 +119,17 @@ test.describe('with motion', () => {
        is gone and the new one whole */
     const at = await page.evaluate(() => {
       const pic = document.querySelector('#main .t-scene .sf-scene'), w = pic.querySelector('.t-was'); if (!w) return 'the copy gone before its grade';
-      const held = pic.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation)); held.forEach(a => { a.pause(); a.currentTime = 200; });
-      const o = e => Math.round(+getComputedStyle(e).opacity * 100) / 100, r = { old: o(w.querySelector('.t-cast')), now: o([...pic.querySelectorAll('.t-cast')].find(e => !e.closest('.t-was'))) };
-      held.forEach(a => a.play()); return r; });
-    expect(at, 'no double image after 200 ms').toEqual({ old: 0, now: 1 });
+      const held = pic.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation)), o = e => Math.round(+getComputedStyle(e).opacity * 100) / 100;
+      const read = ms => { held.forEach(a => { a.pause(); a.currentTime = ms; }); return { old: o(w.querySelector('.t-cast')), now: o([...pic.querySelectorAll('.t-cast')].find(e => !e.closest('.t-was'))) }; };
+      const r = { half: read(80), after: read(200) }; held.forEach(a => a.play()); return r; });
+    expect(at, 'half way the new pose is whole under the fading copy (never see-through); after 200 ms only the new one').toEqual({ half: { old: 0.5, now: 1 }, after: { old: 0, now: 1 } });
     /* Pause holds the dissolve (AU-03): pressed and read in the page, at once, so a slow browser cannot let the dissolve end first */
     expect(await page.evaluate(() => { const w = document.querySelector('#main .t-was'); if (!w) return 'gone before Pause';
       document.querySelector('#ftr [data-act="pause"]').click();
-      return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(w.isConnected ? [...new Set(w.getAnimations({ subtree: true }).filter(a => a.playState !== 'finished').map(a => a.playState))].join() : 'gone')))); })).toBe('paused');   // what is still under way: the grade (the person may have swapped already)
+      return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { if (!w.isConnected) return r('gone');
+        const o = e => Math.round(+getComputedStyle(e).opacity * 100) / 100, now = [...document.querySelectorAll('#main .t-scene .sf-scene .t-cast')].find(e => !e.closest('.t-was'));
+        r([...new Set(w.getAnimations({ subtree: true }).filter(a => a.playState !== 'finished').map(a => a.playState))].join() + ' ' + o(w.querySelector('.t-cast')) + ' ' + o(now)); }))); }))
+      .toBe('paused 0 1');   // what is still under way, the grade, is held; the person's swap ends at once, so a held screen never shows her two poses (a11y review, 11 Dec 2026)
     await page.click('#ftr [data-act="pause"]');
     await page.waitForTimeout(1200);
     await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450);   // pressed again during the dissolve: the person is copied as she looks, not at full strength
