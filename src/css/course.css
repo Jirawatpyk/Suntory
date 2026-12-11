@@ -3181,6 +3181,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-slip__box .sf-icon { width: 17px; height: 17px; opacity: 0; color: var(--sf-bg-surface); }
 .t-slip__row--done.is-on .t-slip__box { background: var(--sf-correct-fg); border-color: var(--sf-correct-fg); }
 .t-slip__row--done.is-on .t-slip__box .sf-icon { opacity: 1; }
+@media (forced-colors: active) { .t-slip__box .sf-icon { color: CanvasText; } }   /* the box is forced to Canvas, but an SVG's own colour is not: the white tick vanished in Chromium (11 Dec 2026; ME-06) */
 .t-slip__by { display: inline-flex; flex-direction: column; align-items: flex-end; }
 .t-slip__sig { width: 92px; height: 30px; fill: none; stroke: var(--sf-fg-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .t-slip__row--done.is-on .t-slip__sig, .t-slip--leaving .is-still .t-slip__sig { stroke-dashoffset: 0; }

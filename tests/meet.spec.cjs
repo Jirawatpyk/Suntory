@@ -275,7 +275,7 @@ test('held wide from 560 px high: each screen opens at its final size, the subti
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
-test('both registers: the room darkens in the dark one, and the dots, their count, the printed box and "Not yet checked" keep their contrast @ME-12', async ({ browser }) => {
+test('both registers: the room darkens in the dark one, and the dots, their count, the printed box and "Not yet checked" keep their contrast; the dim is ink at 40 % to 58 % @ME-12 @ME-07', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 });
   for (const theme of ['light', 'dark']) {
@@ -291,9 +291,31 @@ test('both registers: the room darkens in the dark one, and the dots, their coun
         dots: ratio(lum(getComputedStyle(q('.t-watch__dots i')).backgroundColor), note), count: ratio(lum(getComputedStyle(q('.t-watch__count')).color), note),
         box: ratio(lum(getComputedStyle(q('.t-slip__row--you .t-slip__box')).borderTopColor), slip), said: ratio(lum(getComputedStyle(q('.t-slip__note')).color), slip) }; });
     if (theme === 'dark') assert.deepEqual([c.dark, c.dimDark, c.tokens], ['dark', true, true], JSON.stringify(c));
+    /* the dim is felt (ME-07; 11 Dec 2026: at 26 % to 44 % it read as faint): ink at 40 % to 58 %, in both registers */
+    const alpha = await p.evaluate(() => (getComputedStyle(document.querySelector('.t-meet__dim')).backgroundImage.match(/(rgba?|color)\([^)]*\)/g) || []).map(s => { const n = s.match(/[\d.]+/g).map(Number); return n.length > 3 ? n[3] : 1; }));
+    assert.deepEqual(alpha, [0.4, 0.58], theme + ' dim stops ' + JSON.stringify(alpha));
     assert.deepEqual([c.dots >= 3, c.count >= 4.5, c.box >= 3, c.said >= 4.5], [true, true, true, true], theme + ' ' + JSON.stringify(c));
   }
-  check('[ME-12] both registers: the dots 3 : 1 or more on the note, their count and "Not yet checked" 4.5 : 1, the printed box 3 : 1 on the slip; in the dark one the dim is deep ink, the Style guide\u2019s sf-scene-dim-start and -end');
+  check('[ME-12] both registers: the dots 3 : 1 or more on the note, their count and "Not yet checked" 4.5 : 1, the printed box 3 : 1 on the slip; in the dark one the dim is deep ink, the Style guide\u2019s sf-scene-dim-start and -end, 40 % to 58 % in both');
+  await p.close();
+  assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
+});
+
+test('forced colours: the "Earlier approval" tick is seen on its box @ME-06', async ({ browser, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit has no forced colours mode');
+  const errors = [], page = pager(browser, errors);
+  const p = await page({ width: 1280, height: 720 }); await p.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  assert.equal(await p.evaluate(() => matchMedia('(forced-colors: active)').matches), true, 'forced colours not emulated');
+  await held(p, 'c4-trust'); await line(p, 0); await at(p, 0, 1);
+  const c = await p.evaluate(() => {
+    const lum = s => { const m = s.match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+    const box = document.querySelector('.t-slip__row--done .t-slip__box'), tick = box.querySelector('.sf-icon');
+    const on = getComputedStyle(box).backgroundColor, ink = getComputedStyle(tick).stroke === 'none' ? getComputedStyle(tick).color : getComputedStyle(tick.querySelector('*') || tick).stroke;
+    const a = lum(on), b = lum(ink);
+    return { done: !!box.closest('.is-on'), opacity: getComputedStyle(tick).opacity, on, ink, ratio: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2) };
+  });
+  assert.deepEqual([c.done, c.opacity, c.ratio >= 3], [true, '1', true], JSON.stringify(c));
+  check('[ME-06] forced colours: once "Earlier approval" ticks, its tick is drawn 3 : 1 or more on its forced box (it was white on white in Chromium)');
   await p.close();
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });

@@ -90,8 +90,8 @@
   --sf-tint-light: rgba(150, 215, 235, 0.55); /* Character tint gradient, first stop (soft-light over the cut-out; from SF2). */
   --sf-tint-mid: rgba(91, 194, 220, 0.25); /* Character tint gradient, middle stop at 55%. */
   --sf-tint-deep: rgba(11, 63, 82, 0.25); /* Character tint gradient, last stop. */
-  --sf-scene-dim-start: rgba(11, 63, 82, 0.26); /* Scene dim, first stop (left). Dims a story scene picture under the cards that stay bright (MeetScene, c4-trust: the room and Erica at "But trust is never a control"), as a left-to-right gradient from sf-scene-dim-start to sf-scene-dim-end. Deep ink in both registers, so the dark register also darkens; no text sits on it. */
-  --sf-scene-dim-end: rgba(11, 63, 82, 0.44); /* Scene dim, last stop (right). Dims a story scene picture under the cards that stay bright (MeetScene, c4-trust: the room and Erica at "But trust is never a control"), as a left-to-right gradient from sf-scene-dim-start to sf-scene-dim-end. Deep ink in both registers, so the dark register also darkens; no text sits on it. */
+  --sf-scene-dim-start: rgba(11, 63, 82, 0.40); /* Scene dim, first stop (left). Dims a story scene picture under the cards that stay bright (MeetScene, c4-trust: the room and Erica at "But trust is never a control"), as a left-to-right gradient from sf-scene-dim-start to sf-scene-dim-end. Deep ink in both registers, so the dark register also darkens; no text sits on it. */
+  --sf-scene-dim-end: rgba(11, 63, 82, 0.58); /* Scene dim, last stop (right). Dims a story scene picture under the cards that stay bright (MeetScene, c4-trust: the room and Erica at "But trust is never a control"), as a left-to-right gradient from sf-scene-dim-start to sf-scene-dim-end. Deep ink in both registers, so the dark register also darkens; no text sits on it. */
   --sf-shadow-sm: 0 6px 16px rgba(11, 63, 82, 0.08); /* Chat bubble in a scenario panel. */
   --sf-shadow-md: 0 8px 20px rgba(11, 63, 82, 0.18); /* Speech bubble on a scene. */
   --sf-shadow-lg: 0 10px 28px rgba(11, 63, 82, 0.16); /* Clue card and dialog. */
