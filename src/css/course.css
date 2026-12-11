@@ -2533,6 +2533,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-ch__doc, .t-ch__tray { opacity: 0; }
 .t-ch__doc.is-on, .t-ch__tray.is-on { opacity: 1; }
 .is-doc .t-ch__gates, .is-doc .t-ch__base, .is-tray .t-ch__gates, .is-tray .t-ch__base { opacity: .2; }
+.is-tray .t-ch__gate:is([data-gate="1"], [data-gate="2"], [data-gate="3"]) { opacity: 0; }   /* the checkpoints the laptop would half cover step away; the line and its two ends stay (DK-03) */
 .is-tray .t-ch__doc { opacity: 0; }
 .t-ch__sheet { fill: var(--sf-bg-surface); filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--sf-bg-inverse) 22%, transparent)); }
 .t-ch__sheet-bar, .t-ch__sheet-bar2 { fill: var(--sf-bg-inverse); }
@@ -2558,6 +2559,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 @keyframes t-drop { from { opacity: 0; translate: 40px 0; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__tri, .sf-motion .t-chain:not(.t-chain--seen) .t-ch__name--o { transition: opacity var(--sf-dur-story) var(--sf-ease-out); }
+  .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gate { transition: opacity var(--sf-dur-base) var(--sf-ease-out); }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__base { transition: transform var(--sf-dur-story) var(--sf-ease-in-out) var(--sf-dur-base), opacity var(--sf-dur-story); }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__gates.is-on .t-ch__gate-in { animation: t-pop var(--sf-dur-word) var(--sf-ease-pop) calc(var(--sf-dur-story) + var(--k) * 90ms) both; }
   .sf-motion .t-chain:not(.t-chain--seen) .t-ch__env.is-on { animation: t-env 3400ms cubic-bezier(.45, .05, .55, .95) 1000ms both; }
