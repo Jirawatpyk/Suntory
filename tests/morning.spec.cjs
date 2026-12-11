@@ -5,7 +5,7 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
-const { SIZES, openCourse, goTo } = require('./helpers.cjs');
+const { SIZES, openCourse, goTo, settle } = require('./helpers.cjs');
 
 test.describe.configure({ timeout: 240000 });
 async function open(page, size, query = 'fast=1') {
@@ -102,6 +102,15 @@ test.describe('with motion off', () => {
     await line(page, 0, before(tray)); expect(await has(page, '.t-chain__arrive', 'is-on')).toBe(false);
     await line(page, 0, just(tray)); expect(await has(page, '.t-chain__arrive', 'is-on')).toBe(true); expect(await has(page, '.t-chain', 'is-tray')).toBe(true);
     expect(await page.textContent('.t-chain__arrive')).toBe('Three requests are waiting');
+    /* the checkpoints the laptop would half cover step away: none still seen crosses the edge of its lid or deck (the line and its two ends stay) */
+    await settle(page, '.t-chain');
+    expect(await page.evaluate(() => {
+      const seen = el => { let o = 1; for (let e = el; e && e.tagName !== 'svg'; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o > 0.01; };
+      const parts = [...document.querySelectorAll('.t-ch__tray-in .t-ch__lid, .t-ch__tray-in .t-ch__deck')].map(e => e.getBoundingClientRect());
+      return [...document.querySelectorAll('.t-ch__gate')].filter(seen).filter(g => { const b = g.getBoundingClientRect();
+        return parts.some(p => b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top && !(b.left >= p.left && b.right <= p.right && b.top >= p.top && b.bottom <= p.bottom)); })
+        .map(g => g.dataset.gate);
+    }), 'checkpoints half behind the laptop').toEqual([]);
     expect(await has(page, '.t-chain', 'is-doc')).toBe(false);   // one act in front at a time; the duties stay chips through the inbox
     expect(await page.evaluate(() => document.querySelector('.t-chain__duty > span').getBoundingClientRect().width)).toBeLessThanOrEqual(1);
     expect(await nextOpen(page)).toBe(false);
