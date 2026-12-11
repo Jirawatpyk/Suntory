@@ -63,22 +63,24 @@ test('Chapter 4 at 1280 × 720: two screens of template meet, the lines word for
 
   await p.click('[data-act="next"]'); await nextOpen(p);
   const sr2 = await p.evaluate(() => [...document.querySelectorAll('#main .sf-visually-hidden p')].map(x => x.textContent));
-  assert.deepEqual(sr2.slice(1), ['Narrator: ' + script['C4-04'], 'On screen: Earlier approval: Erica, approved.', 'On screen: Your own checks: not yet checked.', 'Narrator: ' + script['C4-05'],
-    'On screen: 6 moments to watch, numbered.', 'On screen: Which checks are needed.', 'On screen: Whether anything deserves clarification.'], JSON.stringify(sr2));
+  assert.deepEqual(sr2.slice(1), ['Narrator: ' + script['C4-04'], 'On screen: Earlier approval: Erica, approved.', 'On screen: Your own checks: Not yet checked.', 'Narrator: ' + script['C4-05'],
+    'On screen: 6 moments in Chapter 5.', 'On screen: Which checks are needed.', 'On screen: Whether anything deserves clarification.'], JSON.stringify(sr2));
   check('[ME-11 ME-06 ME-08] c4-trust: the slip’s rows and the watch note are read after their lines');
   const t = await p.evaluate(() => ({ gone: document.querySelector('.t-meet__slot--slip').classList.contains('is-gone'), lesson: document.querySelector('.t-meet__slot--lesson.is-on .sf-lesson__text').textContent,
-    firm: document.querySelector('.t-meet').classList.contains('is-firm'), cards: document.querySelectorAll('.t-watch__cards li').length, points: [...document.querySelectorAll('.t-watch__items li.is-on')].map(e => e.textContent.trim()), copies: document.querySelectorAll('.t-slip--leaving').length }));
-  assert.deepEqual(t, { gone: true, lesson: 'Trust is never a control.', firm: true, cards: 6, points: ['Which checks are needed', 'Whether anything deserves clarification'], copies: 0 });
+    firm: document.querySelector('.t-meet').classList.contains('is-firm'), cards: document.querySelectorAll('.t-watch__dots i').length, count: document.querySelector('.t-watch__count').textContent, note: document.querySelector('.t-slip__note').textContent, numbered: /\d/.test(document.querySelector('.t-watch__dots').textContent), points: [...document.querySelectorAll('.t-watch__items li.is-on')].map(e => e.textContent.trim()), copies: document.querySelectorAll('.t-slip--leaving').length }));
+  assert.deepEqual(t, { gone: true, lesson: 'Trust is never a control.', firm: true, cards: 6, count: '6 moments in Chapter 5', note: 'Not yet checked', numbered: false, points: ['Which checks are needed', 'Whether anything deserves clarification'], copies: 0 });
   const n = await look(p), col = n.shown.filter(x => /^(t-slip|sf-lesson|t-watch)$/.test(x.cls));
   assert.ok(col.length === 2 && Math.abs(col[0].l - col[1].l) <= 1 && Math.abs(col[0].r - col[1].r) <= 1 && col[1].t >= col[0].b, 'the lesson and the watch note are not one column: ' + JSON.stringify(col));
   assert.deepEqual([n.scroll, n.side, n.shown.every(x => x.t >= n.sc.t - 1 && x.b <= n.sub.t)], [0, 0, true], JSON.stringify(n));
-  check('[ME-07 ME-08 ME-09] end of c4-trust: the slip gone, the lesson card and the watch note in one column above the subtitle, six cards, both points, the room dimmed; no scroll');
+  check('[ME-07 ME-08 ME-09] end of c4-trust: the slip gone, the lesson card and the watch note in one column above the subtitle, six dots and their count, both points, the room dimmed; no scroll');
+  const one = await p.evaluate(() => { const c = document.querySelector('.t-watch__count'); return c.getClientRects().length; });
+  assert.equal(one, 1, 'the count is one piece, not wrapped'); 
   await p.click('[data-act="next"]'); assert.ok((await p.textContent('#main')).includes('Red Flags')); check('[SH-05] Next goes on to Chapter 5');
   await p.close();
   assert.equal(checks(), 9, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
-test('at each cue: the focus pull, the badge and its count, the traits, the bubbles and the room back in focus; the slip, the lesson with the dim, the ring; the C4-05 swap @ME-03 @ME-04 @ME-05 @ME-06 @ME-07 @ME-08 @MO-21', async ({ browser }) => {
+test('at each cue: the focus pull, the badge and its count, the traits, the bubbles and the room back in focus; the slip, the lesson with the dim, the note; the C4-05 swap @ME-03 @ME-04 @ME-05 @ME-06 @ME-07 @ME-08 @MO-21', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 }, { reducedMotion: 'no-preference' }, '');
   assert.equal(await held(p, 'c4-meet'), 'C4-01,C4-02,C4-03');
@@ -109,16 +111,19 @@ test('at each cue: the focus pull, the badge and its count, the traits, the bubb
   assert.deepEqual(t, { slip: 'visible', done: true, you: false, lesson: false, firm: false, watch: false, blur: false }); check('[ME-06] "Trust is a good thing": the slip arrives and Erica’s earlier approval ticks; nothing on c4-trust is blurred');
   await at(p, 0, 'trust is never a control'); t = await tr(); assert.deepEqual([t.lesson, t.firm], [true, true]);
   assert.equal(await p.evaluate(() => document.querySelector('.t-meet__dim').getAnimations().map(a => a.animationName).join()), 't-meet-dim'); check('[ME-07 MO-21] "But trust is never a control": the lesson card arrives and the room dims');
+  const before6 = await p.evaluate(() => getComputedStyle(document.querySelector('.t-slip__note')).opacity);
   await at(p, 0, 'your own checks'); t = await tr(); assert.equal(t.you, true);
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.t-slip__row--you .t-slip__box'), '::after').animationName), 't-meet-ring'); check('[ME-06] at "your own checks" the empty box glows');
+  const note = await p.evaluate(() => { const box = document.querySelector('.t-slip__row--you .t-slip__box'), a = getComputedStyle(box, '::after');
+    return { anim: document.querySelector('.t-slip__note').getAnimations().map(x => x.animationName).join(), box: getComputedStyle(box).borderTopStyle, ring: a.content === 'none' || a.content === 'normal' }; });
+  assert.deepEqual([before6, note], ['0', { anim: 'sf-fade-in', box: 'dashed', ring: true }], JSON.stringify(note)); check('[ME-06] at "your own checks" "Not yet checked" arrives by the printed (dashed) box, which is not lit');
   /* the swap and the lesson card's place before and straight after it, in one step: what eases starts from where things were */
   const [before, moved, rooms, leaving] = await p.evaluate(() => { const top = () => document.querySelector('.t-meet__slot--lesson').getBoundingClientRect().top, b = top(); __n.o.onLine(__n.lines[1], 1);
     const g = document.querySelector('.t-slip--leaving');
     return [b, top(), ['slip', 'lesson', 'watch'].map(k => document.querySelector('.t-meet__slot--' + k).getAnimations().length), g ? [g.getAttribute('aria-hidden'), g.hasAttribute('inert')].join() : 'none']; });
   const sw = await p.evaluate(([rooms, copy]) => {
-    return { copy, rooms, compact: document.querySelector('.t-meet').classList.contains('is-watch'), cards: document.querySelectorAll('.t-watch__cards li').length, points: document.querySelectorAll('.t-watch__items li.is-on').length }; }, [rooms, leaving]);
-  assert.deepEqual(sw, { copy: 'true,true', rooms: [1, 1, 1], compact: true, cards: 6, points: 0 }, JSON.stringify(sw));
-  assert.ok(Math.abs(moved - before) <= 2, 'the lesson card jumped: ' + before + ' → ' + moved); check('[ME-08] C4-05: the slip fades where it was (a hidden copy), the three rooms ease, so the lesson card does not jump; the cards are there, the points not yet');
+    return { copy, rooms, compact: document.querySelector('.t-meet').classList.contains('is-watch'), cards: document.querySelectorAll('.t-watch__dots i').length, path: document.querySelector('.t-watch__dots').getAnimations({ subtree: true }).map(a => a.animationName + ':' + Math.round(a.effect.getComputedTiming().delay)).join(), points: document.querySelectorAll('.t-watch__items li.is-on').length }; }, [rooms, leaving]);
+  assert.deepEqual(sw, { copy: 'true,true', rooms: [1, 1, 1], compact: true, cards: 6, path: 't-meet-path:500,t-meet-dot:500,t-meet-dot:610,t-meet-dot:720,t-meet-dot:830,t-meet-dot:940,t-meet-dot:1050', points: 0 }, JSON.stringify(sw));
+  assert.ok(Math.abs(moved - before) <= 2, 'the lesson card jumped: ' + before + ' → ' + moved); check('[ME-08] C4-05: the slip fades where it was (a hidden copy), the three rooms ease, so the lesson card does not jump; the line draws and the six dots pop in turn, the points not yet');
   await at(p, 1, 'which checks are needed'); await at(p, 1, 'whether anything deserves clarification');
   assert.equal((await tr()).watch && await p.locator('.t-watch__items li.is-on').count(), 2); check('[ME-08] the watch points arrive as spoken');
   await p.close();
@@ -135,8 +140,8 @@ test('the motions of Chapter 4: their timing; Pause holds the focus pull and the
   check('[MO-21 MO-01] c4-meet: the push 4.5 s, the focus pull 1 s from 0.15 s, Erica forward by 1.4 s, the badge’s swing 1 s');
   await held(p, 'c4-trust'); await line(p, 0); await at(p, 0, 'your own checks');
   const css2 = await p.evaluate(() => { const t = a => { const x = a.effect.getComputedTiming(); return a.animationName + ':' + Math.round(x.delay) + '+' + Math.round(x.duration); };
-    return { dim: document.querySelector('.t-meet__dim').getAnimations().map(t).join(), ring: document.getAnimations().filter(a => a.effect.target === document.querySelector('.t-slip__row--you .t-slip__box') && a.effect.pseudoElement === '::after').map(t).join() }; });
-  assert.deepEqual(css2, { dim: 't-meet-dim:0+900', ring: 't-meet-ring:0+2400' }); check('[MO-21] c4-trust: the dim 0.9 s, the ring 2.4 s');
+    return { dim: document.querySelector('.t-meet__dim').getAnimations().map(t).join(), note: document.querySelector('.t-slip__note').getAnimations().map(t).join() }; });
+  assert.deepEqual(css2, { dim: 't-meet-dim:0+900', note: 'sf-fade-in:0+' + css2.note.split('+')[1] }); assert.ok(+css2.note.split('+')[1] <= 600, css2.note); check('[MO-21] c4-trust: the dim 0.9 s, the note fades in (no ring)');
   await p.evaluate(() => { __course.audio.play = __course.audio.__play; });
   // at the Narrator's pace: Pause during the focus pull holds it, Play lets it go on
   await go(p, 'c4-meet'); await p.waitForFunction(() => { const a = document.querySelector('.t-meet__soft').getAnimations()[0]; return a && a.currentTime > 300 && a.currentTime < 900; });
@@ -270,20 +275,25 @@ test('held wide from 560 px high: each screen opens at its final size, the subti
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });
 
-test('the dark register: the room still darkens and the six cards stay deep, their numbers readable @ME-12', async ({ browser }) => {
+test('both registers: the room darkens in the dark one, and the dots, their count, the printed box and "Not yet checked" keep their contrast @ME-12', async ({ browser }) => {
   const errors = [], page = pager(browser, errors);
   const p = await page({ width: 1280, height: 720 });
-  await p.evaluate(() => { COURSE.screens.find(s => s.id === 'c4-trust').theme = 'dark'; });
-  await go(p, 'c4-trust'); await nextOpen(p);
-  const c = await p.evaluate(() => {   // a colour as the browser computes it: rgb(…) in 0–255, or color(srgb …) in 0–1 (a color-mix)
-    const lum = s => { const k = /^color\(/.test(s) ? 1 : 255, m = s.replace(/^color\(srgb/, '').match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= k; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
-    const cols = s => s.match(/(rgba?|color)\([^)]*\)/g), dim = cols(getComputedStyle(document.querySelector('.t-meet__dim')).backgroundImage), card = document.querySelector('.t-watch__cards li'), cs = getComputedStyle(card);
-    const ink = cols(cs.backgroundImage).map(lum), text = lum(cs.color), edge = lum(cs.borderTopColor);
-    const box = getComputedStyle(document.querySelector('.t-slip__row--you.is-on .t-slip__box')), slip = lum(getComputedStyle(document.querySelector('.t-slip')).backgroundColor), b = lum(box.borderTopColor);
-    const tok = ['--sf-scene-dim-start', '--sf-scene-dim-end'].map(n => { const e = document.createElement('i'); e.style.color = getComputedStyle(document.body).getPropertyValue(n); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; });
-    return { dark: document.body.getAttribute('data-theme'), dimDark: dim.every(x => lum(x) < 0.1), tokens: tok.every(Boolean) && tok.join() === dim.join(), ratio: (text + 0.05) / (Math.max(...ink) + 0.05), edge: edge > 0.5, box: (Math.max(b, slip) + 0.05) / (Math.min(b, slip) + 0.05) }; });
-  assert.deepEqual([c.dark, c.dimDark, c.tokens, c.ratio >= 4.5, c.edge, c.box >= 3], ['dark', true, true, true, true, true], JSON.stringify(c));
-  check('[ME-12] dark register: the dim is deep ink, the Style guide’s sf-scene-dim-start and -end, the cards deep with pale numbers (4.5 : 1 or more) and a pale edge; the empty box of your own checks keeps its outline (3 : 1)');
+  for (const theme of ['light', 'dark']) {
+    await p.evaluate(th => { COURSE.screens.find(s => s.id === 'c4-trust').theme = th === 'dark' ? 'dark' : undefined; }, theme);
+    await go(p, 'c4-trust'); await nextOpen(p);
+    const c = await p.evaluate(() => {   // a colour as the browser computes it: rgb(…) in 0–255, or color(srgb …) in 0–1 (a color-mix)
+      const lum = s => { const k = /^color\(/.test(s) ? 1 : 255, m = s.replace(/^color\(srgb/, '').match(/[\d.]+/g).map(Number).slice(0, 3).map(v => { v /= k; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+      const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05), q = s => document.querySelector(s), bg = s => lum(getComputedStyle(q(s)).backgroundColor);
+      const cols = s => s.match(/(rgba?|color)\([^)]*\)/g), dim = cols(getComputedStyle(q('.t-meet__dim')).backgroundImage);
+      const tok = ['--sf-scene-dim-start', '--sf-scene-dim-end'].map(n => { const e = document.createElement('i'); e.style.color = getComputedStyle(document.body).getPropertyValue(n); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+      const note = bg('.t-watch'), slip = bg('.t-slip');
+      return { dark: document.body.getAttribute('data-theme'), dimDark: dim.every(x => lum(x) < 0.1), tokens: tok.every(Boolean) && tok.join() === dim.join(),
+        dots: ratio(lum(getComputedStyle(q('.t-watch__dots i')).backgroundColor), note), count: ratio(lum(getComputedStyle(q('.t-watch__count')).color), note),
+        box: ratio(lum(getComputedStyle(q('.t-slip__row--you .t-slip__box')).borderTopColor), slip), said: ratio(lum(getComputedStyle(q('.t-slip__note')).color), slip) }; });
+    if (theme === 'dark') assert.deepEqual([c.dark, c.dimDark, c.tokens], ['dark', true, true], JSON.stringify(c));
+    assert.deepEqual([c.dots >= 3, c.count >= 4.5, c.box >= 3, c.said >= 4.5], [true, true, true, true], theme + ' ' + JSON.stringify(c));
+  }
+  check('[ME-12] both registers: the dots 3 : 1 or more on the note, their count and "Not yet checked" 4.5 : 1, the printed box 3 : 1 on the slip; in the dark one the dim is deep ink, the Style guide\u2019s sf-scene-dim-start and -end');
   await p.close();
   assert.equal(checks(), 1, 'not every named check ran'); assert.deepEqual(errors, []);
 });

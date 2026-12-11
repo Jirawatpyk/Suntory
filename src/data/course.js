@@ -82,6 +82,7 @@ window.COURSE = {
     review: 'Review the course'
   },
   goalLead: 'You’ll be able to',   // DxT draft, before each chapter's goal on its opening
+  ready: 'Select Next to continue.',   // the footer's words once Next has opened on a first visit (SH-04); shell wording, DxT's
   chapters: [
     { n: 1, music: 'calm', title: 'Fraud Isn’t Always Obvious', min: 3, intro: 'Meet four colleagues on an ordinary working day. One of them is committing fraud.',
       goal: 'explain why fraud is hard to spot just by looking.', img: 'media/img/bg-team-work.webp', crop: '80% 50%', spot: [76, 60, 18] },   // BG-10: the four at their desks (the user's picture, 10 Dec 2026, board D5)

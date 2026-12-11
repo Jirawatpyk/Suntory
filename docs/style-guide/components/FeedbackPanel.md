@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796864986-ef93) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1796981871-bbf9) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # FeedbackPanel
 

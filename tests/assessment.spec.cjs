@@ -353,7 +353,8 @@ test.describe('with motion on', () => {
     expect(first).toEqual({ cases: 10, dots: 8 });
     expect(await longest(page)).toBeLessThanOrEqual(3000);
     // the plan above ends by 3 s; that it has come to rest is waited for, not slept for (a busy CI runner can draw no frame for a second)
-    expect(await settle(page, 'body')).toBe(true); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
+    // the screen's own motion; Next's blink in the footer (MO-22, lit once the opening is still, at 3 s) is the bar's, not the opening's
+    expect(await settle(page, '#main')).toBe(true); expect(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && !(a.effect.target && a.effect.target.closest && a.effect.target.closest('#ftr'))).length)).toBe(0);
     await goTo(page, 'a-q1'); await goTo(page, 'a-intro'); await page.waitForTimeout(50);
     expect(await page.evaluate(() => ({ seen: document.querySelector('.t-ai').classList.contains('t-ai--seen'), running: [...document.querySelectorAll('.t-ai *')].filter(e => e.getAnimations().some(a => a instanceof CSSAnimation)).length }))).toEqual({ seen: true, running: 0 });
     ok('[AI-02] with motion on, the ten cases deal in and the eight dots light, all at rest by 3 s; a later visit shows it at rest');
