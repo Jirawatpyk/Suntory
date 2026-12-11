@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1797001100-e97d) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1797003646-7cbb) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # FraudTriangle
 
@@ -10,7 +10,7 @@ Chapter 2: the fraud triangle (Cressey, 1953) as a drawing whose sides grow as t
 - Since v2.16.0 the course draws it in its own CSS (`course.css`, `.t-tri`); the bundle's `sf-triangle`, `sf-idea` and `sf-picopt` classes (and the IdeaRow and PictureOptions pages) are no longer used by the course and are kept for reference.
 
 ## Looks (board "Chapter 2 (redesign)", approved 5 Dec 2026)
-- **The drawing.** A triangle of three rounded bars (14px, `sf-bg-inverse`) over a dotted track (`sf-border-control`), three corner dots, a soft fill (`sf-bg-soft`) and the word "Fraud" (800, up to 30px) inside. Each side has a numbered tag on it (a disc with the number; the side being spoken, or pointed at, shows its name too, on `sf-bg-inverse`). Order: left side Pressure (1), base Opportunity (2), right side Rationalisation (3).
+- **The drawing.** A triangle of three rounded bars (14px, `sf-bg-inverse`) over a dotted track (`sf-border-control`), three corner dots, a soft fill (`sf-bg-soft`) and the word "Fraud" (800, up to 28px) inside. Each side has a numbered tag on it (a disc with the number; the side being spoken, or pointed at, shows its name too, on `sf-bg-inverse`). Order: left side Pressure (1), base Opportunity (2), right side Rationalisation (3).
 - **C2-01.** The empty triangle stands large over the picture stage, the three pictures faint under it (38%); the source line "Based on Donald R. Cressey (1953)" under it.
 - **C2-02 to C2-04.** The triangle moves into its column (400px on a desktop). The side being spoken is drawn in `sf-fg-accent`, the rest in `sf-bg-inverse`. The column shows that side's number, name (24px, 800), lead line and its key words as chips (pills on `sf-bg-surface`) that arrive as they are spoken. Rationalisation's quotes are written on the speech bubble in its picture instead (on a phone, as chips).
 - **C2-05.** The three pictures stand side by side, each with a label (number and name); the column lists the three sides with a round thumbnail of each picture, name and lead line. From "Take one side away": Pressure's picture fades to 32% and turns grey, its label and list line struck through; its side becomes a row of dots (`sf-fg-muted`); the fill fades to 35% and "Fraud" turns grey.
