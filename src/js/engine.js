@@ -442,7 +442,7 @@ SF.engine = (function () {
     'vote tag': 14, 'statement chip': 14,   // the vote's tag on the expected answer, the summary's chip label (T11)
     duty: 40, 'independent check': 62, 'review heading': 40, 'review check': 40, 'inbox heading': 30, 'card check': 40,   // Chapter 3's bridge (T13) and key screen (T14)
     'pass sentence': 40, 'opening rule': 70,   // the Final Assessment's opening (T05a)
-    'badge years': 12, 'slip row': 30, 'watch point': 45, 'watch label': 12 };   // Chapter 4 (T17): the badge's years, the approval slip's rows, the watch note's points and label
+    'badge years': 12, 'slip row': 30, 'slip state': 18, 'watch point': 45, 'watch label': 12, 'watch count': 26 };   // Chapter 4 (T17): the badge's years, the approval slip's rows and the state on its empty row, the watch note's points, label and count
   /* [kind, text] for every on-screen text of a screen (a field the screen does not have is simply not there). The fields any template may
      have are read here; a template's own fields are read by its texts(sc, add, arr), where add(kind, text) takes a text (a value that is not
      a string is skipped) and arr(v) is v if it is a list, else an empty one. So a new or reworked template says its own texts and needs no

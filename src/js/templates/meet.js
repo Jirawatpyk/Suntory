@@ -32,7 +32,7 @@
   SF.templates.meet = {
     texts: function (sc, add, arr) {   // for the course data check's limits (engine.js LIMITS, LY-21)
       if (sc.badge) { add('name tag', sc.badge.name); add('name tag role', sc.badge.role); add('name tag role', sc.badge.dept); add('badge years', sc.badge.years); }
-      arr(sc.slip && sc.slip.rows).forEach(function (r) { if (r) add('slip row', r.text); }); arr(sc.watch && sc.watch.items).forEach(function (t) { add('watch point', t && typeof t === 'object' ? t.text : t); }); if (sc.watch) add('watch label', sc.watch.label);
+      arr(sc.slip && sc.slip.rows).forEach(function (r) { if (r) { add('slip row', r.text); if (!r.who) add('slip state', r.told); } }); arr(sc.watch && sc.watch.items).forEach(function (t) { add('watch point', t && typeof t === 'object' ? t.text : t); }); if (sc.watch) { add('watch label', sc.watch.label); if (sc.watch.cards) add('watch count', sc.watch.told); }   // the words shown on screen too (11 Dec 2026)
     },
     layout: 'story', mainClass: 'sf-main--scene t-main--meet',
     check: function (sc, stop, warn) {
