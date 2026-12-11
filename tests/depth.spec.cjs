@@ -83,7 +83,7 @@ test.describe('with motion', () => {
     expect(errors).toEqual([]);
   });
 
-  test('same place, later: from moment 1 to 2 and back the room stays, the last picture dissolves away and the new one is at rest at once; a new place, as 3 to 4, has the page transition @MO-19 @MO-17', async ({ page }) => {
+  test('same place, later: from moment 1 to 2 and back the room stays, the person swaps in 160 ms and the grade dissolves, the new picture at rest at once; a new place, as 3 to 4, has the page transition @MO-19 @MO-17', async ({ page }) => {
     const errors = await open(page, SIZES.desktop, '');
     await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-scene-4') + 1; });
     await goTo(page, 'c5-scene-1');
@@ -101,20 +101,35 @@ test.describe('with motion', () => {
         const cloud = [...pic.querySelectorAll('.t-clouds')].filter(e => !e.closest('.t-was')).flatMap(e => e.getAnimations())[0];
         const area = document.querySelector('#main .sf-scene-area'), block = [...main.children].find(c => c.contains(area));
         main.removeEventListener('animationstart', seen);
-        r({ id: COURSE.screens[__course.engine.current].id, was: !!was, opacity: getComputedStyle(block).opacity, faded: [...new Set(started.filter(e => e.target === block).map(e => e.animationName).concat(block.getAnimations().map(x => x.animationName)))].join(), fading: was ? was.getAnimations().map(a => a.playState).join() : '', copyBeats: was ? was.querySelectorAll('.t-beat, .sf-subtitle, .t-moment').length : -1,
+        r({ id: COURSE.screens[__course.engine.current].id, was: !!was, opacity: getComputedStyle(block).opacity, faded: [...new Set(started.filter(e => e.target === block).map(e => e.animationName).concat(block.getAnimations().map(x => x.animationName)))].join(), fading: was ? [...new Set(was.getAnimations({ subtree: true }).map(a => a.playState))].join() : '', swap: was ? was.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation)).map(a => (a.effect.target.matches('.t-cast, .sf-scene__contact') ? 'person ' : 'grade ') + Math.round(a.effect.getTiming().duration)).sort().join() : '', copyBeats: was ? was.querySelectorAll('.t-beat, .sf-subtitle, .t-moment').length : -1,
           open, cloud: cloud ? Math.round(cloud.currentTime) : null, focus: document.activeElement.tagName });
       }));
     }, act);
     const to2 = await step('next');
-    expect(to2, JSON.stringify(to2)).toMatchObject({ id: 'c5-scene-2', was: true, opacity: '1', faded: '', fading: 'running', copyBeats: 0, open: [], focus: 'H1' });   // the room never fades out or in
+    /* moment 1 has no grade, so its copy is only the person and her shadow, gone in 160 ms: a slow engine can draw its next frame after that,
+       so whether it is still there is not asked here; Back (moment 2 has a grade) shows the copy and its swap */
+    expect(to2, JSON.stringify(to2)).toMatchObject({ id: 'c5-scene-2', opacity: '1', faded: '', open: [], focus: 'H1' });   // the room never fades out or in
+    if (to2.was) expect(to2, JSON.stringify(to2)).toMatchObject({ fading: 'running', copyBeats: 0, swap: 'person 160,person 160' });
     expect(to2.cloud).toBeGreaterThanOrEqual(before);   // carried on, not from the start
     await page.waitForFunction(() => !document.querySelector('#main .t-was'), null, { timeout: 3000 });   // gone after the dissolve
+    await page.waitForTimeout(500);   // past the double-click hold after a move (400 ms, SH-25): the swap now ends well within it
     const back = await step('back');
-    expect(back, JSON.stringify(back)).toMatchObject({ id: 'c5-scene-1', was: true, open: [] });
+    expect(back, JSON.stringify(back)).toMatchObject({ id: 'c5-scene-1', was: true, open: [], swap: 'grade 940,person 160,person 160' });   // the person and her shadow swap in sf-dur-fast, moment 2's grade dissolves slowly
+    /* no double image (11 Dec 2026: over ~1 s her two poses were seen at once): the swap's own clock held at sf-dur-fast + 40 ms, the old pose
+       is gone and the new one whole */
+    const at = await page.evaluate(() => {
+      const pic = document.querySelector('#main .t-scene .sf-scene'), w = pic.querySelector('.t-was'); if (!w) return 'the copy gone before its grade';
+      const held = pic.getAnimations({ subtree: true }).filter(a => !(a instanceof CSSAnimation)), o = e => Math.round(+getComputedStyle(e).opacity * 100) / 100;
+      const read = ms => { held.forEach(a => { a.pause(); a.currentTime = ms; }); return { old: o(w.querySelector('.t-cast')), now: o([...pic.querySelectorAll('.t-cast')].find(e => !e.closest('.t-was'))) }; };
+      const r = { half: read(80), after: read(200) }; held.forEach(a => a.play()); return r; });
+    expect(at, 'half way the new pose is whole under the fading copy (never see-through); after 200 ms only the new one').toEqual({ half: { old: 0.5, now: 1 }, after: { old: 0, now: 1 } });
     /* Pause holds the dissolve (AU-03): pressed and read in the page, at once, so a slow browser cannot let the dissolve end first */
     expect(await page.evaluate(() => { const w = document.querySelector('#main .t-was'); if (!w) return 'gone before Pause';
       document.querySelector('#ftr [data-act="pause"]').click();
-      return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(w.isConnected ? w.getAnimations().map(a => a.playState).join() : 'gone')))); })).toBe('paused');
+      return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { if (!w.isConnected) return r('gone');
+        const o = e => Math.round(+getComputedStyle(e).opacity * 100) / 100, now = [...document.querySelectorAll('#main .t-scene .sf-scene .t-cast')].find(e => !e.closest('.t-was'));
+        r([...new Set(w.getAnimations({ subtree: true }).filter(a => a.playState !== 'finished').map(a => a.playState))].join() + ' ' + o(w.querySelector('.t-cast')) + ' ' + o(now)); }))); }))
+      .toBe('paused 0 1');   // what is still under way, the grade, is held; the person's swap ends at once, so a held screen never shows her two poses (a11y review, 11 Dec 2026)
     await page.click('#ftr [data-act="pause"]');
     await page.waitForTimeout(1200);
     await page.click('#ftr [data-act="next"]'); await page.waitForTimeout(450);   // pressed again during the dissolve: the person is copied as she looks, not at full strength
@@ -132,6 +147,21 @@ test.describe('with motion', () => {
     expect(to4.was).toBe(false);
     expect(to4.faded.split(',').some(n => /^sf-fade/.test(n)), JSON.stringify(to4)).toBe(true);   // another place: the page fades in (SH-33)
     expect(to4.open.length).toBeGreaterThan(0);   // another place: its layers settle
+    expect(errors).toEqual([]);
+  });
+
+  test('pressed again while the last swap\'s grade still dissolves: each part is copied as it is, so an older pose stays gone @MO-19', async ({ page }) => {
+    const errors = await open(page, SIZES.desktop, '');
+    await page.evaluate(() => { __course.state.data.m = COURSE.screens.findIndex(s => s.id === 'c5-scene-4') + 1; });
+    await goTo(page, 'c5-scene-2'); await page.waitForTimeout(1500);
+    await page.click('#ftr [data-act="back"]'); await page.waitForTimeout(450);   // to moment 1: moment 2's copy stays for its grade (940 ms); past the double-click hold
+    expect(await page.evaluate(() => !!document.querySelector('#main .t-was')), 'moment 2\'s copy still there').toBe(true);
+    /* Next: the copy now holds moment 2's parts, faded, and moment 1's, as they are. Each person's fade starts from what was seen: moment 2's
+       Erica at 0 (gone 160 ms after the last press), moment 1's at 1. Before (11 Dec 2026), the copy kept moment 2's Erica at full strength. */
+    const starts = await page.evaluate(() => new Promise(r => { document.querySelector('#ftr [data-act="next"]').click();
+      requestAnimationFrame(() => { const w = document.querySelector('#main .t-was');
+        r(w ? w.getAnimations({ subtree: true }).filter(a => a.effect.target.matches('.t-cast')).map(a => String(Math.round(+a.effect.getKeyframes()[0].opacity * 100) / 100)).sort() : null); }); }));
+    expect(starts, JSON.stringify(starts)).toEqual(['0', '1']);
     expect(errors).toEqual([]);
   });
 
