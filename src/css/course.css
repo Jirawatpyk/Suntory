@@ -3181,7 +3181,7 @@ html:not(.sf-motion) video.t-patch { display: none; }
 .t-slip__sig { width: 92px; height: 30px; fill: none; stroke: var(--sf-fg-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .t-slip__row--done.is-on .t-slip__sig, .t-slip--leaving .is-still .t-slip__sig { stroke-dashoffset: 0; }
 .t-slip__who { font-size: 12px; font-weight: 700; color: var(--sf-fg-muted); }
-.t-slip__note { align-self: end; margin-bottom: 3px; font-size: 13px; font-style: italic; font-weight: 600; color: var(--sf-fg-muted); white-space: nowrap; opacity: 0; }   /* "Not yet checked" (11 Dec 2026, in place of an empty line): arrives at "your own checks" (ME-06) */
+.t-slip__note { align-self: end; margin-bottom: 3px; font-size: 12px; font-style: italic; font-weight: 700; color: var(--sf-fg-muted); white-space: nowrap; opacity: 0; }   /* "Not yet checked" (11 Dec 2026, in place of an empty line): arrives at "your own checks" (ME-06) */
 .t-slip__row--you.is-on .t-slip__note, .t-slip--leaving .is-still .t-slip__note { opacity: 1; }
 .t-slip__row--you .t-slip__box { border-style: dashed; border-color: var(--sf-fg-muted); }   /* printed on the slip, empty: nothing here is a control to press, nor lit in Next's yellow (11 Dec 2026; ME-06, 3 : 1+ in both registers, ME-12) */
 .t-watch { display: flex; flex-direction: column; gap: var(--sf-space-3); padding: var(--sf-space-5) var(--sf-space-6); border-radius: var(--sf-radius-xl); background: var(--sf-bg-surface); box-shadow: var(--sf-shadow-md); }
@@ -3247,7 +3247,8 @@ html:not(.sf-motion) video.t-patch { display: none; }
     .t-slip__doc { gap: 5px; } .t-slip__doc i { height: 7px; } .t-slip__doc i:nth-child(1) { height: 9px; }
     .t-slip__rows { gap: var(--sf-space-1); }
     .t-slip__row { min-height: 30px; font-size: 14px; }
-    .t-slip__sig { width: 72px; height: 24px; } .t-slip__note { font-size: 12px; }
+    .t-slip__sig { width: 72px; height: 24px; }
+    .t-slip__row--you { grid-template-columns: auto 1fr; row-gap: 0; } .t-slip__row--you .t-slip__note { grid-column: 2; align-self: start; margin: -2px 0 0; }   /* "Not yet checked" under its row's words: beside them it pushed "Your own checks" onto two lines (UI review, 1023 × 560) */
     .t-meet__slot--lesson .sf-lesson { padding: var(--sf-space-3) var(--sf-space-4); }
     .t-meet__slot--lesson .sf-lesson__text { font-size: 19px; }
     .t-meet.is-watch .t-meet__slot--lesson .sf-lesson { padding: var(--sf-space-2) var(--sf-space-4); }
