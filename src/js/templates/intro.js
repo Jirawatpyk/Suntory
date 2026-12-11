@@ -13,6 +13,7 @@
    line wraps (MO-03). With a spot, the spot fades in and one soft light passes over it in place of the band of light. */
 SF.templates.intro = {
   layout: 'story', mainClass: 't-main--intro',
+  settle: 3200,   // ms until the opening is still enough for Next to be lit (MO-22): the goal has arrived and the spot's light has passed (MO-08); the picture's slow push runs on
   check: function (sc, stop) {
     var ch = COURSE.chapters[sc.chapter - 1]; if (!ch) return; if (!ch.title || !ch.min) stop('the chapter needs a title and its minutes');
     if (ch.clip !== undefined && (!ch.img || !ch.clip || typeof ch.clip.src !== 'string' || !(ch.clip.w > 0) || !(ch.clip.h > 0))) stop('clip must be { src, w, h } on a chapter with a picture');
