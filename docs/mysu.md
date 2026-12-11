@@ -5,7 +5,9 @@ What is known about Suntory's LMS, MySU, and what the course must send it. Sourc
 ## Status
 
 - **Standard**: not confirmed yet. The course ships both SCORM 1.2 and SCORM 2004 4th Edition, from one source.
-- **MySU's own limits** (screen sizes, mobile app, pop-up or frame, reporting): still to be confirmed with the test account. Re-check this page when it arrives.
+- **Platform** (Eric, from Suntory's Learning Dept, 11 Dec 2026): MySU runs on **Cornerstone**. Online courses go up as a ZIP: SCORM 1.2, SCORM 2004, AICC or xAPI, one course per ZIP, at most 2 GB.
+- **No test account.** The Learning Dept uploads the course, sets it private and assigns it to the testers, so the test below runs on the real MySU. One ZIP is one course: SCORM 2004 goes up first, 1.2 is the fallback.
+- **MySU's own limits** (screen sizes, mobile app, pop-up or frame, reporting): still to be confirmed by the private-course test.
 - **Pre-tested on SCORM Cloud** (Rustici SCORM Engine, the reference LMS), 14 Oct 2026, with the 3-minute test course. The course's `scorm.js` was ported from that test package.
 
 | Check | SCORM 1.2 | SCORM 2004 |
@@ -40,7 +42,7 @@ SCORM 1.2 has one status field, so it cannot report "completed" and "passed" sep
 - No requests to the internet: fonts, icons, media all inside the package.
 - Pass mark 80% (8 of 10).
 
-## Test on MySU (a person, with the MySU admin and one test learner)
+## Test on MySU (the Learning Dept uploads the course as a private course and assigns it to a test learner)
 
 1. Upload the zip as a new course: accepted, no manifest error. The package is about 17.8 MB (18,196 KB) with the welcome and Chapters 1 to 4 recorded (9 Dec 2026; 15.7 MB before Chapters 3 and 4, whose 14 lines add 2.1 MB), and grows by about 1 MB for each minute of voice (about 25 MB with all 78 lines, if the rest average 10 s a line as Chapters 3 and 4 do): note any size limit MySU states.
 2. Launch as a test learner: the course connects to the LMS and shows the learner's name where it uses it.
