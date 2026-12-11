@@ -214,7 +214,7 @@ Proposals only, ranked by how much each would cut the cost of the next changes: 
      - 11 selectors are defined twice or more and win only by their order: `.sf-home-list` (lines 10, 585, 1305, its `gap` set to 5 and later 3), three `.t-tri--ask` pairs (725/735, 746/769, 751/768), `.t-ch__tick`, `.t-rt__card`, `.t-pad.is-empty .t-pad__in`, and others. The scene rules that win by order since change 4 are among the ones to keep in order.
      - About 18 near-identical fade-and-rise `@keyframes`.
    - Raw values:
-     - About 280 literal `font-size: Npx`; the type tokens are used nowhere in `course.css`.
+     - About 280 literal `font-size: Npx`, 30 of them between the Style guide's steps (9 Dec). Since 11 Dec every size is a `var(--sf-font-size-N)` step (LY-24); the Style guide's own `components.css` still has seven sizes between steps (Style guide 2.30.1 names them).
      - About 60 raw `z-index` values against 15 token uses.
      - `max-width: 767px` is written 43 times.
      - There are no raw colours and only six `!important`.
