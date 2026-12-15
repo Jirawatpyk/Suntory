@@ -6,7 +6,7 @@
 # where they are, not what they are. A line it refuses is played to it lower and slower, then higher and faster (a higher voice is often
 # heard only then), its times scaled back; one it still refuses is cut at its pauses and heard in pieces. A word it could not place is null.
 # Each line keeps the start of its MP3's sha256, so a recording replaced without running this again is noticed (unit/timing.test.mjs).
-# Measured on 15 Dec 2026 against 179 pauses: within 0.14 s of every one, but for the first word of C5-03 (about 0.4 s early: a sound before
+# Measured on 15 Dec 2026 against 179 pauses: within 0.14 s of every one, but for the first word of C5-03 (about 0.4 s early: a breath before
 # the speech is taken for it). Needs ffmpeg and ffprobe on the PATH. Nothing is sent anywhere.
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Ids)
 $ErrorActionPreference = 'Stop'

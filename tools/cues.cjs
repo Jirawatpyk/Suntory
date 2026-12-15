@@ -53,5 +53,5 @@ const { chromium } = require('playwright'); const path = require('path');
       Object.keys(o).forEach(k => walk(o[k], sc)); };
     COURSE.screens.forEach(sc => walk(sc, sc));
     return out; });
-  if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' cue(s). Lines not listed need no time.'); }
+  if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' row(s); two that share a phrase share one entry. Lines not listed need no time.'); }
   await b.close(); })().catch(e => { console.error('FAILED', e.message); process.exit(1); });
