@@ -48,8 +48,10 @@ SF.audio = (function () {
       buf = sn;
     });
     flush();
-    var run = 0;
-    return out.map(function (c) { run += c.length; return { text: c.join(' '), end: run / w.length }; });
+    /* counted as SF.words.startOf counts ("don't" is two, a dash alone none), so a cue and a timed phrase that start at the same word meet (AU-16) */
+    var count = function (t) { var n = SF.words.norm(t); return n ? n.split(' ').length : 0; }, all = count(text), run = 0;
+    if (all < w.length / 2) { count = words; all = w.length; }   // a translated line in another script (ST-02), whose words norm does not know: counted by its spaces
+    return out.map(function (c) { var t = c.join(' '); run += count(t); return { text: t, end: run / all }; });
   }
   function stopClock() { if (ticker) { clearInterval(ticker); ticker = null; } }
   function clear() { gen++; stopClock(); if (el) { el.pause(); el.onended = el.onerror = null; } }

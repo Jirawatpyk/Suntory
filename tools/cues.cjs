@@ -44,6 +44,14 @@ const { chromium } = require('playwright'); const path = require('path');
         const sentences = t => (t.match(/[^.!?]+[.!?]+(\s|$)/g) || []).map(s => s.trim());
         (sc.cards || []).forEach(c => { const l = L[c[0]]; if (l && c[1] >= 0) add(sc, l, sentences(l.text)[c[1]], 'card'); });
         if (sc.approve && L.length) add(sc, L[L.length - 1], sc.approve.stop, 'pointer stops'); } });
+    /* where the subtitle changes inside a line, on a desktop and on a phone (audio.js split): timed like a picture, by a short phrase its line has once */
+    const n = t => { const x = SF.words.norm(t); return x ? x.split(' ').length : 0; }, seen = {}, walk = (o, sc) => { if (!o || typeof o !== 'object') return;
+      if (/^C\d-\d\d$/.test(o.id) && typeof o.text === 'string' && !o.silent && !seen[o.id]) { seen[o.id] = 1; const all = n(o.text), at = {};
+        [['desktop', 140], ['phone', 90]].forEach(([where, max]) => SF.audio.cues(o.text, max).slice(1).reduce((k, c, i, rest) => { (at[k] = at[k] || { where: [], text: c.text }).where.push(where); return k + n(c.text); }, n(SF.audio.cues(o.text, max)[0].text)));
+        Object.keys(at).forEach(k => { const w = at[k].text.split(' '), t = (T[o.id] || []).find(x => Math.round(SF.words.startOf(x[1], o.text) * all) === +k); let j = Math.min(3, w.length); while (j < w.length && Math.round(SF.words.startOf(w.slice(0, j).join(' '), o.text) * all) !== +k) j++;
+          out.push({ screen: sc.id, line: o.id, what: 'subtitle, ' + at[k].where.join(' and '), phrase: t ? t[1] : w.slice(0, j).join(' ').replace(/[^\w’”"']+$/, ''), word: +k, share: (k / all).toFixed(2), seconds: t ? t[0] : '' }); }); }
+      Object.keys(o).forEach(k => walk(o[k], sc)); };
+    COURSE.screens.forEach(sc => walk(sc, sc));
     return out; });
-  if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' cue(s). Lines not listed need no time.'); }
+  if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' row(s); two that share a phrase share one entry. Lines not listed need no time.'); }
   await b.close(); })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

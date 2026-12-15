@@ -35,17 +35,19 @@ node tools/vo.cjs "../Audio/<folder>" C3-01 C3-02 …
 
 ## 3. Time the cues from the recordings
 
-A screen that shows something at a phrase (a trait, a lesson, a key word, a quote, a reveal) follows the word clock (AU-16). Without a time, the phrase is placed evenly through the line. A real voice pauses, so the even guess is often a second off.
+A screen that shows something at a phrase (a trait, a lesson, a key word, a quote, a reveal) follows the word clock (AU-16), and so does each change of subtitle inside a line. Without a time, a phrase is placed evenly through the line. A real voice pauses, so the even guess is often a second off.
 
-1. `node tools/cues.cjs` lists every phrase that needs a time, with its line and its even share.
+1. Time the words: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/words.ps1 C3-04 C3-05 …` (Windows only; offline). It writes the second at which each word is said into `test/fixtures/vo-words.json`. Run it again for any line recorded again.
+2. `node tools/cues.cjs` lists every phrase that needs a time, the subtitle changes included (desktop, phone), with its line and its even share.
    - A template it does not know yet needs a branch there first, as `character` got one in #121.
-2. Find where each phrase starts with ffmpeg's `silencedetect`:
+3. A phrase after a pause starts at the pause's end; any other at its word's own time in `vo-words.json`. The pauses, with ffmpeg's `silencedetect`:
    - sentence gaps: `-af silencedetect=noise=-40dB:d=0.1`;
    - commas and short pauses: `noise=-33dB:d=0.04`.
 
-   A phrase starts at the `silence_end` before it. Match the pauses to the script's punctuation.
-3. Write the seconds into `COURSE.timing` in `src/data/course.js`, two decimals: `'C3-04': [[2.31, 'the phrase']]`. The phrase must be the exact words `cues.cjs` prints.
-4. Run `node tools/cues.cjs` again: every row should now show its second.
+   Don't guess a phrase inside a clause from its syllables: that was up to 0.5 s off (15 Dec 2026).
+4. Write the seconds into `COURSE.timing` in `src/data/course.js`, two decimals: `'C3-04': [[2.31, 'the phrase']]`. The phrase must be the exact words `cues.cjs` prints.
+5. Run `node tools/cues.cjs` again: every row should now show its second. A subtitle change one word from another entry, and under 0.2 s from it, needs none.
+6. `npx vitest run unit/timing.test.mjs` checks every entry and every subtitle change against the spoken words.
 
 ## 4. Screen-reader double reading (AU-30)
 
