@@ -199,8 +199,10 @@ test('Chapter 7\'s vote feedback and Chapter 8\'s prevent feedback are not read 
     await goTo(page, screen);
     const want = screen === 'c7-vote-2' ? ['n', 'C7-03'] : ['y', 'C8-12'];
     await page.locator('.sf-vote__btn[data-v="' + want[0] + '"]:not([aria-disabled="true"])').click({ timeout: 15000 });
-    await page.waitForFunction(id => window.__vo.some(v => v.file === id) || /\S/.test(document.getElementById('live').textContent), want[1], { timeout: 15000 });
-    await page.waitForTimeout(1500);   // the beat before the vote's feedback (VT-04), and the line under way
+    /* the feedback line starts from its file, muted too (at no volume): its announcement was made just before it, as it began (vote.js
+       feedback(), casefile.js feedback()); waiting for the play, not a fixed time, rides out the vote's beat on a slow runner (VT-04) */
+    await page.waitForFunction(id => window.__vo.some(v => v.file === id), want[1], { timeout: 20000 });
+    await page.waitForTimeout(300);
     const r = await page.evaluate(() => ({ live: document.getElementById('live').textContent, plays: window.__vo.map(v => v.file).filter(f => /^C[78]-/.test(f)) }));
     await page.close(); return { ...r, errors };
   };

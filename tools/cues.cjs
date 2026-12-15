@@ -29,7 +29,8 @@ const { chromium } = require('playwright'); const path = require('path');
       if (sc.template === 'case') {   // Chapter 6's case studies (case.js at()): the points and the figure on the case line, the lesson from its phrase
         const c = L[sc.caseAt]; if (c) { (sc.points || []).forEach(p => p && add(sc, c, p.at, 'point: ' + p.text)); if (sc.figure) add(sc, c, sc.figure.at, 'figure'); }
         if (sc.lessonFrom && L[sc.lessonAt]) add(sc, L[sc.lessonAt], sc.lessonFrom, 'lesson'); }
-      if (sc.template === 'summary' && L.length === 1) (sc.parts || []).forEach(p => p && add(sc, L[0], p.text, 'part'));   // Chapter 7's summary: each part lights at its words
+      if (sc.template === 'summary') { if (L.length === 1) (sc.parts || []).forEach(p => p && add(sc, L[0], p.text, 'part'));   // Chapter 7's summary: each part lights at its words
+        else out.push({ screen: sc.id, line: '?', what: 'NOT LISTED', phrase: 'summary.js times its parts over its lines joined: one line per summary here', share: '-', seconds: '' }); }
       if (sc.template === 'pov') (((sc.focus || {}).cues || []).map(c => [c, 'focus: ' + c.zone]).concat((sc.notes || []).map(n => [n, 'note: ' + n.text]), sc.key ? [[sc.key, 'key thing']] : [], sc.seal ? [[sc.seal, 'seal']] : []))
         .forEach(([c, what]) => c && L[c.line] && c.at && add(sc, L[c.line], c.at, what));   // Chapter 8's points of view (pov.js lineAt)
       if (sc.template === 'concern' && L[0]) { ((sc.reasons || {}).items || []).forEach(r => r && add(sc, L[0], r.at, 'reason: ' + r.text));   // c8-concern (concern.js at())
