@@ -23,7 +23,27 @@ const { chromium } = require('playwright'); const path = require('path');
         (sc.requests || []).forEach(r => { if (!r || !r.vo) return; const S = [r.pause || 'Pause', r.check || 'Check', r.ask || 'Ask'];   // as desk.js steps()
           if (S.every(p => SF.words.has(p, r.vo.text))) S.forEach((p, k) => add(sc, r.vo, p, ['step: Pause', 'step: Check', 'step: Ask'][k])); }); }
       if (sc.template === 'routine' && sc.vo) {   // Chapter 3's key point: the pointer stops, then Erica rises
-        if (sc.vo[0]) add(sc, sc.vo[0], sc.stop, 'pointer stops'); if (sc.vo[1] && sc.next) add(sc, sc.vo[1], sc.next.at, 'next'); } });
+        if (sc.vo[0]) add(sc, sc.vo[0], sc.stop, 'pointer stops'); if (sc.vo[1] && sc.next) add(sc, sc.vo[1], sc.next.at, 'next'); }
+      const L = Array.isArray(sc.vo) ? sc.vo : [];
+      if (sc.template === 'reflect' && L[0]) add(sc, L[0], sc.lesson, 'lesson');   // Chapter 5's reflection: the two halves come together
+      if (sc.template === 'case') {   // Chapter 6's case studies (case.js at()): the points and the figure on the case line, the lesson from its phrase
+        const c = L[sc.caseAt]; if (c) { (sc.points || []).forEach(p => p && add(sc, c, p.at, 'point: ' + p.text)); if (sc.figure) add(sc, c, sc.figure.at, 'figure'); }
+        if (sc.lessonFrom && L[sc.lessonAt]) add(sc, L[sc.lessonAt], sc.lessonFrom, 'lesson'); }
+      if (sc.template === 'summary') { if (L.length === 1) (sc.parts || []).forEach(p => p && add(sc, L[0], p.text, 'part'));   // Chapter 7's summary: each part lights at its words
+        else out.push({ screen: sc.id, line: '?', what: 'NOT LISTED', phrase: 'summary.js times its parts over its lines joined: one line per summary here', share: '-', seconds: '' }); }
+      if (sc.template === 'pov') (((sc.focus || {}).cues || []).map(c => [c, 'focus: ' + c.zone]).concat((sc.notes || []).map(n => [n, 'note: ' + n.text]), sc.key ? [[sc.key, 'key thing']] : [], sc.seal ? [[sc.seal, 'seal']] : []))
+        .forEach(([c, what]) => c && L[c.line] && c.at && add(sc, L[c.line], c.at, what));   // Chapter 8's points of view (pov.js lineAt)
+      if (sc.template === 'concern' && L[0]) { ((sc.reasons || {}).items || []).forEach(r => r && add(sc, L[0], r.at, 'reason: ' + r.text));   // c8-concern (concern.js at())
+        add(sc, L[0], sc.turn, 'turn'); add(sc, L[0], sc.lowAt, 'low'); if (sc.seal) add(sc, L[0], sc.seal.at, 'seal'); }
+      if (sc.template === 'routes') { if (L[0]) (sc.routes || []).forEach(r => r && add(sc, L[0], r.at, 'route: ' + r.name));   // c8-routes: the routes on the first line, the fact and everyone on the second
+        if (L[1]) { if (sc.fact) add(sc, L[1], sc.fact.at, 'fact'); if (sc.everyone) add(sc, L[1], sc.everyone.at, 'everyone'); } }
+      if (sc.template === 'casefile') { if (L[0]) { (sc.findings || []).forEach(x => x && add(sc, L[0], x.at, 'finding')); if (sc.rewind) add(sc, L[0], sc.rewind.at, 'rewind'); }   // c8-findings, c8-prevent
+        if (sc.feedback) (sc.gates || []).forEach(g => g && add(sc, sc.feedback, g.at, 'gate: ' + g.tag)); }
+      if (sc.template === 'split' && L[0]) { (sc.duties || []).forEach(d => d && d.at && add(sc, L[0], d.at, 'duty')); add(sc, L[0], sc.at, 'split'); }   // c8-controls
+      if (sc.template === 'takeaways') {   // the takeaways: each card from its sentence (takeaways.js), the pointer stops on the last line
+        const sentences = t => (t.match(/[^.!?]+[.!?]+(\s|$)/g) || []).map(s => s.trim());
+        (sc.cards || []).forEach(c => { const l = L[c[0]]; if (l && c[1] >= 0) add(sc, l, sentences(l.text)[c[1]], 'card'); });
+        if (sc.approve && L.length) add(sc, L[L.length - 1], sc.approve.stop, 'pointer stops'); } });
     return out; });
   if (process.argv.includes('--json')) console.log(JSON.stringify(rows)); else { console.log('screen        line     what              share  seconds  phrase'); rows.forEach(r => console.log(r.screen.padEnd(13), r.line.padEnd(8), r.what.padEnd(17), r.share.padEnd(6), String(r.seconds || '-').padEnd(8), r.phrase)); console.log(rows.length + ' cue(s). Lines not listed need no time.'); }
   await b.close(); })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

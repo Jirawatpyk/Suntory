@@ -170,6 +170,64 @@ test('Chapter 3\'s inbox feedback is not read into the live region while its rec
   expect([...on.errors, ...muted.errors, ...back.errors, ...backMuted.errors]).toEqual([]);
 });
 
+test('Chapters 5 to 8 and the closing play from their recordings, each at its own length with its own subtitle: C5-01, C8-06 (a talent), C9-04 @AU-11 @AU-16', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go');
+  const sub = () => page.evaluate(() => ((document.querySelector('.sf-subtitle:not([hidden])') || {}).textContent || '').trim());
+  /* each line's element holds its own file (tools/vo.cjs lengths), its subtitle is its own, and it plays to its end */
+  for (const [screen, id, len, words] of [['c5-scene-1', 'C5-01', 4.68, 'Kestrel'], ['c8-report', 'C8-06', 4.02, ''], ['z-closing', 'C9-04', 2.64, '']]) {   // the closing card's heading is its line: no subtitle there
+    await goTo(page, screen);
+    await page.waitForFunction(id => window.__vo.some(v => v.file === id && v.ok), id, { timeout: 10000 });
+    expect(Math.abs(await page.evaluate(() => window.__el.duration) - len)).toBeLessThan(0.15);
+    if (words) expect(await sub()).toContain(words);
+    await page.waitForFunction(() => !__course.audio.playing, null, { timeout: 30000 });
+  }
+  expect(await page.evaluate(() => ({ notice: document.querySelector('#notice').textContent.trim(), err: window.__vo.filter(v => v.err && !/AbortError/.test(v.err)).length }))).toEqual({ notice: '', err: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('Chapter 7\'s vote feedback and Chapter 8\'s prevent feedback are not read into the live region while their recordings are heard, and are read out when muted; the verdict and principle still are @AU-30 @AU-11', async ({ browser }) => {
+  test.setTimeout(120000);
+  const run = async (mute, screen) => {
+    const page = await browser.newPage({ viewport: SIZES.desktop }); await watchPlays(page);
+    const errors = await openCourse(page, '');
+    await page.click('#gate-go');
+    if (mute) await page.locator('#hdr [data-act="mute"], .sf-hero__player [data-act="mute"]').first().click();
+    await page.evaluate(s => { __course.state.data.a[s] = 'i'; }, screen);   // the instruction or question already heard: the answers open at once
+    await goTo(page, screen);
+    const want = screen === 'c7-vote-2' ? ['n', 'C7-03'] : ['y', 'C8-12'];
+    await page.locator('.sf-vote__btn[data-v="' + want[0] + '"]:not([aria-disabled="true"])').click({ timeout: 15000 });
+    /* the feedback line starts from its file, muted too (at no volume): its announcement was made just before it, as it began (vote.js
+       feedback(), casefile.js feedback()); waiting for the play, not a fixed time, rides out the vote's beat on a slow runner (VT-04) */
+    await page.waitForFunction(id => window.__vo.some(v => v.file === id), want[1], { timeout: 20000 });
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ live: document.getElementById('live').textContent, plays: window.__vo.map(v => v.file).filter(f => /^C[78]-/.test(f)) }));
+    await page.close(); return { ...r, errors };
+  };
+  const vote = await run(false, 'c7-vote-2'), voteMuted = await run(true, 'c7-vote-2'), prevent = await run(false, 'c8-prevent'), preventMuted = await run(true, 'c8-prevent');
+  expect(vote.plays).toEqual(['C7-03']);   // the feedback plays from its recording
+  expect(vote.live).toContain('That’s right.'); expect(vote.live).toContain('Principle:'); expect(vote.live).not.toContain('A family dinner recorded');   // C7-03's words are not read over it
+  expect(voteMuted.live).toContain('That’s right.'); expect(voteMuted.live).toContain('Principle:'); expect(voteMuted.live).toContain('A family dinner recorded');
+  expect(prevent.plays).toEqual(['C8-12']);
+  expect(prevent.live).toContain('Looking back, it could have been.'); expect(prevent.live).not.toContain('Independent supplier approval');
+  expect(preventMuted.live).toContain('Looking back, it could have been.'); expect(preventMuted.live).toContain('Independent supplier approval');
+  expect([...vote.errors, ...voteMuted.errors, ...prevent.errors, ...preventMuted.errors]).toEqual([]);
+});
+
+test('a Chapter 8 cue lands on its recorded second, not its even share: "contact People and Culture" at 1.76 s into C8-04 @AU-16 @AU-11', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize(SIZES.desktop); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go'); await goTo(page, 'c8-routes');
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C8-04' && v.ok), null, { timeout: 10000 });
+  /* the even clock would put it at 0.38 of 6.27 s, about 2.4 s */
+  const at = await page.waitForFunction(() => document.querySelectorAll('.t-route')[1].classList.contains('is-on') && window.__el.currentTime, null, { polling: 'raf', timeout: 15000 }).then(h => h.jsonValue());
+  expect(at).toBeGreaterThan(1.6); expect(at).toBeLessThan(2.1);
+  expect(errors).toEqual([]);
+});
+
 test('a Chapter 3 cue lands on its recorded second, not its even share: the independent check arrives at 19.53 s into C3-01 @AU-16 @AU-11', async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize(SIZES.desktop); await watchPlays(page);

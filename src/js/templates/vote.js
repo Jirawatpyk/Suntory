@@ -112,7 +112,7 @@
       function finish(quiet) { draw(); ctx.done(quiet); }
       function feedback(announce) {
         told = true;
-        if (announce) ctx.announce((right() ? 'That’s right. ' : 'Not quite. ') + sc.vo.text + ' Principle: ' + sc.principle + '.');
+        if (announce) ctx.announce((right() ? 'That’s right. ' : 'Not quite. ') + (ctx.audio.heard(sc.vo) ? '' : sc.vo.text + ' ') + 'Principle: ' + sc.principle + '.');   // the feedback line only when it will not be heard (AU-30)
         speak([sc.vo], 'Listen to the feedback, then continue.', finish);
         opened(function () { ctx.show(group, fb); });   // on a phone the feedback can be below the fold
       }
