@@ -334,6 +334,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
 | `sound.spec`, Chapter 3 stamp sound | AU-31, AU-32 | GitHub CI, PR #132 | The sound was heard about 100 ms early; rerun passed |
 | `case.spec` | CA-10, CA-04, CA-01 | The CI image at 2 CPUs on main (4 in 46), not on GitHub | — |
 | `hunt.spec` | — | A comment in the test notes a 4 s wait that ran out once in about 100 runs (engine not recorded) | — |
+| `scene.spec` ("recorded sound served slowly", AU-09) | — | Its 6 s limit is passed on a loaded Windows machine, with or without the branch under test (12 of 24 on main's code, 15 Dec 2026); not seen on CI | — |
 
 The way to fix them is recorded: reproduce in `mcr.microsoft.com/playwright:v1.63.0-noble` with `--cpus=2` and `CI=1`. Then wait for the condition, or act and read in one `evaluate`. Fix them one at a time, each on its own branch.
 
