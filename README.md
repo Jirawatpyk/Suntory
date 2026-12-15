@@ -16,7 +16,8 @@ Needs only Node (no zip program, no packages), so it runs the same on Windows. E
 npm run test:pw      # the @playwright/test suite (tests/) in Chromium
 npx playwright test --project=webkit      # the same in WebKit (Safari's engine), or --project=firefox; CI runs all three
 npm test             # the rule check (test/spec.cjs): every rule in spec/ is named by a test, every tag is a real rule
-node tools/cues.cjs  # after recording: the lines that need a cue time in COURSE.timing (src/data/course.js)
+powershell -File tools/words.ps1 <ID …>  # after recording, on Windows: the second at which each word is said (test/fixtures/vo-words.json)
+node tools/cues.cjs  # then: the phrases and subtitle changes that need a time in COURSE.timing (src/data/course.js)
 npx playwright test tests/lms.spec.cjs    # a fake LMS that records every SCORM call, for 1.2 and 2004
 npx playwright test tests/states.spec.cjs # every control in every state: hover, cursor, focus mark
 npx playwright test tests/sweep.spec.cjs  # every screen at two sizes, before and after its activity: heading, scroll, cut-off text, axe

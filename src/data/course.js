@@ -13,59 +13,80 @@
    `music` is the chapter's music loop (spec AU-18): 'calm' or 'tension' (files media/audio/music-calm.mp3, music-tension.mp3, made with Gemini). */
 window.COURSE = {
   /* Recorded cue times, filled in after the voice-over is recorded: for a line, the second at which a phrase is spoken.
-     { 'C2-05': [[6.4, 'Take one side away']] }. Only lines whose screen shows something at a phrase need one (a trait, a lesson, the side
-     of the triangle that is taken away: tools/cues.cjs lists them). A line with no entry is timed evenly over its recording.
-     From the recordings' pauses (ffmpeg silencedetect, 8 Dec 2026): C1-07's second sentence starts after the 2.68–3.09 s pause (measured);
-     C1-08's name follows "In this story," (pause 0.87–1.11 s) and "it's" (1.12–1.28 s), with a short gap before it: "Erica" from about 1.37 s
-     (a finer scan by the content check); to confirm by ear (AU-11). */
+     { 'C2-05': [[2.51, 'Take one side away']] }. Two things need one (node tools/cues.cjs lists them): a phrase at which the screen shows
+     something (a trait, a lesson, the side of the triangle that is taken away), and the words a subtitle changes at inside a line, on a
+     desktop or a phone, where a short phrase its line has once stands for them. A line with no entry is timed evenly over its recording.
+     The seconds come from the recordings: the end of the pause before the phrase (ffmpeg silencedetect), or, where there is none, the word's
+     own time from test/fixtures/vo-words.json (tools/words.ps1). All set or checked against the words on 15 Dec 2026, and kept so by
+     unit/timing.test.mjs. Two cues a word apart and under 0.2 s from each other share one entry. */
   timing: {
-    'C1-07': [[3.09, 'Any of them']], 'C1-08': [[1.37, 'Erica']],
-    /* Chapter 2 (8 Dec 2026): each phrase starts as a pause ends (silencedetect at −40 dB/0.1 s for sentences, −33 dB/0.04 s for commas) */
+    'C1-02': [[4.33, 'If an invoice']],
+    'C1-04': [[2.34, 'She makes sure']],
+    'C1-07': [[3.09, 'Any of them'], [5.66, 'Fraud at work'], [9.74, 'often people everyone'], [12.55, 'It rarely looks'], [15.18, 'It usually looks']],
+    'C1-08': [[1.37, 'Erica'], [2.32, 'Over the next']],
+    'C2-01': [[3.04, 'opportunity and rationalisation']],
     'C2-02': [[1.94, 'A debt'], [2.66, 'A target'], [3.65, 'A family emergency']],
     'C2-03': [[2.31, 'A gap in a process'], [4.11, 'A check nobody does'], [6.07, 'A system one person controls']],
     'C2-04': [[5.03, '“I’ll pay it back.”'], [6.52, '“Everyone does it.”'], [7.97, '“I deserve this.”']],
     'C2-05': [[2.51, 'Take one side away']],
-    'C2-09': [[7.46, 'we can design our processes']],
-    /* Chapters 3 and 4 (9 Dec 2026), the same way; a phrase after a short word in its pause ("and disclose", "But trust") starts that word
-       later, and one inside a run of speech is placed by its syllables between the pauses either side */
+    'C2-09': [[4.78, 'We can’t see'], [7.24, 'we can design our processes']],
     'C3-01': [[3.08, 'But controls only work'], [8.72, 'Everyone has a part in preventing fraud.'], [11.44, 'Follow the required approval process'],
       [13.99, 'Keep records accurate'], [15.75, 'Protect your access'], [17.30, 'Disclose conflicts of interest'],
       [19.53, 'Where an independent check is required, make sure it happens.'], [23.79, 'If you review or approve a request'],
       [26.22, 'Understand its purpose'], [28.09, 'Examine the supporting information'], [30.33, 'Resolve anything unclear'],
       [33.58, 'Let’s see how you handle a busy morning']],
     'C3-02': [[2.79, 'For each one']],
-    'C3-06': [[8.41, 'Pause'], [9.46, 'Call the supplier on the number you already have – not the one in the email.'], [14.41, 'Ask Finance before any change goes through.']],
-    'C3-07': [[9.12, 'Pause the decision.'], [10.31, 'Follow the policy.'], [11.70, 'Seek guidance from Procurement or Compliance.']],
+    'C3-05': [[5.27, 'Verify that the'], [10.72, 'Record only what']],
+    'C3-06': [[3.92, 'and changes to'], [8.41, 'Pause'], [9.46, 'Call the supplier on the number you already have – not the one in the email.'],
+      [14.41, 'Ask Finance before any change goes through.']],
+    'C3-07': [[2.94, 'A family relationship'], [8.06, 'managed'], [9.12, 'Pause the decision.'], [10.31, 'Follow the policy.'],
+      [11.70, 'Seek guidance from Procurement or Compliance.'], [14.72, 'Quarter-end pressure does']],
     'C3-08': [[2.71, 'It’s never a routine click']],
     'C4-01': [[1.34, 'Fourteen years'], [3.65, 'Reliable'], [4.72, 'Helpful'], [5.75, 'She hasn’t taken a proper holiday']],
-    'C4-04': [[2.19, 'Trust is never a control.'], [8.29, 'your own checks']],
-    'C4-05': [[5.60, 'which checks are needed'], [6.96, 'whether anything deserves clarification']],
-    /* Chapters 5 to 8 and the closing, from the 14 Dec recordings (15 Dec 2026). A phrase after a pause starts at the pause's end; one inside
-       a clause is placed by its syllables between the pauses round it (estimated: C6-03 'paid their salaries', 'for years'; C6-08 'submitted';
-       C8-04 'speak', 'use'; C8-03 'investigations'; C8-07 'controlled', 'used', 'confirmed', 'arranged'; C8-08 'left'; C8-10 'releasing';
-       C8-11 'seven'; C8-12 'separate', 'review'), to confirm by ear (AU-11). */
+    'C4-04': [[2.19, 'Trust is never a control.'], [4.51, 'An earlier approval'], [8.03, 'your own checks']],
+    'C4-05': [[4.99, 'Consider which checks'], [5.60, 'which checks are needed'], [6.96, 'whether anything deserves clarification']],
     'C5-10': [[3.31, 'Together, they’re worth a closer look.']],
-    'C6-03': [[2.93, 'added employees who didn’t exist'], [5.45, 'paid their salaries'], [12.05, 'nobody noticed'], [13.30, 'for years']],
-    'C6-05': [[2.80, 'kept awarding contracts'], [6.96, 'the supplier paid him in secret'], [10.02, 'paid inflated prices']],
+    'C5-12': [[4.51, 'Each clue points']],
+    'C5-13': [[4.55, 'like never taking'], [6.65, 'Other things you'], [12.32, 'and manual journal'], [15.38, 'A warning sign'],
+      [20.39, 'Consider the circumstances']],
+    'C6-01': [[2.55, 'Here are three']],
+    'C6-03': [[2.93, 'added employees who didn’t exist'], [5.20, 'and paid their'], [5.45, 'paid their salaries'], [8.39, 'He could create'],
+      [12.05, 'nobody noticed'], [13.13, 'for years']],
+    'C6-04': [[5.10, 'with appropriate independent']],
+    'C6-05': [[2.80, 'kept awarding contracts'], [5.98, 'In return, the'], [6.96, 'the supplier paid him in secret'], [9.26, 'and the company'],
+      [10.02, 'paid inflated prices']],
+    'C6-06': [[2.06, 'disclose conflicts and'], [6.69, 'These checks help']],
+    'C6-07': [[4.32, 'That’s exactly why']],
     'C6-08': [[2.15, 'submitted the same taxi receipts'], [5.82, 'Small amounts'], [8.47, 'It added up']],
-    'C6-09': [[3.14, 'Check the supporting evidence']],
+    'C6-09': [[3.14, 'Check the supporting evidence'], [6.96, 'even when you']],
+    'C7-01': [[4.96, 'Some actions involve'], [8.06, 'Others weaken the'], [11.66, 'For each situation']],
+    'C7-02': [[1.63, 'Your login is'], [7.55, 'Ask for the']],
+    'C7-03': [[1.53, 'A family dinner']],
+    'C7-04': [[1.65, 'Company accounts are']],
+    'C7-05': [[5.66, 'been obtained'], [7.07, 'Disclosure keeps the'], [9.73, 'but does not']],
+    'C7-06': [[5.30, 'Open the receipts']],
     'C7-07': [[3.57, 'Use company access and resources only as authorised,'], [7.53, 'record transactions accurately,'],
       [9.70, 'and complete the checks assigned to you before approving.'], [13.18, 'If something is unclear, pause and clarify before acting.']],
-    'C8-01': [[5.97, 'Kestrel never seems'], [7.88, 'competitive quotes']],
+    'C8-01': [[5.97, 'Kestrel never seems'], [7.63, 'competitive quotes']],
     'C8-02': [[1.42, 'What if you’re wrong'], [2.86, 'What if it ruins'], [4.93, 'She’s always been kind']],
-    'C8-03': [[3.19, 'fear'], [3.99, 'embarrassment'], [5.07, 'loyalty'], [6.26, 'But you don’t need proof'], [8.02, 'You only need a reasonable concern'],
-      [10.70, 'investigations are handled']],
-    'C8-04': [[0.50, 'speak to your manager'], [1.76, 'contact People and Culture'], [3.70, 'use the Speak Up hotline']],
-    'C8-05': [[4.14, 'protects everyone']],
-    'C8-07': [[2.45, 'controlled the supplier record'], [4.25, 'used it to submit invoices'], [9.33, 'confirmed the services'], [10.88, 'arranged the payments'],
-      [12.55, 'without the required independent checks']],
+    'C8-03': [[3.19, 'fear'], [3.99, 'embarrassment'], [5.07, 'loyalty'], [6.26, 'But you don’t need proof'],
+      [8.02, 'You only need a reasonable concern'], [10.42, 'and investigations are'], [10.70, 'investigations are handled']],
+    'C8-04': [[0.33, 'speak to your manager'], [1.76, 'contact People and Culture'], [3.70, 'use the Speak Up hotline']],
+    'C8-05': [[4.14, 'protects everyone'], [5.60, 'including colleagues who’ve']],
+    'C8-07': [[2.10, 'controlled the supplier record'], [4.25, 'used it to submit invoices'], [5.26, 'invoices for services'],
+      [8.71, 'She also confirmed'], [9.33, 'confirmed the services'], [10.88, 'arranged the payments'],
+      [12.03, 'without the required independent checks'], [13.89, 'checks']],
     'C8-08': [[0.62, 'left the company'], [4.88, 'Your report was handled']],
-    'C8-10': [[2.38, 'Setting up suppliers'], [3.83, 'processing invoices'], [5.30, 'releasing payments'], [6.70, 'are now done by different people']],
-    'C8-11': [[1.90, 'seven years earlier']],
-    'C8-12': [[2.21, 'verification that services'], [4.88, 'separate payment authorisation'], [10.31, 'Proper handovers'], [11.60, 'review of unusual transactions']],
-    'C9-01': [[6.68, 'Submit accurate information, complete your assigned checks and raise concerns when something does not seem right.']],
+    'C8-10': [[2.38, 'Setting up suppliers'], [3.83, 'processing invoices'], [5.47, 'releasing payments'], [6.70, 'are now done by different people'],
+      [8.00, 'people']],
+    'C8-11': [[1.68, 'seven years earlier']],
+    'C8-12': [[2.21, 'verification that services'], [4.65, 'and separate payment'], [4.88, 'separate payment authorisation'],
+      [10.31, 'Proper handovers'], [11.60, 'review of unusual transactions'], [15.19, 'opportunities to question']],
+    'C9-01': [[5.41, 'exceptions'],
+      [6.68, 'Submit accurate information, complete your assigned checks and raise concerns when something does not seem right.'],
+      [11.92, 'something does not']],
     'C9-02': [[3.50, 'Following them and speaking up are everyone’s responsibility.']],
-    'C9-03': [[1.78, 'you’ve done your checks']]
+    'C9-03': [[1.51, 'you’ve done your checks']]
   },
   /* The language of every word in the course, set on the page at load (ST-02); a translated package changes it here, with its words. */
   lang: 'en-GB',

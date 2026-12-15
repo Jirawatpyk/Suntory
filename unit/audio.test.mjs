@@ -49,6 +49,16 @@ test('[AU-08] on a phone (90 characters) the same line gives shorter cues, still
   expect(cues(long).length).toBe(1);   // 140 on a desktop: one cue
 });
 
+test('[AU-16] a cue ends where the next one starts on the clock that times phrases: "don’t" and a dash count the same in both', () => {
+  const { audio, words } = load({ scripts: ['js/audio.js'] }).SF;
+  const line = 'We don’t know who it’ll be – and you can’t tell. It’s someone you’ve met. They’re helpful, they’re friendly and they’re busy.';
+  for (const max of [60, 40]) {
+    const c = audio.cues(line, max); expect(c.length).toBeGreaterThan(1);
+    c.slice(0, -1).forEach((x, i) => expect(x.end).toBeCloseTo(words.startOf(c.slice(i + 1).map(y => y.text).join(' '), line), 10));
+    expect(c.at(-1).end).toBe(1);
+  }
+});
+
 test('[AU-04] a part arrives at its phrase: SF.words.from gives the share of the line where the phrase begins, 0 when it is not there', () => {
   const W = load({ scripts: ['js/audio.js'] }).SF.words, line = 'Setting up suppliers, processing invoices and releasing payments are now done by different people.';
   expect(W.from('Setting up', line)).toBe(0);

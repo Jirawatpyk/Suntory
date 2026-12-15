@@ -176,6 +176,8 @@ test.describe('with motion on, at real timing', () => {
   test('the beat: the vote is marked at once, the feedback and its line wait 0.9 s; nothing to replay meanwhile; Pause holds the beat; a screen left during it plays the feedback on return @VT-04 @AU-07 @SH-18', async ({ browser }) => {
     const errors = [], p = watch(await newPage(browser, { viewport: SIZES.desktop, reducedMotion: 'no-preference' }), errors);
     await p.clock.install();   // the beat on the page's own clock: a slow runner's timing does not decide the test (CI WebKit, --cpus=2)
+    /* and the lines on the word clock: a recording plays in real time, which the page's held clock does not move, so whether a line had ended depended on the machine */
+    await p.addInitScript(() => { Object.defineProperty(window, 'COURSE_AUDIO', { get: () => ['music-calm', 'music-tension'], set: () => {} }); });
     await p.goto(courseUrl('')); await p.click('#gate-go');
     await p.clock.pauseAt(await p.evaluate(() => Date.now() + 1000));   // and the clock held: installed, it still runs with real time, so a loaded runner's own seconds leaked into the beat
     const fb = () => p.evaluate(() => [!!document.querySelector('.t-vote__fb .sf-feedback'), __course.audio.playing]);
