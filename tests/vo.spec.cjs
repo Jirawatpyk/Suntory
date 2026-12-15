@@ -228,6 +228,18 @@ test('a Chapter 8 cue lands on its recorded second, not its even share: "contact
   expect(errors).toEqual([]);
 });
 
+test('a phone\'s subtitle changes as its words are said, not at its even share: C6-01\'s second at 2.55 s @AU-16 @AU-11', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize(SIZES.phone); await watchPlays(page);
+  const errors = await openCourse(page, '');
+  await page.click('#gate-go'); await goTo(page, 'c6-bridge');
+  await page.waitForFunction(() => window.__vo.some(v => v.file === 'C6-01' && v.ok), null, { timeout: 10000 });
+  /* the recording's own position when the second cue shows: the even clock put it at 1.6 s, while the first sentence was still being said */
+  const at = await page.waitForFunction(() => /Here are three more/.test((document.querySelector('.sf-subtitle:not([hidden])') || {}).textContent || '') && window.__el.currentTime, null, { polling: 'raf', timeout: 15000 }).then(h => h.jsonValue());
+  expect(at).toBeGreaterThan(2.4); expect(at).toBeLessThan(3);
+  expect(errors).toEqual([]);
+});
+
 test('a Chapter 3 cue lands on its recorded second, not its even share: the independent check arrives at 19.53 s into C3-01 @AU-16 @AU-11', async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize(SIZES.desktop); await watchPlays(page);
