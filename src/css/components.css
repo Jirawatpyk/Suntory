@@ -496,7 +496,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 
 /* ---------- Chapter intro ---------- */
 .sf-chapter-intro { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: var(--sf-space-2) var(--sf-space-8); align-items: center; padding: var(--sf-space-10); border-radius: var(--sf-radius-xl); background: var(--sf-bg-soft); }
-.sf-chapter-intro__num { grid-row: span 3; font-size: 120px; line-height: .9; font-weight: 800; letter-spacing: -0.04em; color: var(--sf-fg-accent); font-variant-numeric: tabular-nums; }
+.sf-chapter-intro__num { grid-row: span 3; font-size: var(--sf-font-size-112); line-height: .9; font-weight: 800; letter-spacing: -0.04em; color: var(--sf-fg-accent); font-variant-numeric: tabular-nums; }
 .sf-chapter-intro .sf-eyebrow { color: var(--sf-fg-accent); }
 .sf-chapter-intro__meta { display: flex; align-items: center; gap: var(--sf-space-3); flex-wrap: wrap; margin-top: var(--sf-space-2); }
 .sf-chapter-intro > * { position: relative; z-index: 1; }
@@ -577,7 +577,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-characters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sf-space-3); }
   .sf-character__portrait { aspect-ratio: 4 / 5; } /* shorter on a phone, so all four fit with less scrolling */
   .sf-chapter-intro { grid-template-columns: 1fr; padding: var(--sf-space-6) var(--sf-space-4); }
-  .sf-chapter-intro__num { grid-row: auto; font-size: 72px; }
+  .sf-chapter-intro__num { grid-row: auto; font-size: var(--sf-font-size-64); }
   .sf-hero__character { display: none; } /* the character moves into the content flow on mobile, or is left out */
   .sf-notice { flex-wrap: wrap; }
   .sf-option { min-height: 52px; padding: 8px 14px; border-radius: var(--sf-radius-md); gap: var(--sf-space-3); font-size: 14px; }
@@ -618,7 +618,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 
 /* ---------- Fact callout ---------- */
 .sf-fact { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sf-space-2) var(--sf-space-6); margin: 0; padding: var(--sf-space-5) var(--sf-space-6); border-radius: var(--sf-radius-lg); background: var(--sf-bg-surface); border: 1px solid var(--sf-border-subtle); max-width: var(--sf-text-max); }
-.sf-fact__figure { margin: 0; font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: var(--sf-fg-accent); font-variant-numeric: tabular-nums; }
+.sf-fact__figure { margin: 0; font-size: var(--sf-font-size-44); line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: var(--sf-fg-accent); font-variant-numeric: tabular-nums; }
 .sf-fact figcaption { display: flex; flex-direction: column; gap: var(--sf-space-2); }
 .sf-fact__text { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 700; color: var(--sf-fg-default); }
 .sf-fact__source { margin: 0; font-size: 13px; line-height: 1.4; color: var(--sf-fg-muted); }
@@ -809,7 +809,7 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
   .sf-feedback__principles ul { display: flex; flex-direction: column; gap: 2px; }
   .sf-feedback__principles li + li::before { content: none; }
   .sf-fact { grid-template-columns: minmax(0, 1fr); padding: var(--sf-space-4); }
-  .sf-fact__figure { font-size: 40px; }
+  .sf-fact__figure { font-size: var(--sf-font-size-36); }
   .sf-help__list { grid-template-columns: minmax(0, 1fr); }
   .sf-review__item > summary { grid-template-columns: minmax(0, 1fr) auto auto; padding: 10px 14px; }
   .sf-review__num { grid-column: 1 / -1; }
@@ -1034,10 +1034,10 @@ a.sf-chapter:not(.is-current):hover { background: var(--sf-bg-hover); }
 @media (max-width: 339px) {
   .sf-triangle { grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--sf-space-3); }
   .sf-triangle__art { width: 104px; height: 71px; }
-  .sf-triangle__word { font-size: 10px; top: 70%; }
-  .sf-triangle__pin .sf-concept__num, .sf-triangle__pin .sf-mark { width: 15px; height: 15px; font-size: 9px; }   /* small enough to leave "Fraud" readable between them */
+  .sf-triangle__word { font-size: var(--sf-font-size-12); top: 68%; }
+  .sf-triangle__pin .sf-concept__num, .sf-triangle__pin .sf-mark { width: 15px; height: 15px; font-size: var(--sf-font-size-12); }   /* small enough to leave "Fraud" readable between them */
   .sf-triangle__name { font-size: 14px; gap: 6px; }
-  .sf-triangle__name .sf-concept__num, .sf-triangle__name .sf-mark { width: 20px; height: 20px; font-size: 11px; }
+  .sf-triangle__name .sf-concept__num, .sf-triangle__name .sf-mark { width: 20px; height: 20px; font-size: var(--sf-font-size-12); }
 }
 @media (max-width: 379px) {   /* the row is too narrow for the picture, the longest name and "Your answer" side by side: the badge goes under the name */
   .sf-picopt { flex-wrap: wrap; row-gap: 2px; }
