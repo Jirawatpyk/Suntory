@@ -274,8 +274,7 @@ The count holds only while multi-step activities count once. Counted apart, the 
 **Seat time.**
 
 - The chapters' minutes add to 30, plus 6 for the assessment, making 36 (`course.js:54-70`). `COURSE.minutes` says 35. The scope's range is 30–45.
-- **Recordings so far.** The 19 recordings run 142.3 s, against the 133.3 s the 140 wpm clock gives their 311 words: 7% longer.
-- **The whole script.** It has 1,480 words (the fixture's count; the old survey's 1,343 is stale), about 10.6 min of voice by the clock. If the rest records alike, that is about 11.3 min of voice. The voice alone stays well inside the range.
+- **Recordings (15 Dec).** All 78 recordings run 676.9 s, 11.3 min, against the 634.3 s the 140 wpm clock gives the script's 1,480 words (the fixture's count): 7% longer. The voice alone stays well inside the range.
 - The time spent reading and deciding is not measurable from the repo.
 
 **Thai and Vietnamese** (optional, not ordered; the scope asks to keep them cheap).
