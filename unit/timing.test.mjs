@@ -2,6 +2,7 @@
 // recordings (test/fixtures/vo-words.json, made by tools/words.ps1). Nothing plays here: the course's own clock (SF.audio.warp) is asked where
 // each change falls. A line recorded again needs its words timed again, then its entries (the vo-import skill, step 3).
 import { test, expect } from 'vitest';
+import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,11 +10,12 @@ import { load } from './course.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { COURSE, SF } = load({ course: true });
-const said = JSON.parse(readFileSync(path.join(ROOT, 'test', 'fixtures', 'vo-words.json'), 'utf8'));
+const timed = JSON.parse(readFileSync(path.join(ROOT, 'test', 'fixtures', 'vo-words.json'), 'utf8')), said = Object.fromEntries(Object.entries(timed).map(([id, x]) => [id, x.words]));
+const mp3 = id => path.join(ROOT, 'src', 'media', 'audio', id + '.mp3');
 const lines = {};
 (function walk(o) { if (!o || typeof o !== 'object') return; if (/^C\d-\d\d$/.test(o.id) && typeof o.text === 'string') lines[o.id] = o.text; Object.keys(o).forEach(k => walk(o[k])); })(COURSE.screens);
 /* the recordings are 128 kbps throughout (tools/vo.cjs): 16,000 bytes a second, the header's few milliseconds too many */
-const length = id => statSync(path.join(ROOT, 'src', 'media', 'audio', id + '.mp3')).size / 16000;
+const length = id => statSync(mp3(id)).size / 16000;
 const count = t => { const n = SF.words.norm(t); return n ? n.split(' ').length : 0; };
 /* a line's words as they are said, one for each in the fixture: "you’ve" is one, "round-dollar" two, a dash none */
 const spoken = t => t.replace(/[‘’]/g, "'").replace(/[–—-]/g, ' ').split(/\s+/).map(w => w.replace(/[^A-Za-z0-9']/g, '')).filter(Boolean);
@@ -29,6 +31,11 @@ test('[AU-11] every line on a screen has a second for each of its words, in orde
   const bad = ids.filter(id => !said[id] || said[id].length !== spoken(lines[id]).length || said[id].filter(t => t != null).some((t, i, a) => (i && t < a[i - 1]) || t > length(id)));
   expect(bad).toEqual([]);
   expect(Object.values(said).flat().filter(t => t == null).length).toBeLessThan(10);   // the few the recogniser could not place
+});
+
+test('[AU-11] the words were timed in the recordings the course plays now: a line recorded again needs tools/words.ps1 run for it', () => {
+  expect(Object.keys(timed).length).toBeGreaterThan(70);
+  expect(Object.keys(timed).filter(id => createHash('sha256').update(readFileSync(mp3(id))).digest('hex').slice(0, 12) !== timed[id].mp3)).toEqual([]);
 });
 
 test('[AU-16] every recorded cue time is the second at which its phrase is said (within 0.2 s)', () => {

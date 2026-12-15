@@ -59,6 +59,13 @@ test('[AU-16] a cue ends where the next one starts on the clock that times phras
   }
 });
 
+test('[AU-08] a line in another script (a translated package) still moves from cue to cue', () => {
+  const c = cues('Мошенничество часто начинается с малого. Проверьте документы, прежде чем одобрить запрос. Если что-то неясно, остановитесь и уточните до 2026 года.', 60);
+  expect(c.length).toBeGreaterThan(2);
+  expect(c[0].end).toBeGreaterThan(0); expect(c[0].end).toBeLessThan(0.5);
+  expect(c.every((x, i) => !i || x.end > c[i - 1].end)).toBe(true); expect(c.at(-1).end).toBe(1);
+});
+
 test('[AU-04] a part arrives at its phrase: SF.words.from gives the share of the line where the phrase begins, 0 when it is not there', () => {
   const W = load({ scripts: ['js/audio.js'] }).SF.words, line = 'Setting up suppliers, processing invoices and releasing payments are now done by different people.';
   expect(W.from('Setting up', line)).toBe(0);

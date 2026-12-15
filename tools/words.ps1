@@ -5,7 +5,9 @@
 # How: Windows' own speech recogniser (System.Speech, en-US, offline) is given the script's words as the only thing it may hear, so it says
 # where they are, not what they are. A line it refuses is played to it lower and slower, then higher and faster (a higher voice is often
 # heard only then), its times scaled back; one it still refuses is cut at its pauses and heard in pieces. A word it could not place is null.
-# Measured on 15 Dec 2026 against 148 pauses: never more than 0.15 s out. Needs ffmpeg and ffprobe on the PATH. Nothing is sent anywhere.
+# Each line keeps the start of its MP3's sha256, so a recording replaced without running this again is noticed (unit/timing.test.mjs).
+# Measured on 15 Dec 2026 against 179 pauses: within 0.14 s of every one, but for the first word of C5-03 (about 0.4 s early: a sound before
+# the speech is taken for it). Needs ffmpeg and ffprobe on the PATH. Nothing is sent anywhere.
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Ids)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
@@ -13,7 +15,6 @@ $root = Split-Path $PSScriptRoot -Parent; $out = Join-Path $root 'test\fixtures\
 $utf8 = New-Object Text.UTF8Encoding($false); $inv = [Globalization.CultureInfo]::InvariantCulture; $en = [Globalization.CultureInfo]'en-US'
 $bf = [Reflection.BindingFlags]'NonPublic,Instance'
 $lines = ([IO.File]::ReadAllText((Join-Path $root 'test\fixtures\vo-script-v1.2.json'), $utf8) | ConvertFrom-Json).lines
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ('vo-words-' + [Guid]::NewGuid().ToString('N')); New-Item -ItemType Directory $tmp | Out-Null
 
 # a line's words, one for each word said: "you've" is one, "round-dollar" two, a dash none (unit/timing.test.mjs counts the same way)
 $quotes = '[' + [char]0x2018 + [char]0x2019 + ']'; $dashes = '[' + [char]0x2013 + [char]0x2014 + '-]'   # by code: this file stays ASCII, which PowerShell 5.1 reads the same everywhere
@@ -43,6 +44,8 @@ function Get-Placed([string]$mp3, [double]$from, [double]$to, [string[]]$phrases
 $all = [ordered]@{}
 if (Test-Path $out) { $old = [IO.File]::ReadAllText($out, $utf8) | ConvertFrom-Json; foreach ($p in $old.PSObject.Properties) { $all[$p.Name] = $p.Value } }
 $bad = @($Ids | Where-Object { $_ -and @($lines.id) -notcontains $_ }); if ($bad) { throw "Not a line of the script: $($bad -join ' ')" }
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('vo-words-' + [Guid]::NewGuid().ToString('N')); New-Item -ItemType Directory $tmp | Out-Null
+try {
 foreach ($l in $lines) {
   if ($Ids -and $Ids -notcontains $l.id) { continue }
   $mp3 = Join-Path $root "src\media\audio\$($l.id).mp3"; if (-not (Test-Path $mp3)) { "$($l.id)  no recording"; continue }
@@ -61,9 +64,9 @@ foreach ($l in $lines) {
     foreach ($p in $pieces) { $a = [math]::Max([double]0, $p[0] - 0.12); $h = @(Get-Placed $mp3 $a ([math]::Min($len, $p[1] + 0.12)) $runs 1); if (-not $h.Count) { continue }
       for ($k = $done; $k -le $w.Count - $h.Count; $k++) { $same = $true; for ($j = 0; $j -lt $h.Count; $j++) { if ($w[$k + $j] -ne $h[$j].word) { $same = $false; break } }
         if ($same) { for ($j = 0; $j -lt $h.Count; $j++) { $at[$k + $j] = $h[$j].at }; $done = $k + $h.Count; break } } } }
-  $all[$l.id] = $at; $no = @($at | Where-Object { $null -eq $_ }).Count
+  $all[$l.id] = [pscustomobject]@{ mp3 = (Get-FileHash $mp3 -Algorithm SHA256).Hash.Substring(0, 12).ToLower(); words = $at }; $no = @($at | Where-Object { $null -eq $_ }).Count
   "$($l.id)  $($w.Count) words, $how$(if ($no) { ", $no not placed" })"
 }
-$rows = foreach ($l in $lines) { if ($all.Contains($l.id)) { '  "' + $l.id + '": [' + ((@($all[$l.id]) | ForEach-Object { if ($null -eq $_) { 'null' } else { ([double]$_).ToString('0.##', $inv) } }) -join ', ') + ']' } }
+$rows = foreach ($l in $lines) { if ($all.Contains($l.id)) { '  "' + $l.id + '": { "mp3": "' + $all[$l.id].mp3 + '", "words": [' + ((@($all[$l.id].words) | ForEach-Object { if ($null -eq $_) { 'null' } else { ([double]$_).ToString('0.##', $inv) } }) -join ', ') + '] }' } }
 [IO.File]::WriteAllText($out, "{`n" + ($rows -join ",`n") + "`n}`n", $utf8)
-Get-ChildItem $tmp -File | Remove-Item; Remove-Item $tmp
+} finally { Get-ChildItem $tmp -File | Remove-Item; Remove-Item $tmp }
