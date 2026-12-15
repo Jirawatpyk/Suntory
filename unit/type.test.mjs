@@ -9,9 +9,9 @@ const CSS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src',
 const course = readFileSync(path.join(CSS, 'course.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const components = readFileSync(path.join(CSS, 'components.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const tokens = readFileSync(path.join(CSS, 'tokens.css'), 'utf8');
-const steps = new Set([...tokens.matchAll(/--(sf-font-size-\d+):/g)].map(m => m[1]));
+const steps = new Set([...tokens.matchAll(/--(sf-font-size-(\d+)):\s*\2px\s*;/g)].map(m => m[1]));   // a step is what its name says
 
-/* each font-size and each font shorthand in course.css, with the selector it sits under */
+/* each font-size and each font shorthand in a stylesheet, with the selector it sits under */
 function sizes(css) {
   const out = [];
   for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
