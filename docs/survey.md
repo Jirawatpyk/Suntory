@@ -41,14 +41,14 @@ The course has every screen the storyboard asks for. There are 57 screens and no
 | 2 Why good people commit fraud | Opening; triangle; question; feedback and ACFE figure | `c2-intro`, `c2-triangle`, `c2-ask` (triangle) | 9 / 9 | 9 |
 | 3 Review and approval | Opening; principles; inbox; requests A–C; key message | `c3-intro`, `c3-bridge` (chain), `c3-inbox` (desk), `c3-key` (routine) | 9 / 9 | 9 |
 | 4 Meet Erica | Opening; Erica introduced | `c4-intro`, `c4-meet`, `c4-trust` (meet) | 5 / 5 | 5 |
-| 5 Red flags | Opening; six moments; reflection; clue hunt and "Would you raise a concern?"; debrief | `c5-intro`, `c5-scene-1`…`6` (scene), `c5-reflect` (reflect), `c5-hunt` (hunt), `c5-debrief` (debrief) | 13 / 13 | 0 |
-| 6 Case studies | Opening; bridge; cases 1–3 | `c6-intro`, `c6-bridge` (scene), `c6-case-1`…`3` (case) | 9 / 9 | 0 |
-| 7 Everyday decisions | Opening; five votes; in short | `c7-intro`, `c7-vote-1`…`5` (vote), `c7-summary` (summary, in `vote.js`) | 7 / 7 | 0 |
-| 8 If you notice something | Opening; nine beats ending on "Could this have been prevented?" | `c8-intro`, `c8-notice`, `c8-report`, `c8-after` (pov), `c8-concern` (concern), `c8-routes` (routes), `c8-findings`, `c8-prevent` (casefile), `c8-controls` (split) | 12 / 12 | 0 |
+| 5 Red flags | Opening; six moments; reflection; clue hunt and "Would you raise a concern?"; debrief | `c5-intro`, `c5-scene-1`…`6` (scene), `c5-reflect` (reflect), `c5-hunt` (hunt), `c5-debrief` (debrief) | 13 / 13 | 13 |
+| 6 Case studies | Opening; bridge; cases 1–3 | `c6-intro`, `c6-bridge` (scene), `c6-case-1`…`3` (case) | 9 / 9 | 9 |
+| 7 Everyday decisions | Opening; five votes; in short | `c7-intro`, `c7-vote-1`…`5` (vote), `c7-summary` (summary, in `vote.js`) | 7 / 7 | 7 |
+| 8 If you notice something | Opening; nine beats ending on "Could this have been prevented?" | `c8-intro`, `c8-notice`, `c8-report`, `c8-after` (pov), `c8-concern` (concern), `c8-routes` (routes), `c8-findings`, `c8-prevent` (casefile), `c8-controls` (split) | 12 / 12 | 12 |
 | Final Assessment | 10 questions, result | `a-intro` (assessintro), `a-q1`…`a-q10` (question), `a-result` (result) | none (on-screen only) | – |
-| Final Takeaways | Five bullets | `t-takeaways` (takeaways) | 3 / 3 (C9-01 to C9-03) | 0 |
-| Closing | VO script only (C9-04) | `z-closing` (closing) | 1 / 1 | 0 |
-| **Total** | | **57 screens, 24 templates** | **78 / 78** | **33 / 78** |
+| Final Takeaways | Five bullets | `t-takeaways` (takeaways) | 3 / 3 (C9-01 to C9-03) | 3 |
+| Closing | VO script only (C9-04) | `z-closing` (closing) | 1 / 1 | 1 |
+| **Total** | | **57 screens, 24 templates** | **78 / 78** | **78 / 78** |
 
 Notes:
 
@@ -61,10 +61,9 @@ Notes:
 
 What stands between today's course and a package for MySU and for Suntory's review. Each item names who it waits on.
 
-1. **Recordings: 45 of 78 lines** (C5-01 to C9-04). Chapters 3 and 4 were recorded on 9 Dec 2026 (`../Audio/2026-12-09_VO_R1_C01-04`). *Waits on: the project lead (recording schedule).*
-   - Lines without a file run on a 140 wpm word clock (`src/js/audio.js:20-22`).
-   - Six masters already delivered are kept in `../Audio/2026-12-08_ENUK_Voices/` until their chapters are recorded: C5-02, C5-06, C5-08, C6-02, C6-07 and C8-06 (C4-03 is in, from the 9 Dec folder). `tools/vo.cjs` measures C5-06 at about 290 words a minute over its speech, above its limit of 260 for a short line: listen to it before its batch.
-   - With each batch: `/vo-import`, then AU-11 by ear, and CA-09 (the case points, figure and lesson still arrive with their words).
+1. **Recordings: all 78 lines are in** (15 Dec 2026, from `../Audio/2026-12-14_VO_FULL COURSE`). What is left is listening. *Waits on: the user (AU-11 by ear).*
+   - AU-11 by ear across the course, and CA-09 (the case points, figure and lesson still arrive with their words). The cues inside a clause, with no pause to land on, are placed by their syllables; `src/data/course.js` lists them.
+   - Kept by the user's choice though `tools/vo.cjs` fails their speaking rate: C4-02 and C4-03 (9 Dec), C5-06 (289 words a minute over its speech, limit 260; 15 Dec). C5-03 ("They’re very reliable.") measures 99.6, just under the floor of 100, because no silence is found before its first word: kept.
    - The VO script v1.2 is not signed off (`docs/sources.md:10`).
 2. **Visible placeholders.** *Waits on: Suntory; asked for with draft 1 on 9 Dec 2026.*
    - The Suntory logo: `[Suntory logo]` in a dashed 128 × 36 box on course home (`src/js/chrome.js:154`).
@@ -89,7 +88,7 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - **To agree with Eric before the upload:** who tests (can someone from DxT be assigned, or do Suntory staff run the steps in `docs/mysu.md` and send back screenshots); whether a tester can fail, retake and pass, and relaunch, or an admin must reset the course; a tester on a phone (the MySU app or a mobile browser); a screenshot of the admin's learner report (status, score, time).
    - **To send:** a fresh build from `main` (`npm run build`), the 2004 ZIP first, with a short English checklist for the testers taken from `docs/mysu.md`.
    - Which SCORM version Cornerstone plays best, and MySU's own limits (`:8`). Nothing has run on MySU yet, only on SCORM Cloud (`:9`).
-   - Package size: about 17.8 MB today, about 25 MB with every recording (`docs/mysu.md`, test step 1); MySU's limit is 2 GB, so size is no longer a question.
+   - Package size: about 23.6 MB (24,118 KB) with every recording (`docs/mysu.md`, test step 1); MySU's limit is 2 GB, so size is no longer a question.
    - Whether the report shows the location and accepts an empty one (LMS-05, `:50`).
    - Whether the course runs in a frame or a pop-up (LMS-17). If it stays in a frame after Finish, DxT drafts a line saying it can be reopened from MySU (E13, PR #88).
    - Whether a failed SCORM 1.2 attempt can be reopened, and whether reopening a completed course keeps its status (LMS-17).
@@ -120,7 +119,7 @@ What stands between today's course and a package for MySU and for Suntory's revi
    - **Done, #149.** ~~In review mode the review notice is read out again whenever a warning clears.~~ It comes back without its role. Then the user chose (9 Dec, option C over keeping it or a close button) that it leaves after the first screen change and does not come back, as the Style guide's Notice says for information: #152. Warnings get no close button: they stay until solved (SH-27). `a-intro` and `a-result` then say nothing about recording; the user accepted that with C.
    - **Done, #154 (option B, the user, 9 Dec).** ~~Course home with the review notice is taller than the window (795 px at 1280 × 720; its main button 15 px below it).~~ On a review visit course home says "Review visit · nothing is recorded" in its hero's top line, not in the notice row; it fits at every LY-08 size in its first-visit, complete and failed states.
    - **Done, #151.** ~~Two stray `}` in `src/css/course.css` drop the rule after them.~~ The header slot is a flex row again: the only visible change is on c5-hunt at 861–1023 px, where the clue counter no longer runs into Show a hint (a 12 px gap, centred).
-   - **The live region against a recorded voice (AU-30), in every chapter that reads feedback out (Chapters 1 to 3).** Found by the a11y review of the Chapter 3 and 4 voice-over (9 Dec). What is decided when a line starts is not revisited: a learner who mutes part-way through a recorded line, or whose recording fails then, hears neither the rest of it nor a reading of it (the subtitle still shows it). And the on-screen-only part (c3-inbox's principles and unspoken steps, c2-ask's fact) is read out as the voice starts, so a screen reader speaks over the voice for the line's length; it could come when the line ends, with "Open the next request.". One rule for all three templates, so decided for the course, not in the voice-over PR.
+   - **The live region against a recorded voice (AU-30), in every chapter that reads feedback out (Chapters 1 to 3, 7 and 8).** Found by the a11y review of the Chapter 3 and 4 voice-over (9 Dec). What is decided when a line starts is not revisited: a learner who mutes part-way through a recorded line, or whose recording fails then, hears neither the rest of it nor a reading of it (the subtitle still shows it). And the on-screen-only part (c3-inbox's principles and unspoken steps, c2-ask's fact) is read out as the voice starts, so a screen reader speaks over the voice for the line's length; it could come when the line ends, with "Open the next request.". Chapter 7's vote and Chapter 8's prevent feedback (15 Dec) read their verdict and principle, or heading, as the voice starts in the same way. One rule for all five templates, so decided for the course, not in the voice-over PR.
 
 ## 3. Carried over
 
@@ -138,7 +137,7 @@ Every item the survey of 1 Dec 2026 left open, with its state on 0efc77b. "Done"
 | Change 7, `config.js` names `build.cjs` | Done 5 Dec |
 | Change 7, the English " Pause. " join | Open, smaller: it is now in the data check that the parts of a request add up to its VO line (`src/js/templates/desk.js:90`), not in shown text. §6 |
 | Change 7, inbox `why` repeats the VO | Done: `why` is now optional and used once (`ch3.js:80`), only where it is the start of the line (`desk.js:23`) |
-| §3, all 78 VO lines | Open: §2 item 1 (33 recorded) |
+| §3, all 78 VO lines | Recorded (15 Dec); listening open: §2 item 1 |
 | §3, BG-02, BG-03, BG-05, BG-07, BG-09 | Done: `bg02-*`, `bg03-*`, `bg-meeting-room`, `bg-warehouse`, `bg-corridor` in `src/media/img` |
 | §3, Erica E-04 to E-06 | Done: `erica-e04` to `erica-e06` (and E-07 for c3-key, PR #120) |
 | §3, Erica E-03 (sad) | Dropped: E-03 is not used. The Chapter 8 board (approved 6 Dec) ends on the empty desk (BG-03) |
@@ -245,7 +244,7 @@ Not proposed: a bundler or module loader (CLAUDE.md), or splitting the `SF.*` gl
 
 | Asset | State | Who supplies |
 | --- | --- | --- |
-| VO C5-01 to C9-04 (45 lines) | Not recorded; six masters waiting in `../Audio` | Project lead (recording) |
+| VO C5-01 to C9-04 (45 lines) | In the course (15 Dec 2026) | – |
 | Suntory logo (LG-01) | Placeholder | Suntory |
 | Speak Up hotline number and QR code | Placeholders | Suntory |
 | Help contact | Placeholder "MySU helpdesk" | Suntory |
@@ -375,7 +374,7 @@ For Suntory (in the review rounds, `docs/scope.md`). Questions 1 to 7 went with 
 
 For the team:
 
-8. **Voice-over.** When are C3 to C9 recorded, and is VO script v1.2 signed off?
+8. **Voice-over.** Every line is recorded (14 Dec 2026). Is VO script v1.2 signed off?
 9. **The Asset list** was updated on 9 Dec 2026 (`docs/assets.md` and the Sheet). Keep both in step as recordings and Suntory's assets arrive.
 10. **MySU.** No test account (Eric, 11 Dec 2026): MySU is Cornerstone, and the Learning Dept will upload the course as a private course and assign testers. Who tests, retakes and resets, a phone tester and the learner report are asked in §2 item 4. Then: the SCORM version, `interactions` (§2 item 4), and frame or pop-up (E13).
 11. **Jamie's Chapter 1 picture:** remake it or keep it (§5).

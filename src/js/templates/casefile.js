@@ -84,7 +84,7 @@
           (sc.reflect ? '<p class="t-pq__reflect">' + SF.icon('lightbulb', 'sf-icon') + '<span>' + h(sc.reflect) + '</span></p>' : '') + '</div>';
         var t = sc.feedback.text, follow = function (f) { sc.gates.forEach(function (g, k) { if (f >= SF.words.from(g.at, t)) pin(k); }); };
         if (seen) { follow(1); root.classList.add('is-reflect'); }
-        else ctx.announce(sc.heads[vote] + ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.');   // what the feedback says, for those who do not hear it (WCAG 4.1.3)
+        else ctx.announce(sc.heads[vote] + (ctx.audio.heard(sc.feedback) ? '' : ' ' + sc.gates.map(function (g) { return g.text; }).join('. ') + '.'));   // what the feedback says, for those who do not hear it (WCAG 4.1.3); the gates are its words, so not read over the voice (AU-30)
         /* Replay: the feedback again takes its pins off, so they come with their words again, as the findings' stamps do (AU-04) */
         var went = false, unpin = function () { [].forEach.call(root.querySelectorAll('.t-tl__pins .t-pin:not(.is-waiting), .t-checks li.is-on'), function (el) { if (el.tagName === 'LI') el.classList.remove('is-on'); else el.classList.add('is-waiting'); }); void root.offsetWidth; };   // seen as waiting before a pin at the line's first word is shown again in the same task, so it stamps again
         ctx.listen([sc.feedback], 'Listen to the feedback, then continue.', function (quiet) { follow(1); root.classList.add('is-reflect'); ctx.done(quiet); }, { onLine: function () { if (went) unpin(); went = true; }, onProgress: function (_, i, f) { follow(f); } });

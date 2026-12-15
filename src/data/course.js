@@ -39,7 +39,33 @@ window.COURSE = {
     'C3-08': [[2.71, 'It’s never a routine click']],
     'C4-01': [[1.34, 'Fourteen years'], [3.65, 'Reliable'], [4.72, 'Helpful'], [5.75, 'She hasn’t taken a proper holiday']],
     'C4-04': [[2.19, 'Trust is never a control.'], [8.29, 'your own checks']],
-    'C4-05': [[5.60, 'which checks are needed'], [6.96, 'whether anything deserves clarification']]
+    'C4-05': [[5.60, 'which checks are needed'], [6.96, 'whether anything deserves clarification']],
+    /* Chapters 5 to 8 and the closing, from the 14 Dec recordings (15 Dec 2026). A phrase after a pause starts at the pause's end; one inside
+       a clause is placed by its syllables between the pauses round it (estimated: C6-03 'paid their salaries', 'for years'; C6-08 'submitted';
+       C8-04 'speak', 'use'; C8-03 'investigations'; C8-07 'controlled', 'used', 'confirmed', 'arranged'; C8-08 'left'; C8-10 'releasing';
+       C8-11 'seven'; C8-12 'separate', 'review'), to confirm by ear (AU-11). */
+    'C5-10': [[3.31, 'Together, they’re worth a closer look.']],
+    'C6-03': [[2.93, 'added employees who didn’t exist'], [5.45, 'paid their salaries'], [12.05, 'nobody noticed'], [13.30, 'for years']],
+    'C6-05': [[2.80, 'kept awarding contracts'], [6.96, 'the supplier paid him in secret'], [10.02, 'paid inflated prices']],
+    'C6-08': [[2.15, 'submitted the same taxi receipts'], [5.82, 'Small amounts'], [8.47, 'It added up']],
+    'C6-09': [[3.14, 'Check the supporting evidence']],
+    'C7-07': [[3.57, 'Use company access and resources only as authorised,'], [7.53, 'record transactions accurately,'],
+      [9.70, 'and complete the checks assigned to you before approving.'], [13.18, 'If something is unclear, pause and clarify before acting.']],
+    'C8-01': [[5.97, 'Kestrel never seems'], [7.88, 'competitive quotes']],
+    'C8-02': [[1.42, 'What if you’re wrong'], [2.86, 'What if it ruins'], [4.93, 'She’s always been kind']],
+    'C8-03': [[3.19, 'fear'], [3.99, 'embarrassment'], [5.07, 'loyalty'], [6.26, 'But you don’t need proof'], [8.02, 'You only need a reasonable concern'],
+      [10.70, 'investigations are handled']],
+    'C8-04': [[0.50, 'speak to your manager'], [1.76, 'contact People and Culture'], [3.70, 'use the Speak Up hotline']],
+    'C8-05': [[4.14, 'protects everyone']],
+    'C8-07': [[2.45, 'controlled the supplier record'], [4.25, 'used it to submit invoices'], [9.33, 'confirmed the services'], [10.88, 'arranged the payments'],
+      [12.55, 'without the required independent checks']],
+    'C8-08': [[0.62, 'left the company'], [4.88, 'Your report was handled']],
+    'C8-10': [[2.38, 'Setting up suppliers'], [3.83, 'processing invoices'], [5.30, 'releasing payments'], [6.70, 'are now done by different people']],
+    'C8-11': [[1.90, 'seven years earlier']],
+    'C8-12': [[2.21, 'verification that services'], [4.88, 'separate payment authorisation'], [10.31, 'Proper handovers'], [11.60, 'review of unusual transactions']],
+    'C9-01': [[6.68, 'Submit accurate information, complete your assigned checks and raise concerns when something does not seem right.']],
+    'C9-02': [[3.50, 'Following them and speaking up are everyone’s responsibility.']],
+    'C9-03': [[1.78, 'you’ve done your checks']]
   },
   /* The language of every word in the course, set on the page at load (ST-02); a translated package changes it here, with its words. */
   lang: 'en-GB',
