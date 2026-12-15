@@ -190,6 +190,27 @@
   --sf-focus-width: 3px; /* Focus outline. */
   --sf-focus-offset: 3px; /* Gap between control and focus outline. */
   --sf-focus-halo-width: 7px; /* Yellow halo outside the outline. */
+  --sf-font-size-12: 12px; /* Bold labels only: sf-eyebrow, sf-badge. */
+  --sf-font-size-13: 13px; /* Metadata: sf-caption (times, durations, principle lines, sender names). */
+  --sf-font-size-14: 14px; /* sf-small: footer status, clue card text, timeline text. The floor for running text. */
+  --sf-font-size-15: 15px; /* sf-text-option; sf-lead on mobile. */
+  --sf-font-size-16: 16px; /* sf-body: running text. */
+  --sf-font-size-17: 17px; /* sf-lead: scenario text and subtitles. */
+  --sf-font-size-18: 18px; /* sf-h3: card and section titles. */
+  --sf-font-size-20: 20px; /* sf-h2 on mobile; short headings and the larger words in a picture. */
+  --sf-font-size-21: 21px; /* sf-title on mobile. */
+  --sf-font-size-22: 22px; /* sf-h2: panel titles, statement and question text on a card. */
+  --sf-font-size-24: 24px; /* Large card headings and a question beside a picture. */
+  --sf-font-size-26: 26px; /* sf-title: question or screen titles. */
+  --sf-font-size-28: 28px; /* Large question text over a picture; small figures. */
+  --sf-font-size-32: 32px; /* sf-h1 on mobile; key messages. */
+  --sf-font-size-36: 36px; /* sf-display on mobile; key message headings and figures in a callout. */
+  --sf-font-size-44: 44px; /* sf-h1: course home headline. */
+  --sf-font-size-52: 52px; /* sf-display: dark register headline. */
+  --sf-font-size-64: 64px; /* Figures only: a chapter number or a score on a small or short window. */
+  --sf-font-size-80: 80px; /* Figures only: the chapter number on a short window. */
+  --sf-font-size-96: 96px; /* Figures only: the chapter number. */
+  --sf-font-size-112: 112px; /* Figures only: the assessment's large count. */
   --sf-stage-w: 1280px; /* Desktop design width. */
   --sf-stage-h: 720px; /* Desktop design height. */
   --sf-header-h: 72px; /* Top bar. */

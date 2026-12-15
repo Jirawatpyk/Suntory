@@ -1,4 +1,4 @@
-> Copied from the Style guide design system (version 1796989306-6177) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
+> Copied from the Style guide design system (version 1797003646-7cbb) by /sync-style-guide. Do not edit here: change the Style guide, then sync again.
 
 # IdBadge
 
@@ -11,7 +11,7 @@ A colleague's ID badge on a picture panel: a white card on a small yellow clip, 
 - **On a story scene** (MeetScene, Chapter 4, board approved 7 Dec 2026): one larger badge beside the person introduced, at their left and ending before them, never over the face. Under the department a highlight pill holds the years with the company (the badge-check icon and "14 years", `sf-bg-highlight-soft`, 14px / 800), the number counting up as it arrives. It arrives at its phrase ("Fourteen years") and stays to the end of the screen; it is part of the scene, so it is `aria-hidden` and screen readers hear "On screen: Erica, Senior Accounts Officer, Finance, 14 years." after the line. On a phone it stays on the picture, at its left, smaller.
 
 ## Looks
-- Card: `sf-bg-surface`, radius 10px, `sf-shadow-md`, padding 9px 14px 8px; name 17px / 800, `sf-fg-default`; role 12.5px / 1.3, `sf-fg-muted`.
+- Card: `sf-bg-surface`, radius 10px, `sf-shadow-md`, padding 9px 14px 8px; name 17px / 800, `sf-fg-default`; role 13px / 1.3, `sf-fg-muted`.
 - Clip: 22 × 12px, `sf-signal` with a 2px `sf-signal-edge` border, overlapping the card's top edge by 5px; not shown on a phone.
 - On a story scene: radius 12px, padding 14px 18px 12px; name 22px, role 14px; clip 26 × 14px, shown on a phone too (there the name 17px, the role 12px).
 - Smaller where the panel is: in a panel under 190px wide, or under 96px high, outside the choice, the name only (15px), the role still read. While a person is introduced the badges follow who it is, not the panel's width: theirs has the whole card, every other only the name, from the cue on, so nothing on a badge changes half way through a widening. After the choice the name only (15px; 12px on a phone's tiles).
