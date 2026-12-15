@@ -207,10 +207,10 @@
   --sf-font-size-36: 36px; /* sf-display on mobile; key message headings and figures in a callout. */
   --sf-font-size-44: 44px; /* sf-h1: course home headline. */
   --sf-font-size-52: 52px; /* sf-display: dark register headline. */
-  --sf-font-size-64: 64px; /* Figures only: a chapter number or a score on a small or short window. */
-  --sf-font-size-80: 80px; /* Figures only: the chapter number on a short window. */
-  --sf-font-size-96: 96px; /* Figures only: the chapter number. */
-  --sf-font-size-112: 112px; /* Figures only: the assessment's large count. */
+  --sf-font-size-64: 64px; /* Figures only: the chapter number and the assessment's large count on a phone; a score. */
+  --sf-font-size-80: 80px; /* Figures only: the chapter number in a window up to 660px tall; the assessment's large count on a narrower window. */
+  --sf-font-size-96: 96px; /* Figures only: the chapter number and the assessment's large count in a short window. */
+  --sf-font-size-112: 112px; /* Figures only: the chapter number and the assessment's large count. */
   --sf-stage-w: 1280px; /* Desktop design width. */
   --sf-stage-h: 720px; /* Desktop design height. */
   --sf-header-h: 72px; /* Top bar. */

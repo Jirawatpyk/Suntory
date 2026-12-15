@@ -53,7 +53,7 @@ test('a chapter opening without a picture keeps its plain card with the wave on 
   }
   await page.setViewportSize({ width: 1280, height: 720 });
   await goTo(page, 'c2-intro'); await page.waitForTimeout(150);
-  expect(await page.evaluate(() => { const t = document.querySelector('.t-intro__text'), n = document.querySelector('.sf-chapter-intro__num'); return [getComputedStyle(t).display, Math.round(parseFloat(getComputedStyle(n).fontSize)), getComputedStyle(document.querySelector('.t-intro__pic')).position]; })).toEqual(['grid', 120, 'absolute']);
+  expect(await page.evaluate(() => { const t = document.querySelector('.t-intro__text'), n = document.querySelector('.sf-chapter-intro__num'); return [getComputedStyle(t).display, Math.round(parseFloat(getComputedStyle(n).fontSize)), getComputedStyle(document.querySelector('.t-intro__pic')).position]; })).toEqual(['grid', 112, 'absolute']);
   expect(errors).toEqual([]);
 });
 
