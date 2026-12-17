@@ -61,9 +61,9 @@ Notes:
 
 What stands between today's course and a package for MySU and for Suntory's review. Each item names who it waits on.
 
-1. **Recordings: all 78 lines are in** (15 Dec 2026, from `../Audio/2026-12-14_VO_FULL COURSE`). What is left is listening. *Waits on: the user (AU-11 by ear).*
-   - AU-11 by ear across the course, and CA-09 (the case points, figure and lesson still arrive with their words). Measured on 15 Dec 2026 against the second at which each word is said: every picture and every subtitle change is within 0.25 s by the course's clock, and `unit/timing.test.mjs` keeps it so. What only an ear can judge: the pace of C5-06, the tone, and the level from chapter to chapter.
-   - Kept by the user's choice though `tools/vo.cjs` fails their speaking rate: C4-02 and C4-03 (9 Dec), C5-06 (289 words a minute over its speech, limit 260; 15 Dec; the fastest of the 78, and the one line a retake was suggested for, the same day). C5-03 ("They’re very reliable.") measures 99.6, just under the floor of 100, but is not slow: a breath about 0.4 s before its first word counts as speech there. Kept.
+1. **Recordings: all 78 lines are in** (15 Dec 2026, from `../Audio/2026-12-14_VO_FULL COURSE`; C5-06 recorded again, 17 Dec, from `../Audio/2026-12-17_VO_C5-06`). What is left is listening. *Waits on: the user (AU-11 by ear).*
+   - AU-11 by ear across the course, and CA-09 (the case points, figure and lesson still arrive with their words). Measured on 15 Dec 2026 against the second at which each word is said: every picture and every subtitle change is within 0.25 s by the course's clock, and `unit/timing.test.mjs` keeps it so. What only an ear can judge: the tone, and the level from chapter to chapter.
+   - Kept by the user's choice though `tools/vo.cjs` fails their speaking rate: C4-02 and C4-03 (9 Dec). C5-06, the fastest of the 78 at 289 words a minute over its speech (limit 260), was recorded again and passes at 235 (17 Dec). C5-03 ("They’re very reliable.") measures 99.6, just under the floor of 100, but is not slow: a breath about 0.4 s before its first word counts as speech there. Kept.
    - The VO script v1.2 is not signed off (`docs/sources.md:10`).
 2. **Visible placeholders.** *Waits on: Suntory; asked for with draft 1 on 9 Dec 2026.*
    - The Suntory logo: `[Suntory logo]` in a dashed 128 × 36 box on course home (`src/js/chrome.js:154`).

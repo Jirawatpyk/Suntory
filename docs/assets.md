@@ -16,7 +16,7 @@ Every picture, recording and sound the course uses, with its state and who suppl
 
 **Still to come, and from whom:**
 
-- **Listening:** every voice-over line is in the course (15 Dec 2026); AU-11 and CA-09 by ear remain, C5-06 among them (`docs/survey.md` §2 item 1).
+- **Listening:** every voice-over line is in the course (15 Dec 2026); AU-11 and CA-09 by ear remain (`docs/survey.md` §2 item 1).
 - **Suntory:** the logo (LG-01), the Speak Up hotline number and QR code (SU-01), and the help contact. Until then the course shows dashed placeholders.
 - **The user:** Jamie's Chapter 1 picture (C1-J), remade with her card turned in, or kept as it is.
 - **DxT, by hand:**
@@ -92,7 +92,7 @@ All in `src/media/img/` as WebP, clips in `src/media/video/`. A picture "in dept
 | --- | --- |
 | C0-01, C1-01 to C1-09, C2-01 to C2-09 (19) | In the course (8 Dec 2026) |
 | C3-01 to C3-09, C4-01 to C4-05 (14) | In the course (9 Dec 2026; masters in `../Audio/2026-12-09_VO_R1_C01-04/`) |
-| C5-01 to C5-13, C6-01 to C6-09, C7-01 to C7-07, C8-01 to C8-12, C9-01 to C9-04 (45) | In the course (15 Dec 2026; masters in `../Audio/2026-12-14_VO_FULL COURSE/`) |
+| C5-01 to C5-13, C6-01 to C6-09, C7-01 to C7-07, C8-01 to C8-12, C9-01 to C9-04 (45) | In the course (15 Dec 2026; masters in `../Audio/2026-12-14_VO_FULL COURSE/`; C5-06 is the retake of 17 Dec 2026, in `../Audio/2026-12-17_VO_C5-06/`) |
 
 The Sheet's "Voice-over" tab lists every line with its speaker, talent and word count.
 
